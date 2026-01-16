@@ -1,6 +1,9 @@
 package com.jaime.eltumbometro.models;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,14 +22,22 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY) // Esto es Auto-Increment (Serial)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
+    @NotBlank(message = "El nombre de usuario es obligatorio")
+    @Size(min = 3, max = 20, message = "Debe tener entre 3 y 20 caracteres")
     private String nombre;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
+    @NotBlank(message = "El email no puede estar vacio")
+    @Email(message = "Formato de email incorrecto")
     private String email;
 
+    @NotBlank(message = "La contraseña es obligatoria")
+    @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
     private String contrasenia;
+
     private String fotoURL;
+    private String rol = "usuario";
 
     @OneToMany
     @JoinColumn(name = "moto_id")

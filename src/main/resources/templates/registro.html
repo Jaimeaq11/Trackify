@@ -23,86 +23,116 @@
             </div>
         </a>
 
-        <div class="container relative z-20 flex justify-center items-center min-h-screen mx-auto py-8">
-            <form th:action="@{/registrar}" th:object="${usuario}" method="post"
-                  class="md:w-full md:max-w-md mx-3 md:p-10 p-3 bg-blue-950 border border-gray-500 rounded-2xl">
+        <div class="container relative z-20 flex justify-center items-center min-h-screen mx-auto">
+            <form th:action="@{/registrar}" th:object="${usuarioDTO}" method="post" enctype="multipart/form-data"
+                  class="md:w-full md:max-w-xl mx-3 md:p-10 p-6 bg-gray-900/80 backdrop-blur-xl border-white/10  shadow-2xl">
                 <img th:src="@{imagenes/logo_azul.png}" class="w-auto h-20 justify-self-center">
 
                 <h1 class="text-center mt-3 text-2xl md:text-3xl font-semibold text-white">
                     Crea tu cuenta</h1>
 
                 <div class="relative flex items-center mt-8">
-                <span class="absolute">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500"
-                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                </span>
+                    <span class="absolute">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                    </span>
 
                     <input type="text" th:field="*{nombre}"
                            class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
-                           placeholder="Nombre de Usuario" required>
+                           th:classappend="${#fields.hasErrors('nombre')} ? 'border-red-500 focus:border-red-500 focus:ring-red-300 dark:border-red-500' : 'dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300'"
+                           placeholder="Nombre de Usuario">
+
+                </div>
+                <p th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="text-red-500 mt-1"></p>
+
+                <div class="mt-4">
+                    <label for="dropzone-file"
+                           class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-800 border-gray-600 bg-gray-900 relative overflow-hidden">
+
+                        <div id="default-content" class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2 text-gray-400" fill="none"
+                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                            <p class="text-sm text-gray-400">Tu foto de perfil</p>
+                        </div>
+
+                        <img id="preview-image" src="#" alt="Previsualización"
+                             class="absolute inset-0 w-full h-full object-cover hidden"/>
+
+                        <input id="dropzone-file" type="file" th:field="*{foto}" class="hidden" accept="image/*"
+                               onchange="previewImage(event)"/>
+                    </label>
                 </div>
 
-                <label for="dropzone-file" th:field="*{fotoURL}"
-                       class="flex items-center px-3 py-3 mx-auto mt-4 text-center bg-white border-2 border-dashed rounded-lg cursor-pointer dark:border-gray-600 dark:bg-gray-900">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-300 dark:text-gray-500" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                    </svg>
-
-                    <h2 class="mx-3 text-gray-400">Foto de Perfil</h2>
-
-                    <input id="dropzone-file" type="file" class="hidden"/>
-                </label>
-
                 <div class="relative flex items-center mt-4">
-                <span class="absolute">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500"
-                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                    </svg>
-                </span>
+                    <span class="absolute">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </span>
 
-                    <input type="email" th:field="*{email}"
-                           class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                    <input type="email" th:field="*{email}" id="email"
+                           class="block w-full py-3 text-gray-700 bg-white border rounded-lg px-11 dark:bg-gray-900 dark:text-gray-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                           th:classappend="${#fields.hasErrors('email')} ? 'border-red-500 focus:border-red-500 focus:ring-red-300 dark:border-red-500' : 'dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300'"
                            placeholder="Correo electrónico">
                 </div>
+                <p id="email-error-msg" class="text-red-500 mt-1 text-sm hidden"></p>
+                <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-red-500 mt-1"></p>
 
-                <div class="relative flex items-center mt-4">
-                <span class="absolute">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500"
-                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                    </svg>
-                </span>
+                <div class="md:grid md:grid-cols-2 md:gap-4">
+                    <div>
+                        <div class="relative flex items-center mt-4">
+                        <span class="absolute">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500"
+                                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </span>
 
-                    <input type="password" th:field="*{contrasenia}"
-                           class="block w-full px-10 py-3 text-gray-700 bg-white border rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
-                           placeholder="Contraseña">
+                            <input type="password" th:field="*{contrasenia}"
+                                   class="block w-full px-10 py-3 text-gray-700 bg-white border rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                                   th:classappend="${#fields.hasErrors('contrasenia')} ? 'border-red-500 focus:border-red-500 focus:ring-red-300 dark:border-red-500' : 'dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300'"
+                                   placeholder="Contraseña">
+                        </div>
+                        <p th:if="${#fields.hasErrors('contrasenia')}" th:errors="*{contrasenia}"
+                           class="text-red-500 mt-1"></p>
+
+                    </div>
+                    <div>
+                        <div class="relative flex items-center mt-4">
+
+                        <span class="absolute">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500"
+                                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </span>
+
+                            <input type="password"
+                                   class="block w-full ps-10 py-3 text-gray-700 bg-white border rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
+                                   th:classappend="${#fields.hasErrors('confirmarContrasenia')} ? 'border-red-500 focus:border-red-500 focus:ring-red-300 dark:border-red-500' : 'dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300'"
+                                   placeholder="Confirmar contraseña">
+                        </div>
+                        <p th:if="${#fields.hasErrors('confirmarContrasenia')}" th:errors="*{confirmarContrasenia}"
+                           class="text-red-500 mt-1"></p>
+                    </div>
                 </div>
 
-                <div class="relative flex items-center mt-4">
-                <span class="absolute">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500"
-                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                    </svg>
-                </span>
-
-                    <input type="password"
-                           class="block w-full px-10 py-3 text-gray-700 bg-white border rounded-lg dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
-                           placeholder="Confirmar contraseña">
-                </div>
 
                 <div class="mt-6">
                     <button type="submit"
-                            class="w-full px-6 py-3 text-sm font-medium tracking-wide text-white transition-colors bg-primario rounded-lg hover:bg-primario_hover focus:outline-none focus:ring focus:ring-blue-300 focus:ring-opacity-50">
+                            class="w-full px-6 py-3 font-medium tracking-wide text-white transition-colors bg-primario rounded-lg hover:bg-primario_hover focus:outline-none focus:ring focus:ring-blue-300 focus:ring-opacity-50">
                         Regístrate
                     </button>
 

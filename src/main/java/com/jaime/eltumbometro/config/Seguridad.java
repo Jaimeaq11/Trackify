@@ -1,12 +1,14 @@
 package com.jaime.eltumbometro.config;
 
+import com.jaime.eltumbometro.services.DetallesUsuarioService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -16,35 +18,44 @@ public class Seguridad {
     @Value("${app.rememberme.key}")
     private String rememberMeKey;
 
-    @Bean
-    public UserDetailsService userDetailsService() {
-        // Al usar OAuth2, el login real lo gestiona Google.
-        // Este bean es necesario para que RememberMe no falle al arrancar.
-        return new InMemoryUserDetailsManager();
-    }
+    @Autowired
+    private DetallesUsuarioService detallesUsuarioService;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
                         // 1. Permitimos que todoo el mundo vea la landing, el login, el registro y las fotos/css
-                        .requestMatchers("/", "/login", "/registrar", "/usuario/**", "/css/**", "/imagenes/**", "/js/**").permitAll()
+                        .requestMatchers("/", "/login", "/registrar", "/usuario/**", "/css/**", "/imagenes/**", "/js/**", "/api/**", "/error").permitAll()
                         // 2. El resto de cosas (como el panel) requieren estar logueado
                         .anyRequest().authenticated()
+                )
+
+                // 2. Login Manual (Formulario)
+                .formLogin(form -> form
+                        .loginPage("/login")        // Tu HTML
+                        .loginProcessingUrl("/login") // Spring escuchará el POST en esta URL automáticamente
+                        .usernameParameter("email")
+                        .passwordParameter("contrasenia")
+                        .defaultSuccessUrl("/", true) // Si entra bien, a la home
+                        .failureUrl("/login?error") // Si falla, de vuelta al login con error
+                        .permitAll()
+                )
+
+                // 3. Login con Google
+                .oauth2Login(oauth2 -> oauth2
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/", true)
                 )
 
                 // 4. Configuración de Remember Me (Recordarme)
                 .rememberMe(remember -> remember
                         .key(rememberMeKey) // Una clave para firmar la cookie
                         .tokenValiditySeconds(604800) // 7 días de validez (en segundos)
+                        .userDetailsService(detallesUsuarioService) //conectamos el remember-me con la bd
                         .rememberMeParameter("remember-me") // Nombre del input en el formulario (si lo usaras)
                 )
 
-                // 3. Configuramos el login con Google
-                .oauth2Login(oauth2 -> oauth2
-                        .loginPage("/login") // Le decimos que nuestra página de login es la nuestra
-                        .defaultSuccessUrl("/", true) // Al terminar con éxito, que vaya a "/" (donde tú haces la lógica)
-                )
                 // 4. Deshabilitamos CSRF por ahora para que tus formularios POST normales sigan funcionando
                 .csrf(csrf -> csrf.disable())
 
