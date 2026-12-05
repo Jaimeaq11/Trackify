@@ -9,7 +9,6 @@ import java.util.List;
 
 @Data
 public class NuevaRutaDTO {
-    private String emailUsuario; // Temporal hasta meter JWT
     private String nombre;
     private String descripcion;
     private LocalDate fecha;

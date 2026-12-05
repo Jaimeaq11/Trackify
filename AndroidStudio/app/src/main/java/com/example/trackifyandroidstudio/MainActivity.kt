@@ -6,6 +6,8 @@ import android.bluetooth.*
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -13,6 +15,7 @@ import android.os.Looper
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
@@ -24,9 +27,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.*
-import android.app.Activity
-import android.content.Intent
-import androidx.activity.result.contract.ActivityResultContracts
 
 @SuppressLint("MissingPermission")
 class MainActivity : AppCompatActivity() {
@@ -52,13 +52,27 @@ class MainActivity : AppCompatActivity() {
     private var bluetoothGatt: BluetoothGatt? = null
     private var rxCharacteristic: BluetoothGattCharacteristic? = null
 
-    // 4. Variables de ruta
+    private val activarBluetoothLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { resultado ->
+        if (resultado.resultCode == RESULT_OK) {
+            escanearYConectarESP32()
+        } else {
+            Toast.makeText(this, "Es necesario activar el Bluetooth para conectar", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // 4. Variables de ruta y sesión
+    private lateinit var sessionManager: SessionManager
     private val handler = Handler(Looper.getMainLooper())
     private var grabando = false
     private var segundos = 0L
     private var horaInicioRuta = ""
     private val listaPuntos = mutableListOf<PuntoRequest>()
-    private val formatoFecha = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+
+    private val formatoFechaHoraPunto = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+    private val formatoSoloFecha = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+    private val formatoSoloHora = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
     // Reloj de 1 segundo para el cronómetro en pantalla
     private val relojCronometro = object : Runnable {
@@ -70,19 +84,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private val activarBluetoothLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { resultado ->
-        if (resultado.resultCode == RESULT_OK) {
-            escanearYConectarESP32()
-        } else {
-            Toast.makeText(this, "Es necesario activar el Bluetooth para conectar", Toast.LENGTH_SHORT).show()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         super.onCreate(savedInstanceState)
+
+        sessionManager = SessionManager(this)
+        if (sessionManager.obtenerToken() == null) {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_main)
 
         tvEstado = findViewById(R.id.tvEstado)
@@ -94,6 +106,8 @@ class MainActivity : AppCompatActivity() {
         btnCalibrar2 = findViewById(R.id.btnCalibrar2)
         btnIniciar = findViewById(R.id.btnIniciar)
         btnFinalizar = findViewById(R.id.btnFinalizar)
+
+        tvEstado.text = "Piloto: ${sessionManager.obtenerNombre()} | Desconectado"
 
         pedirPermisosBluetooth()
 
@@ -128,14 +142,14 @@ class MainActivity : AppCompatActivity() {
     private fun escanearYConectarESP32() {
         val bluetoothManager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val adapter = bluetoothManager.adapter
-        if (adapter == null || !adapter.isEnabled) {
-            Toast.makeText(this, "Activa el Bluetooth del móvil primero", Toast.LENGTH_SHORT).show()
+        if (adapter == null) {
+            Toast.makeText(this, "Este móvil no soporta Bluetooth", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (!adapter.isEnabled) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
             ) {
                 pedirPermisosBluetooth()
                 return
@@ -295,7 +309,7 @@ class MainActivity : AppCompatActivity() {
                         longitud = longitud,
                         velocidad = velocidad,
                         inclinacion = inclinacion,
-                        hora = formatoFecha.format(Date())
+                        hora = formatoFechaHoraPunto.format(Date())
                     )
                 )
             }
@@ -309,7 +323,7 @@ class MainActivity : AppCompatActivity() {
         }
         grabando = true
         segundos = 0L
-        horaInicioRuta = formatoFecha.format(Date())
+        horaInicioRuta = formatoSoloHora.format(Date())
         listaPuntos.clear()
 
         btnIniciar.isEnabled = false
@@ -325,18 +339,17 @@ class MainActivity : AppCompatActivity() {
         btnFinalizar.isEnabled = false
         tvEstado.text = "Subiendo ${listaPuntos.size} puntos reales..."
 
-        val ahoraFormateado = formatoFecha.format(Date())
+        val ahora = Date()
         val maxInclinacion = listaPuntos.maxOfOrNull { it.inclinacion } ?: 0.0
         val maxVelocidad = listaPuntos.maxOfOrNull { it.velocidad } ?: 0.0
         val distanciaRealKm = calcularDistanciaTotalKm(listaPuntos)
 
         val nuevaRuta = NuevaRutaRequest(
-            emailUsuario = "admin@gmail.com",
             nombre = "Ruta Real Trackify",
             descripcion = "Grabada con sensor BLE (${listaPuntos.size} puntos)",
-            fecha = ahoraFormateado,
-            horaInicio = horaInicioRuta.ifEmpty { ahoraFormateado },
-            horaFin = ahoraFormateado,
+            fecha = formatoSoloFecha.format(ahora),
+            horaInicio = horaInicioRuta.ifEmpty { formatoSoloHora.format(ahora) },
+            horaFin = formatoSoloHora.format(ahora),
             distanciaKm = distanciaRealKm,
             duracionSegundos = segundos,
             velocidadMaxima = maxVelocidad,
@@ -344,13 +357,20 @@ class MainActivity : AppCompatActivity() {
             puntos = listaPuntos.toList()
         )
 
-        RetrofitClient.api.guardarRuta(nuevaRuta).enqueue(object : Callback<Long> {
+        val token = sessionManager.obtenerToken() ?: ""
+
+        RetrofitClient.api.guardarRuta("Bearer $token", nuevaRuta).enqueue(object : Callback<Long> {
             override fun onResponse(call: Call<Long>, response: Response<Long>) {
                 btnIniciar.isEnabled = true
                 if (response.isSuccessful) {
                     val idGuardado = response.body()
                     tvEstado.text = "¡Ruta real #$idGuardado guardada en Supabase!"
                     Toast.makeText(this@MainActivity, "Guardada con ID #$idGuardado", Toast.LENGTH_LONG).show()
+                } else if (response.code() == 401 || response.code() == 403) {
+                    sessionManager.cerrarSesion()
+                    Toast.makeText(this@MainActivity, "Sesión caducada, vuelve a entrar", Toast.LENGTH_LONG).show()
+                    startActivity(Intent(this@MainActivity, LoginActivity::class.java))
+                    finish()
                 } else {
                     tvEstado.text = "Error del servidor: ${response.code()}"
                     btnFinalizar.isEnabled = true
@@ -388,5 +408,10 @@ class MainActivity : AppCompatActivity() {
         val mins = segundos / 60
         val secs = segundos % 60
         tvTiempo.text = String.format(Locale.getDefault(), "%02d:%02d", mins, secs)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        bluetoothGatt?.close()
     }
 }

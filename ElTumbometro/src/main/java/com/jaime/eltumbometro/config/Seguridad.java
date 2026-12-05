@@ -21,13 +21,22 @@ public class Seguridad {
     @Autowired
     private DetallesUsuarioService detallesUsuarioService;
 
+    @Autowired
+    private JWTAuthenticationFilter jwtAuthenticationFilter;
+
+    @Bean
+    public org.springframework.security.authentication.AuthenticationManager authenticationManager(
+            org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
-                        // 1. Permitimos que todoo el mundo vea la landing, el login, el registro y las fotos/css
-                        .requestMatchers("/", "/login", "/registrar", "/usuario/**", "/css/**", "/imagenes/**", "/js/**", "/api/**", "/error").permitAll()
-                        // 2. El resto de cosas (como el panel) requieren estar logueado
+                        // Rutas públicas (web + endpoint de login móvil)
+                        .requestMatchers("/", "/login", "/registrar", "/usuario/**", "/css/**", "/imagenes/**", "/js/**", "/api/auth/**", "/api/check-email", "/error").permitAll()
+                        // Todoo lo demás (incluido /api/rutas/**) exige estar autenticado
                         .anyRequest().authenticated()
                 )
 
@@ -66,8 +75,9 @@ public class Seguridad {
                         .clearAuthentication(true) // Limpiar datos de autenticación
                         .deleteCookies("JSESSIONID") // Borrar la cookie de sesión
                         .permitAll()
-                );
+                )
 
+        .addFilterBefore(jwtAuthenticationFilter, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }

@@ -9,6 +9,7 @@ import com.jaime.eltumbometro.services.DetallesUsuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,8 +27,9 @@ public class RutaController {
 
     // 1. Android llama aquí al pulsar "Finalizar Ruta"
     @PostMapping
-    public ResponseEntity<?> guardarRuta(@RequestBody NuevaRutaDTO dto) {
-        Usuario usuario = usuarioService.buscarUsuarioPorEmail(dto.getEmailUsuario());
+    public ResponseEntity<?> guardarRuta(@RequestBody NuevaRutaDTO dto, Authentication authentication) {
+        String email = authentication.getName(); // Extraído del Token JWT
+        Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
         if (usuario == null) {
             return ResponseEntity.badRequest().body("Usuario no encontrado");
         }
@@ -65,11 +67,9 @@ public class RutaController {
 
     // 2. Android o la Web llaman aquí para listar las rutas de un usuario
     @GetMapping
-    public ResponseEntity<List<Ruta>> obtenerRutasUsuario(@RequestParam String email) {
+    public ResponseEntity<?> listarMisRutas(Authentication authentication) {
+        String email = authentication.getName();
         Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
-        if (usuario == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(rutaRepository.findByUsuarioOrderByFechaDesc(usuario));
     }
 }

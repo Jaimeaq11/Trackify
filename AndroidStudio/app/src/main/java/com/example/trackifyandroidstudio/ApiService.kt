@@ -4,11 +4,22 @@ import retrofit2.Call
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.POST
+
+data class LoginRequest(
+    val email: String,
+    val contrasenia: String
+)
+
+data class AuthResponse(
+    val token: String,
+    val nombre: String,
+    val email: String
+)
 
 // 1. Clases con los mismos nombres que tu NuevaRutaDTO en IntelliJ
 data class NuevaRutaRequest(
-    val emailUsuario: String,
     val nombre: String,
     val descripcion: String,
     val fecha: String,
@@ -31,8 +42,15 @@ data class PuntoRequest(
 
 // 2. Definición de la llamada POST /api/rutas
 interface TrackifyApi {
+
+    @POST("api/auth/login")
+    fun login(@Body request: LoginRequest): Call<AuthResponse>
+
     @POST("api/rutas")
-    fun guardarRuta(@Body ruta: NuevaRutaRequest): Call<Long>
+    fun guardarRuta(
+        @Header("Authorization") bearerToken: String,
+        @Body ruta: NuevaRutaRequest
+    ): Call<Long>
 }
 
 // 3. Cliente listo para apuntar a tu ordenador
