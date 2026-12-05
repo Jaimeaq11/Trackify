@@ -32,6 +32,15 @@ build/
 ### VS Code ###
 .vscode/
 
+# Android Studio / Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
 
+# Carpeta local de subidas
+uploads/
 
-/node_modules
+node_modules/

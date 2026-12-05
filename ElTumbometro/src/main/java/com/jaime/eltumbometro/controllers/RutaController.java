@@ -1,0 +1,75 @@
+package com.jaime.eltumbometro.controllers;
+
+import com.jaime.eltumbometro.DTO.NuevaRutaDTO;
+import com.jaime.eltumbometro.models.Datos;
+import com.jaime.eltumbometro.models.Ruta;
+import com.jaime.eltumbometro.models.Usuario;
+import com.jaime.eltumbometro.repositories.RutaRepository;
+import com.jaime.eltumbometro.services.DetallesUsuarioService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/rutas")
+public class RutaController {
+
+    @Autowired
+    private RutaRepository rutaRepository;
+
+    @Autowired
+    private DetallesUsuarioService usuarioService;
+
+    // 1. Android llama aquí al pulsar "Finalizar Ruta"
+    @PostMapping
+    public ResponseEntity<?> guardarRuta(@RequestBody NuevaRutaDTO dto) {
+        Usuario usuario = usuarioService.buscarUsuarioPorEmail(dto.getEmailUsuario());
+        if (usuario == null) {
+            return ResponseEntity.badRequest().body("Usuario no encontrado");
+        }
+
+        Ruta ruta = new Ruta();
+        ruta.setNombre(dto.getNombre());
+        ruta.setDescripcion(dto.getDescripcion());
+        ruta.setFecha(dto.getFecha());
+        ruta.setHoraInicio(dto.getHoraInicio());
+        ruta.setHoraFin(dto.getHoraFin());
+        ruta.setDistanciaKm(dto.getDistanciaKm());
+        ruta.setDuracionSegundos(dto.getDuracionSegundos());
+        ruta.setVelocidadMaxima(dto.getVelocidadMaxima());
+        ruta.setInclinacionMaxima(dto.getInclinacionMaxima());
+        ruta.setUsuario(usuario);
+
+        if (dto.getPuntos() != null) {
+            List<Datos> listaPuntos = new ArrayList<>();
+            for (var punto : dto.getPuntos()) {
+                Datos dato = new Datos();
+                dato.setLatitud(punto.getLatitud());
+                dato.setLongitud(punto.getLongitud());
+                dato.setVelocidad(punto.getVelocidad());
+                dato.setInclinacion(punto.getInclinacion());
+                dato.setHora(punto.getHora());
+                dato.setRuta(ruta);
+                listaPuntos.add(dato);
+            }
+            ruta.setPuntos(listaPuntos);
+        }
+
+        Ruta guardada = rutaRepository.save(ruta);
+        return ResponseEntity.ok(guardada.getId());
+    }
+
+    // 2. Android o la Web llaman aquí para listar las rutas de un usuario
+    @GetMapping
+    public ResponseEntity<List<Ruta>> obtenerRutasUsuario(@RequestParam String email) {
+        Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
+        if (usuario == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(rutaRepository.findByUsuarioOrderByFechaDesc(usuario));
+    }
+}

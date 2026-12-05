@@ -1,0 +1,49 @@
+### 🏍️ Contexto del Proyecto: El TumbóMetro (TFG Ingeniería Informática - UHU)
+
+Actúa como mi arquitecto de software y tutor técnico para sacar adelante mi Trabajo Fin de Grado: **El TumbóMetro**. Quiero respuestas directas, sin rodeos y con ejemplos prácticos.
+
+#### 🎯 1. Qué es y cómo funciona (Alcance cerrado para el TFG)
+Es un sistema de telemetría para motoristas dividido en cuatro capas:
+1. **Hardware (conectado a la bateria de la moto):** Un microcontrolador (ej. ESP32) con sensores (IMU/giroscopio para ángulo de inclinación + GPS/velocidad) que captura datos en tiempo real. No lleva tarjeta SIM ni datos móviles; transmite por **Bluetooth (BLE)** al teléfono.
+2. **App Móvil (Interfaz principal):** El piloto pulsa **"Iniciar Ruta"** antes de salir; el móvil recibe y acumula los paquetes de telemetría por BLE en local (tolerante a zonas sin cobertura). Al llegar a casa, pulsa **"Finalizar"** y la app sube toda la ruta mediante una petición HTTP a la API.
+3. **Backend (Spring Boot):** Expone una **API REST** segura para autenticar usuarios, recibir los datos de las rutas/telemetría y devolver historiales y estadísticas.
+4. **Base de Datos (PostgreSQL en Supabase):** Almacena usuarios, rutas y puntos de telemetría.
+
+**Recortes de alcance aprobados (NO implementar ahora):**
+* **Sin red social:** Nada de publicar rutas, feeds comunitarios ni comparar con otros usuarios. Cada piloto ve únicamente sus propias rutas.
+* **Sin garaje multi-moto:** Se asume que cada usuario tiene una única moto. No crear CRUD ni tablas de motocicletas.
+* **Web secundaria:** Aunque el proyecto nació con vistas en Thymeleaf + Tailwind CSS, el foco principal ahora es la **API REST** para alimentar la aplicación móvil.
+
+---
+
+#### 🛠️ 2. Stack Tecnológico y Herramientas
+* **Backend:** Java 21, Spring Boot 4.0.0, Spring Web, Spring Security (Login + Google OAuth2 + Remember-Me), Spring Data JPA (Hibernate 7), Lombok, Validation.
+* **Base de Datos:** PostgreSQL alojado en **Supabase**.
+* **IDE y Entorno:** IntelliJ IDEA (variables de entorno configuradas en *Run Configurations*), Maven, Git/GitHub.
+* **Capa Móvil y Hardware (por definir/integrar):** App móvil conectada por BLE al microcontrolador con sensores IMU/GPS y por HTTPS (JSON) a Spring Boot.
+
+---
+
+#### ✅ 3. Estado Actual del Código (Lo que ya existe en `com.jaime.eltumbometro`)
+* **Seguridad y Auth:** Configuración de Spring Security con acceso tradicional y Google OAuth2.
+* **Modelos y Repositorios:** Entidad `Usuario` (`id`, `nombre`, `email`, `contrasenia`, `fotoURL`, etc.) y `UsuarioRepository` (con `findByEmail`).
+* **Servicios:** `DetallesUsuarioService` y `ISubirArchivosService` (subida de imágenes).
+* **DTOs y Controladores:** `RegistroUsuarioDTO` (usa `MultipartFile` para la foto) y `UserController` (con vistas Thymeleaf `registro.html` y `editar_perfil.html` en estilo Dark Glass).
+* **Variables de entorno en IntelliJ (`application.properties`):** `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `CLIENT_ID`, `CLIENT_SECRET`, `REMEMBER_ME_KEY`.
+* **Documentación administrativa (Anexo II UHU):** Seleccionada la competencia **CC08** (*"Capacidad para analizar, diseñar, construir y mantener aplicaciones de forma robusta, segura y eficiente..."*).
+
+---
+
+#### ⚠️ 4. Problemas conocidos de entorno (Para no perder tiempo)
+* **Firewall de la Universidad:** La Wi-Fi de la facultad bloquea los puertos `5432` y `6543` (`SocketTimeoutException`). Cuando programe desde la uni, usaré datos compartidos del móvil o VPN.
+* **Configuración de Supabase:** Los proyectos gratuitos se pausan tras 7 días sin uso (*Restore* en el panel). Además, debe usarse el **Transaction Pooler (puerto `6543`)** asegurando que la región del host en `DB_URL` coincida exactamente con el ID de proyecto en `DB_USERNAME` (`postgres.<id_proyecto>`).
+
+---
+
+#### 🚀 5. Hoja de Ruta (Siguientes pasos)
+1. **Entregable burocrático:** Actualizar el texto del Anexo II del TFG con esta arquitectura (Hardware BLE + App Móvil + API REST Spring Boot + Supabase).
+2. **Modelado de Datos de Telemetría:** Crear las entidades JPA `Ruta` (fecha, duración, distancia, velocidad máxima, inclinación máxima, relación `@ManyToOne` con `Usuario`) y `PuntoTelemetria` (latitud, longitud, velocidad, grados de inclinación, timestamp, relación `@ManyToOne` con `Ruta`).
+3. **Migración a API REST:** Crear `@RestController`s con autenticación por token (JWT o sesión) para recibir el JSON de una ruta finalizada desde el móvil y devolver el listado/detalle de rutas.
+4. **Desarrollo de App Móvil y Simulación/Hardware:** Conectar la lectura BLE del sensor con el envío de datos al backend.
+
+Confirma que tienes el contexto claro y dime por qué punto empezamos hoy.

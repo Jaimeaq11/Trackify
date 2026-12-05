@@ -1,0 +1,33 @@
+### 1. Subir ruta simulada (como si le dieras a Finalizar en Android)
+POST http://localhost:8080/api/rutas
+Content-Type: application/json
+
+{
+  "emailUsuario": "admin@gmail.com",
+  "nombre": "Prueba Sierra de Aracena",
+  "descripcion": "Ruta de prueba desde IntelliJ",
+  "fecha": "2026-11-29T19:30:00",
+  "distanciaKm": 32.5,
+  "duracionSegundos": 2400,
+  "velocidadMaxima": 115.0,
+  "inclinacionMaxima": 36.8,
+  "puntos": [
+    {
+      "latitud": 37.8912,
+      "longitud": -6.5614,
+      "velocidad": 75.0,
+      "inclinacion": 15.2,
+      "timestamp": "2026-11-29T19:30:01"
+    },
+    {
+      "latitud": 37.8920,
+      "longitud": -6.5625,
+      "velocidad": 84.5,
+      "inclinacion": 36.8,
+      "timestamp": "2026-11-29T19:30:02"
+    }
+  ]
+}
+
+### 2. Consultar las rutas guardadas de ese usuario
+GET http://localhost:8080/api/rutas?email=admin@gmail.com
