@@ -53,4 +53,15 @@
         android:backgroundTint="#D32F2F"
         android:textColor="#FFFFFF" />
 
+    <TextView
+        android:id="@+id/tvIrARegistro"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        android:padding="8dp"
+        android:text="¿No tienes cuenta? Regístrate aquí"
+        android:textColor="#D32F2F"
+        android:textStyle="bold"
+        android:textSize="14sp" />
+
 </LinearLayout>

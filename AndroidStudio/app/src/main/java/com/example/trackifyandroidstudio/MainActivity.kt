@@ -27,6 +27,9 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.*
+import android.widget.EditText
+import android.widget.LinearLayout
+import androidx.appcompat.app.AlertDialog
 
 @SuppressLint("MissingPermission")
 class MainActivity : AppCompatActivity() {
@@ -115,7 +118,13 @@ class MainActivity : AppCompatActivity() {
         btnCalibrar1.setOnClickListener { enviarComandoESP32("C1") }
         btnCalibrar2.setOnClickListener { enviarComandoESP32("C2") }
         btnIniciar.setOnClickListener { iniciarRuta() }
-        btnFinalizar.setOnClickListener { finalizarYEnviarRuta() }
+        btnFinalizar.setOnClickListener { mostrarDialogoGuardarRuta() }
+        findViewById<Button>(R.id.btnVerHistorial).setOnClickListener {
+            startActivity(Intent(this, HistorialActivity::class.java))
+        }
+        findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
+            confirmarCerrarSesion()
+        }
     }
 
     // =========================================================================
@@ -332,21 +341,65 @@ class MainActivity : AppCompatActivity() {
         handler.post(relojCronometro)
     }
 
-    private fun finalizarYEnviarRuta() {
+    private fun mostrarDialogoGuardarRuta() {
+        // Pausamos la grabación mientras escribes para no meter puntos parado
         grabando = false
         handler.removeCallbacks(relojCronometro)
 
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(50, 30, 50, 10)
+        }
+
+        val etNombre = EditText(this).apply {
+            hint = "Nombre de la ruta (ej. Curvas Aracena)"
+        }
+
+        val etDescripcion = EditText(this).apply {
+            hint = "Descripción o notas (opcional)"
+        }
+
+        layout.addView(etNombre)
+        layout.addView(etDescripcion)
+
+        AlertDialog.Builder(this)
+            .setTitle("Guardar ruta")
+            .setMessage("Ponle un nombre a tu salida (${listaPuntos.size} puntos grabados):")
+            .setView(layout)
+            .setCancelable(false)
+            .setPositiveButton("Guardar") { _, _ ->
+                val nombreFinal = etNombre.text.toString().trim().ifEmpty { "Ruta Trackify" }
+                val descExtra = etDescripcion.text.toString().trim()
+                val descFinal = if (descExtra.isEmpty()) {
+                    "Grabada con sensor BLE (${listaPuntos.size} puntos)"
+                } else {
+                    "$descExtra (${listaPuntos.size} puntos)"
+                }
+                finalizarYEnviarRuta(nombreFinal, descFinal)
+            }
+            .setNegativeButton("Seguir grabando") { _, _ ->
+                // Si pulsaste finalizar por error, reanuda el reloj y los puntos
+                grabando = true
+                handler.post(relojCronometro)
+            }
+            .show()
+    }
+
+    private fun finalizarYEnviarRuta(nombreRuta: String, descripcionRuta: String) {
         btnFinalizar.isEnabled = false
         tvEstado.text = "Subiendo ${listaPuntos.size} puntos reales..."
 
+        val formatoSoloFecha = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        val formatoSoloHora = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
         val ahora = Date()
+
         val maxInclinacion = listaPuntos.maxOfOrNull { it.inclinacion } ?: 0.0
         val maxVelocidad = listaPuntos.maxOfOrNull { it.velocidad } ?: 0.0
         val distanciaRealKm = calcularDistanciaTotalKm(listaPuntos)
 
         val nuevaRuta = NuevaRutaRequest(
-            nombre = "Ruta Real Trackify",
-            descripcion = "Grabada con sensor BLE (${listaPuntos.size} puntos)",
+            nombre = nombreRuta,
+            descripcion = descripcionRuta,
             fecha = formatoSoloFecha.format(ahora),
             horaInicio = horaInicioRuta.ifEmpty { formatoSoloHora.format(ahora) },
             horaFin = formatoSoloHora.format(ahora),
@@ -357,20 +410,15 @@ class MainActivity : AppCompatActivity() {
             puntos = listaPuntos.toList()
         )
 
-        val token = sessionManager.obtenerToken() ?: ""
+        val token = SessionManager(this).obtenerToken() ?: ""
 
         RetrofitClient.api.guardarRuta("Bearer $token", nuevaRuta).enqueue(object : Callback<Long> {
             override fun onResponse(call: Call<Long>, response: Response<Long>) {
                 btnIniciar.isEnabled = true
                 if (response.isSuccessful) {
                     val idGuardado = response.body()
-                    tvEstado.text = "¡Ruta real #$idGuardado guardada en Supabase!"
-                    Toast.makeText(this@MainActivity, "Guardada con ID #$idGuardado", Toast.LENGTH_LONG).show()
-                } else if (response.code() == 401 || response.code() == 403) {
-                    sessionManager.cerrarSesion()
-                    Toast.makeText(this@MainActivity, "Sesión caducada, vuelve a entrar", Toast.LENGTH_LONG).show()
-                    startActivity(Intent(this@MainActivity, LoginActivity::class.java))
-                    finish()
+                    tvEstado.text = "$nombreRuta (#$idGuardado) guardada"
+                    Toast.makeText(this@MainActivity, "Ruta #$idGuardado subida", Toast.LENGTH_LONG).show()
                 } else {
                     tvEstado.text = "Error del servidor: ${response.code()}"
                     btnFinalizar.isEnabled = true
@@ -413,5 +461,32 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         bluetoothGatt?.close()
+    }
+
+    private fun confirmarCerrarSesion() {
+        AlertDialog.Builder(this)
+            .setTitle("Cerrar sesión")
+            .setMessage("¿Seguro que quieres salir de tu cuenta?")
+            .setPositiveButton("Sí, salir") { _, _ ->
+                // 1. Si hay grabación en marcha, la paramos
+                grabando = false
+                handler.removeCallbacks(relojCronometro)
+
+                // 2. Cerramos el Bluetooth si estaba conectado
+                bluetoothGatt?.close()
+                bluetoothGatt = null
+
+                // 3. Borramos el Token JWT y los datos de usuario del móvil
+                SessionManager(this).cerrarSesion()
+
+                // 4. Volvemos al Login limpiando el historial de pantallas
+                val intent = Intent(this, LoginActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+                startActivity(intent)
+                finish()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 }

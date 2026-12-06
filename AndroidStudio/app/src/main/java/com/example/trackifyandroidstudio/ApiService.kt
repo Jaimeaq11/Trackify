@@ -6,8 +6,15 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.GET
 
 data class LoginRequest(
+    val email: String,
+    val contrasenia: String
+)
+
+data class RegistroRequest(
+    val nombre: String,
     val email: String,
     val contrasenia: String
 )
@@ -40,6 +47,19 @@ data class PuntoRequest(
     val hora: String
 )
 
+data class RutaResponse(
+    val id: Long,
+    val nombre: String,
+    val descripcion: String?,
+    val fecha: String,
+    val horaInicio: String?,
+    val horaFin: String?,
+    val distanciaKm: Double,
+    val duracionSegundos: Long,
+    val velocidadMaxima: Double,
+    val inclinacionMaxima: Double
+)
+
 // 2. Definición de la llamada POST /api/rutas
 interface TrackifyApi {
 
@@ -51,6 +71,14 @@ interface TrackifyApi {
         @Header("Authorization") bearerToken: String,
         @Body ruta: NuevaRutaRequest
     ): Call<Long>
+
+    @GET("api/rutas")
+    fun obtenerMisRutas(
+        @Header("Authorization") bearerToken: String
+    ): Call<List<RutaResponse>>
+
+    @POST("api/auth/registro")
+    fun registrarMovil(@Body request: RegistroRequest): Call<AuthResponse>
 }
 
 // 3. Cliente listo para apuntar a tu ordenador

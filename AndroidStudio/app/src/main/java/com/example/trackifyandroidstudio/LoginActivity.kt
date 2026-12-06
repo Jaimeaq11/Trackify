@@ -28,6 +28,10 @@ class LoginActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_login)
 
+        findViewById<android.widget.TextView>(R.id.tvIrARegistro).setOnClickListener {
+            startActivity(Intent(this, RegistroActivity::class.java))
+        }
+
         val etEmail = findViewById<EditText>(R.id.etEmail)
         val etPassword = findViewById<EditText>(R.id.etPassword)
         val btnEntrar = findViewById<Button>(R.id.btnEntrar)

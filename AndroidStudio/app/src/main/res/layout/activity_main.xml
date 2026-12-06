@@ -103,4 +103,23 @@
         android:text="FINALIZAR Y GUARDAR"
         android:textSize="18sp" />
 
+    <Button
+        android:id="@+id/btnVerHistorial"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="#374151"
+        android:text="VER MIS RUTAS"
+        android:textSize="16sp" />
+
+    <Button
+        android:id="@+id/btnCerrarSesion"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="152dp"
+        android:backgroundTint="#1F2937"
+        android:text="CERRAR SESIÓN"
+        android:textColor="#F87171"
+        android:textSize="16sp" />
+
 </LinearLayout>

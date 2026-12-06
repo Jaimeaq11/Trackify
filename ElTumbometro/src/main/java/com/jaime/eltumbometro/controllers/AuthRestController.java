@@ -2,6 +2,7 @@ package com.jaime.eltumbometro.controllers;
 
 import com.jaime.eltumbometro.DTO.AuthResponseDTO;
 import com.jaime.eltumbometro.DTO.LoginRequestDTO;
+import com.jaime.eltumbometro.DTO.RegistroMovilDTO;
 import com.jaime.eltumbometro.models.Usuario;
 import com.jaime.eltumbometro.services.DetallesUsuarioService;
 import com.jaime.eltumbometro.services.JWTService;
@@ -41,5 +42,32 @@ public class AuthRestController {
         } catch (AuthenticationException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Correo o contraseña incorrectos");
         }
+    }
+
+    @PostMapping("/registro")
+    public ResponseEntity<?> registrarMovil(@RequestBody RegistroMovilDTO dto) {
+        if (dto.getNombre() == null || dto.getNombre().trim().length() < 3) {
+            return ResponseEntity.badRequest().body("El nombre debe tener al menos 3 caracteres");
+        }
+        if (dto.getEmail() == null || dto.getEmail().isBlank()) {
+            return ResponseEntity.badRequest().body("El correo es obligatorio");
+        }
+        if (dto.getContrasenia() == null || dto.getContrasenia().length() < 6) {
+            return ResponseEntity.badRequest().body("La contraseña debe tener al menos 6 caracteres");
+        }
+        if (usuarioService.existeEmail(dto.getEmail().trim())) {
+            return ResponseEntity.badRequest().body("Este correo ya está registrado");
+        }
+
+        Usuario nuevoUsuario = new Usuario();
+        nuevoUsuario.setNombre(dto.getNombre().trim());
+        nuevoUsuario.setEmail(dto.getEmail().trim());
+        nuevoUsuario.setContrasenia(dto.getContrasenia()); // Tu servicio la cifra con BCrypt
+        nuevoUsuario.setFotoURL("/imagenes/perfiles/sin_foto.jpg");
+
+        usuarioService.guardarUsuario(nuevoUsuario);
+
+        String token = jwtService.generarToken(nuevoUsuario.getEmail());
+        return ResponseEntity.ok(new AuthResponseDTO(token, nuevoUsuario.getNombre(), nuevoUsuario.getEmail()));
     }
 }

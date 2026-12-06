@@ -67,7 +67,7 @@ public class RutaController {
 
     // 2. Android o la Web llaman aquí para listar las rutas de un usuario
     @GetMapping
-    public ResponseEntity<?> listarMisRutas(Authentication authentication) {
+    public ResponseEntity<?> obtenerMisRutas(Authentication authentication) {
         String email = authentication.getName();
         Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
         return ResponseEntity.ok(rutaRepository.findByUsuarioOrderByFechaDesc(usuario));
