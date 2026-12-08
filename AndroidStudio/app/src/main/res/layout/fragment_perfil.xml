@@ -20,7 +20,7 @@
             android:layout_height="?attr/actionBarSize"
             app:menu="@menu/menu_perfil"
             app:title="Perfil"
-            app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
             app:titleTextColor="?attr/colorOnSurface" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -68,7 +68,7 @@
                             android:layout_height="match_parent"
                             android:gravity="center"
                             android:text="P"
-                            android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge"
+                            android:textAppearance="@style/TextAppearance.Trackify.HeadlineLarge"
                             android:textColor="?attr/colorOnPrimaryContainer"
                             android:textStyle="bold" />
 
@@ -89,7 +89,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:gravity="center"
-                    android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+                    android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold"
                     tools:text="Jaime" />
@@ -199,7 +199,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFeatureSettings="tnum"
                                 android:text="—"
-                                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                                android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                                 android:textColor="?attr/colorOnSurface"
                                 tools:text="12" />
 
@@ -223,7 +223,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFeatureSettings="tnum"
                                 android:text="—"
-                                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                                android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                                 android:textColor="?attr/colorOnSurface"
                                 tools:text="432,5 km" />
 
@@ -255,7 +255,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFeatureSettings="tnum"
                                 android:text="—"
-                                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                                android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                                 android:textColor="?attr/colorOnSurface"
                                 tools:text="9 h 40 min" />
 
@@ -279,7 +279,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFeatureSettings="tnum"
                                 android:text="—"
-                                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                                android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                                 android:textColor="?attr/colorPrimary"
                                 tools:text="47,3°" />
 

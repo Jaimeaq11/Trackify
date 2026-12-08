@@ -28,6 +28,15 @@
 
         <item name="colorOutline">@color/md_theme_outline</item>
         <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
+
+        <!-- Transiciones entre pantallas y tipografía de titulares (estilos en estilos.xml) -->
+        <item name="android:windowAnimationStyle">@style/Trackify.TransicionPantallas</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Trackify.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Trackify.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Trackify.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Trackify.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Trackify.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Trackify.TitleSmall</item>
     </style>
 
     <style name="Theme.TrackifyAndroidStudio" parent="Base.Theme.TrackifyAndroidStudio" />

@@ -30,6 +30,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_login)
+        Animaciones.entradaContenido(this)
 
         findViewById<MaterialButton>(R.id.tvIrARegistro).setOnClickListener {
             startActivity(Intent(this, RegistroActivity::class.java))

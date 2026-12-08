@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Titulares y títulos con Space Grotesk; el texto normal sigue con la fuente del sistema -->
+    <style name="TextAppearance.Trackify.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/space_grotesk</item>
+        <item name="fontFamily">@font/space_grotesk</item>
+    </style>
+    <style name="TextAppearance.Trackify.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/space_grotesk</item>
+        <item name="fontFamily">@font/space_grotesk</item>
+    </style>
+    <style name="TextAppearance.Trackify.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/space_grotesk</item>
+        <item name="fontFamily">@font/space_grotesk</item>
+    </style>
+    <style name="TextAppearance.Trackify.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/space_grotesk</item>
+        <item name="fontFamily">@font/space_grotesk</item>
+    </style>
+    <style name="TextAppearance.Trackify.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/space_grotesk</item>
+        <item name="fontFamily">@font/space_grotesk</item>
+    </style>
+    <style name="TextAppearance.Trackify.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/space_grotesk</item>
+        <item name="fontFamily">@font/space_grotesk</item>
+    </style>
+
+    <!-- Transición entre pantallas: fundido con un ligero desplazamiento -->
+    <style name="Trackify.TransicionPantallas" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/pantalla_entrar</item>
+        <item name="android:activityOpenExitAnimation">@anim/pantalla_salir</item>
+        <item name="android:activityCloseEnterAnimation">@anim/pantalla_volver_entrar</item>
+        <item name="android:activityCloseExitAnimation">@anim/pantalla_volver_salir</item>
+    </style>
+</resources>

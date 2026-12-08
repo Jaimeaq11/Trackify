@@ -100,7 +100,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
                 android:textColor="?attr/colorOnSurface"
                 tools:text="Curvas Sierra de Aracena" />
         </LinearLayout>

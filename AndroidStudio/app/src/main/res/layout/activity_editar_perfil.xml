@@ -23,7 +23,7 @@
             app:navigationIcon="@drawable/ic_close"
             app:navigationIconTint="?attr/colorOnSurface"
             app:title="Editar perfil"
-            app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
             app:titleTextColor="?attr/colorOnSurface" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -75,7 +75,7 @@
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:text="P"
-                        android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge"
+                        android:textAppearance="@style/TextAppearance.Trackify.HeadlineLarge"
                         android:textColor="?attr/colorOnPrimaryContainer"
                         android:textStyle="bold" />
 

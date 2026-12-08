@@ -60,6 +60,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         MapaRutaHelper.inicializar(this) // antes de inflar el MapView
         setContentView(R.layout.activity_ruta_detalle)
+        Animaciones.entradaContenido(this)
 
         val rutaRecibida = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getSerializableExtra(EXTRA_RUTA, RutaResponse::class.java)

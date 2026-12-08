@@ -268,10 +268,11 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     }
 
     private fun mostrarEstadisticas(rutas: List<RutaResponse>) {
-        tvStatRutas.text = rutas.size.toString()
-        tvStatDistancia.text = Formato.distancia(rutas.sumOf { it.distanciaKm })
-        tvStatTiempo.text = formatoTiempoTotal(rutas.sumOf { it.duracionSegundos })
-        tvStatInclinacion.text = Formato.inclinacion(rutas.maxOfOrNull { it.inclinacionMaxima } ?: 0.0)
+        // Las cifras cuentan desde 0 (solo cuando cambian, no en cada visita a la pestaña)
+        Animaciones.contar(tvStatRutas, rutas.size.toDouble()) { it.toInt().toString() }
+        Animaciones.contar(tvStatDistancia, rutas.sumOf { it.distanciaKm }) { Formato.distancia(it) }
+        Animaciones.contar(tvStatTiempo, rutas.sumOf { it.duracionSegundos }.toDouble()) { formatoTiempoTotal(it.toLong()) }
+        Animaciones.contar(tvStatInclinacion, rutas.maxOfOrNull { it.inclinacionMaxima } ?: 0.0) { Formato.inclinacion(it) }
 
         val velMax = rutas.maxOfOrNull { it.velocidadMaxima } ?: 0.0
         tvStatVelocidad.visibility = if (velMax > 0) View.VISIBLE else View.GONE

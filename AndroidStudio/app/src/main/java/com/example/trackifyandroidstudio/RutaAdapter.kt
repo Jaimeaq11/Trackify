@@ -8,8 +8,12 @@ import androidx.recyclerview.widget.RecyclerView
 
 class RutaAdapter(
     private val rutas: List<RutaResponse>,
+    animarEntrada: Boolean = false,
     private val onRutaClick: (RutaResponse) -> Unit
 ) : RecyclerView.Adapter<RutaAdapter.RutaViewHolder>() {
+
+    // Solo las tarjetas que se ven al abrir entran escalonadas; al hacer scroll aparecen normal
+    private var posicionesPorAnimar = if (animarEntrada) 8 else 0
 
     class RutaViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val tvNombre: TextView = view.findViewById(R.id.tvItemNombre)
@@ -20,6 +24,7 @@ class RutaAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RutaViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_ruta, parent, false)
+        Animaciones.efectoPulsacion(view)
         return RutaViewHolder(view)
     }
 
@@ -36,6 +41,12 @@ class RutaAdapter(
 
         holder.itemView.setOnClickListener {
             onRutaClick(ruta)
+        }
+
+        if (position < posicionesPorAnimar) {
+            Animaciones.entradaEscalonada(listOf(holder.itemView), retrasoInicial = position * 50L)
+        } else {
+            posicionesPorAnimar = 0
         }
     }
 

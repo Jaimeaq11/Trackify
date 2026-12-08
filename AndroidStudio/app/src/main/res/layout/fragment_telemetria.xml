@@ -19,7 +19,7 @@
             app:subtitleTextAppearance="@style/TextAppearance.Material3.LabelMedium"
             app:subtitleTextColor="?attr/colorOnSurfaceVariant"
             app:title="Trackify"
-            app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
             app:titleTextColor="?attr/colorOnSurface" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -92,6 +92,16 @@
                                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                                 android:textColor="?attr/colorOnSurface" />
                         </LinearLayout>
+
+                        <!-- Late mientras se graba (lo controla TelemetriaFragment) -->
+                        <View
+                            android:id="@+id/vPuntoGrabando"
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:layout_marginStart="12dp"
+                            android:background="@drawable/bg_punto_grabando"
+                            android:importantForAccessibility="no"
+                            android:visibility="gone" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -142,6 +152,7 @@
                         android:fontFeatureSettings="tnum"
                         android:text="0,0°"
                         android:textColor="?attr/colorOnSurface"
+                        android:fontFamily="@font/space_grotesk"
                         android:textSize="68sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -186,7 +197,7 @@
                             android:layout_marginTop="6dp"
                             android:fontFeatureSettings="tnum"
                             android:text="0 km/h"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                            android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                             android:textColor="?attr/colorSecondary"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -224,7 +235,7 @@
                             android:layout_marginTop="6dp"
                             android:fontFeatureSettings="tnum"
                             android:text="00:00"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                            android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                             android:textColor="?attr/colorPrimary"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -255,7 +266,7 @@
                 android:layout_height="64dp"
                 android:enabled="false"
                 android:text="Iniciar ruta"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
                 android:textStyle="bold"
                 app:cornerRadius="16dp"
                 app:icon="@drawable/ic_play"
@@ -267,7 +278,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="64dp"
                 android:text="Finalizar ruta"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
                 android:textColor="?attr/colorOnError"
                 android:textStyle="bold"
                 android:visibility="gone"

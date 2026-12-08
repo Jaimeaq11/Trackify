@@ -102,6 +102,7 @@ class MainActivity : AppCompatActivity() {
     private fun cambiarFragment(destino: Fragment) {
         if (destino === fragmentActivo) return
         supportFragmentManager.beginTransaction()
+            .setCustomAnimations(R.anim.pestana_entrar, 0)
             .hide(fragmentActivo)
             .show(destino)
             .commit()

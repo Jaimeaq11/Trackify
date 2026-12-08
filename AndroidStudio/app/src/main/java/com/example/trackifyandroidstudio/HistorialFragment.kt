@@ -30,6 +30,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
     private lateinit var tvTituloEstado: TextView
     private lateinit var tvEstadoHistorial: TextView
     private lateinit var btnAccionEstado: MaterialButton
+    private var yaAnimado = false
 
     private val detalleRutaLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -103,7 +104,10 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         topAppBar.subtitle = if (lista.size == 1) "1 ruta" else "${lista.size} rutas"
         layoutEstadoVacio.visibility = View.GONE
         rvRutas.visibility = View.VISIBLE
-        rvRutas.adapter = RutaAdapter(lista) { rutaSeleccionada ->
+        // Las tarjetas entran escalonadas solo la primera vez, no en cada recarga
+        val primeraCarga = !yaAnimado
+        yaAnimado = true
+        rvRutas.adapter = RutaAdapter(lista, animarEntrada = primeraCarga) { rutaSeleccionada ->
             val intent = Intent(requireContext(), RutaDetalleActivity::class.java).apply {
                 putExtra(RutaDetalleActivity.EXTRA_RUTA, rutaSeleccionada)
             }
@@ -115,7 +119,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         topAppBar.subtitle = null
         rvRutas.adapter = null
         rvRutas.visibility = View.GONE
-        layoutEstadoVacio.visibility = View.VISIBLE
+        Animaciones.mostrar(layoutEstadoVacio, true)
         ivEstado.setImageResource(R.drawable.ic_routes)
         tvTituloEstado.text = "Aún no tienes rutas"
         tvEstadoHistorial.text = "Cuando grabes y guardes una salida, aparecerá aquí."
@@ -127,7 +131,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         topAppBar.subtitle = null
         rvRutas.adapter = null
         rvRutas.visibility = View.GONE
-        layoutEstadoVacio.visibility = View.VISIBLE
+        Animaciones.mostrar(layoutEstadoVacio, true)
         ivEstado.setImageResource(R.drawable.ic_cloud_off)
         tvTituloEstado.text = "No se pudieron cargar tus rutas"
         tvEstadoHistorial.text = "Comprueba tu conexión a internet e inténtalo de nuevo."

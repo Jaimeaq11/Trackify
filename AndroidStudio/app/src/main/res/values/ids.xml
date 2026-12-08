@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Etiquetas internas que usa Animaciones.kt para recordar el estado de cada vista -->
+    <item name="anim_valor_contador" type="id" />
+    <item name="anim_latido" type="id" />
+</resources>

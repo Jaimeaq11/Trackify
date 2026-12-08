@@ -76,6 +76,7 @@ class OnboardingActivity : AppCompatActivity() {
         val btnSiguiente = findViewById<MaterialButton>(R.id.btnSiguienteOnboarding)
 
         viewPager.adapter = OnboardingPagerAdapter()
+        viewPager.setPageTransformer(Animaciones.transicionPaginas)
 
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -83,7 +84,7 @@ class OnboardingActivity : AppCompatActivity() {
                 tvPaso.text = "PASO $pasoActual DE 4"
                 progress.setProgress(pasoActual, true)
 
-                btnAnterior.visibility = if (position > 0) View.VISIBLE else View.GONE
+                Animaciones.mostrar(btnAnterior, position > 0)
                 btnSiguiente.text = if (position == 3) "Empezar" else "Siguiente"
             }
         })

@@ -23,7 +23,7 @@
             app:menu="@menu/menu_ruta_detalle"
             app:navigationIconTint="?attr/colorOnSurface"
             app:title="Detalle de ruta"
-            app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
             app:titleTextColor="?attr/colorOnSurface" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -185,7 +185,7 @@
                         android:id="@+id/tvDetalleNombre"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                        android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                         android:textColor="?attr/colorOnSurface"
                         android:textStyle="bold"
                         tools:text="Curvas Sierra de Aracena" />
@@ -288,7 +288,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+                                android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
                                 android:textColor="?attr/colorPrimary"
                                 android:textStyle="bold"
                                 tools:text="42.5°" />
@@ -314,7 +314,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+                                android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
                                 android:textColor="?attr/colorSecondary"
                                 android:textStyle="bold"
                                 tools:text="112 km/h" />
@@ -353,7 +353,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                                android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                                 android:textColor="?attr/colorOnSurface"
                                 android:textStyle="bold"
                                 tools:text="32.5 km" />
@@ -379,7 +379,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                                android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                                 android:textColor="?attr/colorOnSurface"
                                 android:textStyle="bold"
                                 tools:text="40:00" />

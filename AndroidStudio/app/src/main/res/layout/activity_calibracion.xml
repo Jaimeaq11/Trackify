@@ -21,7 +21,7 @@
             app:navigationIcon="@drawable/ic_arrow_back"
             app:navigationIconTint="?attr/colorOnSurface"
             app:title="Calibración del sensor"
-            app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
             app:titleTextColor="?attr/colorOnSurface" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -109,6 +109,7 @@
                         android:fontFeatureSettings="tnum"
                         android:text="0,0°"
                         android:textColor="?attr/colorOnSurface"
+                        android:fontFamily="@font/space_grotesk"
                         android:textSize="56sp"
                         android:textStyle="bold" />
 
@@ -146,7 +147,7 @@
                         android:id="@+id/tvCalibracionTitulo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                        android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
                         android:textColor="?attr/colorOnSurface"
                         android:textStyle="bold"
                         tools:text="Mantén la moto recta" />
@@ -212,7 +213,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="Calibrar posición vertical"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
                 android:textStyle="bold"
                 app:cornerRadius="16dp" />
 

@@ -20,7 +20,7 @@
             app:subtitleTextAppearance="@style/TextAppearance.Material3.LabelMedium"
             app:subtitleTextColor="?attr/colorOnSurfaceVariant"
             app:title="Mis rutas"
-            app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
             app:titleTextColor="?attr/colorOnSurface">
 
             <com.google.android.material.button.MaterialButton
@@ -87,7 +87,7 @@
                 android:layout_marginTop="16dp"
                 android:gravity="center"
                 android:text="Aún no tienes rutas"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
                 android:textColor="?attr/colorOnSurface" />
 
             <TextView

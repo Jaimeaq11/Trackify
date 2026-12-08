@@ -46,7 +46,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
                 android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold"
                 tools:text="Curvas Sierra de Aracena" />

@@ -53,6 +53,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var btnConectarBle: MaterialButton
     private lateinit var btnIniciar: MaterialButton
     private lateinit var btnFinalizar: MaterialButton
+    private lateinit var vPuntoGrabando: View
 
     private val handler = Handler(Looper.getMainLooper())
     private var subiendoRuta = false
@@ -114,6 +115,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         btnConectarBle = view.findViewById(R.id.btnConectarBle)
         btnIniciar = view.findViewById(R.id.btnIniciar)
         btnFinalizar = view.findViewById(R.id.btnFinalizar)
+        vPuntoGrabando = view.findViewById(R.id.vPuntoGrabando)
 
         actualizarNombrePiloto()
 
@@ -138,7 +140,18 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        Animaciones.latido(vPuntoGrabando, false) // nada animándose con la app en segundo plano
+    }
+
+    override fun onResume() {
+        super.onResume()
+        actualizarPantalla()
+    }
+
     override fun onDestroyView() {
+        Animaciones.latido(vPuntoGrabando, false)
         handler.removeCallbacks(relojCronometro)
         ConexionBle.quitarObservador(this)
         GrabacionRuta.alCambiar = null
@@ -149,6 +162,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         super.onHiddenChanged(hidden)
         // Al volver a esta pestaña (p. ej. tras editar el perfil) se refresca el nombre
         if (!hidden && isAdded) actualizarNombrePiloto()
+        if (isAdded && view != null) {
+            if (hidden) Animaciones.latido(vPuntoGrabando, false) else actualizarPantalla()
+        }
     }
 
     private fun actualizarNombrePiloto() {
@@ -205,37 +221,42 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         }
 
         // Durante una ruta la reconexión es automática: no hace falta el botón
-        btnConectarBle.visibility = if (conectado || grabando) View.GONE else View.VISIBLE
+        Animaciones.mostrar(btnConectarBle, !(conectado || grabando))
         btnConectarBle.isEnabled = !ConexionBle.estaOcupado
 
         // Un solo botón principal visible: Iniciar (deshabilitado sin dispositivo) o Finalizar
         when {
             grabando -> {
-                btnIniciar.visibility = View.GONE
-                btnFinalizar.visibility = View.VISIBLE
-                tvAyudaIniciar.visibility = View.GONE
+                Animaciones.mostrar(btnIniciar, false)
+                Animaciones.mostrar(btnFinalizar, true)
+                Animaciones.mostrar(tvAyudaIniciar, false)
             }
             subiendoRuta -> {
-                btnFinalizar.visibility = View.GONE
-                btnIniciar.visibility = View.VISIBLE
+                Animaciones.mostrar(btnFinalizar, false)
+                Animaciones.mostrar(btnIniciar, true)
                 btnIniciar.isEnabled = false
-                tvAyudaIniciar.visibility = View.VISIBLE
                 tvAyudaIniciar.text = "Guardando la ruta…"
+                Animaciones.mostrar(tvAyudaIniciar, true)
             }
             GrabacionRuta.pendiente -> {
-                btnIniciar.visibility = View.GONE
-                btnFinalizar.visibility = View.VISIBLE
-                tvAyudaIniciar.visibility = View.VISIBLE
+                Animaciones.mostrar(btnIniciar, false)
+                Animaciones.mostrar(btnFinalizar, true)
                 tvAyudaIniciar.text = "La ruta sigue en el móvil. Pulsa Finalizar ruta para guardarla o descartarla."
+                Animaciones.mostrar(tvAyudaIniciar, true)
             }
             else -> {
-                btnFinalizar.visibility = View.GONE
-                btnIniciar.visibility = View.VISIBLE
+                Animaciones.mostrar(btnFinalizar, false)
+                Animaciones.mostrar(btnIniciar, true)
                 btnIniciar.isEnabled = conectado
-                tvAyudaIniciar.visibility = if (conectado) View.GONE else View.VISIBLE
                 tvAyudaIniciar.text = "Conecta el dispositivo para empezar una ruta"
+                Animaciones.mostrar(tvAyudaIniciar, !conectado)
             }
         }
+
+        // Punto que late mientras se graba (solo con la pestaña visible)
+        val latir = grabando && isResumed && !isHidden
+        vPuntoGrabando.visibility = if (grabando) View.VISIBLE else View.GONE
+        Animaciones.latido(vPuntoGrabando, latir)
 
         // Mantener la pantalla encendida mientras se graba
         rootView.keepScreenOn = grabando

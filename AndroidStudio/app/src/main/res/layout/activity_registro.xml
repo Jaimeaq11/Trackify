@@ -22,7 +22,7 @@
             app:navigationIcon="@drawable/ic_arrow_back"
             app:navigationIconTint="?attr/colorOnSurface"
             app:title="Crear cuenta"
-            app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
             app:titleTextColor="?attr/colorOnSurface" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -46,7 +46,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Crea tu acceso"
-                android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+                android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold" />
 
@@ -161,7 +161,7 @@
                         android:layout_height="54dp"
                         android:layout_marginTop="22dp"
                         android:text="Crear cuenta"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                        android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
                         android:textStyle="bold"
                         app:cornerRadius="16dp" />
 
@@ -202,7 +202,7 @@
                         android:layout_height="54dp"
                         android:layout_marginTop="18dp"
                         android:text="Continuar con Google"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                        android:textAppearance="@style/TextAppearance.Trackify.TitleSmall"
                         android:textColor="?attr/colorOnSurface"
                         app:cornerRadius="16dp"
                         app:icon="@drawable/ic_google"

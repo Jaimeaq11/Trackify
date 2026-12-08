@@ -21,6 +21,7 @@ class RegistroActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_registro)
+        Animaciones.entradaContenido(this)
 
         findViewById<MaterialToolbar>(R.id.topAppBarRegistro).setNavigationOnClickListener {
             finish()
