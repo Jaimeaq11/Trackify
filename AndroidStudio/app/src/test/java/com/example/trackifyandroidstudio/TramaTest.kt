@@ -1,0 +1,62 @@
+package com.example.trackifyandroidstudio
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** Lectura de las tramas que manda el ESP32 por Bluetooth. */
+class TramaTest {
+
+    private val delta = 1e-9
+
+    @Test
+    fun tramaCompletaDeCincoCampos() {
+        val t = ConexionBle.Telemetria.desdeTrama("37.2614,-6.9447,85.5,32.4,41.0")!!
+
+        assertEquals(37.2614, t.latitud, delta)
+        assertEquals(-6.9447, t.longitud, delta)
+        assertEquals(85.5, t.velocidad, delta)
+        assertEquals(32.4, t.inclinacion, delta)
+        assertEquals(41.0, t.maxInclinacion2s, delta)
+    }
+
+    @Test
+    fun tramaAntiguaDeCuatroCamposUsaLaInclinacionActualComoPico() {
+        val t = ConexionBle.Telemetria.desdeTrama("37.2614,-6.9447,85.5,32.4")!!
+
+        assertEquals(32.4, t.maxInclinacion2s, delta)
+    }
+
+    @Test
+    fun inclinacionALaIzquierdaSeGuardaEnPositivo() {
+        val t = ConexionBle.Telemetria.desdeTrama("37.2614,-6.9447,60.0,-28.0,-35.5")!!
+
+        assertEquals(28.0, t.inclinacion, delta)
+        assertEquals(35.5, t.maxInclinacion2s, delta)
+    }
+
+    @Test
+    fun sinSenialGpsLlegaACeroYSeAceptaIgual() {
+        val t = ConexionBle.Telemetria.desdeTrama("0.000000,0.000000,0.0,3.1,4.0\r\n")!!
+
+        assertEquals(0.0, t.latitud, delta)
+        assertEquals(0.0, t.longitud, delta)
+        assertEquals(3.1, t.inclinacion, delta)
+    }
+
+    @Test
+    fun camposIlegiblesQuedanACero() {
+        val t = ConexionBle.Telemetria.desdeTrama("abc,-6.9,xx,12.0,yy")!!
+
+        assertEquals(0.0, t.latitud, delta)
+        assertEquals(0.0, t.velocidad, delta)
+        // Si el pico no se puede leer, se usa la inclinación actual
+        assertEquals(12.0, t.maxInclinacion2s, delta)
+    }
+
+    @Test
+    fun tramaIncompletaSeDescarta() {
+        assertNull(ConexionBle.Telemetria.desdeTrama("37.26,-6.94,85.5"))
+        assertNull(ConexionBle.Telemetria.desdeTrama(""))
+    }
+}

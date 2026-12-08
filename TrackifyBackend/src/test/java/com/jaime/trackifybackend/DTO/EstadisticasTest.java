@@ -1,0 +1,54 @@
+package com.jaime.trackifybackend.DTO;
+
+import com.jaime.trackifybackend.models.Ruta;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/** Totales y récords del piloto que se enseñan en el perfil. */
+class EstadisticasTest {
+
+    private static Ruta ruta(String nombre, double km, long segundos, double inclinacion, double velocidad) {
+        Ruta r = new Ruta();
+        r.setNombre(nombre);
+        r.setDistanciaKm(km);
+        r.setDuracionSegundos(segundos);
+        r.setInclinacionMaxima(inclinacion);
+        r.setVelocidadMaxima(velocidad);
+        return r;
+    }
+
+    @Test
+    void sumaTotalesYEncuentraRecords() {
+        Ruta corta = ruta("Corta", 10.5, 900, 30.0, 90.0);
+        Ruta larga = ruta("Larga", 120.0, 7200, 25.0, 140.0);
+        Ruta tumbada = ruta("Tumbada", 40.0, 2700, -48.0, 110.0); // tumbada a la izquierda
+
+        Estadisticas stats = Estadisticas.de(List.of(corta, larga, tumbada));
+
+        assertThat(stats.rutas()).isEqualTo(3);
+        assertThat(stats.distanciaKm()).isCloseTo(170.5, within(0.001));
+        assertThat(stats.segundos()).isEqualTo(10800);
+        // La inclinación cuenta en positivo, da igual el lado
+        assertThat(stats.inclinacionMaxima()).isEqualTo(48.0);
+        assertThat(stats.velocidadMaxima()).isEqualTo(140.0);
+        assertThat(stats.rutaMayorTumbada()).isSameAs(tumbada);
+        assertThat(stats.rutaMasLarga()).isSameAs(larga);
+    }
+
+    @Test
+    void sinRutasTodoACero() {
+        Estadisticas stats = Estadisticas.de(List.of());
+
+        assertThat(stats.rutas()).isZero();
+        assertThat(stats.distanciaKm()).isZero();
+        assertThat(stats.segundos()).isZero();
+        assertThat(stats.inclinacionMaxima()).isZero();
+        assertThat(stats.velocidadMaxima()).isZero();
+        assertThat(stats.rutaMayorTumbada()).isNull();
+        assertThat(stats.rutaMasLarga()).isNull();
+    }
+}

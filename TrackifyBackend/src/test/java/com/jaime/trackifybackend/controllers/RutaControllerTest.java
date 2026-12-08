@@ -1,0 +1,176 @@
+package com.jaime.trackifybackend.controllers;
+
+import com.jaime.trackifybackend.repositories.RutaRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Rutas de la app móvil (/api/rutas): guardar, listar, puntos, editar, borrar y permisos. */
+class RutaControllerTest extends ApiTestBase {
+
+    @Autowired
+    private RutaRepository rutaRepository;
+
+    // ---------- Autenticación ----------
+
+    @Test
+    void sinTokenDa401() throws Exception {
+        mockMvc.perform(get("/api/rutas"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void conTokenFalsoDa401() throws Exception {
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer("esto.no.es-un-token")))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // ---------- Flujo normal ----------
+
+    @Test
+    void guardarRutaYListarla() throws Exception {
+        String token = registrarNuevo();
+        long id = guardarRuta(token, "Curvas de Aracena");
+
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(id))
+                .andExpect(jsonPath("$[0].nombre").value("Curvas de Aracena"))
+                .andExpect(jsonPath("$[0].fecha").value("2026-12-08"))
+                .andExpect(jsonPath("$[0].distanciaKm").value(25.4))
+                .andExpect(jsonPath("$[0].inclinacionMaxima").value(41.5))
+                // El listado no manda los puntos (se piden aparte al abrir el detalle)
+                .andExpect(jsonPath("$[0].puntos").doesNotExist());
+    }
+
+    @Test
+    void cadaUsuarioSoloVeSusRutas() throws Exception {
+        String tokenA = registrarNuevo();
+        String tokenB = registrarNuevo();
+        guardarRuta(tokenA, "Ruta de A");
+
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer(tokenB)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void puntosDeLaRutaEnElOrdenEnQueSeGrabaron() throws Exception {
+        String token = registrarNuevo();
+        long id = guardarRuta(token, "Con puntos");
+
+        // La hora llega desde la app como "2026-12-08T10:00:02" y se guarda como hora
+        mockMvc.perform(get("/api/rutas/{id}/puntos", id).header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[0].velocidad").value(50.0))
+                .andExpect(jsonPath("$[1].inclinacion").value(41.5))
+                .andExpect(jsonPath("$[2].velocidad").value(112.0))
+                .andExpect(jsonPath("$[1].hora").value("10:00:02"));
+    }
+
+    @Test
+    void editarNombreYDescripcion() throws Exception {
+        String token = registrarNuevo();
+        long id = guardarRuta(token, "Original");
+
+        mockMvc.perform(put("/api/rutas/{id}", id)
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\": \"  Nuevo nombre  \", \"descripcion\": \"Con lluvia\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value("Nuevo nombre"))
+                .andExpect(jsonPath("$.descripcion").value("Con lluvia"));
+    }
+
+    @Test
+    void editarConNombreVacioDa400() throws Exception {
+        String token = registrarNuevo();
+        long id = guardarRuta(token, "Original");
+
+        mockMvc.perform(put("/api/rutas/{id}", id)
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\": \"   \", \"descripcion\": \"\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void borrarRutaLaEliminaConSusPuntos() throws Exception {
+        String token = registrarNuevo();
+        long id = guardarRuta(token, "Para borrar");
+
+        mockMvc.perform(delete("/api/rutas/{id}", id).header("Authorization", bearer(token)))
+                .andExpect(status().isNoContent());
+
+        assertThat(rutaRepository.findById(id)).isEmpty();
+        mockMvc.perform(get("/api/rutas/{id}/puntos", id).header("Authorization", bearer(token)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void rutaInexistenteDa404() throws Exception {
+        String token = registrarNuevo();
+        long idQueNoExiste = 999_999_999L;
+
+        mockMvc.perform(get("/api/rutas/{id}/puntos", idQueNoExiste).header("Authorization", bearer(token)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/rutas/{id}", idQueNoExiste).header("Authorization", bearer(token)))
+                .andExpect(status().isNotFound());
+    }
+
+    // ---------- Seguridad: nadie toca rutas ajenas ----------
+
+    @Test
+    void otroUsuarioNoPuedeVerLosPuntosDeMiRuta() throws Exception {
+        long id = guardarRuta(registrarNuevo(), "Privada");
+        String intruso = registrarNuevo();
+
+        mockMvc.perform(get("/api/rutas/{id}/puntos", id).header("Authorization", bearer(intruso)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void otroUsuarioNoPuedeEditarMiRuta() throws Exception {
+        long id = guardarRuta(registrarNuevo(), "Privada");
+        String intruso = registrarNuevo();
+
+        mockMvc.perform(put("/api/rutas/{id}", id)
+                        .header("Authorization", bearer(intruso))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\": \"Hackeada\", \"descripcion\": \"\"}"))
+                .andExpect(status().isForbidden());
+
+        assertThat(rutaRepository.findById(id)).get()
+                .extracting("nombre").isEqualTo("Privada");
+    }
+
+    @Test
+    void otroUsuarioNoPuedeBorrarMiRuta() throws Exception {
+        long id = guardarRuta(registrarNuevo(), "Privada");
+        String intruso = registrarNuevo();
+
+        mockMvc.perform(delete("/api/rutas/{id}", id).header("Authorization", bearer(intruso)))
+                .andExpect(status().isForbidden());
+
+        assertThat(rutaRepository.findById(id)).isPresent();
+    }
+
+    @Test
+    void sinTokenNoSePuedeGuardarRuta() throws Exception {
+        mockMvc.perform(post("/api/rutas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(rutaJson("Anónima")))
+                .andExpect(status().isUnauthorized());
+    }
+}
