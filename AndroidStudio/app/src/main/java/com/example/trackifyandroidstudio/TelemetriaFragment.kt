@@ -5,26 +5,33 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.bluetooth.*
 import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.app.ActivityCompat
+import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import retrofit2.Call
@@ -35,7 +42,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.*
-import android.view.inputmethod.InputMethodManager
 
 @SuppressLint("MissingPermission")
 class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
@@ -53,17 +59,67 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
     private val TX_CHAR_UUID = UUID.fromString("6E400003-B5A3-F393-E0A9-E50E24DCCA9E")
     private val CCCD_UUID    = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
+    private lateinit var rootView: View
     private lateinit var topAppBar: MaterialToolbar
+    private lateinit var ivEstadoDispositivo: ImageView
     private lateinit var tvEstado: TextView
     private lateinit var tvInclinacion: TextView
     private lateinit var tvVelocidad: TextView
     private lateinit var tvTiempo: TextView
+    private lateinit var tvAyudaIniciar: TextView
     private lateinit var btnConectarBle: MaterialButton
     private lateinit var btnIniciar: MaterialButton
     private lateinit var btnFinalizar: MaterialButton
 
     private var bluetoothGatt: BluetoothGatt? = null
     private var rxCharacteristic: BluetoothGattCharacteristic? = null
+    private var timeoutEscaneo: Runnable? = null
+    private var intentosConexion = 0
+    private var conexionLista = false // true cuando ya hay servicios + notificaciones activas
+
+    private companion object {
+        const val NOMBRE_DISPOSITIVO = "Trackify_ESP32"
+        const val MAX_INTENTOS_CONEXION = 3
+        const val TIMEOUT_ESCANEO_MS = 30_000L
+    }
+
+    // Si se apaga el Bluetooth del móvil, Android no siempre avisa por el callback GATT:
+    // se escucha el estado del adaptador para limpiar la conexión y no dejarla "colgada".
+    private val receptorEstadoBluetooth = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val estado = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
+            if (estado == BluetoothAdapter.STATE_TURNING_OFF || estado == BluetoothAdapter.STATE_OFF) {
+                cerrarConexion()
+                if (!isAdded) return
+                btnConectarBle.isEnabled = true
+                mostrarEstadoDispositivo("Bluetooth desactivado", R.color.md_theme_error)
+                actualizarControles()
+                BleTelemetryBridge.onConexionCambiada?.invoke(false)
+            }
+        }
+    }
+
+    private val permisosBluetooth: Array<String>
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            )
+        } else {
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+
+    // Los permisos se piden en contexto: al pulsar "Conectar dispositivo", no al abrir la app
+    private val pedirPermisosLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { resultado ->
+        if (resultado.values.all { it }) {
+            escanearYConectarESP32()
+        } else {
+            mostrarMensaje("Trackify necesita permiso de Bluetooth y ubicación para conectar con el dispositivo")
+        }
+    }
 
     private val activarBluetoothLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -71,12 +127,14 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         if (resultado.resultCode == Activity.RESULT_OK) {
             escanearYConectarESP32()
         } else {
-            Toast.makeText(requireContext(), "Es necesario activar el Bluetooth para conectar", Toast.LENGTH_SHORT).show()
+            mostrarMensaje("Activa el Bluetooth para conectar con el dispositivo")
         }
     }
 
     private val handler = Handler(Looper.getMainLooper())
     private var grabando = false
+    private var subiendoRuta = false
+    private var rutaPendiente = false // la subida falló y la ruta sigue en memoria
     private var segundos = 0L
     private var horaInicioRuta = ""
     private val listaPuntos = mutableListOf<PuntoRequest>()
@@ -98,44 +156,157 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        rootView = view.findViewById(R.id.rootTelemetria)
         topAppBar = view.findViewById(R.id.topAppBar)
+        ivEstadoDispositivo = view.findViewById(R.id.ivEstadoDispositivo)
         tvEstado = view.findViewById(R.id.tvEstado)
         tvInclinacion = view.findViewById(R.id.tvInclinacion)
         tvVelocidad = view.findViewById(R.id.tvVelocidad)
         tvTiempo = view.findViewById(R.id.tvTiempo)
+        tvAyudaIniciar = view.findViewById(R.id.tvAyudaIniciar)
         btnConectarBle = view.findViewById(R.id.btnConectarBle)
         btnIniciar = view.findViewById(R.id.btnIniciar)
         btnFinalizar = view.findViewById(R.id.btnFinalizar)
 
-        val nombrePiloto = SessionManager(requireContext()).obtenerNombre()
-        topAppBar.subtitle = "Piloto: $nombrePiloto"
-        actualizarEstiloBotonFinalizar(activo = false)
+        actualizarNombrePiloto()
+        mostrarEstadoDispositivo("Desconectado", R.color.md_theme_onSurface)
+        actualizarControles()
 
-        pedirPermisosBluetooth()
-
-        btnConectarBle.setOnClickListener { escanearYConectarESP32() }
+        btnConectarBle.setOnClickListener { conectarDispositivo() }
         btnIniciar.setOnClickListener { iniciarRuta() }
         btnFinalizar.setOnClickListener { mostrarDialogoGuardarRuta() }
 
         BleTelemetryBridge.enviarComando = { comando -> calibrarESP32(comando) }
         BleTelemetryBridge.estaConectado = { estaConectadoESP32() }
+
+        ContextCompat.registerReceiver(
+            requireContext(),
+            receptorEstadoBluetooth,
+            IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
     }
 
-    private fun pedirPermisosBluetooth() {
-        val permisos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            arrayOf(
-                Manifest.permission.BLUETOOTH_SCAN,
-                Manifest.permission.BLUETOOTH_CONNECT,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
-        } else {
-            arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
+    override fun onDestroyView() {
+        super.onDestroyView()
+        try {
+            requireContext().unregisterReceiver(receptorEstadoBluetooth)
+        } catch (_: IllegalArgumentException) {
         }
-        ActivityCompat.requestPermissions(requireActivity(), permisos, 101)
+    }
+
+    /** Libera la conexión GATT anterior para que el siguiente intento empiece limpio. */
+    private fun cerrarConexion() {
+        timeoutEscaneo?.let { handler.removeCallbacks(it) }
+        timeoutEscaneo = null
+        bluetoothGatt?.let {
+            it.disconnect()
+            it.close()
+        }
+        bluetoothGatt = null
+        rxCharacteristic = null
+        intentosConexion = 0
+        conexionLista = false
+    }
+
+    private fun conectarGatt(device: BluetoothDevice) {
+        val appCtx = context?.applicationContext ?: return
+        intentosConexion++
+        bluetoothGatt = device.connectGatt(appCtx, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+    }
+
+    /** Fuerza el cierre de un intento de conexión a medias; el callback decide si reintentar. */
+    private fun abortarConexion(gatt: BluetoothGatt) {
+        gatt.disconnect()
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        // Al volver a esta pestaña (p. ej. tras editar el perfil) se refresca el nombre
+        if (!hidden && isAdded) actualizarNombrePiloto()
+    }
+
+    private fun actualizarNombrePiloto() {
+        val nombre = SessionManager(requireContext()).obtenerNombre()
+        topAppBar.subtitle = nombre.ifBlank { null }
+    }
+
+    // ---------- Estado visual ----------
+
+    private fun mostrarMensaje(
+        texto: String,
+        accion: String? = null,
+        duracion: Int = Snackbar.LENGTH_LONG,
+        onAccion: (() -> Unit)? = null
+    ) {
+        if (!isAdded) return
+        val snackbar = Snackbar.make(rootView, texto, duracion)
+        if (accion != null && onAccion != null) snackbar.setAction(accion) { onAccion() }
+        snackbar.show()
+    }
+
+    private fun mostrarEstadoDispositivo(texto: String, @ColorRes color: Int) {
+        val ctx = context ?: return
+        tvEstado.text = texto
+        tvEstado.setTextColor(ContextCompat.getColor(ctx, color))
+        val colorIcono = if (estaConectadoESP32()) R.color.md_theme_secondary else R.color.md_theme_onSurfaceVariant
+        ivEstadoDispositivo.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, colorIcono))
+    }
+
+    /** Un solo botón principal visible: Iniciar (deshabilitado sin dispositivo) o Finalizar. */
+    private fun actualizarControles() {
+        if (!isAdded) return
+        val conectado = estaConectadoESP32()
+
+        btnConectarBle.visibility = if (conectado) View.GONE else View.VISIBLE
+
+        when {
+            grabando -> {
+                btnIniciar.visibility = View.GONE
+                btnFinalizar.visibility = View.VISIBLE
+                tvAyudaIniciar.visibility = View.GONE
+            }
+            rutaPendiente -> {
+                btnIniciar.visibility = View.GONE
+                btnFinalizar.visibility = View.VISIBLE
+                tvAyudaIniciar.visibility = View.VISIBLE
+                tvAyudaIniciar.text = "La ruta sigue en el móvil. Pulsa Finalizar ruta para guardarla o descartarla."
+            }
+            subiendoRuta -> {
+                btnFinalizar.visibility = View.GONE
+                btnIniciar.visibility = View.VISIBLE
+                btnIniciar.isEnabled = false
+                tvAyudaIniciar.visibility = View.VISIBLE
+                tvAyudaIniciar.text = "Guardando la ruta…"
+            }
+            else -> {
+                btnFinalizar.visibility = View.GONE
+                btnIniciar.visibility = View.VISIBLE
+                btnIniciar.isEnabled = conectado
+                tvAyudaIniciar.visibility = if (conectado) View.GONE else View.VISIBLE
+                tvAyudaIniciar.text = "Conecta el dispositivo para empezar una ruta"
+            }
+        }
+
+        // Mantener la pantalla encendida mientras se graba
+        rootView.keepScreenOn = grabando
+    }
+
+    // ---------- Bluetooth ----------
+
+    private fun tienePermisosBluetooth(): Boolean {
+        val ctx = context ?: return false
+        return permisosBluetooth.all {
+            ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    private fun conectarDispositivo() {
+        if (tienePermisosBluetooth()) {
+            escanearYConectarESP32()
+        } else {
+            pedirPermisosLauncher.launch(permisosBluetooth)
+        }
     }
 
     private fun escanearYConectarESP32() {
@@ -143,96 +314,134 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         val bluetoothManager = ctx.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val adapter = bluetoothManager.adapter
         if (adapter == null) {
-            Toast.makeText(ctx, "Este móvil no soporta Bluetooth", Toast.LENGTH_SHORT).show()
+            mostrarMensaje("Este móvil no tiene Bluetooth")
             return
         }
 
         if (!adapter.isEnabled) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                ActivityCompat.checkSelfPermission(ctx, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
-            ) {
-                pedirPermisosBluetooth()
-                return
-            }
-            val intentActivar = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
-            activarBluetoothLauncher.launch(intentActivar)
+            activarBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
             return
         }
 
-        bluetoothGatt?.close()
-        bluetoothGatt = null
+        cerrarConexion()
 
-        val scanner = adapter.bluetoothLeScanner ?: return
+        val scanner = adapter.bluetoothLeScanner
+        if (scanner == null) {
+            // Ocurre si el Bluetooth aún se está encendiendo
+            mostrarEstadoDispositivo("El Bluetooth se está activando. Inténtalo en unos segundos.", R.color.md_theme_error)
+            return
+        }
         var dispositivoEncontrado = false
 
-        tvEstado.text = "Buscando dispositivo Trackify..."
+        mostrarEstadoDispositivo("Buscando dispositivo…", R.color.md_theme_onSurface)
         btnConectarBle.isEnabled = false
 
         val scanCallback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
-                val nombre = result.device.name ?: result.scanRecord?.deviceName ?: return
-                if (nombre == "Trackify_ESP32" && !dispositivoEncontrado) {
+                val nombre = result.scanRecord?.deviceName ?: result.device.name ?: return
+                if (nombre == NOMBRE_DISPOSITIVO && !dispositivoEncontrado) {
                     dispositivoEncontrado = true
                     scanner.stopScan(this)
+                    timeoutEscaneo?.let { handler.removeCallbacks(it) }
                     activity?.runOnUiThread {
-                        if (isAdded) tvEstado.text = "Conectando con sensor..."
+                        if (isAdded) mostrarEstadoDispositivo("Conectando…", R.color.md_theme_onSurface)
                     }
 
-                    val appCtx = context?.applicationContext ?: return
-                    bluetoothGatt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        result.device.connectGatt(appCtx, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
-                    } else {
-                        result.device.connectGatt(appCtx, false, gattCallback)
-                    }
+                    conectarGatt(result.device)
+                }
+            }
+
+            // Antes un fallo al escanear se confundía con "no se encontró el dispositivo"
+            override fun onScanFailed(errorCode: Int) {
+                timeoutEscaneo?.let { handler.removeCallbacks(it) }
+                activity?.runOnUiThread {
+                    if (!isAdded) return@runOnUiThread
+                    btnConectarBle.isEnabled = true
+                    mostrarEstadoDispositivo(
+                        "No se pudo buscar el dispositivo. Espera unos segundos y vuelve a intentarlo.",
+                        R.color.md_theme_error
+                    )
                 }
             }
         }
 
-        handler.postDelayed({
+        val timeout = Runnable {
             if (!dispositivoEncontrado && isAdded) {
                 scanner.stopScan(scanCallback)
-                tvEstado.text = "Tiempo de espera agotado. Inténtalo de nuevo"
                 btnConectarBle.isEnabled = true
-                Toast.makeText(requireContext(), "No se encontró el dispositivo", Toast.LENGTH_SHORT).show()
+                mostrarEstadoDispositivo(
+                    "No se encontró el dispositivo. Comprueba que está encendido y cerca.",
+                    R.color.md_theme_error
+                )
             }
-        }, 15000)
+        }
+        timeoutEscaneo = timeout
+        // Margen amplio: si el móvil se desconectó de golpe, el ESP32 tarda unos segundos
+        // en darse cuenta y volver a anunciarse
+        handler.postDelayed(timeout, TIMEOUT_ESCANEO_MS)
 
-        scanner.startScan(scanCallback)
+        // Búsqueda filtrada y en modo rápido (el modo por defecto escanea a ratos y tarda en encontrarlo)
+        val filtros = listOf(ScanFilter.Builder().setDeviceName(NOMBRE_DISPOSITIVO).build())
+        val ajustes = ScanSettings.Builder()
+            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+            .build()
+        scanner.startScan(filtros, ajustes, scanCallback)
     }
 
     private val gattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
             if (status == BluetoothGatt.GATT_SUCCESS && newState == BluetoothProfile.STATE_CONNECTED) {
-                activity?.runOnUiThread { if (isAdded) tvEstado.text = "Descubriendo servicios..." }
                 gatt.discoverServices()
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED || status != BluetoothGatt.GATT_SUCCESS) {
+                val device = gatt.device
                 gatt.close()
-                if (bluetoothGatt == gatt) {
-                    bluetoothGatt = null
-                    rxCharacteristic = null
+                if (bluetoothGatt != gatt) return // conexión antigua ya descartada
+                bluetoothGatt = null
+                rxCharacteristic = null
+
+                // Android suele fallar el primer intento justo después de una desconexión
+                // (error 133): se reintenta solo, sin que el usuario tenga que volver a pulsar
+                if (!conexionLista && intentosConexion < MAX_INTENTOS_CONEXION) {
+                    handler.postDelayed({ if (isAdded) conectarGatt(device) }, 800)
+                    return
                 }
+
+                val seHabiaConectado = conexionLista
+                intentosConexion = 0
+                conexionLista = false
                 activity?.runOnUiThread {
                     if (!isAdded) return@runOnUiThread
-                    tvEstado.text = "Sensor desconectado (código: $status)"
-                    tvEstado.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_error))
                     btnConectarBle.isEnabled = true
+                    mostrarEstadoDispositivo(
+                        if (seHabiaConectado) "Se ha perdido la conexión con el dispositivo"
+                        else "No se pudo conectar con el dispositivo. Vuelve a intentarlo.",
+                        R.color.md_theme_error
+                    )
+                    actualizarControles()
                     BleTelemetryBridge.onConexionCambiada?.invoke(false)
                 }
             }
         }
 
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
-            if (status != BluetoothGatt.GATT_SUCCESS) return
+            // Antes un fallo aquí dejaba la app en "Conectando…" para siempre
+            if (status != BluetoothGatt.GATT_SUCCESS) {
+                abortarConexion(gatt)
+                return
+            }
             gatt.requestMtu(128)
         }
 
         override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) {
-            val servicio = gatt.getService(SERVICE_UUID) ?: return
+            val servicio = gatt.getService(SERVICE_UUID)
+            val txCharacteristic = servicio?.getCharacteristic(TX_CHAR_UUID)
+            val descriptor = txCharacteristic?.getDescriptor(CCCD_UUID)
+            if (descriptor == null) {
+                abortarConexion(gatt)
+                return
+            }
             rxCharacteristic = servicio.getCharacteristic(RX_CHAR_UUID)
-            val txCharacteristic = servicio.getCharacteristic(TX_CHAR_UUID) ?: return
-
             gatt.setCharacteristicNotification(txCharacteristic, true)
-            val descriptor = txCharacteristic.getDescriptor(CCCD_UUID) ?: return
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 gatt.writeDescriptor(descriptor, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
@@ -243,10 +452,12 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
                 gatt.writeDescriptor(descriptor)
             }
 
+            conexionLista = true
+            intentosConexion = 0
             activity?.runOnUiThread {
                 if (!isAdded) return@runOnUiThread
-                tvEstado.text = "Dispositivo conectado · Listo para rodar"
-                tvEstado.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_secondary))
+                mostrarEstadoDispositivo("Conectado · Listo para rodar", R.color.md_theme_secondary)
+                actualizarControles()
                 BleTelemetryBridge.onConexionCambiada?.invoke(true)
             }
         }
@@ -277,10 +488,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
     fun estaConectadoESP32(): Boolean = bluetoothGatt != null && rxCharacteristic != null
 
     fun calibrarESP32(comando: String) {
-        if (!estaConectadoESP32()) {
-            Toast.makeText(requireContext(), "Conecta el dispositivo primero desde Telemetría", Toast.LENGTH_SHORT).show()
-            return
-        }
+        // La pantalla de calibración ya comprueba la conexión y muestra su propio progreso
+        if (!estaConectadoESP32()) return
         enviarComandoESP32(comando)
     }
 
@@ -295,7 +504,6 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
             @Suppress("DEPRECATION")
             bluetoothGatt?.writeCharacteristic(rx)
         }
-        Toast.makeText(requireContext(), "Comando '$comando' enviado al sensor", Toast.LENGTH_SHORT).show()
     }
 
     private fun procesarTramaReal(trama: String) {
@@ -326,8 +534,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         activity?.runOnUiThread {
             if (!isAdded) return@runOnUiThread
             // Actualización visual en cada paquete (fluidez a ~5 Hz / cada 200 ms)
-            tvInclinacion.text = "${inclinacionActual}°"
-            tvVelocidad.text = "$velocidad km/h"
+            tvInclinacion.text = Formato.inclinacion(inclinacionActual)
+            tvVelocidad.text = Formato.velocidad(velocidad)
             BleTelemetryBridge.onInclinacion?.invoke(inclinacionActual)
 
             // Registro en BD cada 2000 ms usando el pico máximo de inclinación de la ventana
@@ -349,9 +557,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         }
     }
 
+    // ---------- Grabación de ruta ----------
+
     private fun iniciarRuta() {
-        if (bluetoothGatt == null) {
-            Toast.makeText(requireContext(), "Conecta primero el dispositivo por Bluetooth", Toast.LENGTH_SHORT).show()
+        if (!estaConectadoESP32()) {
+            actualizarControles()
             return
         }
         grabando = true
@@ -361,10 +571,16 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         ultimoPuntoGuardadoMs = 0L
         actualizarCronometro()
 
-        btnIniciar.isEnabled = false
-        actualizarEstiloBotonFinalizar(activo = true)
-        tvEstado.text = "Grabando telemetría en vivo..."
-        tvEstado.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_primary))
+        mostrarEstadoDispositivo("Grabando ruta…", R.color.md_theme_primary)
+        actualizarControles()
+        handler.post(relojCronometro)
+    }
+
+    private fun reanudarGrabacion() {
+        grabando = true
+        rutaPendiente = false
+        mostrarEstadoDispositivo("Grabando ruta…", R.color.md_theme_primary)
+        actualizarControles()
         handler.post(relojCronometro)
     }
 
@@ -380,54 +596,91 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         }
 
         val tilNombre = TextInputLayout(ctx).apply {
-            hint = "Nombre de la ruta (ej. Curvas Aracena)"
+            hint = "Nombre de la ruta"
+            placeholderText = "Ej. Curvas de Aracena"
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
             setBoxCornerRadii(12 * dp, 12 * dp, 12 * dp, 12 * dp)
         }
-        val etNombre = TextInputEditText(tilNombre.context)
+        val etNombre = TextInputEditText(tilNombre.context).apply {
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
         tilNombre.addView(etNombre)
 
         val tilDescripcion = TextInputLayout(ctx).apply {
-            hint = "Descripción o notas (opcional)"
+            hint = "Notas (opcional)"
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
             setBoxCornerRadii(12 * dp, 12 * dp, 12 * dp, 12 * dp)
-            val params = LinearLayout.LayoutParams(
+            layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = (12 * dp).toInt()
-            }
-            layoutParams = params
+            ).apply { topMargin = (12 * dp).toInt() }
         }
-        val etDescripcion = TextInputEditText(tilDescripcion.context)
+        val etDescripcion = TextInputEditText(tilDescripcion.context).apply {
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
         tilDescripcion.addView(etDescripcion)
 
         container.addView(tilNombre)
         container.addView(tilDescripcion)
 
+        val resumen = "Duración ${Formato.duracion(segundos)} · ${Formato.distancia(calcularDistanciaTotalKm(listaPuntos))}"
+
         MaterialAlertDialogBuilder(ctx)
             .setTitle("Guardar ruta")
-            .setMessage("Ponle un nombre a tu salida (${listaPuntos.size} puntos grabados):")
+            .setMessage(resumen)
             .setView(container)
             .setCancelable(false)
             .setPositiveButton("Guardar") { _, _ ->
                 cerrarTeclado(etNombre)
-                val nombreFinal = etNombre.text?.toString()?.trim().orEmpty().ifEmpty { "Ruta Trackify" }
-                val descExtra = etDescripcion.text?.toString()?.trim().orEmpty()
-                val descFinal = if (descExtra.isEmpty()) {
-                    "Grabada con sensor BLE (${listaPuntos.size} puntos)"
-                } else {
-                    "$descExtra (${listaPuntos.size} puntos)"
-                }
+                val nombreFinal = etNombre.text?.toString()?.trim().orEmpty()
+                    .ifEmpty { "Ruta del ${Formato.fecha(formatoSoloFecha.format(Date()))}" }
+                val descFinal = etDescripcion.text?.toString()?.trim().orEmpty()
                 finalizarYEnviarRuta(nombreFinal, descFinal)
             }
             .setNegativeButton("Seguir grabando") { _, _ ->
                 cerrarTeclado(etNombre)
-                grabando = true
-                handler.post(relojCronometro)
+                reanudarGrabacion()
+            }
+            .setNeutralButton("Descartar") { _, _ ->
+                cerrarTeclado(etNombre)
+                confirmarDescartarRuta()
             }
             .show()
     }
+
+    private fun confirmarDescartarRuta() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("¿Descartar la ruta?")
+            .setMessage("Se perderán los datos grabados en esta salida. Esta acción no se puede deshacer.")
+            .setCancelable(false)
+            .setPositiveButton("Descartar") { _, _ ->
+                reiniciarRuta()
+                mostrarEstadoDispositivo(textoEstadoReposo(), colorEstadoReposo())
+                actualizarControles()
+                mostrarMensaje("Ruta descartada")
+            }
+            .setNegativeButton("Volver") { _, _ ->
+                mostrarDialogoGuardarRuta()
+            }
+            .show()
+    }
+
+    private fun reiniciarRuta() {
+        grabando = false
+        rutaPendiente = false
+        segundos = 0L
+        listaPuntos.clear()
+        ultimoPuntoGuardadoMs = 0L
+        actualizarCronometro()
+    }
+
+    private fun textoEstadoReposo(): String =
+        if (estaConectadoESP32()) "Conectado · Listo para rodar" else "Desconectado"
+
+    private fun colorEstadoReposo(): Int =
+        if (estaConectadoESP32()) R.color.md_theme_secondary else R.color.md_theme_onSurface
 
     private fun cerrarTeclado(view: View) {
         val imm = context?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
@@ -435,9 +688,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
     }
 
     private fun finalizarYEnviarRuta(nombreRuta: String, descripcionRuta: String) {
-        actualizarEstiloBotonFinalizar(activo = false)
-        tvEstado.text = "Subiendo ${listaPuntos.size} puntos reales..."
-        tvEstado.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_onSurfaceVariant))
+        subiendoRuta = true
+        rutaPendiente = false
+        actualizarControles()
 
         val ahora = Date()
         val maxInclinacion = listaPuntos.maxOfOrNull { it.inclinacion } ?: 0.0
@@ -462,43 +715,35 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         RetrofitClient.api.guardarRuta("Bearer $token", nuevaRuta).enqueue(object : Callback<Long> {
             override fun onResponse(call: Call<Long>, response: Response<Long>) {
                 if (!isAdded) return
-                btnIniciar.isEnabled = true
+                subiendoRuta = false
                 if (response.isSuccessful) {
-                    val idGuardado = response.body()
-                    segundos = 0L
-                    actualizarCronometro()
-                    listaPuntos.clear()
-                    tvEstado.text = "$nombreRuta (#$idGuardado) guardada"
-                    tvEstado.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_secondary))
-                    Toast.makeText(requireContext(), "Ruta #$idGuardado subida", Toast.LENGTH_LONG).show()
+                    reiniciarRuta()
+                    mostrarEstadoDispositivo(textoEstadoReposo(), colorEstadoReposo())
+                    actualizarControles()
+                    mostrarMensaje("Ruta «$nombreRuta» guardada")
                 } else {
-                    tvEstado.text = "Error del servidor: ${response.code()}"
-                    tvEstado.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_error))
-                    actualizarEstiloBotonFinalizar(activo = true)
+                    errorAlGuardar(nombreRuta, descripcionRuta)
                 }
             }
 
             override fun onFailure(call: Call<Long>, t: Throwable) {
                 if (!isAdded) return
-                btnIniciar.isEnabled = true
-                actualizarEstiloBotonFinalizar(activo = true)
-                tvEstado.text = "Sin conexión con el servidor: ${t.message}"
-                tvEstado.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_error))
+                subiendoRuta = false
+                errorAlGuardar(nombreRuta, descripcionRuta)
             }
         })
     }
 
-    private fun actualizarEstiloBotonFinalizar(activo: Boolean) {
-        val ctx = context ?: return
-        btnFinalizar.isEnabled = activo
-        if (activo) {
-            btnFinalizar.backgroundTintList = ContextCompat.getColorStateList(ctx, R.color.md_theme_error)
-            btnFinalizar.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onError))
-            btnFinalizar.iconTint = ContextCompat.getColorStateList(ctx, R.color.md_theme_onError)
-        } else {
-            btnFinalizar.backgroundTintList = ContextCompat.getColorStateList(ctx, R.color.md_theme_surfaceContainerHighest)
-            btnFinalizar.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
-            btnFinalizar.iconTint = ContextCompat.getColorStateList(ctx, R.color.md_theme_onSurfaceVariant)
+    /** Si falla la subida, la ruta no se pierde: se puede reintentar o volver a abrir el diálogo. */
+    private fun errorAlGuardar(nombreRuta: String, descripcionRuta: String) {
+        rutaPendiente = true
+        actualizarControles()
+        mostrarMensaje(
+            "No se pudo guardar la ruta. Revisa tu conexión.",
+            accion = "Reintentar",
+            duracion = Snackbar.LENGTH_INDEFINITE
+        ) {
+            finalizarYEnviarRuta(nombreRuta, descripcionRuta)
         }
     }
 
@@ -522,9 +767,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
     }
 
     private fun actualizarCronometro() {
-        val mins = segundos / 60
-        val secs = segundos % 60
-        tvTiempo.text = String.format(Locale.getDefault(), "%02d:%02d", mins, secs)
+        tvTiempo.text = Formato.duracion(segundos)
     }
 
     override fun onDestroy() {

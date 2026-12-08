@@ -2,6 +2,7 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootHistorial"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
@@ -16,7 +17,6 @@
             android:id="@+id/topAppBarHistorial"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:subtitle="Cargando rutas..."
             app:subtitleTextAppearance="@style/TextAppearance.Material3.LabelMedium"
             app:subtitleTextColor="?attr/colorOnSurfaceVariant"
             app:title="Mis rutas"
@@ -62,7 +62,7 @@
             android:paddingBottom="24dp"
             tools:listitem="@layout/item_ruta" />
 
-        <!-- Estado vacío o de error centrado -->
+        <!-- Estado vacío o de error: icono + título + explicación + acción -->
         <LinearLayout
             android:id="@+id/layoutEstadoVacio"
             android:layout_width="match_parent"
@@ -72,14 +72,42 @@
             android:padding="32dp"
             android:visibility="gone">
 
+            <ImageView
+                android:id="@+id/ivEstadoHistorial"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_routes"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/tvTituloEstadoHistorial"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="Aún no tienes rutas"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textColor="?attr/colorOnSurface" />
+
             <TextView
                 android:id="@+id/tvEstadoHistorial"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:gravity="center"
-                android:text="Aún no tienes rutas guardadas."
-                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                android:text="Cuando grabes y guardes una salida, aparecerá aquí."
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAccionEstadoHistorial"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="20dp"
+                android:text="Iniciar mi primera ruta"
+                app:cornerRadius="12dp" />
 
         </LinearLayout>
 

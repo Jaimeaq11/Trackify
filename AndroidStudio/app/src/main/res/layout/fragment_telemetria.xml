@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootTelemetria"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
@@ -15,9 +16,8 @@
             android:id="@+id/topAppBar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:subtitle="Telemetría en vivo"
             app:subtitleTextAppearance="@style/TextAppearance.Material3.LabelMedium"
-            app:subtitleTextColor="?attr/colorPrimary"
+            app:subtitleTextColor="?attr/colorOnSurfaceVariant"
             app:title="Trackify"
             app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
             app:titleTextColor="?attr/colorOnSurface" />
@@ -38,7 +38,7 @@
             android:paddingTop="8dp"
             android:paddingBottom="24dp">
 
-            <!-- BLOQUE 1: CONEXIÓN BLE Y CALIBRACIÓN -->
+            <!-- ESTADO DEL DISPOSITIVO (siempre visible) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -54,22 +54,45 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.08"
-                        android:text="DISPOSITIVO · BLUETOOTH"
-                        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
-
-                    <TextView
-                        android:id="@+id/tvEstado"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Desconectado del sensor"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/ivEstadoDispositivo"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_bluetooth"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:letterSpacing="0.08"
+                                android:text="DISPOSITIVO TRACKIFY"
+                                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+
+                            <TextView
+                                android:id="@+id/tvEstado"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Desconectado"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                                android:textColor="?attr/colorOnSurface" />
+                        </LinearLayout>
+                    </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnConectarBle"
@@ -79,12 +102,12 @@
                         android:layout_marginTop="14dp"
                         android:text="Conectar dispositivo"
                         app:cornerRadius="12dp"
-                        app:icon="@android:drawable/stat_sys_data_bluetooth"
+                        app:icon="@drawable/ic_bluetooth"
                         app:iconGravity="textStart" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- BLOQUE 2: TELEMETRÍA EN TIEMPO REAL -->
+            <!-- INCLINACIÓN EN TIEMPO REAL (dato principal) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -107,7 +130,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.1"
-                        android:text="ÁNGULO DE INCLINACIÓN"
+                        android:text="INCLINACIÓN"
                         android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -117,7 +140,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFeatureSettings="tnum"
-                        android:text="0.0°"
+                        android:text="0,0°"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="68sp"
                         android:textStyle="bold" />
@@ -162,7 +185,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:fontFeatureSettings="tnum"
-                            android:text="0.0 km/h"
+                            android:text="0 km/h"
                             android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                             android:textColor="?attr/colorSecondary"
                             android:textStyle="bold" />
@@ -214,32 +237,45 @@
                 android:layout_weight="1"
                 android:minHeight="20dp" />
 
-            <!-- BLOQUE 3: CONTROLES DE GRABACIÓN -->
+            <!-- ACCIÓN PRINCIPAL: un solo botón visible cada vez (Iniciar ↔ Finalizar) -->
+            <TextView
+                android:id="@+id/tvAyudaIniciar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center"
+                android:text="Conecta el dispositivo para empezar una ruta"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnIniciar"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="64dp"
+                android:enabled="false"
                 android:text="Iniciar ruta"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                 android:textStyle="bold"
                 app:cornerRadius="16dp"
-                app:icon="@android:drawable/ic_media_play"
+                app:icon="@drawable/ic_play"
                 app:iconGravity="textStart" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFinalizar"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="10dp"
-                android:enabled="false"
-                android:text="Finalizar y guardar"
+                android:layout_height="64dp"
+                android:text="Finalizar ruta"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textColor="?attr/colorOnError"
                 android:textStyle="bold"
+                android:visibility="gone"
+                app:backgroundTint="?attr/colorError"
                 app:cornerRadius="16dp"
-                app:icon="@android:drawable/ic_menu_save"
-                app:iconGravity="textStart" />
+                app:icon="@drawable/ic_stop"
+                app:iconGravity="textStart"
+                app:iconTint="?attr/colorOnError" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

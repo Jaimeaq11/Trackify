@@ -61,19 +61,6 @@
                     android:textColor="?attr/colorPrimary"
                     tools:text="PASO 1 DE 2" />
 
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
-
-                <TextView
-                    android:id="@+id/tvCalibracionComando"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFeatureSettings="tnum"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    tools:text="C1" />
             </LinearLayout>
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -120,7 +107,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:fontFeatureSettings="tnum"
-                        android:text="0.0°"
+                        android:text="0,0°"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="56sp"
                         android:textStyle="bold" />
@@ -178,9 +165,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="?attr/colorError"
-                        android:textStyle="bold"
                         android:visibility="gone"
                         tools:text="Falta inclinación (> 15°). Inclina más la moto a la derecha y repite el paso." />
 
@@ -225,7 +211,7 @@
                 style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:text="Calibrar vertical (C1)"
+                android:text="Calibrar posición vertical"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                 android:textStyle="bold"
                 app:cornerRadius="16dp" />

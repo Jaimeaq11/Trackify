@@ -5,7 +5,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import java.util.Locale
 
 class RutaAdapter(
     private val rutas: List<RutaResponse>,
@@ -28,12 +27,12 @@ class RutaAdapter(
         val ruta = rutas[position]
 
         holder.tvNombre.text = ruta.nombre
-        holder.tvFecha.text = ruta.fecha
-
-        val mins = ruta.duracionSegundos / 60
-        val secs = ruta.duracionSegundos % 60
-        val tiempoTexto = String.format(Locale.getDefault(), "%02d:%02d", mins, secs)
-        holder.tvResumen.text = "${ruta.distanciaKm} km · $tiempoTexto"
+        holder.tvFecha.text = Formato.fecha(ruta.fecha)
+        holder.tvResumen.text = listOf(
+            Formato.distancia(ruta.distanciaKm),
+            Formato.duracion(ruta.duracionSegundos),
+            Formato.inclinacion(ruta.inclinacionMaxima)
+        ).joinToString(" · ")
 
         holder.itemView.setOnClickListener {
             onRutaClick(ruta)

@@ -1,36 +1,41 @@
 package com.example.trackifyandroidstudio
 
 import android.app.Activity
+import android.content.DialogInterface
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.util.Locale
 
 class RutaDetalleActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_RUTA = "extra_ruta"
+        /** Mensaje que el historial muestra en un Snackbar al volver (p. ej. "Ruta eliminada"). */
+        const val EXTRA_MENSAJE = "extra_mensaje"
     }
 
     private lateinit var ruta: RutaResponse
+    private lateinit var rootView: View
+    private lateinit var topAppBar: MaterialToolbar
     private lateinit var progressDetalle: LinearProgressIndicator
     private lateinit var tvNombre: TextView
     private lateinit var tvFecha: TextView
@@ -40,8 +45,6 @@ class RutaDetalleActivity : AppCompatActivity() {
     private lateinit var tvVelocidad: TextView
     private lateinit var tvDistancia: TextView
     private lateinit var tvDuracion: TextView
-    private lateinit var btnEditar: MaterialButton
-    private lateinit var btnBorrar: MaterialButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
@@ -61,6 +64,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         }
         ruta = rutaRecibida
 
+        rootView = findViewById(R.id.rootRutaDetalle)
         val appBar = findViewById<AppBarLayout>(R.id.appBarDetalle)
         val scrollDetalle = findViewById<View>(R.id.scrollDetalle)
         ViewCompat.setOnApplyWindowInsetsListener(appBar) { view, insets ->
@@ -74,8 +78,16 @@ class RutaDetalleActivity : AppCompatActivity() {
             insets
         }
 
-        val topAppBar = findViewById<MaterialToolbar>(R.id.topAppBarDetalle)
+        topAppBar = findViewById(R.id.topAppBarDetalle)
         topAppBar.setNavigationOnClickListener { finish() }
+        // Acciones secundarias en el menú ⋮ de la toolbar
+        topAppBar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.accion_editar_ruta -> { mostrarDialogoEditar(); true }
+                R.id.accion_eliminar_ruta -> { mostrarDialogoBorrar(); true }
+                else -> false
+            }
+        }
 
         progressDetalle = findViewById(R.id.progressDetalle)
         tvNombre = findViewById(R.id.tvDetalleNombre)
@@ -86,42 +98,35 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvVelocidad = findViewById(R.id.tvDetalleVelocidad)
         tvDistancia = findViewById(R.id.tvDetalleDistancia)
         tvDuracion = findViewById(R.id.tvDetalleDuracion)
-        btnEditar = findViewById(R.id.btnEditarRuta)
-        btnBorrar = findViewById(R.id.btnBorrarRuta)
 
         mostrarDatosRuta()
-
-        btnEditar.setOnClickListener { mostrarDialogoEditar() }
-        btnBorrar.setOnClickListener { mostrarDialogoBorrar() }
     }
 
     private fun mostrarDatosRuta() {
         tvNombre.text = ruta.nombre
-        tvFecha.text = ruta.fecha
+        tvFecha.text = Formato.fecha(ruta.fecha)
 
-        val inicio = ruta.horaInicio?.takeIf { it.isNotBlank() }
-        val fin = ruta.horaFin?.takeIf { it.isNotBlank() }
+        val inicio = ruta.horaInicio?.takeIf { it.isNotBlank() }?.let { Formato.hora(it) }
+        val fin = ruta.horaFin?.takeIf { it.isNotBlank() }?.let { Formato.hora(it) }
         tvHorario.text = when {
             inicio != null && fin != null -> "$inicio – $fin"
             inicio != null -> "Inicio: $inicio"
-            else -> "Horario no registrado"
+            else -> ""
         }
+        tvHorario.visibility = if (tvHorario.text.isEmpty()) View.GONE else View.VISIBLE
 
         if (ruta.descripcion.isNullOrBlank()) {
             tvDescripcion.text = "Sin descripción"
-            tvDescripcion.alpha = 0.65f
+            tvDescripcion.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant))
         } else {
             tvDescripcion.text = ruta.descripcion
-            tvDescripcion.alpha = 1.0f
+            tvDescripcion.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurface))
         }
 
-        tvInclinacion.text = "${ruta.inclinacionMaxima}°"
-        tvVelocidad.text = "${ruta.velocidadMaxima} km/h"
-        tvDistancia.text = "${ruta.distanciaKm} km"
-
-        val mins = ruta.duracionSegundos / 60
-        val secs = ruta.duracionSegundos % 60
-        tvDuracion.text = String.format(Locale.getDefault(), "%02d:%02d", mins, secs)
+        tvInclinacion.text = Formato.inclinacion(ruta.inclinacionMaxima)
+        tvVelocidad.text = Formato.velocidad(ruta.velocidadMaxima)
+        tvDistancia.text = Formato.distancia(ruta.distanciaKm)
+        tvDuracion.text = Formato.duracion(ruta.duracionSegundos)
     }
 
     private fun mostrarDialogoEditar() {
@@ -148,14 +153,13 @@ class RutaDetalleActivity : AppCompatActivity() {
             null,
             com.google.android.material.R.attr.textInputOutlinedStyle
         ).apply {
-            hint = "Descripción"
-            val lp = LinearLayout.LayoutParams(
+            hint = "Notas (opcional)"
+            layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
                 topMargin = (12 * resources.displayMetrics.density).toInt()
             }
-            layoutParams = lp
         }
         val etDescripcion = TextInputEditText(tilDescripcion.context).apply {
             setText(ruta.descripcion ?: "")
@@ -174,11 +178,11 @@ class RutaDetalleActivity : AppCompatActivity() {
             .create()
 
         dialog.setOnShowListener {
-            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 val nuevoNombre = etNombre.text?.toString()?.trim().orEmpty()
                 val nuevaDesc = etDescripcion.text?.toString()?.trim().orEmpty()
                 if (nuevoNombre.isEmpty()) {
-                    tilNombre.error = "El nombre no puede estar vacío"
+                    tilNombre.error = "Ponle un nombre a la ruta"
                     return@setOnClickListener
                 }
                 tilNombre.error = null
@@ -200,40 +204,43 @@ class RutaDetalleActivity : AppCompatActivity() {
         ).enqueue(object : Callback<RutaResponse> {
             override fun onResponse(call: Call<RutaResponse>, response: Response<RutaResponse>) {
                 setCargando(false)
-                if (response.isSuccessful && response.body() != null) {
-                    ruta = response.body()!!
+                val rutaActualizada = response.body()
+                if (response.isSuccessful && rutaActualizada != null) {
+                    ruta = rutaActualizada
                     mostrarDatosRuta()
                     setResult(Activity.RESULT_OK)
-                    Toast.makeText(this@RutaDetalleActivity, "Ruta actualizada", Toast.LENGTH_SHORT).show()
+                    Snackbar.make(rootView, "Ruta actualizada", Snackbar.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(
-                        this@RutaDetalleActivity,
-                        "No se pudo actualizar (${response.code()})",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    errorDeRed("No se pudieron guardar los cambios") {
+                        actualizarRutaEnServidor(nuevoNombre, nuevaDescripcion)
+                    }
                 }
             }
 
             override fun onFailure(call: Call<RutaResponse>, t: Throwable) {
                 setCargando(false)
-                Toast.makeText(
-                    this@RutaDetalleActivity,
-                    "Error de conexión: ${t.message}",
-                    Toast.LENGTH_LONG
-                ).show()
+                errorDeRed("No se pudieron guardar los cambios. Revisa tu conexión.") {
+                    actualizarRutaEnServidor(nuevoNombre, nuevaDescripcion)
+                }
             }
         })
     }
 
     private fun mostrarDialogoBorrar() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Borrar ruta")
-            .setMessage("¿Seguro que quieres borrar \"${ruta.nombre}\"? Esta acción no se puede deshacer.")
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("¿Eliminar esta ruta?")
+            .setMessage("Se borrará «${ruta.nombre}» con todos sus datos. Esta acción no se puede deshacer.")
             .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Borrar") { _, _ ->
+            .setPositiveButton("Eliminar") { _, _ ->
                 borrarRutaEnServidor()
             }
-            .show()
+            .create()
+        dialog.setOnShowListener {
+            // Acción destructiva en color de error
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
+        }
+        dialog.show()
     }
 
     private fun borrarRutaEnServidor() {
@@ -244,32 +251,28 @@ class RutaDetalleActivity : AppCompatActivity() {
             override fun onResponse(call: Call<Void>, response: Response<Void>) {
                 setCargando(false)
                 if (response.isSuccessful) {
-                    setResult(Activity.RESULT_OK)
-                    Toast.makeText(this@RutaDetalleActivity, "Ruta eliminada", Toast.LENGTH_SHORT).show()
+                    setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_MENSAJE, "Ruta eliminada"))
                     finish()
                 } else {
-                    Toast.makeText(
-                        this@RutaDetalleActivity,
-                        "No se pudo borrar (${response.code()})",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    errorDeRed("No se pudo eliminar la ruta") { borrarRutaEnServidor() }
                 }
             }
 
             override fun onFailure(call: Call<Void>, t: Throwable) {
                 setCargando(false)
-                Toast.makeText(
-                    this@RutaDetalleActivity,
-                    "Error de conexión: ${t.message}",
-                    Toast.LENGTH_LONG
-                ).show()
+                errorDeRed("No se pudo eliminar la ruta. Revisa tu conexión.") { borrarRutaEnServidor() }
             }
         })
     }
 
+    private fun errorDeRed(mensaje: String, reintentar: () -> Unit) {
+        Snackbar.make(rootView, mensaje, Snackbar.LENGTH_LONG)
+            .setAction("Reintentar") { reintentar() }
+            .show()
+    }
+
     private fun setCargando(cargando: Boolean) {
         progressDetalle.visibility = if (cargando) View.VISIBLE else View.GONE
-        btnEditar.isEnabled = !cargando
-        btnBorrar.isEnabled = !cargando
+        topAppBar.menu.setGroupEnabled(0, !cargando)
     }
 }

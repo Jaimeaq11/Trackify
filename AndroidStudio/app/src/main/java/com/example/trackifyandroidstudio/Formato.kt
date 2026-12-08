@@ -1,0 +1,46 @@
+package com.example.trackifyandroidstudio
+
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+/**
+ * Formato único para mostrar datos al usuario en toda la app
+ * (unidades siempre visibles y mismo estilo en todas las pantallas).
+ */
+object Formato {
+
+    private val localeEs = Locale("es", "ES")
+    private val formatoFechaApi = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    private val formatoFechaVisible = SimpleDateFormat("d MMM yyyy", localeEs)
+
+    /** 754 s → "12:34"; 5045 s → "1:24:05" */
+    fun duracion(segundos: Long): String {
+        val h = segundos / 3600
+        val m = (segundos % 3600) / 60
+        val s = segundos % 60
+        return if (h > 0) {
+            String.format(localeEs, "%d:%02d:%02d", h, m, s)
+        } else {
+            String.format(localeEs, "%02d:%02d", m, s)
+        }
+    }
+
+    /** 32.456 → "32,5 km" */
+    fun distancia(km: Double): String = String.format(localeEs, "%.1f km", km)
+
+    /** 112.3 → "112 km/h" */
+    fun velocidad(kmh: Double): String = String.format(localeEs, "%.0f km/h", kmh)
+
+    /** 42.47 → "42,5°" */
+    fun inclinacion(grados: Double): String = String.format(localeEs, "%.1f°", grados)
+
+    /** "2026-12-06" → "6 dic 2026" (si no se puede leer, se devuelve tal cual) */
+    fun fecha(fechaApi: String): String = try {
+        formatoFechaApi.parse(fechaApi)?.let { formatoFechaVisible.format(it) } ?: fechaApi
+    } catch (_: Exception) {
+        fechaApi
+    }
+
+    /** "10:15:30" → "10:15" */
+    fun hora(horaApi: String): String = horaApi.take(5)
+}

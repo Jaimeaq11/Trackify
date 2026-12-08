@@ -4,11 +4,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
 import android.view.inputmethod.EditorInfo
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import retrofit2.Call
@@ -73,13 +73,13 @@ class RegistroActivity : AppCompatActivity() {
             if (!valido) return@setOnClickListener
 
             btnRegistrar.isEnabled = false
-            btnRegistrar.text = "Creando cuenta..."
+            btnRegistrar.text = "Creando cuenta…"
 
             val request = RegistroRequest(nombre = "", email = email, contrasenia = pass)
             RetrofitClient.api.registrarMovil(request).enqueue(object : Callback<AuthResponse> {
                 override fun onResponse(call: Call<AuthResponse>, response: Response<AuthResponse>) {
                     btnRegistrar.isEnabled = true
-                    btnRegistrar.text = "Continuar"
+                    btnRegistrar.text = "Crear cuenta"
 
                     if (response.isSuccessful && response.body() != null) {
                         val datos = response.body()!!
@@ -96,17 +96,29 @@ class RegistroActivity : AppCompatActivity() {
                         startActivity(intent)
                         finish()
                     } else {
-                        val errorMsg = response.errorBody()?.string() ?: "Error al registrar (${response.code()})"
-                        Toast.makeText(this@RegistroActivity, errorMsg, Toast.LENGTH_LONG).show()
+                        val rawError = response.errorBody()?.string()?.trim().orEmpty()
+                        val esTextoLegible = rawError.isNotBlank() && !rawError.startsWith("<") && !rawError.startsWith("{")
+                        if (response.code() == 409 || rawError.contains("existe", ignoreCase = true) ||
+                            rawError.contains("registrado", ignoreCase = true)
+                        ) {
+                            // El problema es el correo: se marca en su campo
+                            tilEmail.error = if (esTextoLegible) rawError else "Ya existe una cuenta con este correo"
+                        } else {
+                            mostrarError(if (esTextoLegible) rawError else "No se pudo crear la cuenta. Inténtalo de nuevo.")
+                        }
                     }
                 }
 
                 override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
                     btnRegistrar.isEnabled = true
-                    btnRegistrar.text = "Continuar"
-                    Toast.makeText(this@RegistroActivity, "Error de red: ${t.message}", Toast.LENGTH_LONG).show()
+                    btnRegistrar.text = "Crear cuenta"
+                    mostrarError("No se pudo conectar con el servidor. Revisa tu conexión.")
                 }
             })
         }
+    }
+
+    private fun mostrarError(mensaje: String) {
+        Snackbar.make(findViewById(android.R.id.content), mensaje, Snackbar.LENGTH_LONG).show()
     }
 }

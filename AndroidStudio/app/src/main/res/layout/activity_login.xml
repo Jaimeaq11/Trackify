@@ -130,7 +130,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="54dp"
                     android:layout_marginTop="22dp"
-                    android:text="Entrar"
+                    android:text="Iniciar sesión"
                     android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                     android:textStyle="bold"
                     app:cornerRadius="16dp" />
@@ -161,7 +161,7 @@
                 android:layout_height="wrap_content"
                 android:minWidth="0dp"
                 android:paddingHorizontal="8dp"
-                android:text="Regístrate aquí"
+                android:text="Crear cuenta"
                 android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
                 android:textColor="?attr/colorPrimary"
                 android:textStyle="bold" />

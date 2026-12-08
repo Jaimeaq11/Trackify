@@ -3,11 +3,11 @@ package com.example.trackifyandroidstudio
 import android.content.Intent
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import retrofit2.Call
@@ -77,12 +77,12 @@ class LoginActivity : AppCompatActivity() {
             if (!valido) return@setOnClickListener
 
             btnEntrar.isEnabled = false
-            btnEntrar.text = "Conectando..."
+            btnEntrar.text = "Iniciando sesión…"
 
             RetrofitClient.api.login(LoginRequest(email, password)).enqueue(object : Callback<AuthResponse> {
                 override fun onResponse(call: Call<AuthResponse>, response: Response<AuthResponse>) {
                     btnEntrar.isEnabled = true
-                    btnEntrar.text = "Entrar"
+                    btnEntrar.text = "Iniciar sesión"
 
                     if (response.isSuccessful && response.body() != null) {
                         val datos = response.body()!!
@@ -109,15 +109,19 @@ class LoginActivity : AppCompatActivity() {
                             response.code() == 401 || response.code() == 403 -> "Correo o contraseña incorrectos"
                             else -> "Error al iniciar sesión (${response.code()})"
                         }
+                        // Error inline en el campo, sin Toast
                         tilPassword.error = errorMsg
-                        Toast.makeText(this@LoginActivity, errorMsg, Toast.LENGTH_LONG).show()
                     }
                 }
 
                 override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
                     btnEntrar.isEnabled = true
-                    btnEntrar.text = "Entrar"
-                    Toast.makeText(this@LoginActivity, "Error de red: ${t.message}", Toast.LENGTH_LONG).show()
+                    btnEntrar.text = "Iniciar sesión"
+                    Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "No se pudo conectar con el servidor. Revisa tu conexión.",
+                        Snackbar.LENGTH_LONG
+                    ).setAction("Reintentar") { btnEntrar.performClick() }.show()
                 }
             })
         }

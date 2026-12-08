@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission
         android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation" />
@@ -50,6 +49,10 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".CalibracionActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".EditarPerfilActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

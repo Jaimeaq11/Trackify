@@ -14,7 +14,14 @@ Aplica Material Design 3 (M3) de forma consistente en la app móvil (`AndroidStu
 
 Consulta [trackify-m3-catalog.md](./references/trackify-m3-catalog.md) para ver la paleta exacta de tokens, estilos y patrones de componentes ya definidos en el proyecto.
 
+Consulta [trackify-ux-patterns.md](./references/trackify-ux-patterns.md) para saber **dónde va cada cosa y cómo se comporta** (jerarquía de acciones, navegación, estados, mapa de pantallas de Trackify), siguiendo cómo lo hacen apps profesionales reales.
+
 ## Flujo de trabajo
+
+### 0. Diseñar la experiencia antes de tocar código
+1. Lee [trackify-ux-patterns.md](./references/trackify-ux-patterns.md) y ubica la pantalla en el mapa de pantallas de Trackify.
+2. Si es una pantalla nueva o un rediseño, presenta el **mini-brief** (cómo se llega, contenido, acciones y su ubicación, estados, referencia real) y espera la confirmación del usuario antes de implementar.
+3. Si la petición contradice la guía UX, avisa y propón la alternativa profesional.
 
 ### 1. Auditar el contexto actual antes de editar
 1. Revisa [themes.xml](../../../AndroidStudio/app/src/main/res/values/themes.xml) y [colors.xml](../../../AndroidStudio/app/src/main/res/values/colors.xml) para usar únicamente tokens M3 existentes (`?attr/color*`), salvo que necesites añadir un rol semántico nuevo en ambos `values/themes.xml` y `values-night/themes.xml`.

@@ -74,7 +74,7 @@ class OnboardingActivity : AppCompatActivity() {
                 progress.setProgress(pasoActual, true)
 
                 btnAnterior.visibility = if (position > 0) View.VISIBLE else View.GONE
-                btnSiguiente.text = if (position == 3) "Finalizar" else "Siguiente"
+                btnSiguiente.text = if (position == 3) "Empezar" else "Siguiente"
             }
         })
 

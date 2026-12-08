@@ -20,6 +20,7 @@
             android:layout_height="?attr/actionBarSize"
             app:navigationContentDescription="Volver"
             app:navigationIcon="@drawable/ic_arrow_back"
+            app:menu="@menu/menu_ruta_detalle"
             app:navigationIconTint="?attr/colorOnSurface"
             app:title="Detalle de ruta"
             app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
@@ -66,45 +67,33 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/tvDetalleNombre"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textStyle="bold"
+                        tools:text="Curvas Sierra de Aracena" />
 
-                        <TextView
-                            android:id="@+id/tvDetalleNombre"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="12dp"
-                            android:layout_weight="1"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textStyle="bold"
-                            tools:text="Curvas Sierra de Aracena" />
-
-                        <TextView
-                            android:id="@+id/tvDetalleFecha"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_badge_fecha"
-                            android:fontFeatureSettings="tnum"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp"
-                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            tools:text="2026-12-06" />
-                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/tvDetalleFecha"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="6 dic 2026" />
 
                     <TextView
                         android:id="@+id/tvDetalleHorario"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="2dp"
                         android:fontFeatureSettings="tnum"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="10:15:00 – 10:55:00" />
+                        tools:text="10:15 – 10:55" />
 
                     <com.google.android.material.divider.MaterialDivider
                         android:layout_width="match_parent"
@@ -137,7 +126,6 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
@@ -287,28 +275,6 @@
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
-
-            <!-- Acciones dentro de la ruta -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEditarRuta"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:minHeight="52dp"
-                android:text="Editar ruta"
-                app:cornerRadius="16dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBorrarRuta"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="52dp"
-                android:text="Borrar ruta"
-                android:textColor="?attr/colorError"
-                app:cornerRadius="16dp"
-                app:strokeColor="?attr/colorError" />
 
         </LinearLayout>
 

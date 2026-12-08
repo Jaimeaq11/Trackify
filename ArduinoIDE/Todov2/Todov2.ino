@@ -23,9 +23,11 @@ TinyGPSPlus gps;
 HardwareSerial gpsSerial(2);
 Preferences memoria;
 BLECharacteristic *pTxCharacteristic;
+BLEServer *pServer = nullptr;
 
 // --- Variables de Estado ---
 bool dispositivoConectado = false;
+bool estabaConectado = false; // para detectar la desconexion en loop()
 String comandoPendiente = "";
 unsigned long ultimoEnvio = 0;
 unsigned long ultimoReseteoMax = 0;
@@ -46,9 +48,10 @@ class ServerCallbacks : public BLEServerCallbacks {
     Serial.println("BLE: Movil conectado.");
   }
   void onDisconnect(BLEServer* pServer) override {
+    // No se reanuda el anuncio aqui: dentro del callback la pila BLE aun no ha
+    // liberado la conexion y a veces falla en silencio. Se hace en loop().
     dispositivoConectado = false;
-    Serial.println("BLE: Movil desconectado. Volviendo a anunciar...");
-    pServer->getAdvertising()->start();
+    Serial.println("BLE: Movil desconectado.");
   }
 };
 
@@ -88,7 +91,7 @@ void iniciarGPS() {
 void iniciarBLE() {
   BLEDevice::init("Trackify_ESP32");
   BLEDevice::setMTU(128);
-  BLEServer *pServer = BLEDevice::createServer();
+  pServer = BLEDevice::createServer();
   pServer->setCallbacks(new ServerCallbacks());
 
   BLEService *pService = pServer->createService(SERVICE_UUID);
@@ -289,6 +292,17 @@ void enviarTelemetria() {
 // PROGRAMA PRINCIPAL
 // =========================================================================
 
+// Tras una desconexion se vuelve a anunciar desde loop() con una pequena pausa
+// (patron del ejemplo oficial BLE_uart), para que el movil pueda reconectar.
+void gestionarReconexionBLE() {
+  if (!dispositivoConectado && estabaConectado) {
+    delay(500);
+    pServer->startAdvertising();
+    Serial.println("BLE: Anunciando de nuevo, listo para reconectar.");
+  }
+  estabaConectado = dispositivoConectado;
+}
+
 void setup() {
   Serial.begin(115200);
   iniciarIMU();
@@ -308,6 +322,7 @@ void loop() {
     maxInclinacion2s = inclinacionLectura;
   }
 
+  gestionarReconexionBLE();
   procesarComandos();
   enviarTelemetria();
 }

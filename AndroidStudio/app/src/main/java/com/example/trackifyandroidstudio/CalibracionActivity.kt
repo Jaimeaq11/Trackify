@@ -6,7 +6,6 @@ import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
@@ -21,7 +20,6 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 class CalibracionActivity : AppCompatActivity() {
 
     private lateinit var tvPasoBadge: TextView
-    private lateinit var tvComando: TextView
     private lateinit var progressCalibracion: LinearProgressIndicator
     private lateinit var tvInclinacion: TextView
     private lateinit var tvEstadoAngulo: TextView
@@ -62,7 +60,6 @@ class CalibracionActivity : AppCompatActivity() {
         }
 
         tvPasoBadge = findViewById(R.id.tvCalibracionPasoBadge)
-        tvComando = findViewById(R.id.tvCalibracionComando)
         progressCalibracion = findViewById(R.id.progressCalibracion)
         tvInclinacion = findViewById(R.id.tvCalibracionInclinacion)
         tvEstadoAngulo = findViewById(R.id.tvCalibracionEstadoAngulo)
@@ -98,10 +95,7 @@ class CalibracionActivity : AppCompatActivity() {
             manejarEventoCalibracion(evento)
         }
         TelemetriaFragment.BleTelemetryBridge.onConexionCambiada = { conectado ->
-            if (!conectado) {
-                Toast.makeText(this, "El dispositivo se ha desconectado", Toast.LENGTH_SHORT).show()
-                finish()
-            }
+            if (!conectado) mostrarDesconectado()
         }
     }
 
@@ -114,7 +108,8 @@ class CalibracionActivity : AppCompatActivity() {
     }
 
     private fun actualizarInclinacionEnVivo() {
-        tvInclinacion.text = "${inclinacionActual}°"
+        tvInclinacion.text = Formato.inclinacion(inclinacionActual)
+        if (pasoActual <= 0) return // desconectado
         when (pasoActual) {
             1 -> {
                 if (inclinacionActual <= 5.0) {
@@ -130,7 +125,7 @@ class CalibracionActivity : AppCompatActivity() {
             2 -> {
                 if (inclinacionActual >= 15.0) {
                     tvInclinacion.setTextColor(ContextCompat.getColor(this, R.color.md_theme_secondary))
-                    tvEstadoAngulo.text = "Inclinación suficiente (> 15°) · Pulsa para guardar"
+                    tvEstadoAngulo.text = "Inclinación suficiente · Ya puedes calibrar"
                     tvEstadoAngulo.setTextColor(ContextCompat.getColor(this, R.color.md_theme_secondary))
                 } else {
                     tvInclinacion.setTextColor(ContextCompat.getColor(this, R.color.md_theme_primary))
@@ -155,32 +150,29 @@ class CalibracionActivity : AppCompatActivity() {
         when (pasoActual) {
             1 -> {
                 tvPasoBadge.text = "PASO 1 DE 2"
-                tvComando.text = "C1"
                 progressCalibracion.setProgressCompat(50, true)
                 tvTitulo.text = "Mantén la moto recta"
                 tvInstruccion.text = "Coloca la moto completamente vertical (sin apoyar en el caballete lateral) y mantenla quieta durante 1 segundo."
-                btnAccion.text = "Calibrar vertical (C1)"
+                btnAccion.text = "Calibrar posición vertical"
                 btnSecundario.visibility = View.VISIBLE
                 btnSecundario.text = "Cancelar"
             }
             2 -> {
                 tvPasoBadge.text = "PASO 2 DE 2"
-                tvComando.text = "C2"
                 progressCalibracion.setProgressCompat(100, true)
                 tvTitulo.text = "Inclina hacia la derecha"
                 tvInstruccion.text = "Inclina la moto hacia la derecha más de 15° (entre 15° y 30° es ideal) y mantenla sujeta en esa posición."
-                btnAccion.text = "Calibrar derecha (C2)"
+                btnAccion.text = "Calibrar inclinación"
                 btnSecundario.visibility = View.VISIBLE
                 btnSecundario.text = "Repetir paso 1"
             }
             else -> {
                 tvPasoBadge.text = "COMPLETADO"
-                tvComando.text = "LISTO"
                 progressCalibracion.setProgressCompat(100, true)
                 tvTitulo.text = "¡Calibración completada!"
-                tvInstruccion.text = "El dispositivo ha guardado la posición vertical y el eje lateral en su memoria. Ya puedes volver y salir a rodar."
+                tvInstruccion.text = "El dispositivo ha guardado la calibración. Ya puedes salir a rodar."
                 tvAlerta.visibility = View.GONE
-                btnAccion.text = "Finalizar"
+                btnAccion.text = "Hecho"
                 btnSecundario.visibility = View.GONE
             }
         }
@@ -195,8 +187,7 @@ class CalibracionActivity : AppCompatActivity() {
 
         val conectado = TelemetriaFragment.BleTelemetryBridge.estaConectado?.invoke() == true
         if (!conectado) {
-            Toast.makeText(this, "Conecta el dispositivo primero desde Telemetría", Toast.LENGTH_SHORT).show()
-            finish()
+            mostrarDesconectado()
             return
         }
 
@@ -231,6 +222,20 @@ class CalibracionActivity : AppCompatActivity() {
         handler.postDelayed(fallback, 1500L)
     }
 
+    /** Si se pierde la conexión, se explica en la propia pantalla en vez de cerrarla de golpe. */
+    private fun mostrarDesconectado() {
+        timeoutRunnable?.let { handler.removeCallbacks(it) }
+        esperandoRespuesta = false
+        layoutCapturando.visibility = View.GONE
+        tvAlerta.text = "Se ha perdido la conexión con el dispositivo. Vuelve a conectarlo desde Telemetría para continuar."
+        tvAlerta.visibility = View.VISIBLE
+        btnAccion.isEnabled = false
+        btnSecundario.isEnabled = true
+        btnSecundario.visibility = View.VISIBLE
+        btnSecundario.text = "Salir"
+        pasoActual = 0
+    }
+
     private fun manejarEventoCalibracion(evento: String) {
         if (!esperandoRespuesta) return
         timeoutRunnable?.let { handler.removeCallbacks(it) }
@@ -244,7 +249,7 @@ class CalibracionActivity : AppCompatActivity() {
             }
             "CAL_ERR_2" -> {
                 pasoActual = 2
-                tvAlerta.text = "No inclinaste lo suficiente (> 15°). Inclina más la moto a la derecha y pulsa de nuevo C2."
+                tvAlerta.text = "No se ha inclinado lo suficiente. Inclina más la moto a la derecha (mínimo 15°) y vuelve a intentarlo."
                 tvAlerta.visibility = View.VISIBLE
                 actualizarVistaPaso()
             }

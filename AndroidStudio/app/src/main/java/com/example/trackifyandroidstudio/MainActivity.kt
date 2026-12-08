@@ -94,6 +94,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Usado por estados vacíos (p. ej. "Iniciar mi primera ruta" en el historial). */
+    fun irATelemetria() {
+        findViewById<BottomNavigationView>(R.id.bottomNavigation).selectedItemId = R.id.nav_telemetria
+    }
+
     private fun cambiarFragment(destino: Fragment) {
         if (destino === fragmentActivo) return
         supportFragmentManager.beginTransaction()
