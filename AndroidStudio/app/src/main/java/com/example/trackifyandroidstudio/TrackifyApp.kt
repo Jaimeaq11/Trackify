@@ -1,0 +1,37 @@
+package com.example.trackifyandroidstudio
+
+import android.app.Application
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
+
+/** Application de la app: solo se usa para poder reaccionar a una sesión caducada desde cualquier pantalla. */
+class TrackifyApp : Application() {
+
+    override fun onCreate() {
+        super.onCreate()
+        instancia = this
+    }
+
+    companion object {
+        private var instancia: TrackifyApp? = null
+        private var avisando = false
+
+        /** Borra la sesión local y manda al login (se llama desde el interceptor de Retrofit). */
+        fun sesionCaducada() {
+            val app = instancia ?: return
+            Handler(Looper.getMainLooper()).post {
+                // Si fallan varias peticiones a la vez, solo se reacciona una vez
+                if (avisando || SessionManager(app).obtenerToken() == null) return@post
+                avisando = true
+                SessionManager(app).cerrarSesion()
+                Toast.makeText(app, "Tu sesión ha caducado. Vuelve a iniciar sesión.", Toast.LENGTH_LONG).show()
+                app.startActivity(Intent(app, LoginActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                })
+                avisando = false
+            }
+        }
+    }
+}

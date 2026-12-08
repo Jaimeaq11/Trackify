@@ -24,6 +24,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
@@ -81,6 +82,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         const val NOMBRE_DISPOSITIVO = "Trackify_ESP32"
         const val MAX_INTENTOS_CONEXION = 3
         const val TIMEOUT_ESCANEO_MS = 30_000L
+        const val VELOCIDAD_MIN_KMH = 3.0
     }
 
     // Si se apaga el Bluetooth del móvil, Android no siempre avisa por el callback GATT:
@@ -136,6 +138,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
     private var subiendoRuta = false
     private var rutaPendiente = false // la subida falló y la ruta sigue en memoria
     private var segundos = 0L
+    private var inicioCronometroMs = 0L // base de elapsedRealtime: el tiempo no se desfasa aunque el hilo vaya con retraso
     private var horaInicioRuta = ""
     private val listaPuntos = mutableListOf<PuntoRequest>()
     private var ultimoPuntoGuardadoMs = 0L
@@ -144,10 +147,17 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
     private val formatoSoloFecha = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     private val formatoSoloHora = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
+    private val callbackAtras = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            activity?.moveTaskToBack(true)
+            if (grabando) mostrarMensaje("La ruta se sigue grabando")
+        }
+    }
+
     private val relojCronometro = object : Runnable {
         override fun run() {
             if (!grabando) return
-            segundos++
+            segundos = (SystemClock.elapsedRealtime() - inicioCronometroMs) / 1000
             actualizarCronometro()
             handler.postDelayed(this, 1000)
         }
@@ -175,6 +185,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         btnConectarBle.setOnClickListener { conectarDispositivo() }
         btnIniciar.setOnClickListener { iniciarRuta() }
         btnFinalizar.setOnClickListener { mostrarDialogoGuardarRuta() }
+
+        // Atrás con una ruta en curso: la app pasa a segundo plano (como el botón de inicio)
+        // en lugar de cerrarse y perder la ruta grabada
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callbackAtras)
 
         BleTelemetryBridge.enviarComando = { comando -> calibrarESP32(comando) }
         BleTelemetryBridge.estaConectado = { estaConectadoESP32() }
@@ -290,6 +304,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
 
         // Mantener la pantalla encendida mientras se graba
         rootView.keepScreenOn = grabando
+        callbackAtras.isEnabled = grabando || rutaPendiente || subiendoRuta
     }
 
     // ---------- Bluetooth ----------
@@ -566,6 +581,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         }
         grabando = true
         segundos = 0L
+        inicioCronometroMs = SystemClock.elapsedRealtime()
         horaInicioRuta = formatoSoloHora.format(Date())
         listaPuntos.clear()
         ultimoPuntoGuardadoMs = 0L
@@ -579,6 +595,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
     private fun reanudarGrabacion() {
         grabando = true
         rutaPendiente = false
+        // Se continúa desde donde se paró (el rato del diálogo no cuenta)
+        inicioCronometroMs = SystemClock.elapsedRealtime() - segundos * 1000
         mostrarEstadoDispositivo("Grabando ruta…", R.color.md_theme_primary)
         actualizarControles()
         handler.post(relojCronometro)
@@ -752,7 +770,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria) {
         for (i in 0 until puntos.size - 1) {
             val p1 = puntos[i]
             val p2 = puntos[i + 1]
-            if (p1.latitud == 0.0 || p2.latitud == 0.0) continue
+            // Puntos sin señal GPS (0,0) no cuentan
+            if ((p1.latitud == 0.0 && p1.longitud == 0.0) || (p2.latitud == 0.0 && p2.longitud == 0.0)) continue
+            // Parado (semáforo, gasolinera…) el GPS "baila" unos metros y sumaba distancia falsa
+            if (p1.velocidad < VELOCIDAD_MIN_KMH && p2.velocidad < VELOCIDAD_MIN_KMH) continue
 
             val r = 6371.0
             val dLat = Math.toRadians(p2.latitud - p1.latitud)

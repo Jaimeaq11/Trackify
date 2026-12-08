@@ -5,6 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -64,6 +66,13 @@ public class Seguridad {
                         .userDetailsService(detallesUsuarioService) //conectamos el remember-me con la bd
                         .rememberMeParameter("remember-me") // Nombre del input en el formulario (si lo usaras)
                 )
+
+                // 5. En la API (app móvil) sin token válido se responde 401 en vez de redirigir
+                // al formulario de /login: así la app sabe que la sesión ha caducado
+                .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        request -> request.getRequestURI().startsWith("/api/")
+                ))
 
                 // 4. Deshabilitamos CSRF por ahora para que tus formularios POST normales sigan funcionando
                 .csrf(csrf -> csrf.disable())

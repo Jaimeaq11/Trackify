@@ -42,6 +42,11 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     private lateinit var tvEstadoCalibracion: TextView
     private lateinit var rowCalibrar: MaterialCardView
     private lateinit var layoutFilaCalibrar: View
+    private lateinit var tvStatRutas: TextView
+    private lateinit var tvStatDistancia: TextView
+    private lateinit var tvStatTiempo: TextView
+    private lateinit var tvStatInclinacion: TextView
+    private lateinit var tvStatVelocidad: TextView
 
     private val editarPerfilLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -67,9 +72,15 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         tvEstadoCalibracion = view.findViewById(R.id.tvEstadoCalibracionPerfil)
         rowCalibrar = view.findViewById(R.id.rowCalibrarSensor)
         layoutFilaCalibrar = view.findViewById(R.id.layoutFilaCalibrar)
+        tvStatRutas = view.findViewById(R.id.tvStatRutas)
+        tvStatDistancia = view.findViewById(R.id.tvStatDistancia)
+        tvStatTiempo = view.findViewById(R.id.tvStatTiempo)
+        tvStatInclinacion = view.findViewById(R.id.tvStatInclinacion)
+        tvStatVelocidad = view.findViewById(R.id.tvStatVelocidad)
 
         refrescarDatosEnPantalla()
         actualizarEstadoCalibracion()
+        cargarEstadisticas()
 
         // ✏️ en la toolbar y tocar el avatar → Editar perfil (pantalla completa)
         view.findViewById<MaterialToolbar>(R.id.topAppBarPerfil).setOnMenuItemClickListener { item ->
@@ -100,6 +111,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         if (!hidden && isAdded) {
             refrescarDatosEnPantalla()
             actualizarEstadoCalibracion()
+            cargarEstadisticas() // por si se ha guardado o borrado alguna ruta
         }
     }
 
@@ -235,6 +247,49 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         })
         requireActivity().finish()
+    }
+
+    // ---------- Estadísticas ----------
+
+    /** Se calculan en el móvil a partir del listado de rutas (no hace falta endpoint nuevo). */
+    private fun cargarEstadisticas() {
+        val token = sessionManager.obtenerToken() ?: return
+        RetrofitClient.api.obtenerMisRutas("Bearer $token").enqueue(object : Callback<List<RutaResponse>> {
+            override fun onResponse(call: Call<List<RutaResponse>>, response: Response<List<RutaResponse>>) {
+                if (!isAdded) return
+                val rutas = response.body()
+                if (response.isSuccessful && rutas != null) mostrarEstadisticas(rutas) else errorEstadisticas()
+            }
+
+            override fun onFailure(call: Call<List<RutaResponse>>, t: Throwable) {
+                if (isAdded) errorEstadisticas()
+            }
+        })
+    }
+
+    private fun mostrarEstadisticas(rutas: List<RutaResponse>) {
+        tvStatRutas.text = rutas.size.toString()
+        tvStatDistancia.text = Formato.distancia(rutas.sumOf { it.distanciaKm })
+        tvStatTiempo.text = formatoTiempoTotal(rutas.sumOf { it.duracionSegundos })
+        tvStatInclinacion.text = Formato.inclinacion(rutas.maxOfOrNull { it.inclinacionMaxima } ?: 0.0)
+
+        val velMax = rutas.maxOfOrNull { it.velocidadMaxima } ?: 0.0
+        tvStatVelocidad.visibility = if (velMax > 0) View.VISIBLE else View.GONE
+        tvStatVelocidad.text = "Velocidad máxima registrada: ${Formato.velocidad(velMax)}"
+    }
+
+    /** Si ya había datos se dejan; si no, se avisa debajo en vez de fallar en silencio. */
+    private fun errorEstadisticas() {
+        if (tvStatRutas.text != "—") return
+        tvStatVelocidad.visibility = View.VISIBLE
+        tvStatVelocidad.text = "No se pudieron cargar las estadísticas"
+    }
+
+    /** 34800 s → "9 h 40 min"; 1500 s → "25 min" */
+    private fun formatoTiempoTotal(segundos: Long): String {
+        val h = segundos / 3600
+        val m = (segundos % 3600) / 60
+        return if (h > 0) "$h h $m min" else "$m min"
     }
 
     private fun obtenerTelemetriaFragment(): TelemetriaFragment? {

@@ -1,5 +1,7 @@
 package com.example.trackifyandroidstudio
 
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 import retrofit2.Call
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -137,9 +139,27 @@ interface TrackifyApi {
 object RetrofitClient {
     private const val BASE_URL = "http://192.168.1.45:8080/"
 
+    /**
+     * Si el servidor responde 401 a una petición con token (caducado o de una cuenta
+     * que ya no existe), se cierra la sesión y se vuelve al login en vez de mostrar
+     * errores de "revisa tu conexión" para siempre.
+     * Excepción: al guardar una ruta no se echa al usuario, para no perder la ruta
+     * que tiene en memoria (la pantalla ya ofrece reintentar).
+     */
+    private val interceptorSesion = Interceptor { chain ->
+        val peticion = chain.request()
+        val respuesta = chain.proceed(peticion)
+        val esGuardarRuta = peticion.method == "POST" && peticion.url.encodedPath == "/api/rutas"
+        if (respuesta.code == 401 && peticion.header("Authorization") != null && !esGuardarRuta) {
+            TrackifyApp.sesionCaducada()
+        }
+        respuesta
+    }
+
     val api: TrackifyApi by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
+            .client(OkHttpClient.Builder().addInterceptor(interceptorSesion).build())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(TrackifyApi::class.java)
