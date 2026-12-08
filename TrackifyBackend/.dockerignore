@@ -1,0 +1,11 @@
+target
+uploads
+.idea
+*.iml
+.mvn
+mvnw
+mvnw.cmd
+*.bat
+*.http
+*.txt
+HELP.md
