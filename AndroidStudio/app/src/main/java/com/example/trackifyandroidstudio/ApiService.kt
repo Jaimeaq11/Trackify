@@ -23,6 +23,10 @@ data class RegistroRequest(
     val contrasenia: String
 )
 
+data class GoogleLoginRequest(
+    val idToken: String
+)
+
 data class AuthResponse(
     val token: String,
     val nombre: String?,
@@ -87,6 +91,9 @@ interface TrackifyApi {
     @POST("api/auth/login")
     fun login(@Body request: LoginRequest): Call<AuthResponse>
 
+    @POST("api/auth/google")
+    fun loginGoogle(@Body request: GoogleLoginRequest): Call<AuthResponse>
+
     @POST("api/rutas")
     fun guardarRuta(
         @Header("Authorization") bearerToken: String,
@@ -118,6 +125,11 @@ interface TrackifyApi {
     fun actualizarPerfil(
         @Header("Authorization") bearerToken: String,
         @Body perfil: PerfilUpdateRequest
+    ): Call<Void>
+
+    @DELETE("api/usuario")
+    fun eliminarCuenta(
+        @Header("Authorization") bearerToken: String
     ): Call<Void>
 }
 

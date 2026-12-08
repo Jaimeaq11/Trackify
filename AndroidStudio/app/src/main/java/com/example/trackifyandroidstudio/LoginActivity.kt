@@ -35,6 +35,13 @@ class LoginActivity : AppCompatActivity() {
             startActivity(Intent(this, RegistroActivity::class.java))
         }
 
+        val btnGoogle = findViewById<MaterialButton>(R.id.btnGoogle)
+        btnGoogle.setOnClickListener {
+            GoogleAuthHelper.iniciarSesion(this, btnGoogle) { mensaje ->
+                Snackbar.make(findViewById(android.R.id.content), mensaje, Snackbar.LENGTH_LONG).show()
+            }
+        }
+
         val tilEmail = findViewById<TextInputLayout>(R.id.tilEmail)
         val tilPassword = findViewById<TextInputLayout>(R.id.tilPassword)
         val etEmail = findViewById<TextInputEditText>(R.id.etEmail)

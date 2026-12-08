@@ -97,7 +97,7 @@
 
 
 
-* **Backend Spring Boot (`com.jaime.eltumbometro`):**
+* **Backend Spring Boot (`com.jaime.trackifybackend`, carpeta `TrackifyBackend`):**
 * Seguridad configurada con Spring Security: autenticación tradicional, Google OAuth2, Remember-Me, cifrado de contraseñas con BCrypt y emisión/validación de tokens JWT para la app móvil.
 
 
@@ -254,10 +254,10 @@
 
 ## 5. Estado actual del código y de la memoria
 
-* **Estructura del repositorio (`Trackify`):** Repositorio Git ubicado en la carpeta raíz `Trackify` (actualmente dentro de `C:\Users\Jaime\OneDrive\Trackify`) que agrupa los subproyectos de Backend (`ElTumbometro`), App Móvil (`AndroidStudio` / `TrackifyAndroidStudio`) y el código del ESP32.
+* **Estructura del repositorio (`Trackify`):** Repositorio Git ubicado en la carpeta raíz `Trackify` (actualmente dentro de `C:\Users\Jaime\OneDrive\Trackify`) que agrupa los subproyectos de Backend (`TrackifyBackend`), App Móvil (`AndroidStudio` / `TrackifyAndroidStudio`) y el código del ESP32.
 
 
-* **Backend (`ElTumbometro`):**
+* **Backend (`TrackifyBackend`):**
 * Arranca correctamente en local en el puerto `8080` conectado a Supabase mediante HikariCP.
 
 

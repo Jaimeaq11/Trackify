@@ -3,20 +3,33 @@ package com.example.trackifyandroidstudio
 import android.app.Activity
 import android.content.DialogInterface
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class PerfilFragment : Fragment(R.layout.fragment_perfil) {
+
+    companion object {
+        private const val PALABRA_CONFIRMACION = "ELIMINAR"
+    }
 
     private lateinit var sessionManager: SessionManager
     private lateinit var rootView: View
@@ -76,6 +89,10 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         view.findViewById<MaterialCardView>(R.id.rowCerrarSesion).setOnClickListener {
             confirmarCerrarSesion()
         }
+
+        view.findViewById<MaterialCardView>(R.id.rowEliminarCuenta).setOnClickListener {
+            confirmarEliminarCuenta()
+        }
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
@@ -109,6 +126,115 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
                 .setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_error))
         }
         dialog.show()
+    }
+
+    /**
+     * Diálogo de "Eliminar cuenta": hay que escribir ELIMINAR para activar el botón
+     * (vale también para quien entra con Google, que no tiene contraseña).
+     */
+    private fun confirmarEliminarCuenta() {
+        val ctx = requireContext()
+        val dp = resources.displayMetrics.density
+
+        val etConfirmacion = TextInputEditText(ctx).apply {
+            isSingleLine = true
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+        }
+        val tilConfirmacion = TextInputLayout(
+            ctx, null, com.google.android.material.R.attr.textInputOutlinedStyle
+        ).apply {
+            hint = "Escribe $PALABRA_CONFIRMACION"
+            addView(etConfirmacion)
+        }
+        val progreso = LinearProgressIndicator(ctx).apply {
+            isIndeterminate = true
+            visibility = View.GONE
+        }
+        val contenedor = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), 0)
+            addView(tilConfirmacion)
+            addView(progreso, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (16 * dp).toInt() })
+        }
+
+        val dialog = MaterialAlertDialogBuilder(ctx)
+            .setTitle("¿Eliminar tu cuenta?")
+            .setMessage(
+                "Se borrarán para siempre tu perfil, todas tus rutas y su telemetría. " +
+                    "Esta acción no se puede deshacer."
+            )
+            .setView(contenedor)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Eliminar cuenta", null) // el click se gestiona abajo para no cerrar el diálogo
+            .create()
+
+        dialog.setOnShowListener {
+            val btnEliminar = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+            val btnCancelar = dialog.getButton(DialogInterface.BUTTON_NEGATIVE)
+            btnEliminar.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_error))
+            btnEliminar.isEnabled = false
+
+            etConfirmacion.doAfterTextChanged {
+                btnEliminar.isEnabled = it?.toString()?.trim() == PALABRA_CONFIRMACION
+            }
+
+            btnEliminar.setOnClickListener {
+                // Estado de carga: bloquea todo para evitar dobles envíos
+                btnEliminar.isEnabled = false
+                btnCancelar.isEnabled = false
+                tilConfirmacion.isEnabled = false
+                dialog.setCancelable(false)
+                progreso.visibility = View.VISIBLE
+                eliminarCuenta(dialog)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun eliminarCuenta(dialog: androidx.appcompat.app.AlertDialog) {
+        val token = sessionManager.obtenerToken()
+        if (token.isNullOrEmpty()) {
+            dialog.dismiss()
+            Snackbar.make(rootView, "Tu sesión ha caducado. Vuelve a iniciar sesión.", Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        RetrofitClient.api.eliminarCuenta("Bearer $token").enqueue(object : Callback<Void> {
+            override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                dialog.dismiss()
+                if (!isAdded) return
+                if (response.isSuccessful) {
+                    salirTrasEliminar()
+                } else {
+                    Snackbar.make(
+                        rootView, "No se pudo eliminar la cuenta (${response.code()})", Snackbar.LENGTH_LONG
+                    ).show()
+                }
+            }
+
+            override fun onFailure(call: Call<Void>, t: Throwable) {
+                dialog.dismiss()
+                if (!isAdded) return
+                Snackbar.make(
+                    rootView, "No se pudo conectar con el servidor. Revisa tu conexión.", Snackbar.LENGTH_LONG
+                ).show()
+            }
+        })
+    }
+
+    /** Limpia todo lo local (sesión y fotos guardadas) y vuelve al login. */
+    private fun salirTrasEliminar() {
+        val ctx = requireContext()
+        ctx.filesDir.listFiles { f -> f.name.startsWith("avatar_") }?.forEach { it.delete() }
+        sessionManager.cerrarSesion()
+
+        Toast.makeText(ctx, "Cuenta eliminada", Toast.LENGTH_LONG).show()
+        startActivity(Intent(ctx, LoginActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
+        requireActivity().finish()
     }
 
     private fun obtenerTelemetriaFragment(): TelemetriaFragment? {
@@ -153,13 +279,9 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         }
 
         if (fotoUri.isNotEmpty()) {
-            try {
-                ivAvatar.setImageURI(Uri.parse(fotoUri))
-                ivAvatar.visibility = View.VISIBLE
-                tvIniciales.visibility = View.GONE
-            } catch (_: Exception) {
-                mostrarIniciales(nombre, email)
-            }
+            ivAvatar.visibility = View.VISIBLE
+            tvIniciales.visibility = View.GONE
+            FotoPerfilHelper.cargarEn(ivAvatar, fotoUri) { mostrarIniciales(nombre, email) }
         } else {
             mostrarIniciales(nombre, email)
         }

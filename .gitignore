@@ -44,3 +44,6 @@ local.properties
 uploads/
 
 node_modules/
+
+# Variables de entorno con contraseñas
+.env

@@ -31,4 +31,10 @@
     </style>
 
     <style name="Theme.TrackifyAndroidStudio" parent="Base.Theme.TrackifyAndroidStudio" />
+
+    <!-- Pantalla de recorte de foto (librería): necesita ActionBar para el título y el botón "Usar foto" -->
+    <style name="Theme.TrackifyAndroidStudio.Recorte" parent="Base.Theme.TrackifyAndroidStudio">
+        <item name="windowActionBar">true</item>
+        <item name="windowNoTitle">false</item>
+    </style>
 </resources>

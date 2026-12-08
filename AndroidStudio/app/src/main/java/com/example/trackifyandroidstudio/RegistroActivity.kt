@@ -39,6 +39,11 @@ class RegistroActivity : AppCompatActivity() {
 
         tvIrALogin.setOnClickListener { finish() }
 
+        val btnGoogle = findViewById<MaterialButton>(R.id.btnRegGoogle)
+        btnGoogle.setOnClickListener {
+            GoogleAuthHelper.iniciarSesion(this, btnGoogle) { mensaje -> mostrarError(mensaje) }
+        }
+
         etConfirmar.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 btnRegistrar.performClick()

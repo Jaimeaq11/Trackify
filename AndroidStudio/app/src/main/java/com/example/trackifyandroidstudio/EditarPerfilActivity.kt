@@ -1,20 +1,18 @@
 package com.example.trackifyandroidstudio
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
+import com.canhub.cropper.CropImageContract
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -57,17 +55,22 @@ class EditarPerfilActivity : AppCompatActivity() {
     private var fotoUri = ""
     private var guardando = false
 
-    private val elegirFotoLauncher = registerForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            } catch (_: SecurityException) {
+    // Abre la galería y después el panel para encuadrar la foto (zoom, mover, girar)
+    @Suppress("DEPRECATION")
+    private val elegirFotoLauncher = registerForActivityResult(CropImageContract()) { resultado ->
+        val recorte = resultado.uriContent
+        if (resultado.isSuccessful && recorte != null) {
+            val guardada = FotoPerfilHelper.guardarRecorte(this, recorte)
+            if (guardada != null) {
+                fotoUri = guardada
+                mostrarFoto()
+            } else {
+                Snackbar.make(rootView, "No se pudo guardar la foto", Snackbar.LENGTH_LONG).show()
             }
-            fotoUri = uri.toString()
-            mostrarFoto()
+        } else if (resultado.error != null) {
+            Snackbar.make(rootView, "No se pudo recortar la foto", Snackbar.LENGTH_LONG).show()
         }
+        // Si el usuario cancela, no hacemos nada y se queda la foto que había
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -113,7 +116,7 @@ class EditarPerfilActivity : AppCompatActivity() {
 
         etNombre.doAfterTextChanged { tilNombre.error = null }
 
-        val abrirGaleria = View.OnClickListener { elegirFotoLauncher.launch(arrayOf("image/*")) }
+        val abrirGaleria = View.OnClickListener { elegirFotoLauncher.launch(FotoPerfilHelper.opcionesRecorte()) }
         findViewById<MaterialCardView>(R.id.cardFotoEditar).setOnClickListener(abrirGaleria)
         findViewById<MaterialButton>(R.id.btnCambiarFoto).setOnClickListener(abrirGaleria)
 
@@ -134,14 +137,15 @@ class EditarPerfilActivity : AppCompatActivity() {
 
     private fun mostrarFoto() {
         if (fotoUri.isNotEmpty()) {
-            try {
-                ivFoto.setImageURI(Uri.parse(fotoUri))
-                ivFoto.visibility = View.VISIBLE
-                tvIniciales.visibility = View.GONE
-                return
-            } catch (_: Exception) {
-            }
+            ivFoto.visibility = View.VISIBLE
+            tvIniciales.visibility = View.GONE
+            FotoPerfilHelper.cargarEn(ivFoto, fotoUri) { mostrarIniciales() }
+            return
         }
+        mostrarIniciales()
+    }
+
+    private fun mostrarIniciales() {
         ivFoto.visibility = View.GONE
         tvIniciales.visibility = View.VISIBLE
         val base = etNombre.text?.toString().orEmpty().ifBlank { sessionManager.obtenerEmail() }

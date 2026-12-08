@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Client ID de tipo "Aplicación web" de Google Cloud (el mismo que CLIENT_ID del backend).
+         No es secreto: el Client Secret NUNCA va aquí. -->
+    <string name="google_web_client_id" translatable="false">411468893874-kjoc9ntbadua6fgcj7cg7l492n2o3hvq.apps.googleusercontent.com</string>
+</resources>

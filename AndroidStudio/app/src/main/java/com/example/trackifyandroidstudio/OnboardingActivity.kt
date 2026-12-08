@@ -9,12 +9,13 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
+import com.canhub.cropper.CropImageContract
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -33,23 +34,24 @@ class OnboardingActivity : AppCompatActivity() {
 
     private var ivPreviewRef: ImageView? = null
 
-    private val seleccionarImagenLauncher = registerForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            } catch (_: SecurityException) {
+    // Abre la galería y después el panel para encuadrar la foto (zoom, mover, girar)
+    @Suppress("DEPRECATION")
+    private val seleccionarImagenLauncher = registerForActivityResult(CropImageContract()) { resultado ->
+        val recorte = resultado.uriContent
+        if (resultado.isSuccessful && recorte != null) {
+            val guardada = FotoPerfilHelper.guardarRecorte(this, recorte)
+            if (guardada == null) {
+                Toast.makeText(this, "No se pudo guardar la foto", Toast.LENGTH_SHORT).show()
+                return@registerForActivityResult
             }
-            fotoUriInput = uri.toString()
+            fotoUriInput = guardada
             ivPreviewRef?.let { img ->
                 img.setPadding(0, 0, 0, 0)
                 img.imageTintList = null
-                img.setImageURI(uri)
+                img.setImageURI(Uri.parse(guardada))
             }
+        } else if (resultado.error != null) {
+            Toast.makeText(this, "No se pudo recortar la foto", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -57,6 +59,14 @@ class OnboardingActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_onboarding)
+
+        // Parte de lo que ya haya en la sesión (p. ej. nombre y foto de Google)
+        // para no borrarlo al saltar o terminar el onboarding
+        val session = SessionManager(this)
+        nombreInput = session.obtenerNombre()
+        paisInput = session.obtenerPais()
+        bioInput = session.obtenerBiografia()
+        fotoUriInput = session.obtenerFotoUri()
 
         val tvPaso = findViewById<TextView>(R.id.tvPasoOnboarding)
         val progress = findViewById<LinearProgressIndicator>(R.id.progressOnboarding)
@@ -177,11 +187,11 @@ class OnboardingActivity : AppCompatActivity() {
                     if (fotoUriInput.isNotEmpty()) {
                         ivPreview.setPadding(0, 0, 0, 0)
                         ivPreview.imageTintList = null
-                        ivPreview.setImageURI(Uri.parse(fotoUriInput))
+                        FotoPerfilHelper.cargarEn(ivPreview, fotoUriInput)
                     }
 
                     val abrirGaleria = View.OnClickListener {
-                        seleccionarImagenLauncher.launch(arrayOf("image/*"))
+                        seleccionarImagenLauncher.launch(FotoPerfilHelper.opcionesRecorte())
                     }
                     btnElegir.setOnClickListener(abrirGaleria)
                     cardFoto.setOnClickListener(abrirGaleria)

@@ -44,4 +44,15 @@ dependencies {
 
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
+    // Panel para recortar/encuadrar la foto de perfil (zoom, mover, girar)
+    implementation("com.vanniktech:android-image-cropper:4.7.0")
+
+    // Carga de imágenes (foto de perfil de Google por URL y fotos locales)
+    implementation("io.coil-kt:coil:2.7.0")
+
+    // Inicio de sesión con Google (Credential Manager)
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 }

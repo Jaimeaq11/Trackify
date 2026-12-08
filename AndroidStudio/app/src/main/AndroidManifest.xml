@@ -55,6 +55,10 @@
             android:name=".EditarPerfilActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Pantalla de recorte de la librería android-image-cropper, con nuestro tema -->
+        <activity
+            android:name="com.canhub.cropper.CropImageActivity"
+            android:theme="@style/Theme.TrackifyAndroidStudio.Recorte" />
     </application>
 
 </manifest>
