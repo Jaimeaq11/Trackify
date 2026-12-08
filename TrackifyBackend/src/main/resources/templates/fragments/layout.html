@@ -12,8 +12,10 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/trackify.css}">
+    <!-- Marca que hay JS antes de pintar: así las animaciones de scroll no hacen parpadeos y sin JS todo se ve -->
+    <script>document.documentElement.classList.add("js");</script>
 </head>
 
 <!-- ===== Sprite de iconos (trazo, estilo Lucide). Uso: <svg class="i"><use href="#i-ruta"/></svg> ===== -->

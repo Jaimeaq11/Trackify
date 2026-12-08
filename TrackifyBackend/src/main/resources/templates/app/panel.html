@@ -21,30 +21,30 @@
         </div>
 
         <div class="stats">
-            <div class="stat">
+            <div class="stat revelar" style="--i:0">
                 <div class="lbl"><svg class="i"><use href="#i-ruta"/></svg>Rutas</div>
-                <div class="val" th:text="${stats.rutas}">0</div>
+                <div class="val" data-contar th:text="${stats.rutas}">0</div>
             </div>
-            <div class="stat">
+            <div class="stat revelar" style="--i:1">
                 <div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Distancia total</div>
-                <div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div>
+                <div class="val"><span data-contar th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div>
             </div>
-            <div class="stat">
+            <div class="stat revelar" style="--i:2">
                 <div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Tiempo en moto</div>
                 <div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div>
             </div>
-            <div class="stat destacada">
+            <div class="stat destacada borde-vivo revelar" style="--i:3">
                 <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada máxima</div>
-                <div class="val" th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div>
+                <div class="val" data-contar th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div>
             </div>
-            <div class="stat">
+            <div class="stat revelar" style="--i:4">
                 <div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad punta</div>
-                <div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
+                <div class="val"><span data-contar th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
             </div>
         </div>
 
         <div class="panel-rejilla">
-            <section class="tarjeta">
+            <section class="tarjeta revelar" style="--i:2">
                 <div class="tarjeta-cabecera">
                     <h2>Rutas recientes</h2>
                     <a th:if="${stats.rutas > 5}" th:href="@{/rutas}">Ver todas</a>
@@ -55,11 +55,11 @@
                 <th:block th:if="${recientes.isEmpty()}"><div th:replace="~{fragments/rutas :: vacio}"></div></th:block>
             </section>
 
-            <section class="tarjeta">
+            <section class="tarjeta revelar" style="--i:3">
                 <div class="tarjeta-cabecera"><h2>Tus récords</h2></div>
                 <div class="record">
                     <div class="lbl">Mayor tumbada</div>
-                    <div class="val" th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div>
+                    <div class="val" data-contar th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div>
                     <a th:if="${stats.rutaMayorTumbada != null}" th:href="@{/rutas/{id}(id=${stats.rutaMayorTumbada.id})}">
                         <span th:text="${stats.rutaMayorTumbada.nombre} + ' · ' + ${@formato.fecha(stats.rutaMayorTumbada.fecha)}"></span>
                         <svg class="i"><use href="#i-chevron-der"/></svg>

@@ -13,6 +13,7 @@ import retrofit2.http.GET
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import java.io.Serializable
+import java.util.concurrent.TimeUnit
 
 data class LoginRequest(
     val email: String,
@@ -149,9 +150,9 @@ interface TrackifyApi {
     ): Call<Void>
 }
 
-// 3. Cliente listo para apuntar a tu ordenador
+// 3. Cliente que apunta al backend desplegado en Render
 object RetrofitClient {
-    private const val BASE_URL = "http://192.168.1.45:8080/"
+    private const val BASE_URL = "https://trackify-sc4j.onrender.com/"
 
     /**
      * Si el servidor responde 401 a una petición con token (caducado o de una cuenta
@@ -173,7 +174,15 @@ object RetrofitClient {
     val api: TrackifyApi by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
-            .client(OkHttpClient.Builder().addInterceptor(interceptorSesion).build())
+            .client(
+                OkHttpClient.Builder()
+                    .addInterceptor(interceptorSesion)
+                    // Render (plan gratis) duerme el servidor y tarda hasta ~1 min en despertar
+                    .connectTimeout(60, TimeUnit.SECONDS)
+                    .readTimeout(60, TimeUnit.SECONDS)
+                    .writeTimeout(60, TimeUnit.SECONDS)
+                    .build()
+            )
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(TrackifyApi::class.java)
