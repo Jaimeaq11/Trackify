@@ -292,14 +292,10 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         return if (h > 0) "$h h $m min" else "$m min"
     }
 
-    private fun obtenerTelemetriaFragment(): TelemetriaFragment? {
-        return activity?.supportFragmentManager?.findFragmentByTag("TELEMETRIA") as? TelemetriaFragment
-    }
-
     /** Sin dispositivo la fila se muestra deshabilitada, explicando el motivo. */
     private fun actualizarEstadoCalibracion() {
         val ctx = context ?: return
-        val conectado = obtenerTelemetriaFragment()?.estaConectadoESP32() == true
+        val conectado = ConexionBle.estaConectado
         rowCalibrar.isEnabled = conectado
         layoutFilaCalibrar.alpha = if (conectado) 1f else 0.6f
         if (conectado) {

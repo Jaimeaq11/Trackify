@@ -21,19 +21,18 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="72dp"
             android:layout_height="72dp"
-            app:cardBackgroundColor="?attr/colorPrimaryContainer"
+            app:cardBackgroundColor="@color/trackify_fondo"
             app:cardCornerRadius="22dp"
             app:cardElevation="0dp"
-            app:strokeColor="?attr/colorPrimary"
+            app:strokeColor="?attr/colorOutlineVariant"
             app:strokeWidth="1dp">
 
+            <!-- Misma T que el icono de la app -->
             <ImageView
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:contentDescription="Logotipo Trackify"
-                android:src="@drawable/ic_telemetry"
-                app:tint="?attr/colorOnPrimaryContainer" />
+                android:src="@drawable/ic_launcher_foreground" />
 
         </com.google.android.material.card.MaterialCardView>
 

@@ -31,6 +31,11 @@
     <color name="md_theme_outline">#475569</color>
     <color name="md_theme_outlineVariant">#334155</color>
 
+    <!-- Colores del logo (icono del launcher) -->
+    <color name="trackify_fondo">#0B1229</color>
+    <color name="trackify_cian">#00CFFF</color>
+    <color name="trackify_blanco">#FFFFFF</color>
+
     <!-- Escala de tumbada para la trazada del mapa -->
     <color name="tumbada_baja">#4ADE80</color>     <!-- < 15° -->
     <color name="tumbada_media">#FACC15</color>    <!-- 15–30° -->

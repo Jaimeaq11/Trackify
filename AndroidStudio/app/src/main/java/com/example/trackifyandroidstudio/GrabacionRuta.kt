@@ -1,0 +1,240 @@
+package com.example.trackifyandroidstudio
+
+import android.content.Context
+import com.google.gson.Gson
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * Ruta en curso, independiente de las pantallas.
+ *
+ * Recibe la telemetría de ConexionBle, guarda 1 punto cada 2 s y lo escribe también en disco,
+ * de forma que si la app se cierra o Android mata el proceso, la ruta se recupera al volver
+ * (y si se estaba grabando, sigue grabando).
+ *
+ * Estados: grabando → (Finalizar) pendiente → (Guardar / Descartar) sin ruta.
+ */
+object GrabacionRuta : ConexionBle.Observador {
+
+    private const val PREFS = "ruta_en_curso"
+    private const val FICHERO_PUNTOS = "ruta_en_curso.jsonl"
+    private const val INTERVALO_PUNTO_MS = 2_000L
+    // Si la app se reabre mucho después del último punto (p. ej. al día siguiente),
+    // la ruta no se reanuda sola: queda pendiente de guardar o descartar
+    private const val MAX_HUECO_REANUDAR_MS = 30 * 60_000L
+    private const val VELOCIDAD_MIN_KMH = 3.0
+
+    private lateinit var appContext: Context
+    private val gson = Gson()
+    private val formatoFechaHoraPunto = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+    private val formatoSoloHora = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+
+    /** Lo usa la pantalla de telemetría para repintarse cuando cambia el estado de la ruta. */
+    var alCambiar: (() -> Unit)? = null
+
+    var grabando = false
+        private set
+    /** Parada pero todavía sin guardar en el servidor (diálogo abierto, subida fallida o recuperada). */
+    var pendiente = false
+        private set
+    /** true si al arrancar la app se encontró en disco una ruta pendiente; la pantalla avisa una vez. */
+    var recuperadaPendiente = false
+
+    var horaInicio = ""
+        private set
+    private val puntos = mutableListOf<PuntoRequest>()
+    // El tiempo se cuenta con el reloj del sistema para que sobreviva a que se cierre la app
+    private var acumuladoMs = 0L   // tramos anteriores (antes de pausar)
+    private var inicioTramoMs = 0L // cuándo empezó el tramo actual
+    private var ultimoPuntoMs = 0L
+
+    val listaPuntos: List<PuntoRequest> get() = puntos.toList()
+
+    val segundos: Long
+        get() {
+            val tramoActual = if (grabando) max(0L, System.currentTimeMillis() - inicioTramoMs) else 0L
+            return (acumuladoMs + tramoActual) / 1000
+        }
+
+    fun inicializar(context: Context) {
+        if (::appContext.isInitialized) return
+        appContext = context.applicationContext
+        ConexionBle.inicializar(appContext)
+        ConexionBle.mantenerConexion = { grabando }
+        ConexionBle.añadirObservador(this)
+        cargarDeDisco()
+    }
+
+    // ---------- Acciones ----------
+
+    fun iniciar() {
+        puntos.clear()
+        ficheroPuntos().delete()
+        acumuladoMs = 0L
+        ultimoPuntoMs = 0L
+        horaInicio = formatoSoloHora.format(Date())
+        inicioTramoMs = System.currentTimeMillis()
+        grabando = true
+        pendiente = false
+        guardarEstado()
+        GrabacionService.arrancar(appContext)
+        notificar()
+    }
+
+    /** Al pulsar Finalizar: el tiempo se para mientras se decide qué hacer con la ruta. */
+    fun pausar() {
+        if (!grabando) return
+        acumuladoMs += max(0L, System.currentTimeMillis() - inicioTramoMs)
+        grabando = false
+        pendiente = true
+        guardarEstado()
+        GrabacionService.parar(appContext)
+        notificar()
+    }
+
+    fun reanudar() {
+        if (!pendiente) return
+        inicioTramoMs = System.currentTimeMillis()
+        grabando = true
+        pendiente = false
+        guardarEstado()
+        GrabacionService.arrancar(appContext)
+        reconectarSiHaceFalta()
+        notificar()
+    }
+
+    /** Tras guardar la ruta en el servidor o descartarla. */
+    fun terminar() {
+        grabando = false
+        pendiente = false
+        recuperadaPendiente = false
+        puntos.clear()
+        acumuladoMs = 0L
+        ultimoPuntoMs = 0L
+        horaInicio = ""
+        ficheroPuntos().delete()
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit()
+        GrabacionService.parar(appContext)
+        notificar()
+    }
+
+    /** Al abrir la pantalla con una ruta grabándose (p. ej. tras cerrar la app): servicio y conexión en marcha. */
+    fun asegurarEnMarcha() {
+        if (!grabando) return
+        GrabacionService.arrancar(appContext)
+        reconectarSiHaceFalta()
+    }
+
+    fun reconectarSiHaceFalta() {
+        if (grabando && !ConexionBle.estaConectado && !ConexionBle.estaOcupado) ConexionBle.conectar()
+    }
+
+    fun distanciaKm(): Double = calcularDistanciaKm(puntos)
+
+    // ---------- Telemetría ----------
+
+    override fun onTelemetria(telemetria: ConexionBle.Telemetria) {
+        if (!grabando) return
+        val ahora = System.currentTimeMillis()
+        // Se registra 1 punto cada 2 s con el pico de inclinación de esa ventana
+        if (ultimoPuntoMs != 0L && ahora - ultimoPuntoMs < INTERVALO_PUNTO_MS) return
+        ultimoPuntoMs = ahora
+
+        val punto = PuntoRequest(
+            latitud = telemetria.latitud,
+            longitud = telemetria.longitud,
+            velocidad = telemetria.velocidad,
+            inclinacion = telemetria.maxInclinacion2s,
+            hora = formatoFechaHoraPunto.format(Date(ahora))
+        )
+        puntos.add(punto)
+        try {
+            ficheroPuntos().appendText(gson.toJson(punto) + "\n")
+        } catch (_: Exception) {
+            // Sin espacio en disco: la ruta sigue en memoria igualmente
+        }
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putLong("ultimoPuntoMs", ahora)
+            .apply()
+    }
+
+    // ---------- Disco ----------
+
+    private fun ficheroPuntos() = File(appContext.filesDir, FICHERO_PUNTOS)
+
+    private fun guardarEstado() {
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("grabando", grabando)
+            .putBoolean("pendiente", pendiente)
+            .putString("horaInicio", horaInicio)
+            .putLong("acumuladoMs", acumuladoMs)
+            .putLong("inicioTramoMs", inicioTramoMs)
+            .commit()
+    }
+
+    private fun cargarDeDisco() {
+        val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        grabando = prefs.getBoolean("grabando", false)
+        pendiente = prefs.getBoolean("pendiente", false)
+        if (!grabando && !pendiente) return
+
+        horaInicio = prefs.getString("horaInicio", "").orEmpty()
+        acumuladoMs = prefs.getLong("acumuladoMs", 0L)
+        inicioTramoMs = prefs.getLong("inicioTramoMs", System.currentTimeMillis())
+
+        puntos.clear()
+        try {
+            ficheroPuntos().takeIf { it.exists() }?.forEachLine { linea ->
+                // La última línea puede quedar a medias si el proceso murió escribiéndola
+                runCatching { gson.fromJson(linea, PuntoRequest::class.java) }.getOrNull()?.let { puntos.add(it) }
+            }
+        } catch (_: Exception) {
+        }
+
+        if (grabando) {
+            val ultimaActividad = max(prefs.getLong("ultimoPuntoMs", 0L), inicioTramoMs)
+            if (System.currentTimeMillis() - ultimaActividad > MAX_HUECO_REANUDAR_MS) {
+                // El tiempo cuenta solo hasta el último punto, no las horas que estuvo cerrada
+                acumuladoMs += max(0L, ultimaActividad - inicioTramoMs)
+                grabando = false
+                pendiente = true
+                guardarEstado()
+            }
+        }
+        recuperadaPendiente = pendiente
+    }
+
+    private fun notificar() {
+        alCambiar?.invoke()
+    }
+
+    fun calcularDistanciaKm(puntos: List<PuntoRequest>): Double {
+        var totalKm = 0.0
+        for (i in 0 until puntos.size - 1) {
+            val p1 = puntos[i]
+            val p2 = puntos[i + 1]
+            // Puntos sin señal GPS (0,0) no cuentan
+            if ((p1.latitud == 0.0 && p1.longitud == 0.0) || (p2.latitud == 0.0 && p2.longitud == 0.0)) continue
+            // Parado (semáforo, gasolinera…) el GPS "baila" unos metros y sumaba distancia falsa
+            if (p1.velocidad < VELOCIDAD_MIN_KMH && p2.velocidad < VELOCIDAD_MIN_KMH) continue
+
+            val r = 6371.0
+            val dLat = Math.toRadians(p2.latitud - p1.latitud)
+            val dLon = Math.toRadians(p2.longitud - p1.longitud)
+            val a = sin(dLat / 2) * sin(dLat / 2) +
+                    cos(Math.toRadians(p1.latitud)) * cos(Math.toRadians(p2.latitud)) *
+                    sin(dLon / 2) * sin(dLon / 2)
+            val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+            totalKm += r * c
+        }
+        return (totalKm * 100).roundToInt() / 100.0
+    }
+}

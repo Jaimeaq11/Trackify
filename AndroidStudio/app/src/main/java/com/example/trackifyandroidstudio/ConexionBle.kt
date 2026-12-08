@@ -1,0 +1,407 @@
+package com.example.trackifyandroidstudio
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCallback
+import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
+import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import androidx.core.content.ContextCompat
+import java.util.UUID
+import kotlin.math.abs
+
+/**
+ * Conexión Bluetooth con el ESP32, independiente de las pantallas.
+ *
+ * Vive mientras viva el proceso de la app (y GrabacionService lo mantiene vivo durante
+ * una ruta), así que la conexión no se corta al cerrar la pantalla de telemetría.
+ * Todo el estado se toca solo desde el hilo principal.
+ */
+@SuppressLint("MissingPermission")
+object ConexionBle {
+
+    enum class Estado(val texto: String, val esError: Boolean = false) {
+        DESCONECTADO("Desconectado"),
+        BUSCANDO("Buscando dispositivo…"),
+        CONECTANDO("Conectando…"),
+        CONECTADO("Conectado · Listo para rodar"),
+        RECONECTANDO("Conexión perdida · Reconectando…", true),
+        BLUETOOTH_APAGADO("Bluetooth desactivado", true),
+        NO_ENCONTRADO("No se encontró el dispositivo. Comprueba que está encendido y cerca.", true),
+        ERROR_ESCANEO("No se pudo buscar el dispositivo. Espera unos segundos y vuelve a intentarlo.", true),
+        ERROR_CONEXION("No se pudo conectar con el dispositivo. Vuelve a intentarlo.", true),
+        CONEXION_PERDIDA("Se ha perdido la conexión con el dispositivo", true)
+    }
+
+    data class Telemetria(
+        val latitud: Double,
+        val longitud: Double,
+        val velocidad: Double,
+        val inclinacion: Double,
+        val maxInclinacion2s: Double
+    )
+
+    interface Observador {
+        fun onEstado(estado: Estado) {}
+        fun onTelemetria(telemetria: Telemetria) {}
+        fun onCalibracion(evento: String) {}
+    }
+
+    private val SERVICE_UUID = UUID.fromString("6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
+    private val RX_CHAR_UUID = UUID.fromString("6E400002-B5A3-F393-E0A9-E50E24DCCA9E")
+    private val TX_CHAR_UUID = UUID.fromString("6E400003-B5A3-F393-E0A9-E50E24DCCA9E")
+    private val CCCD_UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+
+    private const val NOMBRE_DISPOSITIVO = "Trackify_ESP32"
+    private const val MAX_INTENTOS_CONEXION = 3
+    private const val TIMEOUT_ESCANEO_MS = 30_000L
+    private const val ESPERA_REINTENTO_MS = 3_000L
+
+    private lateinit var appContext: Context
+    private val handler = Handler(Looper.getMainLooper())
+    private val observadores = mutableSetOf<Observador>()
+
+    var estado = Estado.DESCONECTADO
+        private set
+
+    /** Mientras devuelva true (hay una ruta grabándose), si se pierde la conexión se vuelve a buscar el ESP32 sola. */
+    var mantenerConexion: () -> Boolean = { false }
+
+    private var gatt: BluetoothGatt? = null
+    private var rxCharacteristic: BluetoothGattCharacteristic? = null
+    private var scanCallback: ScanCallback? = null
+    private var timeoutEscaneo: Runnable? = null
+    private var intentosConexion = 0
+    private var conexionLista = false // true cuando ya hay servicios + notificaciones activas
+
+    val estaConectado: Boolean get() = conexionLista && gatt != null && rxCharacteristic != null
+
+    /** Buscando o conectando: no hace falta lanzar otra conexión. */
+    val estaOcupado: Boolean get() = scanCallback != null || gatt != null
+
+    val permisos: Array<String>
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            )
+        } else {
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+
+    fun tienePermisos(context: Context): Boolean = permisos.all {
+        ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun inicializar(context: Context) {
+        if (::appContext.isInitialized) return
+        appContext = context.applicationContext
+        ContextCompat.registerReceiver(
+            appContext,
+            receptorEstadoBluetooth,
+            IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+    }
+
+    fun añadirObservador(observador: Observador) {
+        observadores.add(observador)
+        observador.onEstado(estado)
+    }
+
+    fun quitarObservador(observador: Observador) {
+        observadores.remove(observador)
+    }
+
+    // ---------- Conexión ----------
+
+    /** Busca el ESP32 y conecta en cuanto lo ve. La pantalla ya ha pedido permisos y encendido el Bluetooth. */
+    fun conectar() {
+        handler.removeCallbacks(reintento)
+        val adapter = (appContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
+        if (adapter == null) {
+            cambiarEstado(Estado.ERROR_ESCANEO)
+            return
+        }
+        if (!tienePermisos(appContext)) {
+            cambiarEstado(Estado.DESCONECTADO)
+            return
+        }
+        if (!adapter.isEnabled) {
+            cambiarEstado(Estado.BLUETOOTH_APAGADO)
+            programarReintento()
+            return
+        }
+
+        cerrarConexion()
+
+        val scanner = adapter.bluetoothLeScanner
+        if (scanner == null) {
+            // Ocurre si el Bluetooth aún se está encendiendo
+            fallo(Estado.ERROR_ESCANEO)
+            return
+        }
+
+        cambiarEstado(if (mantenerConexion()) Estado.RECONECTANDO else Estado.BUSCANDO)
+
+        val callback = object : ScanCallback() {
+            override fun onScanResult(callbackType: Int, result: ScanResult) {
+                val nombre = result.scanRecord?.deviceName ?: result.device.name ?: return
+                handler.post {
+                    if (scanCallback !== this || nombre != NOMBRE_DISPOSITIVO) return@post
+                    detenerEscaneo()
+                    if (!mantenerConexion()) cambiarEstado(Estado.CONECTANDO)
+                    conectarGatt(result.device)
+                }
+            }
+
+            override fun onScanFailed(errorCode: Int) {
+                handler.post {
+                    if (scanCallback !== this) return@post
+                    detenerEscaneo()
+                    fallo(Estado.ERROR_ESCANEO)
+                }
+            }
+        }
+        scanCallback = callback
+
+        val timeout = Runnable {
+            if (scanCallback !== callback) return@Runnable
+            detenerEscaneo()
+            fallo(Estado.NO_ENCONTRADO)
+        }
+        timeoutEscaneo = timeout
+        // Margen amplio: si el móvil se desconectó de golpe, el ESP32 tarda unos segundos
+        // en darse cuenta y volver a anunciarse
+        handler.postDelayed(timeout, TIMEOUT_ESCANEO_MS)
+
+        // Búsqueda filtrada y en modo rápido (el modo por defecto escanea a ratos y tarda en encontrarlo)
+        val filtros = listOf(ScanFilter.Builder().setDeviceName(NOMBRE_DISPOSITIVO).build())
+        val ajustes = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
+        scanner.startScan(filtros, ajustes, callback)
+    }
+
+    fun enviarComando(comando: String) {
+        val rx = rxCharacteristic ?: return
+        val bytes = comando.toByteArray(Charsets.UTF_8)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            gatt?.writeCharacteristic(rx, bytes, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT)
+        } else {
+            @Suppress("DEPRECATION")
+            rx.value = bytes
+            @Suppress("DEPRECATION")
+            gatt?.writeCharacteristic(rx)
+        }
+    }
+
+    /** Durante una ruta un fallo no es definitivo: se vuelve a intentar solo cada pocos segundos. */
+    private fun fallo(error: Estado) {
+        if (mantenerConexion()) {
+            cambiarEstado(Estado.RECONECTANDO)
+            programarReintento()
+        } else {
+            cambiarEstado(error)
+        }
+    }
+
+    private val reintento = Runnable {
+        if (mantenerConexion() && !estaConectado && !estaOcupado) conectar()
+    }
+
+    private fun programarReintento() {
+        if (!mantenerConexion()) return
+        handler.removeCallbacks(reintento)
+        handler.postDelayed(reintento, ESPERA_REINTENTO_MS)
+    }
+
+    private fun detenerEscaneo() {
+        timeoutEscaneo?.let { handler.removeCallbacks(it) }
+        timeoutEscaneo = null
+        val callback = scanCallback ?: return
+        scanCallback = null
+        try {
+            val adapter = (appContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
+            adapter?.bluetoothLeScanner?.stopScan(callback)
+        } catch (_: Exception) {
+            // Con el Bluetooth apagándose, stopScan puede fallar: el escaneo ya está muerto igualmente
+        }
+    }
+
+    /** Libera la conexión GATT anterior para que el siguiente intento empiece limpio. */
+    private fun cerrarConexion() {
+        detenerEscaneo()
+        gatt?.let {
+            it.disconnect()
+            it.close()
+        }
+        gatt = null
+        rxCharacteristic = null
+        intentosConexion = 0
+        conexionLista = false
+    }
+
+    private fun conectarGatt(device: BluetoothDevice) {
+        intentosConexion++
+        gatt = device.connectGatt(appContext, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+    }
+
+    private fun cambiarEstado(nuevo: Estado) {
+        estado = nuevo
+        observadores.toList().forEach { it.onEstado(nuevo) }
+    }
+
+    // Si se apaga el Bluetooth del móvil, Android no siempre avisa por el callback GATT:
+    // se escucha el estado del adaptador para limpiar la conexión y no dejarla "colgada".
+    private val receptorEstadoBluetooth = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
+                BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> {
+                    cerrarConexion()
+                    cambiarEstado(Estado.BLUETOOTH_APAGADO)
+                    programarReintento()
+                }
+                // Si se vuelve a encender en mitad de una ruta, se reconecta sin esperar
+                BluetoothAdapter.STATE_ON -> if (mantenerConexion() && !estaConectado && !estaOcupado) conectar()
+            }
+        }
+    }
+
+    // Los callbacks GATT llegan en un hilo de Binder: se pasa todo al hilo principal
+    private val gattCallback = object : BluetoothGattCallback() {
+        override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
+            handler.post { alCambiarConexion(g, status, newState) }
+        }
+
+        override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
+            handler.post {
+                if (g !== gatt) return@post
+                // Antes un fallo aquí dejaba la app en "Conectando…" para siempre
+                if (status != BluetoothGatt.GATT_SUCCESS) {
+                    g.disconnect()
+                    return@post
+                }
+                g.requestMtu(128)
+            }
+        }
+
+        override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
+            handler.post { activarNotificaciones(g) }
+        }
+
+        override fun onCharacteristicChanged(
+            g: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic,
+            value: ByteArray
+        ) {
+            if (characteristic.uuid == TX_CHAR_UUID) {
+                val trama = value.toString(Charsets.UTF_8)
+                handler.post { procesarTrama(trama) }
+            }
+        }
+
+        @Deprecated("Deprecated in Java")
+        override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
+            if (characteristic.uuid == TX_CHAR_UUID) {
+                @Suppress("DEPRECATION")
+                val trama = characteristic.getStringValue(0) ?: return
+                handler.post { procesarTrama(trama) }
+            }
+        }
+    }
+
+    private fun alCambiarConexion(g: BluetoothGatt, status: Int, newState: Int) {
+        if (status == BluetoothGatt.GATT_SUCCESS && newState == BluetoothProfile.STATE_CONNECTED) {
+            if (g === gatt) g.discoverServices()
+            return
+        }
+        if (newState != BluetoothProfile.STATE_DISCONNECTED && status == BluetoothGatt.GATT_SUCCESS) return
+
+        val device = g.device
+        g.close()
+        if (gatt !== g) return // conexión antigua ya descartada
+        gatt = null
+        rxCharacteristic = null
+
+        // Android suele fallar el primer intento justo después de una desconexión
+        // (error 133): se reintenta solo, sin que el usuario tenga que volver a pulsar
+        if (!conexionLista && intentosConexion < MAX_INTENTOS_CONEXION) {
+            handler.postDelayed({ if (gatt == null && scanCallback == null) conectarGatt(device) }, 800)
+            return
+        }
+
+        val seHabiaConectado = conexionLista
+        intentosConexion = 0
+        conexionLista = false
+        fallo(if (seHabiaConectado) Estado.CONEXION_PERDIDA else Estado.ERROR_CONEXION)
+    }
+
+    private fun activarNotificaciones(g: BluetoothGatt) {
+        if (g !== gatt) return
+        val servicio = g.getService(SERVICE_UUID)
+        val txCharacteristic = servicio?.getCharacteristic(TX_CHAR_UUID)
+        val descriptor = txCharacteristic?.getDescriptor(CCCD_UUID)
+        if (descriptor == null) {
+            g.disconnect()
+            return
+        }
+        rxCharacteristic = servicio.getCharacteristic(RX_CHAR_UUID)
+        g.setCharacteristicNotification(txCharacteristic, true)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            g.writeDescriptor(descriptor, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+        } else {
+            @Suppress("DEPRECATION")
+            descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+            @Suppress("DEPRECATION")
+            g.writeDescriptor(descriptor)
+        }
+
+        conexionLista = true
+        intentosConexion = 0
+        cambiarEstado(Estado.CONECTADO)
+    }
+
+    /** Trama del ESP32: "CAL_..." (calibración) o "lat,lon,vel,inclinacion,maxInclinacion2s". */
+    private fun procesarTrama(trama: String) {
+        val mensaje = trama.trim()
+        if (mensaje.startsWith("CAL_")) {
+            observadores.toList().forEach { it.onCalibracion(mensaje) }
+            return
+        }
+
+        val partes = mensaje.split(",")
+        if (partes.size < 4) return
+
+        val inclinacionActual = abs(partes[3].toDoubleOrNull() ?: 0.0)
+        val telemetria = Telemetria(
+            latitud = partes[0].toDoubleOrNull() ?: 0.0,
+            longitud = partes[1].toDoubleOrNull() ?: 0.0,
+            velocidad = partes[2].toDoubleOrNull() ?: 0.0,
+            inclinacion = inclinacionActual,
+            // maxInclinacion2s viene en el 5º campo; si no estuviera, se usa la inclinación actual
+            maxInclinacion2s = if (partes.size >= 5) {
+                abs(partes[4].toDoubleOrNull() ?: inclinacionActual)
+            } else {
+                inclinacionActual
+            }
+        )
+        observadores.toList().forEach { it.onTelemetria(telemetria) }
+    }
+}

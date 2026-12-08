@@ -12,6 +12,9 @@ class TrackifyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instancia = this
+        // Carga una ruta que se estuviera grabando si el proceso murió (se reanuda al abrir la app
+        // o cuando el sistema vuelve a levantar GrabacionService)
+        GrabacionRuta.inicializar(this)
     }
 
     companion object {

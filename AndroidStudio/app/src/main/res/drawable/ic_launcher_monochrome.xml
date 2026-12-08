@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silueta de la T para los iconos temáticos de Android 13+ (el sistema la tiñe). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.058"
+        android:scaleY="0.058"
+        android:translateX="-1.97"
+        android:translateY="-1.97">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M700,578L1100,578L1000,680L770,680C680,680 600,740 580,826L475,826C500,680 590,578 700,578Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M1130,578L1455,578L1437,680L1135,680C1030,680 960,720 937,830L808,1352L700,1352L855,720C890,630 1000,578 1130,578Z" />
+    </group>
+</vector>

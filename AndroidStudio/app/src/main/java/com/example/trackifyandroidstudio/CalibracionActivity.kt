@@ -85,26 +85,30 @@ class CalibracionActivity : AppCompatActivity() {
         actualizarVistaPaso()
     }
 
-    override fun onStart() {
-        super.onStart()
-        TelemetriaFragment.BleTelemetryBridge.onInclinacion = { inclinacion ->
-            inclinacionActual = inclinacion
+    private val observadorBle = object : ConexionBle.Observador {
+        override fun onTelemetria(telemetria: ConexionBle.Telemetria) {
+            inclinacionActual = telemetria.inclinacion
             actualizarInclinacionEnVivo()
         }
-        TelemetriaFragment.BleTelemetryBridge.onCalibracionEvento = { evento ->
+
+        override fun onCalibracion(evento: String) {
             manejarEventoCalibracion(evento)
         }
-        TelemetriaFragment.BleTelemetryBridge.onConexionCambiada = { conectado ->
-            if (!conectado) mostrarDesconectado()
+
+        override fun onEstado(estado: ConexionBle.Estado) {
+            if (!ConexionBle.estaConectado) mostrarDesconectado()
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ConexionBle.añadirObservador(observadorBle)
     }
 
     override fun onStop() {
         super.onStop()
         timeoutRunnable?.let { handler.removeCallbacks(it) }
-        TelemetriaFragment.BleTelemetryBridge.onInclinacion = null
-        TelemetriaFragment.BleTelemetryBridge.onCalibracionEvento = null
-        TelemetriaFragment.BleTelemetryBridge.onConexionCambiada = null
+        ConexionBle.quitarObservador(observadorBle)
     }
 
     private fun actualizarInclinacionEnVivo() {
@@ -185,8 +189,7 @@ class CalibracionActivity : AppCompatActivity() {
             return
         }
 
-        val conectado = TelemetriaFragment.BleTelemetryBridge.estaConectado?.invoke() == true
-        if (!conectado) {
+        if (!ConexionBle.estaConectado) {
             mostrarDesconectado()
             return
         }
@@ -204,7 +207,7 @@ class CalibracionActivity : AppCompatActivity() {
         btnAccion.isEnabled = false
         btnSecundario.isEnabled = false
 
-        TelemetriaFragment.BleTelemetryBridge.enviarComando?.invoke(comando)
+        ConexionBle.enviarComando(comando)
 
         timeoutRunnable?.let { handler.removeCallbacks(it) }
         val fallback = Runnable {
