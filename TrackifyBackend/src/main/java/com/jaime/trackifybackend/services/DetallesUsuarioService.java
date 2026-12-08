@@ -1,14 +1,17 @@
-package com.jaime.trackifybackend.services; // O el paquete que uses
+package com.jaime.trackifybackend.services;
 
 import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.repositories.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -24,18 +27,41 @@ public class DetallesUsuarioService implements UserDetailsService {
     private PasswordEncoder passwordEncoder;
 
     public boolean existeEmail(String email) {
-        // Aquí el Servicio le pasa la pelota al Repositorio
         return usuarioRepository.existsByEmail(email);
     }
 
     public Usuario buscarUsuarioPorEmail(String email) {
-        return usuarioRepository.findByEmail(email).stream().findFirst().orElse(null);
+        return usuarioRepository.findByEmail(email).orElse(null);
     }
 
+    /** Guarda un usuario nuevo cifrando su contraseña (registro). */
     public void guardarUsuario(Usuario usuario) {
-
         usuario.setContrasenia(passwordEncoder.encode(usuario.getContrasenia()));
         usuarioRepository.save(usuario);
+    }
+
+    /** Guarda cambios de un usuario existente (sin tocar la contraseña, que ya está cifrada). */
+    public Usuario actualizar(Usuario usuario) {
+        return usuarioRepository.save(usuario);
+    }
+
+    public void eliminar(Usuario usuario) {
+        usuarioRepository.delete(usuario);
+    }
+
+    /**
+     * Usuario de la sesión actual, venga del formulario, de "recordarme", del JWT
+     * o de Google (en ese caso el nombre de la autenticación es el id de Google,
+     * así que el email se saca de los atributos).
+     */
+    public Usuario usuarioActual(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            return null;
+        }
+        String email = (auth.getPrincipal() instanceof OAuth2User google)
+                ? google.getAttribute("email")
+                : auth.getName();
+        return email == null ? null : buscarUsuarioPorEmail(email);
     }
 
     public Usuario procesarLoginGoogle(String email, String nombre, String fotoGoogle) {
@@ -43,7 +69,7 @@ public class DetallesUsuarioService implements UserDetailsService {
         Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
 
         if (usuario == null) {
-            // CASO A: NUEVO USUARIO (Registro automático)
+            // Usuario nuevo: se registra automáticamente
             usuario = new Usuario();
             usuario.setEmail(email);
             usuario.setNombre(nombre);
@@ -54,8 +80,8 @@ public class DetallesUsuarioService implements UserDetailsService {
 
             usuarioRepository.save(usuario);
         } else {
-            // CASO B: YA EXISTE (solo ponemos la foto de Google si no tiene ninguna,
-            // para no pisar la que haya subido/recortado desde la app)
+            // Ya existe: solo ponemos la foto de Google si no tiene ninguna,
+            // para no pisar la que haya subido desde la app o la web
             if (fotoGoogle != null && (usuario.getFotoURL() == null || usuario.getFotoURL().isBlank())) {
                 usuario.setFotoURL(fotoGoogle);
                 usuarioRepository.save(usuario);
@@ -67,13 +93,9 @@ public class DetallesUsuarioService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        // 1. Buscamos el usuario en tu BD
         Usuario usuario = usuarioRepository.findByEmail(email)
-                .stream().findFirst()
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
-        // 2. Devolvemos el usuario en el formato que Spring Security entiende
-        // OJO: Aquí mapeamos tu rol a una Authority
         return new User(
                 usuario.getEmail(),
                 usuario.getContrasenia(),

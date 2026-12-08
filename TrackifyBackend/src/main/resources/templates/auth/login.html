@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+<div class="auth">
+    <section class="auth-form">
+        <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
+
+        <div class="cuerpo">
+            <h1>Hola de nuevo</h1>
+            <p class="sub">Inicia sesión para ver tus rutas.</p>
+
+            <div class="alerta alerta-error" th:if="${param.error}" role="alert">
+                <svg class="i"><use href="#i-alerta"/></svg>Correo o contraseña incorrectos.
+            </div>
+            <div class="alerta alerta-error" th:if="${param.errorGoogle}" role="alert">
+                <svg class="i"><use href="#i-alerta"/></svg>No se pudo iniciar sesión con Google. Inténtalo de nuevo.
+            </div>
+            <div class="alerta alerta-ok" th:if="${param.logout}" role="status">
+                <svg class="i"><use href="#i-ok"/></svg>Has cerrado sesión.
+            </div>
+            <div class="alerta alerta-info" th:if="${param.eliminada}" role="status">
+                <svg class="i"><use href="#i-ok"/></svg>Tu cuenta y todas tus rutas se han eliminado.
+            </div>
+
+            <a class="btn btn-google btn-grande btn-bloque" th:href="@{/oauth2/authorization/google}">
+                <svg th:replace="~{fragments/layout :: google}"></svg>Continuar con Google
+            </a>
+
+            <div class="separador">o con tu correo</div>
+
+            <form th:action="@{/login}" method="post" novalidate>
+                <div class="campo">
+                    <label for="email">Correo electrónico</label>
+                    <input class="entrada" id="email" name="email" type="email" autocomplete="email" required autofocus
+                           placeholder="tu@correo.com">
+                </div>
+                <div class="campo">
+                    <label for="contrasenia">Contraseña</label>
+                    <input class="entrada" id="contrasenia" name="contrasenia" type="password" autocomplete="current-password" required
+                           placeholder="••••••••">
+                </div>
+                <div class="fila">
+                    <label class="check"><input type="checkbox" name="recordarme" checked>Mantener la sesión iniciada</label>
+                </div>
+                <button class="btn btn-primario btn-grande btn-bloque" type="submit">Iniciar sesión</button>
+            </form>
+
+            <p class="pie-form">¿Aún no tienes cuenta? <a th:href="@{/registro}">Regístrate</a></p>
+        </div>
+
+        <p class="auth-legal">La misma cuenta sirve para la app Trackify en el móvil.</p>
+    </section>
+
+    <aside th:replace="~{fragments/auth :: visual('Revive cada curva.', 'Tu trazada, tu tumbada máxima y tu velocidad, guardadas ruta a ruta.')}"></aside>
+</div>
+</body>
+</html>

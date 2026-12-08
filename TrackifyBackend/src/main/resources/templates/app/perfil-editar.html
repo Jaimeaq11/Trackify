@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Editar perfil')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('perfil')}"></header>
+
+<main class="principal">
+    <div class="contenedor" style="max-width:920px">
+        <a class="migas" th:href="@{/perfil}"><svg class="i"><use href="#i-atras"/></svg>Mi perfil</a>
+        <div class="cabecera-pagina">
+            <div>
+                <h1>Editar perfil</h1>
+                <p class="sub">Los cambios se verán también en la app del móvil al volver a iniciar sesión.</p>
+            </div>
+        </div>
+
+        <div class="alerta alerta-error" th:if="${error}" role="alert">
+            <svg class="i"><use href="#i-alerta"/></svg><span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/perfil/editar}" method="post" enctype="multipart/form-data" class="form-perfil" id="form-perfil">
+            <section class="tarjeta foto-editor">
+                <th:block th:replace="~{fragments/perfil :: foto}"></th:block>
+                <div class="botones">
+                    <label class="btn btn-secundario" for="foto"><svg class="i"><use href="#i-camara"/></svg>Cambiar foto</label>
+                    <button class="btn btn-fantasma" type="button" id="btn-quitar-foto">Quitar foto</button>
+                </div>
+                <p class="ayuda">JPG, PNG o WebP. Se recorta en cuadrado.</p>
+            </section>
+
+            <section class="tarjeta">
+                <div class="tarjeta-cuerpo">
+                    <div class="campo">
+                        <label for="email-ro">Correo electrónico</label>
+                        <input class="entrada" id="email-ro" th:value="${usuario.email}" disabled>
+                    </div>
+                    <div style="margin-top:16px"><th:block th:replace="~{fragments/perfil :: campos}"></th:block></div>
+                </div>
+                <div class="form-acciones">
+                    <a class="btn btn-fantasma" th:href="@{/perfil}">Cancelar</a>
+                    <button class="btn btn-primario" type="submit">Guardar cambios</button>
+                </div>
+            </section>
+        </form>
+    </div>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+<script th:src="@{/js/foto.js}"></script>
+</body>
+</html>

@@ -1,25 +1,24 @@
 package com.jaime.trackifybackend.DTO;
 
-import jakarta.validation.constraints.*; // O javax.validation
-import lombok.Data; // Si usas Lombok, si no, pon getters y setters manuales
-import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
 
-@Data // Esto te crea getters y setters solos si tienes Lombok
+/** Formulario de registro de la web. */
+@Data
 public class RegistroUsuarioDTO {
 
-    @NotBlank(message = "Introduce un nombre de usuario")
-    //@Size(min = 3, max = 20, message = "Debe tener entre 3 y 20 caracteres")
+    @NotBlank(message = "Dinos cómo te llamas")
+    @Size(max = 60, message = "Máximo 60 caracteres")
     private String nombre;
 
-    @NotBlank(message = "El email no puede estar vacío")
-    @Email(message = "Introduce un email válido")
+    @NotBlank(message = "El correo es obligatorio")
+    @Email(message = "Introduce un correo válido")
     private String email;
 
-    private MultipartFile foto;
-
-    //@NotBlank(message = "La contraseña es obligatoria")
     @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
-    private String contrasenia;
+    private String contrasenia = "";
 
-    private String confirmarContrasenia;
+    private String confirmarContrasenia = "";
 }

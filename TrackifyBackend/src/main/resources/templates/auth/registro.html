@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Crear cuenta')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+<div class="auth">
+    <section class="auth-form">
+        <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
+
+        <div class="cuerpo">
+            <h1>Crea tu cuenta</h1>
+            <p class="sub">Empieza a guardar tus rutas en menos de un minuto.</p>
+
+            <a class="btn btn-google btn-grande btn-bloque" th:href="@{/oauth2/authorization/google}">
+                <svg th:replace="~{fragments/layout :: google}"></svg>Registrarse con Google
+            </a>
+
+            <div class="separador">o con tu correo</div>
+
+            <form th:action="@{/registro}" th:object="${registro}" method="post" novalidate>
+                <div class="campo">
+                    <label for="nombre">Nombre</label>
+                    <input class="entrada" id="nombre" type="text" th:field="*{nombre}" autocomplete="name" maxlength="60"
+                           placeholder="Cómo quieres que te llamemos" th:errorclass="invalida" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+                <div class="campo">
+                    <label for="email">Correo electrónico</label>
+                    <input class="entrada" id="email" type="email" th:field="*{email}" autocomplete="email"
+                           placeholder="tu@correo.com" th:errorclass="invalida" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+                <div class="campo">
+                    <label for="contrasenia">Contraseña</label>
+                    <input class="entrada" id="contrasenia" type="password" th:field="*{contrasenia}" autocomplete="new-password"
+                           placeholder="Mínimo 6 caracteres" th:errorclass="invalida" required minlength="6">
+                    <span class="error-campo" th:if="${#fields.hasErrors('contrasenia')}" th:errors="*{contrasenia}"></span>
+                </div>
+                <div class="campo">
+                    <label for="confirmarContrasenia">Repite la contraseña</label>
+                    <input class="entrada" id="confirmarContrasenia" type="password" th:field="*{confirmarContrasenia}"
+                           autocomplete="new-password" th:errorclass="invalida" required>
+                    <span class="error-campo" th:if="${#fields.hasErrors('confirmarContrasenia')}" th:errors="*{confirmarContrasenia}"></span>
+                </div>
+                <button class="btn btn-primario btn-grande btn-bloque" type="submit" style="margin-top:24px">Crear cuenta</button>
+            </form>
+
+            <p class="pie-form">¿Ya tienes cuenta? <a th:href="@{/login}">Inicia sesión</a></p>
+        </div>
+
+        <p class="auth-legal">Tus rutas son privadas. Podrás eliminar tu cuenta cuando quieras.</p>
+    </section>
+
+    <aside th:replace="~{fragments/auth :: visual('Mide lo que sientes en cada curva.', 'Conecta el dispositivo, sal a rodar y deja que Trackify haga el resto.')}"></aside>
+</div>
+</body>
+</html>

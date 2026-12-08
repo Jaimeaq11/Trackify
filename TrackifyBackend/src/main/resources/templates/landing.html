@@ -1,152 +1,260 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-
-<head th:replace="~{fragments/header :: elhead('Landing')}"></head>
-
+<head th:replace="~{fragments/layout :: head('Telemetría para motoristas')}"></head>
 <body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+<!-- ===== Navegación ===== -->
+<header class="nav-publica" id="nav">
+    <div class="contenedor">
+        <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
+        <nav class="nav-enlaces" aria-label="Secciones">
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="#funciones">Funciones</a>
+            <a href="#dispositivo">Dispositivo</a>
+        </nav>
+        <div class="nav-acciones">
+            <th:block th:if="${usuario == null}">
+                <a class="btn btn-fantasma" th:href="@{/login}">Iniciar sesión</a>
+                <a class="btn btn-primario" th:href="@{/registro}">Crear cuenta</a>
+            </th:block>
+            <a th:if="${usuario != null}" class="btn btn-primario" th:href="@{/panel}">
+                Ir a mi panel <svg class="i"><use href="#i-flecha"/></svg>
+            </a>
+        </div>
+    </div>
+</header>
+
 <main>
-    <section class="relative isolate overflow-hidden bg-gray-900 text-gray-400">
-
-        <div class="relative z-10">
-            <header th:replace="~{fragments/header :: elheader}"></header>
-        </div>
-
-        <div class="absolute inset-x-0 -top-40 transform-gpu overflow-hidden blur-3xl sm:-top-80" aria-hidden="true">
-            <div class="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-blue-600 to-cyan-400 opacity-40 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem]"
-                 style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)">
+    <!-- ===== Hero ===== -->
+    <section class="hero">
+        <div class="contenedor">
+            <div>
+                <span class="etiqueta-sup"><span class="punto"></span>Telemetría para motoristas</span>
+                <h1>Cada curva,<br><span class="acento">medida.</span></h1>
+                <p class="entradilla">
+                    Trackify registra tu ángulo de inclinación, tu velocidad y tu trazada GPS
+                    con un pequeño dispositivo en la moto. Graba con la app y revive cada ruta,
+                    curva a curva, desde cualquier pantalla.
+                </p>
+                <div class="hero-acciones">
+                    <a class="btn btn-primario btn-grande" th:href="${usuario == null} ? @{/registro} : @{/panel}">
+                        <span th:text="${usuario == null} ? 'Empezar gratis' : 'Ir a mi panel'">Empezar gratis</span>
+                        <svg class="i"><use href="#i-flecha"/></svg>
+                    </a>
+                    <a class="btn btn-secundario btn-grande" href="#como-funciona">Cómo funciona</a>
+                </div>
+                <p class="hero-nota"><svg class="i"><use href="#i-escudo"/></svg>Tus rutas son privadas: solo las ves tú.</p>
             </div>
-        </div>
 
-
-        <div class="container relative z-10 px-5 pb-24 flex flex-col mx-auto">
-            <div class="text-center mb-20">
-                <div class="flex items-center mt-24 justify-center font-extrabold text-4xl sm:text-6xl">
-                    <h1 class="text-white">El Tumbó</h1>
-                    <h1 class="text-primario">Metro</h1>
+            <!-- Maqueta de una ruta, hecha con SVG (sin imágenes) -->
+            <div class="maqueta" aria-hidden="true">
+                <div class="maqueta-barra">
+                    <span class="titulo">Sierra de Aracena</span>
+                    <span class="fecha">Domingo · 10:15 – 11:52</span>
                 </div>
-                <h1 class="text-2xl sm:text-4xl font-light text-white mt-3 mb-4">Rodar, medir y compartir</h1>
-                <p class="text-base xl:w-2/4 lg:w-3/4 mx-auto text-gray-400 text-opacity-60">Tu diario de
-                    rutas en el bolsillo.
-                    Guarda tus mejores salidas, visualiza por dónde has pasado y comparte la experiencia con tu grupo de
-                    amigos.</p>
-                <div class="flex mt-6 justify-center">
-                    <div class="w-16 h-1 rounded-full bg-primario inline-flex"></div>
-                </div>
-            </div>
-            <div class="flex flex-wrap -mx-4 -mb-10 -mt-4 md:space-y-0 space-y-6">
-                <div class="p-4 md:w-1/3 flex flex-col text-center items-center">
-                    <div class="w-32 h-32 inline-flex items-center justify-center rounded-full bg-gray-800 text-indigo-400 mb-5 flex-shrink-0">
-                        <img th:src="@{/imagenes/landing/casco.png}" class="w-full h-full object-cover rounded-full">
-                    </div>
-                    <div class="flex-grow">
-                        <h2 class="text-white text-xl title-font font-medium mb-3">Perfil de Piloto</h2>
-                        <p class="leading-relaxed text-base">Tu identidad en la pista. Gestiona tu nivel de experiencia,
-                            consulta tus estadísticas globales y comparte tus logros con la comunidad rider.</p>
-                    </div>
-                </div>
-                <div class="p-4 md:w-1/3 flex flex-col text-center items-center">
-                    <div class="w-32 h-32 inline-flex items-center justify-center rounded-full bg-gray-800 text-indigo-400 mb-5 flex-shrink-0">
-                        <img th:src="@{/imagenes/landing/carretera.png}"
-                             class="w-full h-full object-cover rounded-full">
-                    </div>
-                    <div class="flex-grow">
-                        <h2 class="text-white text-xl font-medium mb-3">Análisis de Ruta</h2>
-                        <p class="leading-relaxed text-base">Domina cada curva. Registra tus rutas con GPS de alta
-                            precisión,
-                            analiza tu velocidad paso a paso y visualiza dónde puedes mejorar tu trazada.</p>
+                <div class="maqueta-mapa">
+                    <div class="rejilla"></div>
+                    <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <linearGradient id="g-trazo" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0" stop-color="#4ADE80"/>
+                                <stop offset=".35" stop-color="#FACC15"/>
+                                <stop offset=".6" stop-color="#FB923C"/>
+                                <stop offset=".72" stop-color="#F87171"/>
+                                <stop offset=".85" stop-color="#FACC15"/>
+                                <stop offset="1" stop-color="#4ADE80"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M30 210 C 70 200, 60 150, 110 150 S 150 200, 190 170 S 200 90, 240 95 S 300 150, 320 110 S 330 40, 375 45"
+                              stroke="#070B14" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>
+                        <path class="trazo-animado" d="M30 210 C 70 200, 60 150, 110 150 S 150 200, 190 170 S 200 90, 240 95 S 300 150, 320 110 S 330 40, 375 45"
+                              stroke="url(#g-trazo)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                        <circle cx="30" cy="210" r="6" fill="#34D399" stroke="#0B1120" stroke-width="2.5"/>
+                        <circle cx="375" cy="45" r="6" fill="#F1F5F9" stroke="#0B1120" stroke-width="2.5"/>
+                    </svg>
+                    <div class="maqueta-medidor">
+                        <div class="lbl">Tumbada máx.</div>
+                        <div class="val num">43,8°</div>
                     </div>
                 </div>
-                <div class="p-4 md:w-1/3 flex flex-col text-center items-center">
-                    <div class="w-32 h-32 inline-flex items-center justify-center rounded-full bg-gray-800 text-indigo-400 mb-5 flex-shrink-0">
-                        <img th:src="@{/imagenes/landing/moto.png}" class="w-full h-full object-cover rounded-full">
-                    </div>
-                    <div class="flex-grow">
-                        <h2 class="text-white text-xl font-medium mb-3">Tu garaje virtual</h2>
-                        <p class="leading-relaxed text-base">Toda tu flota en el bolsillo. Controla el mantenimiento,
-                            gestiona la ficha técnica de cada moto y decide qué bestia sacarás a rodar hoy.</p>
-                    </div>
+                <div class="maqueta-stats">
+                    <div><div class="lbl">Distancia</div><div class="val num">64,2 km</div></div>
+                    <div><div class="lbl">Duración</div><div class="val num">1:37:12</div></div>
+                    <div><div class="lbl">Vel. máx.</div><div class="val num">118 km/h</div></div>
                 </div>
             </div>
         </div>
+    </section>
 
-        <div class="border-b-2 border-gray-700 mx-24"></div>
+    <!-- ===== Cifras ===== -->
+    <section class="cifras" aria-label="En cifras">
+        <div class="contenedor">
+            <div class="cifra"><div class="val num">5 Hz</div><div class="lbl">Lecturas por segundo en directo</div></div>
+            <div class="cifra"><div class="val">3D</div><div class="lbl">Inclinación calibrada en cualquier montaje</div></div>
+            <div class="cifra"><div class="val">BLE</div><div class="lbl">Funciona sin cobertura móvil</div></div>
+            <div class="cifra"><div class="val num">100 %</div><div class="lbl">Privado, sin perfiles públicos</div></div>
+        </div>
+    </section>
 
-        <!-- SECCION 2 -->
-        <div class="container px-5 py-24 mx-auto flex flex-wrap">
-            <div class="lg:w-1/2 w-full mb-10 lg:mb-0 rounded-lg overflow-hidden relative min-h-[300px]">
-                <img th:src="@{/imagenes/landing/grupo.jpg}"
-                     class="absolute inset-x-0 w-full h-full object-cover object-center">
+    <!-- ===== Cómo funciona ===== -->
+    <section class="seccion" id="como-funciona">
+        <div class="contenedor">
+            <div class="seccion-cabecera">
+                <span class="sup">Cómo funciona</span>
+                <h2>Del asfalto a tu pantalla en tres pasos</h2>
+                <p>Un sistema completo: hardware en la moto, app en el bolsillo y tu historial en la nube.</p>
             </div>
-            <div class="flex flex-col flex-wrap lg:py-6 -mb-10 lg:w-1/2 lg:pl-12 lg:text-left text-center">
-                <div class="flex flex-col mb-10 lg:items-start items-center">
-                    <div class="w-12 h-12 inline-flex items-center justify-center rounded-full bg-indigo-100 text-indigo-500 mb-5">
-                        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                             stroke-width="2" class="w-6 h-6" viewBox="0 0 24 24">
-                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-                        </svg>
-                    </div>
-                    <div class="flex-grow">
-                        <h2 class="text-gray-900 text-lg title-font font-medium mb-3">Shooting Stars</h2>
-                        <p class="leading-relaxed text-base">Blue bottle crucifix vinyl post-ironic four dollar toast
-                            vegan
-                            taxidermy. Gastropub indxgo juice poutine.</p>
-                        <a class="mt-3 text-indigo-500 inline-flex items-center">Learn More
-                            <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                 stroke-width="2" class="w-4 h-4 ml-2" viewBox="0 0 24 24">
-                                <path d="M5 12h14M12 5l7 7-7 7"></path>
-                            </svg>
-                        </a>
-                    </div>
+            <div class="pasos">
+                <article class="paso">
+                    <span class="n">01</span>
+                    <div class="ico"><svg class="i"><use href="#i-chip"/></svg></div>
+                    <h3>Instala el dispositivo</h3>
+                    <p>Una caja estanca con sensor inercial y GPS que se alimenta de la batería de la moto.</p>
+                    <ul>
+                        <li>Calibración en dos pasos</li>
+                        <li>Se monta en cualquier posición</li>
+                    </ul>
+                </article>
+                <article class="paso">
+                    <span class="n">02</span>
+                    <div class="ico"><svg class="i"><use href="#i-movil"/></svg></div>
+                    <h3>Rueda con la app</h3>
+                    <p>El móvil recibe la telemetría por Bluetooth y la muestra en directo mientras grabas la ruta.</p>
+                    <ul>
+                        <li>Inclinación y velocidad en vivo</li>
+                        <li>Se guarda al terminar, aunque no haya cobertura</li>
+                    </ul>
+                </article>
+                <article class="paso">
+                    <span class="n">03</span>
+                    <div class="ico"><svg class="i"><use href="#i-pantalla"/></svg></div>
+                    <h3>Analiza cada salida</h3>
+                    <p>Consulta tus rutas en la app o aquí, en la web, con el mapa y las gráficas completas.</p>
+                    <ul>
+                        <li>Trazada coloreada por tumbada</li>
+                        <li>Récords y estadísticas globales</li>
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Funciones ===== -->
+    <section class="seccion" id="funciones" style="padding-top:0">
+        <div class="contenedor">
+            <div class="seccion-cabecera">
+                <span class="sup">Funciones</span>
+                <h2>Todo lo que pasa en la carretera, en datos</h2>
+            </div>
+            <div class="funciones">
+                <div class="funcion">
+                    <svg class="i"><use href="#i-inclinacion"/></svg>
+                    <h3>Ángulo de inclinación</h3>
+                    <p>Cálculo vectorial en 3D con filtrado, independiente de cómo vaya montada la caja.</p>
                 </div>
-                <div class="flex flex-col mb-10 lg:items-start items-center">
-                    <div class="w-12 h-12 inline-flex items-center justify-center rounded-full bg-indigo-100 text-indigo-500 mb-5">
-                        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                             stroke-width="2" class="w-6 h-6" viewBox="0 0 24 24">
-                            <circle cx="6" cy="6" r="3"></circle>
-                            <circle cx="6" cy="18" r="3"></circle>
-                            <path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"></path>
-                        </svg>
-                    </div>
-                    <div class="flex-grow">
-                        <h2 class="text-gray-900 text-lg title-font font-medium mb-3">The Catalyzer</h2>
-                        <p class="leading-relaxed text-base">Blue bottle crucifix vinyl post-ironic four dollar toast
-                            vegan
-                            taxidermy. Gastropub indxgo juice poutine.</p>
-                        <a class="mt-3 text-indigo-500 inline-flex items-center">Learn More
-                            <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                 stroke-width="2" class="w-4 h-4 ml-2" viewBox="0 0 24 24">
-                                <path d="M5 12h14M12 5l7 7-7 7"></path>
-                            </svg>
-                        </a>
-                    </div>
+                <div class="funcion">
+                    <svg class="i"><use href="#i-mapa"/></svg>
+                    <h3>Mapa interactivo</h3>
+                    <p>Tu trazada sobre OpenStreetMap, tramo a tramo, con el color de la tumbada en cada curva.</p>
                 </div>
-                <div class="flex flex-col mb-10 lg:items-start items-center">
-                    <div class="w-12 h-12 inline-flex items-center justify-center rounded-full bg-indigo-100 text-indigo-500 mb-5">
-                        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                             stroke-width="2" class="w-6 h-6" viewBox="0 0 24 24">
-                            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                    </div>
-                    <div class="flex-grow">
-                        <h2 class="text-gray-900 text-lg title-font font-medium mb-3">Neptune</h2>
-                        <p class="leading-relaxed text-base">Blue bottle crucifix vinyl post-ironic four dollar toast
-                            vegan
-                            taxidermy. Gastropub indxgo juice poutine.</p>
-                        <a class="mt-3 text-indigo-500 inline-flex items-center">Learn More
-                            <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                 stroke-width="2" class="w-4 h-4 ml-2" viewBox="0 0 24 24">
-                                <path d="M5 12h14M12 5l7 7-7 7"></path>
-                            </svg>
-                        </a>
-                    </div>
+                <div class="funcion">
+                    <svg class="i"><use href="#i-actividad"/></svg>
+                    <h3>Gráficas de la ruta</h3>
+                    <p>Inclinación y velocidad a lo largo del recorrido, sincronizadas con el punto del mapa.</p>
+                </div>
+                <div class="funcion">
+                    <svg class="i"><use href="#i-trofeo"/></svg>
+                    <h3>Récords personales</h3>
+                    <p>Tu mayor tumbada, tu velocidad punta, kilómetros y horas acumuladas sobre la moto.</p>
+                </div>
+                <div class="funcion">
+                    <svg class="i"><use href="#i-sin-red"/></svg>
+                    <h3>Sin cobertura, sin problema</h3>
+                    <p>Los puntos se guardan en el móvil durante la ruta y se suben al terminar.</p>
+                </div>
+                <div class="funcion">
+                    <svg class="i"><use href="#i-candado"/></svg>
+                    <h3>Tus datos son tuyos</h3>
+                    <p>Acceso con cuenta propia o con Google. Sin perfiles públicos ni rankings.</p>
                 </div>
             </div>
         </div>
+    </section>
 
-        <div th:replace="~{fragments/footer :: elfooter}"></div>
+    <!-- ===== Escala de tumbada ===== -->
+    <section class="seccion" style="padding-top:0">
+        <div class="contenedor franjas-bloque">
+            <div class="seccion-cabecera" style="margin-bottom:0">
+                <span class="sup">Lectura rápida</span>
+                <h2>La carretera, en cuatro colores</h2>
+                <p>Cada tramo de la trazada toma el color de la inclinación máxima alcanzada en él.
+                   De un vistazo sabes dónde fuiste tranquilo y en qué curvas apuraste.</p>
+            </div>
+            <div class="franjas">
+                <div class="franja"><span class="barra" style="background:var(--t-baja)"></span><span class="rango">0 – 15°</span><span class="desc">Rectas y curvas suaves</span></div>
+                <div class="franja"><span class="barra" style="background:var(--t-media)"></span><span class="rango">15 – 30°</span><span class="desc">Ritmo de paseo en curva</span></div>
+                <div class="franja"><span class="barra" style="background:var(--t-alta)"></span><span class="rango">30 – 40°</span><span class="desc">Conducción deportiva</span></div>
+                <div class="franja"><span class="barra" style="background:var(--t-extrema)"></span><span class="rango">+ 40°</span><span class="desc">Al límite</span></div>
+            </div>
+        </div>
+    </section>
 
+    <!-- ===== Dispositivo ===== -->
+    <section class="seccion" id="dispositivo" style="padding-top:0">
+        <div class="contenedor">
+            <div class="seccion-cabecera">
+                <span class="sup">Dispositivo</span>
+                <h2>Hardware pensado para la moto</h2>
+                <p>Componentes sencillos y robustos que hacen el trabajo pesado para que tú solo tengas que conducir.</p>
+            </div>
+            <div class="dispositivo">
+                <div class="componente">
+                    <div class="ico"><svg class="i"><use href="#i-chip"/></svg></div>
+                    <div><h3>Microcontrolador ESP32</h3><p>Doble núcleo y Bluetooth Low Energy integrado. Guarda la calibración en su memoria interna.</p></div>
+                </div>
+                <div class="componente">
+                    <div class="ico"><svg class="i"><use href="#i-inclinacion"/></svg></div>
+                    <div><h3>Sensor inercial (IMU)</h3><p>Acelerómetro y giroscopio de 6 ejes para medir la inclinación en tiempo real.</p></div>
+                </div>
+                <div class="componente">
+                    <div class="ico"><svg class="i"><use href="#i-gps"/></svg></div>
+                    <div><h3>Módulo GPS</h3><p>Posición y velocidad para dibujar la trazada exacta de cada ruta.</p></div>
+                </div>
+                <div class="componente">
+                    <div class="ico"><svg class="i"><use href="#i-rayo"/></svg></div>
+                    <div><h3>Alimentación protegida</h3><p>Conectado a la batería con fusible y convertidor a 5 V, a salvo de los picos del alternador.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CTA final ===== -->
+    <section class="cta-final">
+        <div class="contenedor">
+            <div class="cta-caja">
+                <h2>Tu próxima ruta empieza aquí</h2>
+                <p>Crea tu cuenta en segundos y ten todas tus salidas en un mismo sitio.</p>
+                <div class="hero-acciones">
+                    <th:block th:if="${usuario == null}">
+                        <a class="btn btn-primario btn-grande" th:href="@{/registro}">Crear cuenta gratis</a>
+                        <a class="btn btn-secundario btn-grande" th:href="@{/login}">Ya tengo cuenta</a>
+                    </th:block>
+                    <a th:if="${usuario != null}" class="btn btn-primario btn-grande" th:href="@{/panel}">Ir a mi panel</a>
+                </div>
+            </div>
+        </div>
     </section>
 </main>
+
+<footer class="pie">
+    <div class="contenedor">
+        <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
+        <p>Trabajo Fin de Grado · Ingeniería Informática · Universidad de Huelva</p>
+        <p>Mapas © colaboradores de OpenStreetMap</p>
+    </div>
+</footer>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>

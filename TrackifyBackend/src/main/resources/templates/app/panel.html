@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('panel')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <div class="cabecera-pagina">
+            <div>
+                <h1 th:text="${#strings.isEmpty(usuario.nombre)} ? 'Hola, piloto' : 'Hola, ' + ${usuario.nombre}">Hola</h1>
+                <p class="sub" th:if="${stats.rutas > 0}"
+                   th:text="${stats.rutas == 1} ? 'Llevas 1 ruta guardada. ¡A por la siguiente!' : 'Llevas ' + ${stats.rutas} + ' rutas guardadas.'">resumen</p>
+                <p class="sub" th:if="${stats.rutas == 0}">Este es tu panel. Aquí verás el resumen de todas tus salidas.</p>
+            </div>
+            <div class="acciones">
+                <a class="btn btn-secundario" th:href="@{/mapa}"><svg class="i"><use href="#i-mapa"/></svg>Ver mapa</a>
+                <a class="btn btn-primario" th:href="@{/rutas}">Mis rutas<svg class="i"><use href="#i-flecha"/></svg></a>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-ruta"/></svg>Rutas</div>
+                <div class="val" th:text="${stats.rutas}">0</div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Distancia total</div>
+                <div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Tiempo en moto</div>
+                <div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div>
+            </div>
+            <div class="stat destacada">
+                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada máxima</div>
+                <div class="val" th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad punta</div>
+                <div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
+            </div>
+        </div>
+
+        <div class="panel-rejilla">
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera">
+                    <h2>Rutas recientes</h2>
+                    <a th:if="${stats.rutas > 5}" th:href="@{/rutas}">Ver todas</a>
+                </div>
+                <ul class="lista-rutas" th:if="${!recientes.isEmpty()}">
+                    <th:block th:each="r : ${recientes}"><li th:replace="~{fragments/rutas :: item(${r})}"></li></th:block>
+                </ul>
+                <th:block th:if="${recientes.isEmpty()}"><div th:replace="~{fragments/rutas :: vacio}"></div></th:block>
+            </section>
+
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera"><h2>Tus récords</h2></div>
+                <div class="record">
+                    <div class="lbl">Mayor tumbada</div>
+                    <div class="val" th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div>
+                    <a th:if="${stats.rutaMayorTumbada != null}" th:href="@{/rutas/{id}(id=${stats.rutaMayorTumbada.id})}">
+                        <span th:text="${stats.rutaMayorTumbada.nombre} + ' · ' + ${@formato.fecha(stats.rutaMayorTumbada.fecha)}"></span>
+                        <svg class="i"><use href="#i-chevron-der"/></svg>
+                    </a>
+                    <p class="suave" th:if="${stats.rutaMayorTumbada == null}" style="font-size:14px;margin-top:6px">Sin datos todavía</p>
+                </div>
+                <div class="record">
+                    <div class="lbl">Ruta más larga</div>
+                    <div class="val" th:text="${stats.rutaMasLarga != null} ? ${@formato.distancia(stats.rutaMasLarga.distanciaKm)} : '0,0 km'">0 km</div>
+                    <a th:if="${stats.rutaMasLarga != null}" th:href="@{/rutas/{id}(id=${stats.rutaMasLarga.id})}">
+                        <span th:text="${stats.rutaMasLarga.nombre} + ' · ' + ${@formato.fecha(stats.rutaMasLarga.fecha)}"></span>
+                        <svg class="i"><use href="#i-chevron-der"/></svg>
+                    </a>
+                    <p class="suave" th:if="${stats.rutaMasLarga == null}" style="font-size:14px;margin-top:6px">Sin datos todavía</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

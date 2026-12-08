@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${ruta.nombre})}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('rutas')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <a class="migas" th:href="@{/rutas}"><svg class="i"><use href="#i-atras"/></svg>Mis rutas</a>
+
+        <div class="cabecera-pagina">
+            <div>
+                <div class="detalle-titulo">
+                    <h1 th:text="${ruta.nombre}">Ruta</h1>
+                    <span class="chip" th:classappend="'chip-' + ${@formato.franja(ruta.inclinacionMaxima)}"
+                          th:text="${@formato.inclinacion(ruta.inclinacionMaxima)}">0°</span>
+                </div>
+                <p class="sub">
+                    <span th:text="${@formato.fechaLarga(ruta.fecha)}">fecha</span><th:block th:if="${ruta.horaInicio != null}"> · <span th:text="${@formato.horario(ruta.horaInicio, ruta.horaFin)}"></span></th:block>
+                </p>
+            </div>
+            <div class="acciones">
+                <button class="btn btn-secundario" type="button" data-abrir="dialogo-editar"><svg class="i"><use href="#i-editar"/></svg>Editar</button>
+                <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar"><svg class="i"><use href="#i-borrar"/></svg>Eliminar</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat destacada">
+                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada máxima</div>
+                <div class="val" th:text="${@formato.inclinacion(ruta.inclinacionMaxima)}">0°</div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad máxima</div>
+                <div class="val"><span th:text="${@formato.numero(ruta.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Distancia</div>
+                <div class="val"><span th:text="${@formato.numero(ruta.distanciaKm, 1)}">0</span><small>km</small></div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Duración</div>
+                <div class="val" th:text="${@formato.duracion(ruta.duracionSegundos)}">00:00</div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-actividad"/></svg>Velocidad media</div>
+                <div class="val" th:text="${@formato.velocidadMedia(ruta.distanciaKm, ruta.duracionSegundos)}">—</div>
+            </div>
+        </div>
+
+        <!-- Mapa con la trazada coloreada por tumbada -->
+        <section class="tarjeta mapa-tarjeta" id="mapa-tarjeta" style="margin-top:20px">
+            <div id="mapa" class="mapa" th:data-trazada="@{/rutas/{id}/trazada(id=${ruta.id})}"></div>
+            <div class="mapa-controles">
+                <button class="btn btn-icono" type="button" id="btn-centrar" title="Encuadrar la ruta" aria-label="Encuadrar la ruta"><svg class="i"><use href="#i-centrar"/></svg></button>
+                <button class="btn btn-icono" type="button" id="btn-ampliar" title="Pantalla completa" aria-label="Pantalla completa"><svg class="i"><use href="#i-ampliar"/></svg></button>
+            </div>
+            <div class="leyenda">
+                <span><i style="background:var(--t-baja)"></i>&lt; 15°</span>
+                <span><i style="background:var(--t-media)"></i>15–30°</span>
+                <span><i style="background:var(--t-alta)"></i>30–40°</span>
+                <span><i style="background:var(--t-extrema)"></i>&gt; 40°</span>
+            </div>
+            <div class="mapa-estado" id="mapa-estado">
+                <div><div class="spinner"></div>Cargando trazada…</div>
+            </div>
+        </section>
+
+        <div class="detalle-rejilla">
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera">
+                    <h2>Inclinación y velocidad</h2>
+                    <div class="grafica-lectura" id="lectura" aria-live="polite">
+                        <span>Pasa el ratón por la gráfica</span>
+                    </div>
+                </div>
+                <div class="grafica-caja">
+                    <canvas id="grafica" aria-label="Gráfica de inclinación y velocidad a lo largo de la ruta"></canvas>
+                </div>
+            </section>
+
+            <aside>
+                <section class="tarjeta">
+                    <div class="tarjeta-cabecera"><h2>Detalles</h2></div>
+                    <dl class="lista-datos">
+                        <div><dt>Fecha</dt><dd th:text="${@formato.fecha(ruta.fecha)}"></dd></div>
+                        <div th:if="${ruta.horaInicio != null}"><dt>Salida</dt><dd th:text="${@formato.hora(ruta.horaInicio)}"></dd></div>
+                        <div th:if="${ruta.horaFin != null}"><dt>Llegada</dt><dd th:text="${@formato.hora(ruta.horaFin)}"></dd></div>
+                        <div><dt>Puntos GPS</dt><dd id="num-puntos">—</dd></div>
+                    </dl>
+                </section>
+                <section class="tarjeta" style="margin-top:20px">
+                    <div class="tarjeta-cabecera">
+                        <h2>Notas</h2>
+                        <button class="btn btn-fantasma btn-peq" type="button" data-abrir="dialogo-editar">Editar</button>
+                    </div>
+                    <div class="tarjeta-cuerpo">
+                        <p class="notas" th:if="${!#strings.isEmpty(ruta.descripcion)}" th:text="${ruta.descripcion}"></p>
+                        <p class="notas vacia" th:if="${#strings.isEmpty(ruta.descripcion)}">Sin notas para esta ruta.</p>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<!-- Diálogo: editar nombre y notas -->
+<dialog class="dialogo" id="dialogo-editar">
+    <form th:action="@{/rutas/{id}/editar(id=${ruta.id})}" method="post">
+        <div class="dialogo-cuerpo">
+            <h2>Editar ruta</h2>
+            <p class="texto">Cambia el nombre o añade notas sobre la salida.</p>
+            <div class="campo">
+                <label for="ed-nombre">Nombre de la ruta</label>
+                <input class="entrada" id="ed-nombre" name="nombre" th:value="${ruta.nombre}" required maxlength="100">
+            </div>
+            <div class="campo">
+                <label for="ed-notas">Notas <span class="tenue">(opcional)</span></label>
+                <textarea class="entrada" id="ed-notas" name="descripcion" maxlength="255" data-contador="cont-notas"
+                          th:text="${ruta.descripcion}"></textarea>
+                <span class="ayuda"><span></span><span id="cont-notas">0 / 255</span></span>
+            </div>
+        </div>
+        <div class="dialogo-acciones">
+            <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>
+            <button class="btn btn-primario" type="submit">Guardar cambios</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Diálogo: eliminar ruta -->
+<dialog class="dialogo" id="dialogo-eliminar">
+    <form th:action="@{/rutas/{id}/eliminar(id=${ruta.id})}" method="post">
+        <div class="dialogo-cuerpo">
+            <h2>¿Eliminar esta ruta?</h2>
+            <p class="texto">Se borrará «<strong th:text="${ruta.nombre}"></strong>» con toda su telemetría. Esta acción no se puede deshacer.</p>
+        </div>
+        <div class="dialogo-acciones">
+            <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>
+            <button class="btn btn-peligro" type="submit">Eliminar ruta</button>
+        </div>
+    </form>
+</dialog>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+<script th:src="@{/js/mapa-comun.js}"></script>
+<script th:src="@{/js/ruta.js}"></script>
+</body>
+</html>

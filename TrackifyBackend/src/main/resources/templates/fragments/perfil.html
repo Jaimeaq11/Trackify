@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Selector de foto con vista previa (perfil-editar y bienvenida) -->
+<th:block th:fragment="foto">
+    <span class="avatar avatar-xl" id="foto-preview">
+        <span id="foto-inicial" th:text="${@formato.inicial(usuario.nombre, usuario.email)}">P</span>
+        <img th:if="${@formato.fotoVisible(usuario.fotoURL)}" th:src="${usuario.fotoURL}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
+    </span>
+    <input type="file" name="foto" id="foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
+    <input type="hidden" name="quitarFoto" id="quitar-foto" value="false">
+</th:block>
+
+<!-- Campos de texto del perfil -->
+<th:block th:fragment="campos">
+    <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input class="entrada" id="nombre" name="nombre" maxlength="60" required
+               th:value="${param.nombre != null} ? ${param.nombre[0]} : ${usuario.nombre}" placeholder="Tu nombre o apodo">
+    </div>
+    <div class="campo">
+        <label for="pais">País</label>
+        <select class="entrada" id="pais" name="pais"
+                th:with="actual=${param.pais != null} ? ${param.pais[0]} : ${usuario.pais}">
+            <option value="">Sin especificar</option>
+            <option th:each="p : ${paises}" th:value="${p}" th:text="${p}" th:selected="${p == actual}"></option>
+        </select>
+    </div>
+    <div class="campo">
+        <label for="biografia">Sobre ti <span class="tenue">(opcional)</span></label>
+        <textarea class="entrada" id="biografia" name="biografia" maxlength="250" data-contador="cont-bio"
+                  placeholder="Tu moto, tus carreteras favoritas…"
+                  th:text="${param.biografia != null} ? ${param.biografia[0]} : ${usuario.biografia}"></textarea>
+        <span class="ayuda"><span>Se muestra en tu perfil.</span><span id="cont-bio">0 / 250</span></span>
+    </div>
+</th:block>
+</body>
+</html>

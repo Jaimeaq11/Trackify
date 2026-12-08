@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis rutas')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('rutas')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <div class="cabecera-pagina">
+            <div>
+                <h1>Mis rutas</h1>
+                <p class="sub" th:if="${stats.rutas > 0}">
+                    <span th:text="${stats.rutas == 1} ? '1 ruta' : ${stats.rutas} + ' rutas'"></span> ·
+                    <span th:text="${@formato.distancia(stats.distanciaKm)}"></span> ·
+                    <span th:text="${@formato.tiempoTotal(stats.segundos)}"></span>
+                </p>
+                <p class="sub" th:if="${stats.rutas == 0}">Tu historial de salidas.</p>
+            </div>
+            <a class="btn btn-secundario" th:href="@{/mapa}" th:if="${stats.rutas > 0}">
+                <svg class="i"><use href="#i-mapa"/></svg>Ver todas en el mapa
+            </a>
+        </div>
+
+        <section class="tarjeta">
+            <div class="herramientas" th:if="${!rutas.isEmpty()}">
+                <label class="buscador">
+                    <span class="sr-only">Buscar ruta</span>
+                    <svg class="i"><use href="#i-buscar"/></svg>
+                    <input class="entrada" type="search" id="buscar-ruta" placeholder="Buscar por nombre…" autocomplete="off">
+                </label>
+                <label>
+                    <span class="sr-only">Ordenar</span>
+                    <select class="entrada" id="ordenar-rutas">
+                        <option value="fecha">Más recientes</option>
+                        <option value="distancia">Más largas</option>
+                        <option value="inclinacion">Mayor tumbada</option>
+                        <option value="duracion">Más duraderas</option>
+                    </select>
+                </label>
+            </div>
+
+            <ul class="lista-rutas" id="lista-rutas" th:if="${!rutas.isEmpty()}">
+                <th:block th:each="r : ${rutas}"><li th:replace="~{fragments/rutas :: item(${r})}"></li></th:block>
+            </ul>
+            <div class="vacio oculto" id="sin-resultados">
+                <div class="ico"><svg class="i"><use href="#i-buscar"/></svg></div>
+                <h3>Sin resultados</h3>
+                <p>No hay ninguna ruta con ese nombre.</p>
+            </div>
+            <th:block th:if="${rutas.isEmpty()}"><div th:replace="~{fragments/rutas :: vacio}"></div></th:block>
+        </section>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

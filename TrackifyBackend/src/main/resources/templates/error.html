@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<main class="pagina-error">
+    <div>
+        <div class="codigo" th:text="${status} ?: 'Error'">404</div>
+        <h1 th:text="${status == 404} ? 'Esta página no existe' : (${status == 403} ? 'No tienes acceso a esta página' : 'Algo ha fallado')">Algo ha fallado</h1>
+        <p th:text="${status == 404} ? 'Puede que la ruta se haya eliminado o que el enlace no sea correcto.' : 'Inténtalo de nuevo en unos segundos. Si sigue pasando, vuelve al inicio.'">
+            Inténtalo de nuevo.
+        </p>
+        <a class="btn btn-primario" th:href="@{/panel}">Volver a Trackify</a>
+    </div>
+</main>
+</body>
+</html>

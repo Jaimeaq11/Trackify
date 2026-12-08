@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bienvenido')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+<main class="bienvenida">
+    <div class="caja">
+        <span class="marca"><img th:src="@{/img/logo.svg}" alt="">Trackify</span>
+        <h1>Completa tu perfil</h1>
+        <p class="sub">Unos pocos datos para personalizar tu panel. Puedes cambiarlos cuando quieras.</p>
+
+        <div class="alerta alerta-error" th:if="${error}" role="alert">
+            <svg class="i"><use href="#i-alerta"/></svg><span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/perfil/editar}" method="post" enctype="multipart/form-data" id="form-perfil">
+            <input type="hidden" name="bienvenida" value="true">
+            <div class="foto-fila">
+                <th:block th:replace="~{fragments/perfil :: foto}"></th:block>
+                <div style="display:grid;gap:8px;justify-items:start">
+                    <label class="btn btn-secundario btn-peq" for="foto"><svg class="i"><use href="#i-camara"/></svg>Elegir foto</label>
+                    <button class="btn btn-fantasma btn-peq" type="button" id="btn-quitar-foto">Quitar</button>
+                </div>
+            </div>
+            <th:block th:replace="~{fragments/perfil :: campos}"></th:block>
+            <div class="acciones-final">
+                <button class="btn btn-fantasma" type="submit" form="form-saltar">Saltar por ahora</button>
+                <button class="btn btn-primario btn-grande" type="submit">Empezar<svg class="i"><use href="#i-flecha"/></svg></button>
+            </div>
+        </form>
+        <form th:action="@{/bienvenida/saltar}" method="post" id="form-saltar"></form>
+    </div>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+<script th:src="@{/js/foto.js}"></script>
+</body>
+</html>

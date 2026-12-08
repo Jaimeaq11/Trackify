@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mi perfil')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('perfil')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <section class="tarjeta">
+            <div class="perfil-cabecera">
+                <span th:replace="~{fragments/layout :: avatar(${usuario}, 'avatar-xl')}"></span>
+                <div>
+                    <h1 th:text="${#strings.isEmpty(usuario.nombre)} ? 'Piloto sin nombre' : ${usuario.nombre}">Piloto</h1>
+                    <p class="email" th:text="${usuario.email}">correo</p>
+                    <span class="pais" th:if="${!#strings.isEmpty(usuario.pais)}">
+                        <svg class="i"><use href="#i-pin"/></svg><span th:text="${usuario.pais}"></span>
+                    </span>
+                </div>
+                <div class="acciones">
+                    <a class="btn btn-secundario" th:href="@{/perfil/editar}"><svg class="i"><use href="#i-editar"/></svg>Editar perfil</a>
+                </div>
+            </div>
+            <p class="perfil-bio" th:if="${!#strings.isEmpty(usuario.biografia)}" th:text="${usuario.biografia}"></p>
+            <p class="perfil-bio vacia" th:if="${#strings.isEmpty(usuario.biografia)}">Aún no has añadido una descripción.</p>
+        </section>
+
+        <h2 style="font-size:18px;margin:36px 0 14px">Estadísticas</h2>
+        <div class="stats">
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-ruta"/></svg>Rutas</div>
+                <div class="val" th:text="${stats.rutas}">0</div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Kilómetros</div>
+                <div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Tiempo total</div>
+                <div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div>
+            </div>
+            <div class="stat destacada">
+                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Récord de tumbada</div>
+                <div class="val" th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad punta</div>
+                <div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
+            </div>
+        </div>
+
+        <h2 style="font-size:18px;margin:36px 0 14px">Cuenta</h2>
+        <section class="tarjeta ajustes">
+            <div class="ajuste">
+                <div>
+                    <h3>Cerrar sesión</h3>
+                    <p>Saldrás de Trackify en este navegador.</p>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button class="btn btn-secundario" type="submit"><svg class="i"><use href="#i-salir"/></svg>Cerrar sesión</button>
+                </form>
+            </div>
+            <div class="ajuste peligro">
+                <div>
+                    <h3>Eliminar cuenta</h3>
+                    <p>Se borrarán para siempre tu perfil, todas tus rutas y su telemetría.</p>
+                </div>
+                <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar-cuenta">
+                    <svg class="i"><use href="#i-borrar"/></svg>Eliminar cuenta
+                </button>
+            </div>
+        </section>
+    </div>
+</main>
+
+<dialog class="dialogo" id="dialogo-eliminar-cuenta">
+    <form th:action="@{/perfil/eliminar}" method="post">
+        <div class="dialogo-cuerpo">
+            <h2>¿Eliminar tu cuenta?</h2>
+            <p class="texto">Se borrarán para siempre tu perfil, todas tus rutas y su telemetría, también en la app del móvil. Esta acción no se puede deshacer.</p>
+            <div class="campo">
+                <label for="confirmacion">Escribe <strong>ELIMINAR</strong> para confirmar</label>
+                <input class="entrada" id="confirmacion" name="confirmacion" autocomplete="off" data-confirmar="ELIMINAR"
+                       data-boton="btn-eliminar-cuenta" style="text-transform:uppercase">
+            </div>
+        </div>
+        <div class="dialogo-acciones">
+            <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>
+            <button class="btn btn-peligro" type="submit" id="btn-eliminar-cuenta" disabled>Eliminar cuenta</button>
+        </div>
+    </form>
+</dialog>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
