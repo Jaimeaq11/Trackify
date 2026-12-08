@@ -37,7 +37,15 @@ public class AuthRestController {
             Usuario usuario = usuarioService.buscarUsuarioPorEmail(request.getEmail());
             String token = jwtService.generarToken(usuario.getEmail());
 
-            return ResponseEntity.ok(new AuthResponseDTO(token, usuario.getNombre(), usuario.getEmail()));
+            return ResponseEntity.ok(new AuthResponseDTO(
+                    token,
+                    usuario.getNombre(),
+                    usuario.getEmail(),
+                    usuario.getPais(),
+                    usuario.getBiografia(),
+                    usuario.getFotoURL(),
+                    usuario.isOnboardingCompletado()
+            ));
 
         } catch (AuthenticationException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Correo o contraseña incorrectos");
@@ -46,9 +54,6 @@ public class AuthRestController {
 
     @PostMapping("/registro")
     public ResponseEntity<?> registrarMovil(@RequestBody RegistroMovilDTO dto) {
-        if (dto.getNombre() == null || dto.getNombre().trim().length() < 3) {
-            return ResponseEntity.badRequest().body("El nombre debe tener al menos 3 caracteres");
-        }
         if (dto.getEmail() == null || dto.getEmail().isBlank()) {
             return ResponseEntity.badRequest().body("El correo es obligatorio");
         }
@@ -60,14 +65,23 @@ public class AuthRestController {
         }
 
         Usuario nuevoUsuario = new Usuario();
-        nuevoUsuario.setNombre(dto.getNombre().trim());
+        nuevoUsuario.setNombre(dto.getNombre() != null ? dto.getNombre().trim() : "");
         nuevoUsuario.setEmail(dto.getEmail().trim());
-        nuevoUsuario.setContrasenia(dto.getContrasenia()); // Tu servicio la cifra con BCrypt
-        nuevoUsuario.setFotoURL("/imagenes/perfiles/sin_foto.jpg");
+        nuevoUsuario.setContrasenia(dto.getContrasenia());
+        nuevoUsuario.setFotoURL("");
+        nuevoUsuario.setOnboardingCompletado(false);
 
         usuarioService.guardarUsuario(nuevoUsuario);
 
         String token = jwtService.generarToken(nuevoUsuario.getEmail());
-        return ResponseEntity.ok(new AuthResponseDTO(token, nuevoUsuario.getNombre(), nuevoUsuario.getEmail()));
+        return ResponseEntity.ok(new AuthResponseDTO(
+                token,
+                nuevoUsuario.getNombre(),
+                nuevoUsuario.getEmail(),
+                nuevoUsuario.getPais(),
+                nuevoUsuario.getBiografia(),
+                nuevoUsuario.getFotoURL(),
+                nuevoUsuario.isOnboardingCompletado()
+        ));
     }
 }

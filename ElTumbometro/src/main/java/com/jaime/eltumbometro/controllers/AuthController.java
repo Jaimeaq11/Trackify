@@ -4,6 +4,8 @@ import com.jaime.eltumbometro.DTO.RegistroUsuarioDTO;
 import com.jaime.eltumbometro.models.Usuario;
 import com.jaime.eltumbometro.services.DetallesUsuarioService;
 import com.jaime.eltumbometro.services.ISubirArchivosService;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +82,9 @@ public class AuthController {
     @PostMapping("/registrar")
     public String registroUsuario(@Valid @ModelAttribute("usuarioDTO") RegistroUsuarioDTO dto,
                                   BindingResult result,
-                                  Model model) {
+                                  Model model,
+                                  HttpServletRequest request,
+                                  HttpSession session) {
 
 
         if (!dto.getContrasenia().equals(dto.getConfirmarContrasenia())) {
@@ -114,6 +118,12 @@ public class AuthController {
 
         usuarioService.guardarUsuario(nuevoUsuario);
 
-        return "redirect:/login?registrado";
+        try {
+            request.login(dto.getEmail(), dto.getContrasenia());
+            session.setAttribute("usuarioLogueado", nuevoUsuario);
+            return "redirect:/";
+        } catch (ServletException e) {
+            return "redirect:/login?registrado";
+        }
     }
 }

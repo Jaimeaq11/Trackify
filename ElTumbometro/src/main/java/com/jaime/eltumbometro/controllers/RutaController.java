@@ -72,4 +72,76 @@ public class RutaController {
         Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
         return ResponseEntity.ok(rutaRepository.findByUsuarioOrderByFechaDesc(usuario));
     }
+
+    // 3. Actualizar nombre y descripción de una ruta existente
+    @PutMapping("/{id}")
+    public ResponseEntity<?> actualizarRuta(
+            @PathVariable Long id,
+            @RequestBody ActualizarRutaRequest request,
+            Authentication authentication) {
+        String email = authentication.getName();
+        Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
+        if (usuario == null) {
+            return ResponseEntity.badRequest().body("Usuario no encontrado");
+        }
+
+        Ruta ruta = rutaRepository.findById(id).orElse(null);
+        if (ruta == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (!ruta.getUsuario().getId().equals(usuario.getId())) {
+            return ResponseEntity.status(403).body("No tienes permiso para editar esta ruta");
+        }
+
+        if (request.getNombre() == null || request.getNombre().isBlank()) {
+            return ResponseEntity.badRequest().body("El nombre de la ruta es obligatorio");
+        }
+
+        ruta.setNombre(request.getNombre().trim());
+        ruta.setDescripcion(request.getDescripcion() != null ? request.getDescripcion().trim() : "");
+        Ruta actualizada = rutaRepository.save(ruta);
+        return ResponseEntity.ok(actualizada);
+    }
+
+    // 4. Eliminar una ruta existente
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> eliminarRuta(@PathVariable Long id, Authentication authentication) {
+        String email = authentication.getName();
+        Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
+        if (usuario == null) {
+            return ResponseEntity.badRequest().body("Usuario no encontrado");
+        }
+
+        Ruta ruta = rutaRepository.findById(id).orElse(null);
+        if (ruta == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (!ruta.getUsuario().getId().equals(usuario.getId())) {
+            return ResponseEntity.status(403).body("No tienes permiso para eliminar esta ruta");
+        }
+
+        rutaRepository.delete(ruta);
+        return ResponseEntity.noContent().build();
+    }
+
+    public static class ActualizarRutaRequest {
+        private String nombre;
+        private String descripcion;
+
+        public String getNombre() {
+            return nombre;
+        }
+
+        public void setNombre(String nombre) {
+            this.nombre = nombre;
+        }
+
+        public String getDescripcion() {
+            return descripcion;
+        }
+
+        public void setDescripcion(String descripcion) {
+            this.descripcion = descripcion;
+        }
+    }
 }

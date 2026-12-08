@@ -23,9 +23,7 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY) // Esto es Auto-Increment (Serial)
     private Long id;
 
-    @Column(nullable = false)
-    @NotBlank(message = "El nombre de usuario es obligatorio")
-    @Size(min = 3, max = 20, message = "Debe tener entre 3 y 20 caracteres")
+    @Column(nullable = true)
     private String nombre;
 
     @Column(nullable = false, unique = true)
@@ -38,7 +36,13 @@ public class Usuario {
     @JsonIgnore
     private String contrasenia;
 
+    @Column(length = 250)
+    private String biografia;
+
     private String fotoURL;
+    private String pais;
+
+    private boolean onboardingCompletado = false;
     private String rol = "usuario";
 
     @OneToMany(mappedBy = "usuario")

@@ -4,9 +4,13 @@ import retrofit2.Call
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.GET
+import retrofit2.http.PUT
+import retrofit2.http.Path
+import java.io.Serializable
 
 data class LoginRequest(
     val email: String,
@@ -21,8 +25,19 @@ data class RegistroRequest(
 
 data class AuthResponse(
     val token: String,
+    val nombre: String?,
+    val email: String,
+    val pais: String? = null,
+    val biografia: String? = null,
+    val fotoURL: String? = null,
+    val onboardingCompletado: Boolean? = null
+)
+
+data class PerfilUpdateRequest(
     val nombre: String,
-    val email: String
+    val pais: String,
+    val biografia: String,
+    val fotoURL: String
 )
 
 // 1. Clases con los mismos nombres que tu NuevaRutaDTO en IntelliJ
@@ -38,6 +53,7 @@ data class NuevaRutaRequest(
     val inclinacionMaxima: Double,
     val puntos: List<PuntoRequest>
 )
+
 
 data class PuntoRequest(
     val latitud: Double,
@@ -58,6 +74,11 @@ data class RutaResponse(
     val duracionSegundos: Long,
     val velocidadMaxima: Double,
     val inclinacionMaxima: Double
+) : Serializable
+
+data class ActualizarRutaRequest(
+    val nombre: String,
+    val descripcion: String
 )
 
 // 2. Definición de la llamada POST /api/rutas
@@ -77,8 +98,27 @@ interface TrackifyApi {
         @Header("Authorization") bearerToken: String
     ): Call<List<RutaResponse>>
 
+    @PUT("api/rutas/{id}")
+    fun actualizarRuta(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long,
+        @Body request: ActualizarRutaRequest
+    ): Call<RutaResponse>
+
+    @DELETE("api/rutas/{id}")
+    fun eliminarRuta(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long
+    ): Call<Void>
+
     @POST("api/auth/registro")
     fun registrarMovil(@Body request: RegistroRequest): Call<AuthResponse>
+
+    @PUT("api/usuario/perfil")
+    fun actualizarPerfil(
+        @Header("Authorization") bearerToken: String,
+        @Body perfil: PerfilUpdateRequest
+    ): Call<Void>
 }
 
 // 3. Cliente listo para apuntar a tu ordenador

@@ -1,5 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Marca Trackify -->
+    <color name="md_theme_primary">#38BDF8</color>
+    <color name="md_theme_onPrimary">#062638</color>
+    <color name="md_theme_primaryContainer">#0C4A6E</color>
+    <color name="md_theme_onPrimaryContainer">#E0F2FE</color>
+
+    <!-- Secundario / Acento técnico -->
+    <color name="md_theme_secondary">#34D399</color>
+    <color name="md_theme_onSecondary">#032E20</color>
+    <color name="md_theme_secondaryContainer">#064E3B</color>
+    <color name="md_theme_onSecondaryContainer">#D1FAE5</color>
+
+    <!-- Error / Alerta -->
+    <color name="md_theme_error">#F87171</color>
+    <color name="md_theme_onError">#450A0A</color>
+
+    <!-- Superficies oscuras escalonadas (jerarquía M3) -->
+    <color name="md_theme_surface">#0B1120</color>
+    <color name="md_theme_onSurface">#F1F5F9</color>
+    <color name="md_theme_surfaceVariant">#1E293B</color>
+    <color name="md_theme_onSurfaceVariant">#94A3B8</color>
+
+    <color name="md_theme_surfaceContainerLowest">#070B14</color>
+    <color name="md_theme_surfaceContainerLow">#0F172A</color>
+    <color name="md_theme_surfaceContainer">#162032</color>
+    <color name="md_theme_surfaceContainerHigh">#1E293B</color>
+    <color name="md_theme_surfaceContainerHighest">#283548</color>
+
+    <color name="md_theme_outline">#475569</color>
+    <color name="md_theme_outlineVariant">#334155</color>
 </resources>

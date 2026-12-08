@@ -10,7 +10,8 @@
 constexpr int GPS_RX = 16, GPS_TX = 17;
 constexpr int MPU_SDA = 21, MPU_SCL = 22;
 constexpr int MPU_ADDR = 0x68;
-constexpr unsigned long INTERVALO_ENVIO_MS = 500; // 2 envíos por segundo
+constexpr unsigned long INTERVALO_ENVIO_MS = 200; // 5 envíos por segundo (cada 200 ms)
+constexpr unsigned long INTERVALO_MAX_INCLINACION_MS = 2000; // Ventana de 2 segundos para pico de inclinación
 
 // --- UUIDs Bluetooth BLE (Estándar UART) ---
 #define SERVICE_UUID      "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
@@ -27,6 +28,8 @@ BLECharacteristic *pTxCharacteristic;
 bool dispositivoConectado = false;
 String comandoPendiente = "";
 unsigned long ultimoEnvio = 0;
+unsigned long ultimoReseteoMax = 0;
+float maxInclinacion2s = 0.0f;
 
 // --- Vectores 3D de la moto y filtrado ---
 float ux = 0.0f, uy = 0.0f, uz = 1.0f; // Vector Vertical (Arriba)
@@ -180,6 +183,10 @@ void calibrarPaso1_MotoRecta() {
   memoria.putFloat("uz", uz);
 
   Serial.println("CALIBRACION [1/2]: Vertical guardada. Inclina a la DERECHA y envia C2.");
+  if (dispositivoConectado) {
+    pTxCharacteristic->setValue("CAL_OK_1");
+    pTxCharacteristic->notify();
+  }
 }
 
 void calibrarPaso2_InclinarDerecha() {
@@ -202,6 +209,10 @@ void calibrarPaso2_InclinarDerecha() {
   float normaT = sqrt(tx * tx + ty * ty + tz * tz);
   if (normaT < 0.08f) {
     Serial.println("CALIBRACION ERROR: Inclina mas la moto hacia la derecha (>15 deg) y repite C2.");
+    if (dispositivoConectado) {
+      pTxCharacteristic->setValue("CAL_ERR_2");
+      pTxCharacteristic->notify();
+    }
     return;
   }
 
@@ -214,6 +225,10 @@ void calibrarPaso2_InclinarDerecha() {
   memoria.putFloat("rz", rz);
 
   Serial.println("CALIBRACION [2/2]: Eje transversal guardado en Flash! Lista para rodar.");
+  if (dispositivoConectado) {
+    pTxCharacteristic->setValue("CAL_OK_2");
+    pTxCharacteristic->notify();
+  }
 }
 
 void procesarComandos() {
@@ -239,16 +254,25 @@ void enviarTelemetria() {
   if (millis() - ultimoEnvio < INTERVALO_ENVIO_MS) return;
   ultimoEnvio = millis();
 
-  float inclinacion = calcularInclinacionMoto();
+  float inclinacionActual = calcularInclinacionMoto();
   double latitud    = gps.location.isValid() ? gps.location.lat() : 0.0;
   double longitud   = gps.location.isValid() ? gps.location.lng() : 0.0;
   double velocidad  = gps.speed.isValid()    ? gps.speed.kmph() : 0.0;
 
-  // Formato CSV esperado por Android: "latitud,longitud,velocidad,inclinacion"
+  float picoAEnviar = maxInclinacion2s;
+
+  // Reiniciar maxInclinacion2s cada 2000 ms
+  if (millis() - ultimoReseteoMax >= INTERVALO_MAX_INCLINACION_MS) {
+    ultimoReseteoMax = millis();
+    maxInclinacion2s = 0.0f;
+  }
+
+  // Formato CSV esperado por Android: "latitud,longitud,velocidad,inclinacionActual,maxInclinacion2s"
   String trama = String(latitud, 6) + "," +
                  String(longitud, 6) + "," +
                  String(velocidad, 1) + "," +
-                 String(inclinacion, 1);
+                 String(inclinacionActual, 1) + "," +
+                 String(picoAEnviar, 1);
 
   Serial.printf("CSV -> %s | Sats: %lu | BLE: %s\n",
                 trama.c_str(),
@@ -277,6 +301,13 @@ void setup() {
 void loop() {
   actualizarGPS();
   actualizarFiltroIMU();
+
+  // Acumular el pico máximo de inclinación en la ventana activa (conservando su signo)
+  float inclinacionLectura = calcularInclinacionMoto();
+  if (abs(inclinacionLectura) > abs(maxInclinacion2s)) {
+    maxInclinacion2s = inclinacionLectura;
+  }
+
   procesarComandos();
   enviarTelemetria();
 }

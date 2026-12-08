@@ -1,0 +1,69 @@
+---
+name: android-material3
+description: >-
+  Guides the design, implementation, and refactoring of Material Design 3 (M3) UI
+  screens, layouts, themes, dialogs, and components in the Trackify Android Studio
+  application (`AndroidStudio/`). Use whenever the user asks to create, update,
+  style, or audit Android XML layouts, fragments, activities, navigation, or Material 3
+  theming in this project.
+---
+
+# Implementación de Material Design 3 en Trackify (Android Studio)
+
+Aplica Material Design 3 (M3) de forma consistente en la app móvil (`AndroidStudio/`) usando el sistema de vistas XML y **Material Components for Android** (`com.google.android.material:material:1.10.0`).
+
+Consulta [trackify-m3-catalog.md](./references/trackify-m3-catalog.md) para ver la paleta exacta de tokens, estilos y patrones de componentes ya definidos en el proyecto.
+
+## Flujo de trabajo
+
+### 1. Auditar el contexto actual antes de editar
+1. Revisa [themes.xml](../../../AndroidStudio/app/src/main/res/values/themes.xml) y [colors.xml](../../../AndroidStudio/app/src/main/res/values/colors.xml) para usar únicamente tokens M3 existentes (`?attr/color*`), salvo que necesites añadir un rol semántico nuevo en ambos `values/themes.xml` y `values-night/themes.xml`.
+2. Comprueba cómo maneja la pantalla las barras del sistema (`ViewCompat.setOnApplyWindowInsetsListener` en `MainActivity.kt`) y la navegación actual (`BottomNavigationView` + `FragmentContainerView` o `Activity` independiente).
+3. Asegúrate de mantener `AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)` si creas una nueva `Activity` de nivel superior, coherente con el tema oscuro de Trackify (`Theme.Material3.Dark.NoActionBar`).
+
+### 2. Reglas de implementación Material Design 3 (XML y Kotlin)
+
+#### Color y Jerarquía de Superficies (Surface Roles)
+- **Prohibido usar colores hexadecimales hardcodeados** (`#FFFFFF`, `#000000`, etc.) en layouts o drawables cuando exista un token semántico M3.
+- Usa atributos de tema (`?attr/...`) para soportar tematización consistente:
+  - Fondo de pantalla / `AppBarLayout`: `?attr/colorSurface`
+  - Contenedores de navegación y tarjetas estándar: `?attr/colorSurfaceContainer`
+  - Contenedores elevados o destacados (p. ej. tarjetas de telemetría principal, modales): `?attr/colorSurfaceContainerHigh` o `?attr/colorSurfaceContainerLow` según jerarquía
+  - Texto principal e iconos: `?attr/colorOnSurface`
+  - Subtítulos, etiquetas secundarias y placeholders: `?attr/colorOnSurfaceVariant`
+  - Bordes y divisores sutiles: `?attr/colorOutlineVariant` (y `?attr/colorOutline` para bordes interactivos)
+  - Acento principal (marca/telemetría): `?attr/colorPrimary` / `?attr/colorOnPrimary` / `?attr/colorPrimaryContainer`
+  - Acento secundario (confirmación/estado activo): `?attr/colorSecondary` / `?attr/colorSecondaryContainer`
+  - Destructivo / desconexión / error: `?attr/colorError` / `?attr/colorOnError`
+
+#### Tipografía (`TextAppearance.Material3.*`)
+- Especifica siempre `android:textAppearance="@style/TextAppearance.Material3.<Rol>"` en lugar de tamaños arbitrarios sueltos, ajustando solo si un display numérico lo requiere:
+  - Títulos de `MaterialToolbar`: `TitleLarge`
+  - Títulos de sección / tarjeta: `TitleMedium`
+  - Etiquetas de bloque en mayúsculas (`letterSpacing="0.08"`): `LabelSmall`
+  - Cuerpo principal: `BodyMedium`; descripciones secundarias: `BodySmall`
+  - Valores numéricos en tiempo real (velocidad, inclinación, tiempo, fechas): añade `android:fontFeatureSettings="tnum"` para evitar saltos horizontales al actualizarse.
+
+#### Componentes M3 obligatorios
+Usa siempre las variantes M3 en lugar de widgets legacy de `android.widget.*` o `androidx.appcompat.widget.*`:
+- **Tarjetas**: `com.google.android.material.card.MaterialCardView` con `app:cardElevation="0dp"`, `app:strokeWidth="1dp"`, `app:strokeColor="?attr/colorOutlineVariant"` y `app:cardCornerRadius="20dp"` (o `16dp` en elementos compactos).
+- **Botones**: `com.google.android.material.button.MaterialButton` con estilos explícitos según jerarquía de acción:
+  - Acción principal: estilo por defecto (Filled) con `app:cornerRadius="12dp"` o `"16dp"`
+  - Acción media / conexión BLE: `@style/Widget.Material3.Button.TonalButton`
+  - Acción secundaria / calibración: `@style/Widget.Material3.Button.OutlinedButton`
+  - Acción terciaria / cancelar / saltar: `@style/Widget.Material3.Button.TextButton`
+- **Campos de texto**: `TextInputLayout` (`@style/Widget.Material3.TextInputLayout.OutlinedBox` o `OutlinedBox.ExposedDropdownMenu` para selectores) + `TextInputEditText` / `MaterialAutoCompleteTextView`.
+- **Barras superiores**: `AppBarLayout` (`app:elevation="0dp"`) + `MaterialToolbar`.
+- **Navegación inferior**: `BottomNavigationView` con `app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"`.
+- **Indicadores de carga y divisores**: `LinearProgressIndicator` / `CircularProgressIndicator` y `com.google.android.material.divider.MaterialDivider`.
+- **Diálogos**: `MaterialAlertDialogBuilder(requireContext())` en lugar de `AlertDialog.Builder`.
+- **Accesibilidad táctil**: altura mínima de `48dp` en botones, inputs y filas clicables.
+
+### 3. Validación tras los cambios
+1. **Auditoría rápida de XML**: comprueba que en los layouts tocados no queden colores `#...` literales, `android.app.AlertDialog`, `EditText` sin `TextInputLayout`, ni `Button` sin `MaterialButton` (o estilo M3).
+2. **Sincronía Dark/Light**: si modificaste `values/themes.xml` o `values/colors.xml`, verifica que `values-night/themes.xml` siga alineado.
+3. **Compilación**: ejecuta Gradle desde `AndroidStudio/` para confirmar que los recursos XML y referencias Kotlin compilan sin errores:
+   ```powershell
+   cd AndroidStudio; .\gradlew.bat assembleDebug
+   ```
+   Si el entorno no tiene SDK/red disponible, indícalo explícitamente y valida al menos la sintaxis XML y referencias `@id` / `@style` / `?attr`.

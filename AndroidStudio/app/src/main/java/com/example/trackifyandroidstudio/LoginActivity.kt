@@ -2,11 +2,14 @@ package com.example.trackifyandroidstudio
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -16,7 +19,7 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
 
         sessionManager = SessionManager(this)
@@ -28,22 +31,50 @@ class LoginActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_login)
 
-        findViewById<android.widget.TextView>(R.id.tvIrARegistro).setOnClickListener {
+        findViewById<MaterialButton>(R.id.tvIrARegistro).setOnClickListener {
             startActivity(Intent(this, RegistroActivity::class.java))
         }
 
-        val etEmail = findViewById<EditText>(R.id.etEmail)
-        val etPassword = findViewById<EditText>(R.id.etPassword)
-        val btnEntrar = findViewById<Button>(R.id.btnEntrar)
+        val tilEmail = findViewById<TextInputLayout>(R.id.tilEmail)
+        val tilPassword = findViewById<TextInputLayout>(R.id.tilPassword)
+        val etEmail = findViewById<TextInputEditText>(R.id.etEmail)
+        val etPassword = findViewById<TextInputEditText>(R.id.etPassword)
+        val btnEntrar = findViewById<MaterialButton>(R.id.btnEntrar)
+
+        etEmail.doAfterTextChanged {
+            tilEmail.error = null
+            tilPassword.error = null
+        }
+        etPassword.doAfterTextChanged {
+            tilPassword.error = null
+        }
+
+        etPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                btnEntrar.performClick()
+                true
+            } else {
+                false
+            }
+        }
 
         btnEntrar.setOnClickListener {
-            val email = etEmail.text.toString().trim()
-            val password = etPassword.text.toString().trim()
+            tilEmail.error = null
+            tilPassword.error = null
 
-            if (email.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Rellena correo y contraseña", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+            val email = etEmail.text?.toString()?.trim().orEmpty()
+            val password = etPassword.text?.toString()?.trim().orEmpty()
+
+            var valido = true
+            if (email.isEmpty()) {
+                tilEmail.error = "Introduce tu correo electrónico"
+                valido = false
             }
+            if (password.isEmpty()) {
+                tilPassword.error = "Introduce tu contraseña"
+                valido = false
+            }
+            if (!valido) return@setOnClickListener
 
             btnEntrar.isEnabled = false
             btnEntrar.text = "Conectando..."
@@ -51,21 +82,41 @@ class LoginActivity : AppCompatActivity() {
             RetrofitClient.api.login(LoginRequest(email, password)).enqueue(object : Callback<AuthResponse> {
                 override fun onResponse(call: Call<AuthResponse>, response: Response<AuthResponse>) {
                     btnEntrar.isEnabled = true
-                    btnEntrar.text = "ENTRAR"
+                    btnEntrar.text = "Entrar"
 
                     if (response.isSuccessful && response.body() != null) {
                         val datos = response.body()!!
-                        sessionManager.guardarSesion(datos.token, datos.nombre, datos.email)
-                        Toast.makeText(this@LoginActivity, "¡Bienvenido, ${datos.nombre}!", Toast.LENGTH_SHORT).show()
-                        irAMainActivity()
+                        val completado = datos.onboardingCompletado ?: !datos.nombre.isNullOrBlank()
+                        sessionManager.guardarSesion(
+                            token = datos.token,
+                            nombre = datos.nombre.orEmpty(),
+                            email = datos.email,
+                            pais = datos.pais.orEmpty(),
+                            biografia = datos.biografia.orEmpty(),
+                            fotoUri = datos.fotoURL.orEmpty(),
+                            onboardingCompletado = completado
+                        )
+                        if (completado) {
+                            irAMainActivity()
+                        } else {
+                            startActivity(Intent(this@LoginActivity, OnboardingActivity::class.java))
+                            finish()
+                        }
                     } else {
-                        Toast.makeText(this@LoginActivity, "Correo o contraseña incorrectos", Toast.LENGTH_LONG).show()
+                        val rawError = response.errorBody()?.string()?.trim().orEmpty()
+                        val errorMsg = when {
+                            rawError.isNotBlank() && !rawError.startsWith("<") && !rawError.startsWith("{") -> rawError
+                            response.code() == 401 || response.code() == 403 -> "Correo o contraseña incorrectos"
+                            else -> "Error al iniciar sesión (${response.code()})"
+                        }
+                        tilPassword.error = errorMsg
+                        Toast.makeText(this@LoginActivity, errorMsg, Toast.LENGTH_LONG).show()
                     }
                 }
 
                 override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
                     btnEntrar.isEnabled = true
-                    btnEntrar.text = "ENTRAR"
+                    btnEntrar.text = "Entrar"
                     Toast.makeText(this@LoginActivity, "Error de red: ${t.message}", Toast.LENGTH_LONG).show()
                 }
             })

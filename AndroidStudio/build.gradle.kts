@@ -2,3 +2,9 @@
 plugins {
     alias(libs.plugins.android.application) apply false
 }
+
+layout.buildDirectory.set(file("C:/AndroidBuilds/Trackify/build"))
+
+allprojects {
+    layout.buildDirectory.set(file("C:/AndroidBuilds/Trackify/${rootProject.name}${project.path.replace(':', '_')}/build"))
+}

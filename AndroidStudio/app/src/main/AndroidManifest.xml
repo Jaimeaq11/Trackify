@@ -37,11 +37,19 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".HistorialActivity"
+            android:name=".RegistroActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".RegistroActivity"
+            android:name=".OnboardingActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".RutaDetalleActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".CalibracionActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
