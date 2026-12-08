@@ -16,11 +16,14 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import org.osmdroid.views.MapView
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -45,10 +48,17 @@ class RutaDetalleActivity : AppCompatActivity() {
     private lateinit var tvVelocidad: TextView
     private lateinit var tvDistancia: TextView
     private lateinit var tvDuracion: TextView
+    private lateinit var mapa: MapView
+    private lateinit var progressMapa: CircularProgressIndicator
+    private lateinit var layoutMapaVacio: View
+    private lateinit var tvMapaVacio: TextView
+    private lateinit var btnReintentarMapa: MaterialButton
+    private lateinit var btnAmpliarMapa: MaterialButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
+        MapaRutaHelper.inicializar(this) // antes de inflar el MapView
         setContentView(R.layout.activity_ruta_detalle)
 
         val rutaRecibida = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -99,7 +109,78 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvDistancia = findViewById(R.id.tvDetalleDistancia)
         tvDuracion = findViewById(R.id.tvDetalleDuracion)
 
+        mapa = findViewById(R.id.mapaRuta)
+        progressMapa = findViewById(R.id.progressMapa)
+        layoutMapaVacio = findViewById(R.id.layoutMapaVacio)
+        tvMapaVacio = findViewById(R.id.tvMapaVacio)
+        btnReintentarMapa = findViewById(R.id.btnReintentarMapa)
+        btnAmpliarMapa = findViewById(R.id.btnAmpliarMapa)
+        MapaRutaHelper.prepararMapa(mapa, interactivo = false)
+        // Tocar la vista previa o "Ampliar" → mapa a pantalla completa
+        val abrirMapa = View.OnClickListener {
+            startActivity(MapaRutaActivity.intent(this, ruta.id, ruta.nombre))
+        }
+        findViewById<View>(R.id.capaToqueMapa).setOnClickListener(abrirMapa)
+        btnAmpliarMapa.setOnClickListener(abrirMapa)
+        btnReintentarMapa.setOnClickListener { cargarTrazada() }
+
         mostrarDatosRuta()
+        cargarTrazada()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::mapa.isInitialized) mapa.onResume()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::mapa.isInitialized) mapa.onPause()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (::mapa.isInitialized) mapa.onDetach()
+    }
+
+    /** Pide los puntos GPS de la ruta y pinta la trazada en el mapa. */
+    private fun cargarTrazada() {
+        val token = SessionManager(this).obtenerToken() ?: ""
+        progressMapa.visibility = View.VISIBLE
+        layoutMapaVacio.visibility = View.GONE
+
+        RetrofitClient.api.obtenerPuntosRuta("Bearer $token", ruta.id)
+            .enqueue(object : Callback<List<PuntoResponse>> {
+                override fun onResponse(call: Call<List<PuntoResponse>>, response: Response<List<PuntoResponse>>) {
+                    if (isFinishing || isDestroyed) return
+                    progressMapa.visibility = View.GONE
+                    val puntos = response.body()
+                    if (!response.isSuccessful || puntos == null) {
+                        mostrarMapaVacio("No se pudo cargar el mapa", reintentar = true)
+                        return
+                    }
+                    val validos = MapaRutaHelper.puntosValidos(puntos)
+                    if (validos.isEmpty()) {
+                        mostrarMapaVacio("Esta ruta no tiene datos GPS", reintentar = false)
+                        return
+                    }
+                    btnAmpliarMapa.visibility = View.VISIBLE
+                    MapaRutaHelper.pintarTrazada(mapa, validos)
+                }
+
+                override fun onFailure(call: Call<List<PuntoResponse>>, t: Throwable) {
+                    if (isFinishing || isDestroyed) return
+                    progressMapa.visibility = View.GONE
+                    mostrarMapaVacio("No se pudo cargar el mapa. Revisa tu conexión.", reintentar = true)
+                }
+            })
+    }
+
+    private fun mostrarMapaVacio(mensaje: String, reintentar: Boolean) {
+        tvMapaVacio.text = mensaje
+        btnReintentarMapa.visibility = if (reintentar) View.VISIBLE else View.GONE
+        layoutMapaVacio.visibility = View.VISIBLE
+        btnAmpliarMapa.visibility = View.GONE
     }
 
     private fun mostrarDatosRuta() {

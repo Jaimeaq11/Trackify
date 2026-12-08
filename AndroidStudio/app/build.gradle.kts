@@ -51,6 +51,9 @@ dependencies {
     // Carga de imágenes (foto de perfil de Google por URL y fotos locales)
     implementation("io.coil-kt:coil:2.7.0")
 
+    // Mapa OpenStreetMap para la trazada de la ruta (gratis, sin API key)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+
     // Inicio de sesión con Google (Credential Manager)
     implementation("androidx.credentials:credentials:1.5.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")

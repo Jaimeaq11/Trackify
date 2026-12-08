@@ -82,6 +82,14 @@ data class RutaResponse(
     val inclinacionMaxima: Double
 ) : Serializable
 
+/** Punto GPS de una ruta ya guardada (para pintar la trazada en el mapa). */
+data class PuntoResponse(
+    val latitud: Double,
+    val longitud: Double,
+    val velocidad: Double,
+    val inclinacion: Double
+)
+
 data class ActualizarRutaRequest(
     val nombre: String,
     val descripcion: String
@@ -106,6 +114,12 @@ interface TrackifyApi {
     fun obtenerMisRutas(
         @Header("Authorization") bearerToken: String
     ): Call<List<RutaResponse>>
+
+    @GET("api/rutas/{id}/puntos")
+    fun obtenerPuntosRuta(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long
+    ): Call<List<PuntoResponse>>
 
     @PUT("api/rutas/{id}")
     fun actualizarRuta(

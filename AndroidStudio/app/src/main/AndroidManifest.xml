@@ -49,6 +49,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".MapaRutaActivity"
+            android:exported="false" />
+        <activity
             android:name=".CalibracionActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

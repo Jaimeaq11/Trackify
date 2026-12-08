@@ -40,6 +40,9 @@ public class Ruta {
     @JsonIgnore
     private Usuario usuario;
 
+    // No se manda en el listado de rutas (pesaría muchísimo); los puntos
+    // se piden aparte con GET /api/rutas/{id}/puntos al abrir el detalle
     @OneToMany(mappedBy = "ruta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Datos> puntos = new ArrayList<>();
 }

@@ -30,4 +30,10 @@
 
     <color name="md_theme_outline">#475569</color>
     <color name="md_theme_outlineVariant">#334155</color>
+
+    <!-- Escala de tumbada para la trazada del mapa -->
+    <color name="tumbada_baja">#4ADE80</color>     <!-- < 15° -->
+    <color name="tumbada_media">#FACC15</color>    <!-- 15–30° -->
+    <color name="tumbada_alta">#FB923C</color>     <!-- 30–40° -->
+    <color name="tumbada_extrema">#F87171</color>  <!-- > 40° -->
 </resources>

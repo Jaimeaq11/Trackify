@@ -11,7 +11,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -71,6 +74,29 @@ public class RutaController {
         String email = authentication.getName();
         Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
         return ResponseEntity.ok(rutaRepository.findByUsuarioOrderByFechaDesc(usuario));
+    }
+
+    // 2b. Puntos GPS de una ruta (para pintar la trazada en el mapa del detalle)
+    @GetMapping("/{id}/puntos")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> obtenerPuntosRuta(@PathVariable Long id, Authentication authentication) {
+        Usuario usuario = usuarioService.buscarUsuarioPorEmail(authentication.getName());
+        if (usuario == null) {
+            return ResponseEntity.badRequest().body("Usuario no encontrado");
+        }
+
+        Ruta ruta = rutaRepository.findById(id).orElse(null);
+        if (ruta == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (!ruta.getUsuario().getId().equals(usuario.getId())) {
+            return ResponseEntity.status(403).body("No tienes permiso para ver esta ruta");
+        }
+
+        // Ordenados por id = orden en que se grabaron
+        List<Datos> puntos = new ArrayList<>(ruta.getPuntos());
+        puntos.sort(Comparator.comparing(Datos::getId));
+        return ResponseEntity.ok(puntos);
     }
 
     // 3. Actualizar nombre y descripción de una ruta existente
