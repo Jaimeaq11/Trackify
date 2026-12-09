@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 08/12/2026 (estado tras el `commit 20`).
+> Última actualización: 09/12/2026 (estado tras el `commit 22`; alcance ampliado a producto real, ver sección 3 "Hoja de ruta").
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -15,10 +15,12 @@
 * **Usuarios objetivo:**
   * Motoristas particulares registrados en la plataforma; cada usuario accede únicamente a sus propios datos, rutas y estadísticas.
 
-* **Alcance cerrado para el TFG:**
-  * Sistema dividido en capas: Hardware embarcado (ESP32 + IMU + GPS), App Móvil Android (interfaz principal), Backend Spring Boot (API REST + web Thymeleaf como interfaz complementaria) desplegado en Render, y Base de Datos en la nube (PostgreSQL en Supabase).
-  * Se asume una única motocicleta por usuario (sin gestión de múltiples vehículos).
-  * Uso estrictamente privado de los datos (sin funciones de red social ni compartición pública).
+* **Alcance (ampliado el 09/12/2026):** el proyecto deja de ser solo un MVP de TFG y se plantea como **aplicación real**, publicable en Play Store. Cuanto más completo llegue a la defensa, mejor.
+  * Sistema dividido en capas: Hardware embarcado (ESP32 + IMU + GPS), App Móvil Android (interfaz principal), Backend Spring Boot (API REST + web Thymeleaf como interfaz complementaria) desplegado en Render, y Base de Datos y almacenamiento de fotos en la nube (PostgreSQL y Storage en Supabase).
+  * **Varias motos por usuario**, con **un dispositivo Trackify por moto** vinculado a la cuenta del usuario (identificado por la MAC del ESP32 y protegido con PIN BLE).
+  * **Administradores** que gestionan usuarios, rutas y dispositivos desde la web, sin tocar la base de datos.
+  * Hardware: por ahora el prototipo montado y cableado a mano (una PCB propia o una placa integrada queda para más adelante).
+  * Uso privado de los datos (sin funciones de red social ni compartición pública); el acceso del admin se justifica como soporte y moderación.
   * Desarrollo realizado íntegramente desde casa.
 
 ---
@@ -34,7 +36,7 @@
 * **Normas y formato:**
   * *Anexo II:* existe un borrador inicial (con el enfoque web antiguo); se decidió no modificarlo ni volver a tramitarlo tras reenfocar el proyecto hacia el móvil y el hardware.
   * *Normativa específica de la memoria (plantilla, extensión, formato de entrega, criterios del tribunal):* **por confirmar**.
-* **Fechas:** sin prisa; no es prioridad ahora mismo (la prioridad es la app).
+* **Fechas:** defensa prevista en **febrero de 2027**; hasta entonces se sigue ampliando la app (la prioridad es la app).
 
 ---
 
@@ -91,9 +93,21 @@
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
   * `CLAUDE.md`, este traspaso y skills en `.claude/skills/` (incluida `android-material3` y una guía de patrones UX).
 
+### Hoja de ruta (plan acordado el 09/12/2026, un commit por fase)
+
+0. Actualizar este traspaso con el nuevo alcance.
+1. Web: botón para mostrar/ocultar la contraseña en login y registro.
+2. Fotos persistentes en **Supabase Storage** (bucket público `fotos`, ya creado) en vez de `uploads/`.
+3. Recuperar contraseña por correo (token de un solo uso con caducidad, Gmail con contraseña de aplicación).
+4. Panel de administración web (`/admin`): resumen global, usuarios (editar, bloquear, borrar, ascender/degradar), rutas y dispositivos; nunca puede quedarse sin admins.
+5. Motos y dispositivos en backend y web: entidad `Dispositivo` (serie, hash del PIN, usuario, moto), moto en cada ruta, vincular/desvincular, estadísticas por moto.
+6. Firmware: nombre `Trackify-XXXX` (MAC), PIN aleatorio en Flash, `BLESecurity` con PIN estático y reset con BOOT 10 s.
+7. Android: Mis motos, vincular dispositivo, conexión solo a dispositivos propios, ruta asociada a la moto.
+8. Fotos en las rutas (hasta 5 por ruta) en app y web.
+9. Distribución: APK firmada en GitHub Releases con botón y QR en la landing, página `/privacidad` y preparación de Play Store (prueba cerrada con 12 testers durante 14 días).
+
 ### Pendientes
 
-* **Almacenamiento de fotos de perfil (web):** ahora se guardan en la carpeta local `uploads/`, que en Render se borra en cada redeploy o reinicio. Moverlas a un almacenamiento persistente (por ejemplo Supabase Storage).
 * **Pruebas reales en moto** del flujo completo (grabación en segundo plano, reconexión BLE, subida a Render).
 * **Hardware y montaje final:** caja estanca en la moto alimentada desde la batería (12V–14.5V) con fusible de 2A y convertidor Buck DC-DC a 5.0V (preferiblemente bajo llave de contacto).
 * **Modo offline (opcional):** sincronizar más tarde las rutas que no se pudieron subir (ahora hay reintento, pero no cola persistente de rutas pendientes de subir).
@@ -102,7 +116,6 @@
 ### Descartadas (fuera del alcance del TFG)
 
 * **Red social y comunidad:** rutas públicas, feeds, seguidores o rankings.
-* **Garaje multi-moto:** `Moto.java` y `MotoRepository.java` se conservan sin uso funcional.
 * **Web como interfaz principal:** la interfaz principal sigue siendo el móvil; la web es un complemento para consultar las rutas desde el ordenador (aunque ya está completa).
 * **Modificación del Anexo II y trabajo desde la red de la UHU.**
 
