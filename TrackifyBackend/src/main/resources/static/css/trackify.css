@@ -1012,6 +1012,38 @@ html { scrollbar-color: #334155 transparent; }
     .cabecera-pagina h1 { font-size: 26px; }
 }
 
+/* ---------- Móvil y tablet: misma estética, sin lo que atasca la GPU ----------
+   El cristal (backdrop-filter) sobre un fondo que se mueve obliga a re-desenfocar
+   cada tarjeta en cada fotograma; en el PC sobra potencia, en un móvil no. */
+@media (hover: none), (max-width: 900px) {
+    *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    :root { --cristal: rgba(13, 20, 36, .9); }
+    .nav-publica, .cabecera-app { background: rgba(7, 11, 20, .96); }
+    .btn-secundario { background: rgba(22, 32, 50, .88); }
+    .auth-flotante, .chip-flotante { background: rgba(11, 17, 32, .94); }
+
+    /* Fondo quieto y sin el ruido SVG */
+    body::before, .auth-visual::before { animation: none; }
+    body::after {
+        background-image:
+            linear-gradient(rgba(148, 163, 184, .035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(148, 163, 184, .035) 1px, transparent 1px);
+        background-size: 56px 56px, 56px 56px;
+    }
+
+    /* Fuera los adornos en bucle (los que repintan en cada fotograma) */
+    .texto-degradado, .btn-brillo::after, .borde-vivo::before, .chip-flotante, .auth-flotante,
+    .hero::after, .etiqueta-sup .punto, .en-vivo .punto, .cta-fondo .flujo,
+    .mini-medidor .aguja, .mini-grafica .linea { animation: none; }
+    .mini-grafica .linea { stroke-dashoffset: 0; }
+    .pasos::after { display: none; }
+
+    /* Entradas sin desenfoque (filter: blur es carísimo de animar) */
+    .entrar { animation-name: entrar-ligero; animation-duration: .7s; }
+    .auth-visual .trazo-animado { filter: none; }
+}
+@keyframes entrar-ligero { from { opacity: 0; transform: translateY(18px); } }
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     .trazo-animado { stroke-dashoffset: 0; }

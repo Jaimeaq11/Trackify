@@ -86,6 +86,8 @@
        Efectos visuales
        ===================================================== */
     const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Móvil/tablet: sin ratón no hay efectos de foco ni inclinación, y el medidor va a 30 fps
+    const conRaton = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     // Contador: anima el primer número del texto (formato español: 1.234,5) desde 0
     const contar = (el) => {
@@ -127,7 +129,7 @@
 
     // Foco de luz que sigue al ratón dentro de las tarjetas
     const conFoco = ".tarjeta, .stat, .paso, .funcion, .componente, .franja";
-    document.addEventListener("pointermove", (e) => {
+    if (conRaton) document.addEventListener("pointermove", (e) => {
         const el = e.target.closest && e.target.closest(conFoco);
         if (!el) return;
         const r = el.getBoundingClientRect();
@@ -137,7 +139,7 @@
 
     // Resplandor del hero que sigue al ratón
     const hero = document.querySelector(".hero");
-    if (hero && !reducido) {
+    if (hero && !reducido && conRaton) {
         hero.addEventListener("pointermove", (e) => {
             const r = hero.getBoundingClientRect();
             hero.style.setProperty("--hx", (e.clientX - r.left) + "px");
@@ -146,7 +148,7 @@
     }
 
     // Inclinación 3D suave al pasar el ratón: data-tilt
-    if (!reducido) {
+    if (!reducido && conRaton) {
         document.querySelectorAll("[data-tilt]").forEach((el) => {
             el.addEventListener("pointermove", (e) => {
                 const r = el.getBoundingClientRect();
@@ -217,11 +219,14 @@
         // Curvas encadenadas: mezcla de senos para que parezca una carretera de montaña
         const angulo = (t) => 41 * Math.sin(t * 0.55) * (0.62 + 0.38 * Math.sin(t * 0.17 + 1)) + 3 * Math.sin(t * 2.3);
         const muestras = [];
-        let maxIzq = 0, maxDer = 0, ultimoTexto = 0, pendiente = false, activo = true;
+        let maxIzq = 0, maxDer = 0, ultimoTexto = 0, ultimoFotograma = 0, pendiente = false, activo = true;
+        const msPorFotograma = conRaton ? 0 : 33; // ~30 fps en táctil
         const t0 = performance.now();
 
         function pintar(ahora) {
             pendiente = false;
+            if (ahora - ultimoFotograma < msPorFotograma) { if (activo && !reducido) pedir(); return; }
+            ultimoFotograma = ahora;
             const t = (ahora - t0) / 1000;
             const a = angulo(t), abs = Math.abs(a);
             const c = color(abs);
