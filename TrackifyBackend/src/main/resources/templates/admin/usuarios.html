@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios · Admin')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('admin')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <div class="cabecera-pagina">
+            <div>
+                <h1>Administración</h1>
+                <p class="sub">Busca, edita, bloquea o asciende cuentas.</p>
+            </div>
+        </div>
+        <nav th:replace="~{fragments/layout :: admin-nav('usuarios')}"></nav>
+
+        <section class="tarjeta">
+            <form class="herramientas" th:action="@{/admin/usuarios}" method="get">
+                <label class="buscador">
+                    <span class="sr-only">Buscar usuario</span>
+                    <svg class="i"><use href="#i-buscar"/></svg>
+                    <input class="entrada" type="search" name="q" th:value="${q}" placeholder="Nombre o correo…" autocomplete="off">
+                </label>
+                <button class="btn btn-secundario" type="submit">Buscar</button>
+            </form>
+            <table class="tabla">
+                <thead><tr><th>Piloto</th><th>Estado</th><th class="dcha opc">Alta</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${usuarios}">
+                    <td>
+                        <a th:href="@{/admin/usuarios/{id}(id=${u.id})}" th:text="${#strings.isEmpty(u.nombre) ? 'Sin nombre' : u.nombre}">Piloto</a>
+                        <span class="tenue celda-sub" th:text="${u.email}">correo</span>
+                    </td>
+                    <td>
+                        <span class="insignia insignia-admin" th:if="${u.esAdmin()}">Admin</span>
+                        <span class="insignia insignia-bloq" th:if="${u.bloqueado}">Bloqueado</span>
+                        <span class="insignia" th:if="${!u.esAdmin() and !u.bloqueado}">Activo</span>
+                    </td>
+                    <td class="dcha tenue opc" th:text="${u.fechaRegistro != null ? @formato.fecha(u.fechaRegistro) : '—'}">fecha</td>
+                    <td class="dcha"><a class="btn btn-fantasma btn-peq" th:href="@{/admin/usuarios/{id}(id=${u.id})}">Gestionar<svg class="i"><use href="#i-chevron-der"/></svg></a></td>
+                </tr>
+                <tr th:if="${usuarios.isEmpty()}"><td colspan="4" class="tenue">No hay ninguna cuenta que coincida.</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

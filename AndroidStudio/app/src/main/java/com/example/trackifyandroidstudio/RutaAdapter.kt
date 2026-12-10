@@ -32,7 +32,9 @@ class RutaAdapter(
         val ruta = rutas[position]
 
         holder.tvNombre.text = ruta.nombre
-        holder.tvFecha.text = Formato.fecha(ruta.fecha)
+        // Fecha y, si la tiene, la moto: "6 dic 2026 · La Roja"
+        holder.tvFecha.text = listOfNotNull(Formato.fecha(ruta.fecha), ruta.motoNombre?.takeIf { it.isNotBlank() })
+            .joinToString(" · ")
         holder.tvResumen.text = listOf(
             Formato.distancia(ruta.distanciaKm),
             Formato.duracion(ruta.duracionSegundos),

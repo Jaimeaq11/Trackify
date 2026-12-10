@@ -17,7 +17,7 @@
                           th:text="${@formato.inclinacion(ruta.inclinacionMaxima)}">0°</span>
                 </div>
                 <p class="sub">
-                    <span th:text="${@formato.fechaLarga(ruta.fecha)}">fecha</span><th:block th:if="${ruta.horaInicio != null}"> · <span th:text="${@formato.horario(ruta.horaInicio, ruta.horaFin)}"></span></th:block>
+                    <span th:text="${@formato.fechaLarga(ruta.fecha)}">fecha</span><th:block th:if="${ruta.horaInicio != null}"> · <span th:text="${@formato.horario(ruta.horaInicio, ruta.horaFin)}"></span></th:block><th:block th:if="${ruta.motoId != null}"> · <a th:href="@{/motos/{id}(id=${ruta.motoId})}" th:text="${ruta.motoNombre}">moto</a></th:block>
                 </p>
             </div>
             <div class="acciones">
@@ -90,6 +90,29 @@
                         <div><dt>Puntos GPS</dt><dd id="num-puntos">—</dd></div>
                     </dl>
                 </section>
+                <section class="tarjeta" style="margin-top:20px" id="fotos">
+                    <div class="tarjeta-cabecera">
+                        <h2>Fotos</h2>
+                        <span class="tenue" style="font-size:13px" th:text="${fotos.size()} + ' / ' + ${maxFotos}">0 / 5</span>
+                    </div>
+                    <div class="tarjeta-cuerpo">
+                        <div class="galeria" th:if="${!fotos.isEmpty()}">
+                            <figure th:each="f : ${fotos}">
+                                <a th:href="${f.url}" target="_blank" rel="noopener"><img th:src="${f.url}" alt="Foto de la ruta" loading="lazy"></a>
+                                <form th:action="@{/rutas/{id}/fotos/{f}/eliminar(id=${ruta.id}, f=${f.id})}" method="post"
+                                      onsubmit="return confirm('¿Eliminar esta foto?')">
+                                    <button class="btn btn-icono" type="submit" title="Eliminar foto" aria-label="Eliminar foto"><svg class="i"><use href="#i-borrar"/></svg></button>
+                                </form>
+                            </figure>
+                        </div>
+                        <p class="notas vacia" th:if="${fotos.isEmpty()}">Añade fotos de la salida (paradas, paisajes, la moto…).</p>
+                        <form th:if="${fotos.size() < maxFotos}" th:action="@{/rutas/{id}/fotos(id=${ruta.id})}" method="post"
+                              enctype="multipart/form-data" class="subir-foto">
+                            <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto de la ruta">
+                            <button class="btn btn-secundario btn-peq" type="submit"><svg class="i"><use href="#i-imagen"/></svg>Subir</button>
+                        </form>
+                    </div>
+                </section>
                 <section class="tarjeta" style="margin-top:20px">
                     <div class="tarjeta-cabecera">
                         <h2>Notas</h2>
@@ -120,6 +143,14 @@
                 <textarea class="entrada" id="ed-notas" name="descripcion" maxlength="255" data-contador="cont-notas"
                           th:text="${ruta.descripcion}"></textarea>
                 <span class="ayuda"><span></span><span id="cont-notas">0 / 255</span></span>
+            </div>
+            <div class="campo" th:if="${!motos.isEmpty()}">
+                <label for="ed-moto">Moto</label>
+                <select class="entrada" id="ed-moto" name="motoId">
+                    <option value="">Sin moto</option>
+                    <option th:each="m : ${motos}" th:value="${m.id}" th:text="${m.nombreVisible}"
+                            th:selected="${m.id == ruta.motoId}">Moto</option>
+                </select>
             </div>
         </div>
         <div class="dialogo-acciones">

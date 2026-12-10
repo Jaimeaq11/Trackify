@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ruta · Admin')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('admin')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <a class="migas" th:href="@{/admin/rutas}"><svg class="i"><use href="#i-atras"/></svg>Rutas</a>
+
+        <div class="cabecera-pagina">
+            <div>
+                <h1 th:text="${ruta.nombre}">Ruta</h1>
+                <p class="sub"><span th:text="${@formato.fechaLarga(ruta.fecha)}">fecha</span> ·
+                    <a th:href="@{/admin/usuarios/{id}(id=${ruta.usuario.id})}" th:text="${ruta.usuario.email}">piloto</a>
+                    <th:block th:if="${ruta.motoNombre != null}"> · <span th:text="${ruta.motoNombre}">moto</span></th:block></p>
+            </div>
+            <div class="acciones">
+                <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar"><svg class="i"><use href="#i-borrar"/></svg>Eliminar</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat destacada"><div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada máxima</div><div class="val" th:text="${@formato.inclinacion(ruta.inclinacionMaxima)}">0°</div></div>
+            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad máxima</div><div class="val"><span th:text="${@formato.numero(ruta.velocidadMaxima, 0)}">0</span><small>km/h</small></div></div>
+            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Distancia</div><div class="val"><span th:text="${@formato.numero(ruta.distanciaKm, 1)}">0</span><small>km</small></div></div>
+            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Duración</div><div class="val" th:text="${@formato.duracion(ruta.duracionSegundos)}">00:00</div></div>
+        </div>
+
+        <div class="detalle-rejilla">
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera"><h2>Editar</h2></div>
+                <form class="tarjeta-cuerpo" th:action="@{/admin/rutas/{id}/editar(id=${ruta.id})}" method="post">
+                    <div class="campo"><label for="nombre">Nombre</label>
+                        <input class="entrada" id="nombre" name="nombre" maxlength="100" required th:value="${ruta.nombre}"></div>
+                    <div class="campo"><label for="descripcion">Notas</label>
+                        <textarea class="entrada" id="descripcion" name="descripcion" maxlength="255" th:text="${ruta.descripcion}"></textarea></div>
+                    <div class="form-acciones"><button class="btn btn-primario" type="submit">Guardar</button></div>
+                </form>
+            </section>
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera"><h2>Fotos</h2></div>
+                <div class="tarjeta-cuerpo">
+                    <div class="galeria" th:if="${!fotos.isEmpty()}">
+                        <figure th:each="f : ${fotos}">
+                            <a th:href="${f.url}" target="_blank" rel="noopener"><img th:src="${f.url}" alt="Foto de la ruta" loading="lazy"></a>
+                            <form th:action="@{/admin/rutas/{id}/fotos/{f}/eliminar(id=${ruta.id}, f=${f.id})}" method="post">
+                                <button class="btn btn-icono" type="submit" title="Eliminar foto" aria-label="Eliminar foto"><svg class="i"><use href="#i-borrar"/></svg></button>
+                            </form>
+                        </figure>
+                    </div>
+                    <p class="tenue" th:if="${fotos.isEmpty()}">Esta ruta no tiene fotos.</p>
+                </div>
+            </section>
+        </div>
+
+        <dialog class="dialogo" id="dialogo-eliminar">
+            <form th:action="@{/admin/rutas/{id}/eliminar(id=${ruta.id})}" method="post">
+                <div class="dialogo-cuerpo">
+                    <h2>¿Eliminar esta ruta?</h2>
+                    <p class="texto">Se borrará para siempre con su telemetría y sus fotos. El piloto dejará de verla.</p>
+                </div>
+                <div class="dialogo-acciones">
+                    <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>
+                    <button class="btn btn-peligro" type="submit">Eliminar ruta</button>
+                </div>
+            </form>
+        </dialog>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -124,11 +124,21 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOlvidoContrasenia"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="4dp"
+                    android:minHeight="48dp"
+                    android:text="¿Olvidaste la contraseña?" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEntrar"
                     style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
                     android:layout_height="54dp"
-                    android:layout_marginTop="22dp"
+                    android:layout_marginTop="10dp"
                     android:text="Iniciar sesión"
                     android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
                     android:textStyle="bold"

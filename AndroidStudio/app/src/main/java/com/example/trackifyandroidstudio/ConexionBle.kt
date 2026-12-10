@@ -38,7 +38,8 @@ object ConexionBle {
 
     enum class Estado(val texto: String, val esError: Boolean = false) {
         DESCONECTADO("Desconectado"),
-        BUSCANDO("Buscando dispositivo…"),
+        SIN_DISPOSITIVO("Aún no has vinculado ningún dispositivo. Hazlo en Perfil › Mis motos.", true),
+        BUSCANDO("Buscando tu dispositivo…"),
         CONECTANDO("Conectando…"),
         CONECTADO("Conectado · Listo para rodar"),
         RECONECTANDO("Conexión perdida · Reconectando…", true),
@@ -93,7 +94,8 @@ object ConexionBle {
     private val TX_CHAR_UUID = UUID.fromString("6E400003-B5A3-F393-E0A9-E50E24DCCA9E")
     private val CCCD_UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
-    private const val NOMBRE_DISPOSITIVO = "Trackify_ESP32"
+    /** El firmware se anuncia como "Trackify-XXXXXX", con XXXXXX = serie sacada de la MAC del ESP32. */
+    const val PREFIJO_NOMBRE = "Trackify-"
     private const val MAX_INTENTOS_CONEXION = 3
     private const val TIMEOUT_ESCANEO_MS = 30_000L
     private const val ESPERA_REINTENTO_MS = 3_000L
@@ -114,6 +116,10 @@ object ConexionBle {
     private var timeoutEscaneo: Runnable? = null
     private var intentosConexion = 0
     private var conexionLista = false // true cuando ya hay servicios + notificaciones activas
+
+    /** Serie del dispositivo al que se está conectado (o conectando); la ruta se guarda con ella. */
+    var serieConectada: String? = null
+        private set
 
     val estaConectado: Boolean get() = conexionLista && gatt != null && rxCharacteristic != null
 
@@ -155,9 +161,26 @@ object ConexionBle {
         observadores.remove(observador)
     }
 
+    fun nombreBle(serie: String) = PREFIJO_NOMBRE + serie.uppercase()
+
+    /** "Trackify-A1B2C3" → "A1B2C3"; null si no es un dispositivo Trackify. */
+    fun serieDeNombre(nombre: String?): String? =
+        nombre?.takeIf { it.startsWith(PREFIJO_NOMBRE) }?.removePrefix(PREFIJO_NOMBRE)?.uppercase()
+
+    /** Corta la conexión a propósito (p. ej. al desvincular ese dispositivo de la cuenta). */
+    fun desconectar() {
+        handler.removeCallbacks(reintento)
+        cerrarConexion()
+        serieConectada = null
+        cambiarEstado(Estado.DESCONECTADO)
+    }
+
     // ---------- Conexión ----------
 
-    /** Busca el ESP32 y conecta en cuanto lo ve. La pantalla ya ha pedido permisos y encendido el Bluetooth. */
+    /**
+     * Busca los dispositivos Trackify vinculados a la cuenta y conecta con el primero que vea.
+     * Los de otras personas se ignoran. La pantalla ya ha pedido permisos y encendido el Bluetooth.
+     */
     fun conectar() {
         handler.removeCallbacks(reintento)
         val adapter = (appContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
@@ -172,6 +195,12 @@ object ConexionBle {
         if (!adapter.isEnabled) {
             cambiarEstado(Estado.BLUETOOTH_APAGADO)
             programarReintento()
+            return
+        }
+
+        val propios = SessionManager(appContext).obtenerDispositivos().map { nombreBle(it) }.toSet()
+        if (propios.isEmpty()) {
+            cambiarEstado(Estado.SIN_DISPOSITIVO)
             return
         }
 
@@ -190,8 +219,9 @@ object ConexionBle {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 val nombre = result.scanRecord?.deviceName ?: result.device.name ?: return
                 handler.post {
-                    if (scanCallback !== this || nombre != NOMBRE_DISPOSITIVO) return@post
+                    if (scanCallback !== this || nombre !in propios) return@post
                     detenerEscaneo()
+                    serieConectada = serieDeNombre(nombre)
                     if (!mantenerConexion()) cambiarEstado(Estado.CONECTANDO)
                     conectarGatt(result.device)
                 }
@@ -218,7 +248,7 @@ object ConexionBle {
         handler.postDelayed(timeout, TIMEOUT_ESCANEO_MS)
 
         // Búsqueda filtrada y en modo rápido (el modo por defecto escanea a ratos y tarda en encontrarlo)
-        val filtros = listOf(ScanFilter.Builder().setDeviceName(NOMBRE_DISPOSITIVO).build())
+        val filtros = propios.map { ScanFilter.Builder().setDeviceName(it).build() }
         val ajustes = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
         scanner.startScan(filtros, ajustes, callback)
     }

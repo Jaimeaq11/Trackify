@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -66,7 +68,7 @@ public class Seguridad {
         http
                 .securityMatcher("/api/**")
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**", "/api/ping").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -83,7 +85,9 @@ public class Seguridad {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/registro", "/error",
-                                "/css/**", "/js/**", "/img/**", "/imagenes/**", "/favicon.svg").permitAll()
+                                "/recuperar", "/restablecer", "/privacidad", "/descargar", "/descargar/**",
+                                "/css/**", "/js/**", "/img/**", "/favicon.svg").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .securityContext(ctx -> ctx.securityContextRepository(securityContextRepository()))
@@ -94,7 +98,9 @@ public class Seguridad {
                         .usernameParameter("email")
                         .passwordParameter("contrasenia")
                         .defaultSuccessUrl("/panel")
-                        .failureUrl("/login?error")
+                        // Cuenta bloqueada por un admin → aviso propio; si no, "correo o contraseña incorrectos"
+                        .failureHandler((request, response, ex) -> response.sendRedirect(
+                                request.getContextPath() + (ex instanceof DisabledException ? "/login?bloqueada" : "/login?error")))
                         .permitAll()
                 )
 
@@ -119,6 +125,8 @@ public class Seguridad {
                         .deleteCookies("JSESSIONID", "remember-me")
                         .permitAll()
                 );
+        // Si un admin bloquea o borra la cuenta, la sesión abierta se cierra en la siguiente petición
+        http.addFilterAfter(new CuentaBloqueadaFilter(detallesUsuarioService), AnonymousAuthenticationFilter.class);
         // CSRF queda activado (por defecto): Thymeleaf mete el token en los formularios con th:action
         return http.build();
     }

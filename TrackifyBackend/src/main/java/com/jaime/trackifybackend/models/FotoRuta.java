@@ -1,0 +1,39 @@
+package com.jaime.trackifybackend.models;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+/** Foto que el piloto añade a una ruta (guardada en Supabase Storage). */
+@Entity
+@Table(name = "foto_ruta")
+@Getter
+@Setter
+@NoArgsConstructor
+public class FotoRuta {
+
+    public static final int MAX_POR_RUTA = 5;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 500)
+    private String url;
+
+    private LocalDateTime fecha;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ruta_id", nullable = false)
+    @JsonIgnore
+    private Ruta ruta;
+
+    @PrePersist
+    void alCrear() {
+        if (fecha == null) fecha = LocalDateTime.now();
+    }
+}

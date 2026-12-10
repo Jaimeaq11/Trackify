@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rutas · Admin')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('admin')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <div class="cabecera-pagina">
+            <div>
+                <h1>Administración</h1>
+                <p class="sub">Todas las rutas de todos los pilotos.</p>
+            </div>
+        </div>
+        <nav th:replace="~{fragments/layout :: admin-nav('rutas')}"></nav>
+
+        <section class="tarjeta">
+            <form class="herramientas" th:action="@{/admin/rutas}" method="get">
+                <label class="buscador">
+                    <span class="sr-only">Buscar ruta</span>
+                    <svg class="i"><use href="#i-buscar"/></svg>
+                    <input class="entrada" type="search" name="q" th:value="${q}" placeholder="Nombre de la ruta o correo del piloto…" autocomplete="off">
+                </label>
+                <button class="btn btn-secundario" type="submit">Buscar</button>
+            </form>
+            <table class="tabla">
+                <thead><tr><th>Ruta</th><th>Piloto</th><th class="dcha opc">Distancia</th><th class="dcha">Tumbada</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${rutas}">
+                    <td><a th:href="@{/admin/rutas/{id}(id=${r.id})}" th:text="${r.nombre}">Ruta</a>
+                        <span class="tenue celda-sub" th:text="${@formato.fecha(r.fecha)}">fecha</span></td>
+                    <td><a th:href="@{/admin/usuarios/{id}(id=${r.usuario.id})}" th:text="${r.usuario.email}">correo</a></td>
+                    <td class="dcha opc" th:text="${@formato.distancia(r.distanciaKm)}">0 km</td>
+                    <td class="dcha"><span class="chip" th:classappend="'chip-' + ${@formato.franja(r.inclinacionMaxima)}"
+                                           th:text="${@formato.inclinacion(r.inclinacionMaxima)}">0°</span></td>
+                </tr>
+                <tr th:if="${rutas.isEmpty()}"><td colspan="4" class="tenue">No hay rutas que coincidan.</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

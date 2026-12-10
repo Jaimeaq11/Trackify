@@ -62,6 +62,19 @@
             android:name=".EditarPerfilActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".MotosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MotoDetalleActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MotoFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".VincularDispositivoActivity"
+            android:exported="false" />
         <!-- Pantalla de recorte de la librería android-image-cropper, con nuestro tema -->
         <activity
             android:name="com.canhub.cropper.CropImageActivity"

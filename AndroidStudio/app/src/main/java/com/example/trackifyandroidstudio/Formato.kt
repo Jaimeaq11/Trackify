@@ -32,6 +32,10 @@ object Formato {
     fun velocidad(kmh: Double): String = String.format(localeEs, "%.0f km/h", kmh)
 
     /** 42.47 → "42,5°" */
+    /** Número sin decimales si es entero ("120"), con uno si no ("98,5"). */
+    fun numero(valor: Double): String =
+        if (valor % 1.0 == 0.0) String.format(localeEs, "%.0f", valor) else String.format(localeEs, "%.1f", valor)
+
     fun inclinacion(grados: Double): String = String.format(localeEs, "%.1f°", grados)
 
     /** "2026-12-06" → "6 dic 2026" (si no se puede leer, se devuelve tal cual) */

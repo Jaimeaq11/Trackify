@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuario · Admin')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('admin')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <a class="migas" th:href="@{/admin/usuarios}"><svg class="i"><use href="#i-atras"/></svg>Usuarios</a>
+
+        <section class="tarjeta">
+            <div class="perfil-cabecera">
+                <span th:replace="~{fragments/layout :: avatar(${objetivo}, 'avatar-xl')}"></span>
+                <div>
+                    <h1 th:text="${#strings.isEmpty(objetivo.nombre)} ? 'Piloto sin nombre' : ${objetivo.nombre}">Piloto</h1>
+                    <p class="email" th:text="${objetivo.email}">correo</p>
+                    <span class="insignia insignia-admin" th:if="${objetivo.esAdmin()}">Admin</span>
+                    <span class="insignia insignia-bloq" th:if="${objetivo.bloqueado}">Bloqueado</span>
+                    <span class="tenue" style="font-size:13px" th:if="${objetivo.fechaRegistro != null}"
+                          th:text="'Alta: ' + ${@formato.fecha(objetivo.fechaRegistro)}">Alta</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="stats" style="margin-top:20px">
+            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-ruta"/></svg>Rutas</div><div class="val" th:text="${stats.rutas}">0</div></div>
+            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Kilómetros</div><div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div></div>
+            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-moto"/></svg>Motos</div><div class="val" th:text="${motos.size()}">0</div></div>
+            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-chip"/></svg>Dispositivos</div><div class="val" th:text="${dispositivos.size()}">0</div></div>
+        </div>
+
+        <div class="detalle-rejilla">
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera"><h2>Datos de la cuenta</h2></div>
+                <form class="tarjeta-cuerpo" th:action="@{/admin/usuarios/{id}/editar(id=${objetivo.id})}" method="post">
+                    <div class="campo"><label for="nombre">Nombre</label>
+                        <input class="entrada" id="nombre" name="nombre" maxlength="60" th:value="${objetivo.nombre}"></div>
+                    <div class="campo"><label for="email">Correo</label>
+                        <input class="entrada" id="email" name="email" type="email" required th:value="${objetivo.email}"></div>
+                    <div class="campo"><label for="pais">País</label>
+                        <select class="entrada" id="pais" name="pais">
+                            <option value="">Sin indicar</option>
+                            <option th:each="p : ${paises}" th:value="${p}" th:text="${p}" th:selected="${p == objetivo.pais}">País</option>
+                        </select></div>
+                    <div class="campo"><label for="biografia">Biografía</label>
+                        <textarea class="entrada" id="biografia" name="biografia" maxlength="250" th:text="${objetivo.biografia}"></textarea></div>
+                    <div class="form-acciones"><button class="btn btn-primario" type="submit">Guardar cambios</button></div>
+                </form>
+            </section>
+
+            <section class="tarjeta ajustes">
+                <div class="ajuste">
+                    <div><h3 th:text="${objetivo.esAdmin()} ? 'Es administrador' : 'Rol: piloto'">Rol</h3>
+                        <p>Los administradores pueden entrar en este panel.</p></div>
+                    <form th:action="@{/admin/usuarios/{id}/rol(id=${objetivo.id})}" method="post">
+                        <input type="hidden" name="admin" th:value="${!objetivo.esAdmin()}">
+                        <button class="btn btn-secundario" type="submit" th:text="${objetivo.esAdmin()} ? 'Quitar admin' : 'Hacer admin'">Hacer admin</button>
+                    </form>
+                </div>
+                <div class="ajuste">
+                    <div><h3>Contraseña</h3><p>Le enviamos un correo con un enlace para elegir una nueva.</p></div>
+                    <form th:action="@{/admin/usuarios/{id}/recuperacion(id=${objetivo.id})}" method="post">
+                        <button class="btn btn-secundario" type="submit">Enviar enlace</button>
+                    </form>
+                </div>
+                <div class="ajuste">
+                    <div><h3 th:text="${objetivo.bloqueado} ? 'Cuenta bloqueada' : 'Bloquear cuenta'">Bloquear</h3>
+                        <p>Una cuenta bloqueada no puede entrar ni en la web ni en la app. No se borra nada.</p></div>
+                    <form th:action="@{/admin/usuarios/{id}/bloqueo(id=${objetivo.id})}" method="post">
+                        <input type="hidden" name="bloquear" th:value="${!objetivo.bloqueado}">
+                        <button class="btn" th:classappend="${objetivo.bloqueado} ? 'btn-secundario' : 'btn-peligro-borde'" type="submit"
+                                th:text="${objetivo.bloqueado} ? 'Desbloquear' : 'Bloquear'">Bloquear</button>
+                    </form>
+                </div>
+                <div class="ajuste peligro">
+                    <div><h3>Eliminar cuenta</h3><p>Borra el perfil, sus rutas, motos y fotos. Sus dispositivos quedan libres.</p></div>
+                    <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar"><svg class="i"><use href="#i-borrar"/></svg>Eliminar</button>
+                </div>
+            </section>
+        </div>
+
+        <section class="tarjeta" style="margin-top:20px">
+            <div class="tarjeta-cabecera"><h2>Motos y dispositivos</h2></div>
+            <table class="tabla">
+                <thead><tr><th>Moto</th><th>Dispositivo</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${motos}">
+                    <td><span th:text="${m.nombreVisible}">Moto</span>
+                        <span class="tenue celda-sub" th:text="${m.marca + ' ' + m.modelo}">marca</span></td>
+                    <td th:text="${m.dispositivoSerie != null ? 'Trackify-' + m.dispositivoSerie : '—'}">—</td>
+                </tr>
+                <tr th:each="d : ${dispositivos}" th:if="${d.moto == null}">
+                    <td class="tenue">Sin moto</td><td th:text="${d.nombreBle}">Trackify</td>
+                </tr>
+                <tr th:if="${motos.isEmpty() and dispositivos.isEmpty()}"><td colspan="2" class="tenue">No tiene motos ni dispositivos.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="tarjeta" style="margin-top:20px">
+            <div class="tarjeta-cabecera"><h2>Rutas</h2></div>
+            <table class="tabla">
+                <thead><tr><th>Ruta</th><th class="dcha">Distancia</th><th class="dcha">Tumbada</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${rutas}">
+                    <td><a th:href="@{/admin/rutas/{id}(id=${r.id})}" th:text="${r.nombre}">Ruta</a>
+                        <span class="tenue celda-sub" th:text="${@formato.fecha(r.fecha)}">fecha</span></td>
+                    <td class="dcha" th:text="${@formato.distancia(r.distanciaKm)}">0 km</td>
+                    <td class="dcha" th:text="${@formato.inclinacion(r.inclinacionMaxima)}">0°</td>
+                </tr>
+                <tr th:if="${rutas.isEmpty()}"><td colspan="3" class="tenue">Sin rutas.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <dialog class="dialogo" id="dialogo-eliminar">
+            <form th:action="@{/admin/usuarios/{id}/eliminar(id=${objetivo.id})}" method="post">
+                <div class="dialogo-cuerpo">
+                    <h2>¿Eliminar esta cuenta?</h2>
+                    <p class="texto">Se borrarán para siempre el perfil de <strong th:text="${objetivo.email}">correo</strong>, sus rutas, motos y fotos. No se puede deshacer.</p>
+                    <div class="campo">
+                        <label for="confirmacion">Escribe <strong>ELIMINAR</strong> para confirmar</label>
+                        <input class="entrada" id="confirmacion" name="confirmacion" autocomplete="off" data-confirmar="ELIMINAR"
+                               data-boton="btn-eliminar" style="text-transform:uppercase">
+                    </div>
+                </div>
+                <div class="dialogo-acciones">
+                    <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>
+                    <button class="btn btn-peligro" type="submit" id="btn-eliminar" disabled>Eliminar cuenta</button>
+                </div>
+            </form>
+        </dialog>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

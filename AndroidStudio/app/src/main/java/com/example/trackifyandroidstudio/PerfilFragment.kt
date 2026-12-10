@@ -93,6 +93,9 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         }
         view.findViewById<MaterialCardView>(R.id.cardAvatarPerfil).setOnClickListener { abrirEditarPerfil() }
 
+        view.findViewById<MaterialCardView>(R.id.rowMisMotos).setOnClickListener {
+            startActivity(Intent(requireContext(), MotosActivity::class.java))
+        }
         rowCalibrar.setOnClickListener {
             startActivity(Intent(requireContext(), CalibracionActivity::class.java))
         }

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nueva contraseña')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+<div class="auth">
+    <section class="auth-form">
+        <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
+
+        <div class="cuerpo">
+            <h1>Nueva contraseña</h1>
+
+            <th:block th:if="${valido}">
+                <p class="sub">Elige una contraseña nueva para tu cuenta.</p>
+                <div class="alerta alerta-error" th:if="${error}" role="alert">
+                    <svg class="i"><use href="#i-alerta"/></svg><span th:text="${error}">Error</span>
+                </div>
+                <form th:action="@{/restablecer}" method="post" novalidate>
+                    <input type="hidden" name="token" th:value="${token}">
+                    <div class="campo">
+                        <label for="contrasenia">Contraseña nueva</label>
+                        <input class="entrada" id="contrasenia" name="contrasenia" type="password" autocomplete="new-password"
+                               required minlength="6" placeholder="Mínimo 6 caracteres" autofocus>
+                    </div>
+                    <div class="campo">
+                        <label for="confirmarContrasenia">Repite la contraseña</label>
+                        <input class="entrada" id="confirmarContrasenia" name="confirmarContrasenia" type="password"
+                               autocomplete="new-password" required>
+                    </div>
+                    <button class="btn btn-primario btn-grande btn-bloque" type="submit" style="margin-top:24px">Guardar contraseña</button>
+                </form>
+            </th:block>
+
+            <th:block th:unless="${valido}">
+                <div class="alerta alerta-error" role="alert">
+                    <svg class="i"><use href="#i-alerta"/></svg>Este enlace ha caducado o ya se ha usado.
+                </div>
+                <a class="btn btn-primario btn-grande btn-bloque" th:href="@{/recuperar}" style="margin-top:16px">Pedir otro enlace</a>
+            </th:block>
+
+            <p class="pie-form"><a th:href="@{/login}">Volver a iniciar sesión</a></p>
+        </div>
+
+        <p class="auth-legal">La misma cuenta sirve para la app Trackify en el móvil.</p>
+    </section>
+
+    <aside th:replace="~{fragments/auth :: visual('Casi está.', 'Elige una contraseña que no uses en otros sitios.')}"></aside>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

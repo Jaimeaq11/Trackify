@@ -34,8 +34,6 @@ public class PerfilController {
             "Perú", "Portugal", "Francia", "Italia", "Alemania",
             "Reino Unido", "Estados Unidos", "Otro"
     );
-    private static final String PREFIJO_FOTO_LOCAL = "/imagenes/perfiles/";
-    private static final long FOTO_MAX_BYTES = 5L * 1024 * 1024;
 
     private final DetallesUsuarioService usuarioService;
     private final RutaRepository rutaRepository;
@@ -79,10 +77,7 @@ public class PerfilController {
         else if (nombre.trim().length() > 60) error = "El nombre no puede pasar de 60 caracteres";
         else if (biografia.trim().length() > 250) error = "La biografía no puede pasar de 250 caracteres";
         else if (!pais.isBlank() && !PAISES.contains(pais)) error = "Elige un país de la lista";
-        else if (foto != null && !foto.isEmpty()) {
-            if (foto.getContentType() == null || !foto.getContentType().startsWith("image/")) error = "La foto tiene que ser una imagen";
-            else if (foto.getSize() > FOTO_MAX_BYTES) error = "La foto no puede pesar más de 5 MB";
-        }
+        else if (foto != null && !foto.isEmpty()) error = ISubirArchivosService.errorImagen(foto);
         if (error != null) {
             model.addAttribute("error", error);
             return vista;
@@ -94,15 +89,15 @@ public class PerfilController {
 
         if (foto != null && !foto.isEmpty()) {
             try {
-                String archivo = subirArchivosService.copiar(foto);
-                borrarFotoLocal(usuario.getFotoURL());
-                usuario.setFotoURL(PREFIJO_FOTO_LOCAL + archivo);
+                String url = subirArchivosService.subir(foto, "perfiles");
+                subirArchivosService.borrar(usuario.getFotoURL());
+                usuario.setFotoURL(url);
             } catch (IOException e) {
                 model.addAttribute("error", "No se pudo guardar la foto. Inténtalo de nuevo.");
                 return vista;
             }
         } else if (quitarFoto) {
-            borrarFotoLocal(usuario.getFotoURL());
+            subirArchivosService.borrar(usuario.getFotoURL());
             usuario.setFotoURL("");
         }
 
@@ -146,8 +141,7 @@ public class PerfilController {
             return "redirect:/perfil";
         }
 
-        borrarFotoLocal(usuario.getFotoURL());
-        usuarioService.eliminar(usuario); // en cascada: rutas y todos sus puntos
+        usuarioService.eliminar(usuario); // rutas, puntos, motos y fotos; los dispositivos quedan libres
 
         new SecurityContextLogoutHandler().logout(request, response, auth);
         Cookie recordarme = new Cookie("remember-me", "");
@@ -163,12 +157,5 @@ public class PerfilController {
         Usuario usuario = usuarioService.usuarioActual(auth);
         if (usuario == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         return usuario;
-    }
-
-    /** Borra del disco la foto anterior si era una subida desde la web. */
-    private void borrarFotoLocal(String fotoURL) {
-        if (fotoURL != null && fotoURL.startsWith(PREFIJO_FOTO_LOCAL)) {
-            subirArchivosService.borrar(fotoURL.substring(PREFIJO_FOTO_LOCAL.length()));
-        }
     }
 }

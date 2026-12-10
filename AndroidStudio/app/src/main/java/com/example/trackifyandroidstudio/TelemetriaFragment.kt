@@ -248,7 +248,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 Animaciones.mostrar(btnFinalizar, false)
                 Animaciones.mostrar(btnIniciar, true)
                 btnIniciar.isEnabled = conectado
-                tvAyudaIniciar.text = "Conecta el dispositivo para empezar una ruta"
+                tvAyudaIniciar.text = if (SessionManager(requireContext()).obtenerDispositivos().isEmpty()) {
+                    "Vincula tu dispositivo Trackify en Perfil › Mis motos para empezar"
+                } else {
+                    "Conecta el dispositivo para empezar una ruta"
+                }
                 Animaciones.mostrar(tvAyudaIniciar, !conectado)
             }
         }
@@ -419,7 +423,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             duracionSegundos = GrabacionRuta.segundos,
             velocidadMaxima = puntos.maxOfOrNull { it.velocidad } ?: 0.0,
             inclinacionMaxima = puntos.maxOfOrNull { it.inclinacion } ?: 0.0,
-            puntos = puntos
+            puntos = puntos,
+            // El servidor asocia la ruta a la moto que lleva este dispositivo
+            dispositivoSerie = ConexionBle.serieConectada
         )
 
         val token = SessionManager(requireContext()).obtenerToken() ?: ""
@@ -427,10 +433,17 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         RetrofitClient.api.guardarRuta("Bearer $token", nuevaRuta).enqueue(object : Callback<Long> {
             override fun onResponse(call: Call<Long>, response: Response<Long>) {
                 subiendoRuta = false
+                val idRuta = response.body()
                 if (response.isSuccessful) {
                     // La ruta ya está en el servidor: se borra del móvil aunque esta pantalla ya no exista
                     GrabacionRuta.terminar()
-                    mostrarMensaje("Ruta «$nombreRuta» guardada")
+                    if (idRuta != null) {
+                        mostrarMensaje("Ruta «$nombreRuta» guardada", accion = "Añadir fotos") {
+                            abrirRutaGuardada(nuevaRuta, idRuta)
+                        }
+                    } else {
+                        mostrarMensaje("Ruta «$nombreRuta» guardada")
+                    }
                 } else {
                     errorAlGuardar(nombreRuta, descripcionRuta)
                 }
@@ -441,6 +454,24 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 errorAlGuardar(nombreRuta, descripcionRuta)
             }
         })
+    }
+
+    /** Abre el detalle de la ruta recién guardada (ahí se le añaden las fotos). */
+    private fun abrirRutaGuardada(ruta: NuevaRutaRequest, id: Long) {
+        val ctx = context ?: return
+        val resumen = RutaResponse(
+            id = id,
+            nombre = ruta.nombre,
+            descripcion = ruta.descripcion,
+            fecha = ruta.fecha,
+            horaInicio = ruta.horaInicio,
+            horaFin = ruta.horaFin,
+            distanciaKm = ruta.distanciaKm,
+            duracionSegundos = ruta.duracionSegundos,
+            velocidadMaxima = ruta.velocidadMaxima,
+            inclinacionMaxima = ruta.inclinacionMaxima
+        )
+        startActivity(Intent(ctx, RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, resumen))
     }
 
     /** Si falla la subida, la ruta no se pierde: sigue en el móvil (también en disco) y se puede reintentar. */

@@ -191,12 +191,26 @@ class EditarPerfilActivity : AppCompatActivity() {
         val token = sessionManager.obtenerToken() ?: return
         setGuardando(true)
 
-        val req = PerfilUpdateRequest(nombre(), pais(), bio(), fotoUri)
+        // Si hay foto nueva recortada en el móvil, primero se sube al servidor
+        FotoPerfilHelper.subirSiEsLocal(this, token, fotoUri) { url ->
+            if (isFinishing || isDestroyed) return@subirSiEsLocal
+            if (url == null) {
+                setGuardando(false)
+                errorAlGuardar("No se pudo subir la foto")
+                return@subirSiEsLocal
+            }
+            enviarPerfil(token, url)
+        }
+    }
+
+    private fun enviarPerfil(token: String, fotoFinal: String) {
+        val req = PerfilUpdateRequest(nombre(), pais(), bio(), fotoFinal)
         RetrofitClient.api.actualizarPerfil("Bearer $token", req).enqueue(object : Callback<Void> {
             override fun onResponse(call: Call<Void>, response: Response<Void>) {
                 setGuardando(false)
                 if (response.isSuccessful) {
-                    sessionManager.actualizarPerfilLocal(nombre(), pais(), bio(), fotoUri)
+                    fotoUri = fotoFinal
+                    sessionManager.actualizarPerfilLocal(nombre(), pais(), bio(), fotoFinal)
                     setResult(RESULT_OK)
                     finish()
                 } else {

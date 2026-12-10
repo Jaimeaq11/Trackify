@@ -63,6 +63,40 @@ object FotoPerfilHelper {
         }
     }
 
+    /** true si la foto es un archivo del móvil (recorte local) y no una URL de internet. */
+    fun esLocal(fotoUri: String): Boolean =
+        fotoUri.startsWith("file:") || fotoUri.startsWith("content:")
+
+    /**
+     * Si la foto es local, la sube al servidor (POST /api/usuario/foto) y devuelve su URL pública;
+     * si ya es una URL (o está vacía) la devuelve tal cual. Devuelve null si la subida falla.
+     */
+    fun subirSiEsLocal(context: Context, token: String, fotoUri: String, alTerminar: (String?) -> Unit) {
+        if (!esLocal(fotoUri)) {
+            alTerminar(fotoUri)
+            return
+        }
+        SubidaFotos.preparar(context, Uri.parse(fotoUri)) { parte ->
+            if (parte == null) {
+                alTerminar(null)
+                return@preparar
+            }
+            RetrofitClient.api.subirFotoPerfil("Bearer $token", parte)
+                .enqueue(object : retrofit2.Callback<FotoSubidaResponse> {
+                    override fun onResponse(
+                        call: retrofit2.Call<FotoSubidaResponse>,
+                        response: retrofit2.Response<FotoSubidaResponse>
+                    ) {
+                        alTerminar(response.body()?.fotoURL?.takeIf { response.isSuccessful })
+                    }
+
+                    override fun onFailure(call: retrofit2.Call<FotoSubidaResponse>, t: Throwable) {
+                        alTerminar(null)
+                    }
+                })
+        }
+    }
+
     /**
      * Pinta la foto de perfil en el ImageView, sea una URL (foto de Google)
      * o un archivo local recortado. Si no se puede cargar, llama a onError.

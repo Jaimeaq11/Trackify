@@ -414,6 +414,14 @@
                     </th:block>
                     <a th:if="${usuario != null}" class="btn btn-primario btn-grande btn-brillo" th:href="@{/panel}">Ir a mi panel</a>
                 </div>
+                <div class="descarga-app">
+                    <img th:src="@{/descargar/qr.svg}" alt="Código QR para descargar la app" width="112" height="112" loading="lazy">
+                    <div>
+                        <strong>Llévate Trackify en el móvil</strong>
+                        <p>Escanea el código o descarga la app para Android. La misma cuenta sirve en la web y en el móvil.</p>
+                        <a class="btn btn-secundario" th:href="@{/descargar}"><svg class="i"><use href="#i-descargar"/></svg>Descargar para Android</a>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -423,7 +431,7 @@
     <div class="contenedor">
         <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
         <p>Trabajo Fin de Grado · Ingeniería Informática · Universidad de Huelva</p>
-        <p>Mapas © colaboradores de OpenStreetMap</p>
+        <p>Mapas © colaboradores de OpenStreetMap · <a th:href="@{/privacidad}">Privacidad</a> · <a th:href="@{/descargar}">App Android</a></p>
     </div>
 </footer>
 

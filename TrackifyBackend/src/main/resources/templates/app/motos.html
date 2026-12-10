@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis motos')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('motos')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <div class="cabecera-pagina">
+            <div>
+                <h1>Mis motos</h1>
+                <p class="sub">Tu garaje. Cada moto puede llevar su propio dispositivo Trackify.</p>
+            </div>
+            <a class="btn btn-primario" th:href="@{/motos/nueva}"><svg class="i"><use href="#i-mas"/></svg>Añadir moto</a>
+        </div>
+
+        <div class="motos-rejilla" th:if="${!motos.isEmpty()}">
+            <a class="tarjeta moto-tarjeta" th:each="m : ${motos}" th:href="@{/motos/{id}(id=${m.id})}">
+                <div class="moto-foto">
+                    <img th:if="${m.fotoURL != null}" th:src="${m.fotoURL}" alt="" loading="lazy">
+                    <svg class="i" th:if="${m.fotoURL == null}"><use href="#i-moto"/></svg>
+                </div>
+                <div class="moto-info">
+                    <h3 th:text="${m.nombreVisible}">Moto</h3>
+                    <span class="meta" th:text="${m.marca + ' ' + m.modelo + (m.anio != null ? ' · ' + m.anio : '')}">Marca modelo</span>
+                    <span>
+                        <span class="insignia insignia-ok" th:if="${m.dispositivoSerie != null}" th:text="'Trackify-' + ${m.dispositivoSerie}">Trackify</span>
+                        <span class="insignia" th:if="${m.dispositivoSerie == null}">Sin dispositivo</span>
+                    </span>
+                </div>
+            </a>
+        </div>
+
+        <section class="tarjeta" th:if="${motos.isEmpty()}">
+            <div class="vacio">
+                <div class="ico"><svg class="i"><use href="#i-moto"/></svg></div>
+                <h3>Tu garaje está vacío</h3>
+                <p>Añade tu moto para vincularle el dispositivo Trackify y ver las estadísticas de cada una por separado.</p>
+                <a class="btn btn-primario" th:href="@{/motos/nueva}" style="margin-top:16px"><svg class="i"><use href="#i-mas"/></svg>Añadir moto</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

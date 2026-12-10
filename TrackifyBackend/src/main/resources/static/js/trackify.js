@@ -33,6 +33,31 @@
         }));
     });
 
+    // Contraseñas: botón con ojo para ver u ocultar lo que se escribe
+    document.querySelectorAll('input[type="password"]').forEach((campo) => {
+        const envoltorio = document.createElement("span");
+        envoltorio.className = "campo-clave";
+        campo.parentNode.insertBefore(envoltorio, campo);
+        envoltorio.appendChild(campo);
+
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "ver-clave";
+        const pintar = () => {
+            const visible = campo.type === "text";
+            boton.setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
+            boton.setAttribute("aria-pressed", String(visible));
+            boton.innerHTML = '<svg class="i" aria-hidden="true"><use href="#' + (visible ? "i-ojo-no" : "i-ojo") + '"/></svg>';
+        };
+        boton.addEventListener("click", () => {
+            campo.type = campo.type === "password" ? "text" : "password";
+            pintar();
+            campo.focus();
+        });
+        pintar();
+        envoltorio.appendChild(boton);
+    });
+
     // Contador de caracteres: data-contador="id-del-span"
     document.querySelectorAll("[data-contador]").forEach((campo) => {
         const salida = document.getElementById(campo.dataset.contador);

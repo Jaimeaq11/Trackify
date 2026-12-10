@@ -1,5 +1,9 @@
 package com.jaime.trackifybackend.models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -38,11 +42,41 @@ public class Ruta {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
     @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Usuario usuario;
+
+    /** Moto con la que se hizo la ruta (vacía en las rutas antiguas o si se borró la moto). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "moto_id")
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Moto moto;
+
+    /** Fotos que el piloto ha añadido a la ruta (se piden aparte: GET /api/rutas/{id}/fotos). */
+    @OneToMany(mappedBy = "ruta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<FotoRuta> fotos = new ArrayList<>();
+
+    @JsonProperty("motoId")
+    public Long getMotoId() {
+        return moto == null ? null : moto.getId();
+    }
+
+    @JsonProperty("motoNombre")
+    public String getMotoNombre() {
+        return moto == null ? null : moto.getNombreVisible();
+    }
 
     // No se manda en el listado de rutas (pesaría muchísimo); los puntos
     // se piden aparte con GET /api/rutas/{id}/puntos al abrir el detalle
     @OneToMany(mappedBy = "ruta", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Datos> puntos = new ArrayList<>();
 }

@@ -38,6 +38,9 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_main)
 
+        // Lista de dispositivos Trackify de la cuenta al día (la conexión BLE solo acepta esos)
+        DispositivosBle.sincronizar(this)
+
         val fragmentContainer = findViewById<View>(R.id.fragmentContainer)
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigation)
 

@@ -20,6 +20,12 @@ public class NuevaRutaDTO {
     private double inclinacionMaxima;
     private List<PuntoDTO> puntos;
 
+    /** Moto elegida en la app (opcional). */
+    private Long motoId;
+
+    /** Dispositivo con el que se grabó, ej. "A1B2C3" (opcional): manda sobre motoId. */
+    private String dispositivoSerie;
+
     @Data
     public static class PuntoDTO {
         private double latitud;

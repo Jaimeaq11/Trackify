@@ -56,6 +56,20 @@ class SessionManager(context: Context) {
 
     fun isOnboardingCompletado(): Boolean = prefs.getBoolean("ONBOARDING_COMPLETADO", false)
 
+    // ---------- Dispositivos Trackify vinculados a la cuenta ----------
+    // Se guardan en local para poder conectar sin red (p. ej. en plena montaña).
+
+    /** Series (p. ej. "A1B2C3") de los dispositivos propios. */
+    fun guardarDispositivos(series: Set<String>) {
+        prefs.edit().putStringSet("DISPOSITIVOS", series.map { it.uppercase() }.toSet()).apply()
+    }
+
+    fun obtenerDispositivos(): Set<String> = prefs.getStringSet("DISPOSITIVOS", emptySet())?.toSet() ?: emptySet()
+
+    fun añadirDispositivo(serie: String) = guardarDispositivos(obtenerDispositivos() + serie.uppercase())
+
+    fun quitarDispositivo(serie: String) = guardarDispositivos(obtenerDispositivos() - serie.uppercase())
+
     fun cerrarSesion() {
         prefs.edit().clear().apply()
     }

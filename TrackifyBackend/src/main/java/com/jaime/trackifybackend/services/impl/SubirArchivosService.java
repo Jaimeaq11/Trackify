@@ -1,52 +1,96 @@
 package com.jaime.trackifybackend.services.impl;
 
 import com.jaime.trackifybackend.services.ISubirArchivosService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.UUID;
 
 /**
- * Guarda las fotos de perfil en la carpeta local "uploads" (se sirven en /imagenes/perfiles/...).
- * El nombre del archivo lo genera el servidor, nunca se usa el que manda el navegador.
+ * Guarda las fotos en Supabase Storage (bucket público "fotos"), así no se pierden
+ * cuando Render reinicia o redespliega el servidor (su disco es efímero).
+ * El nombre del archivo lo genera el servidor, nunca se usa el que manda el cliente.
  */
 @Service
 public class SubirArchivosService implements ISubirArchivosService {
 
-    private static final Path CARPETA = Paths.get("uploads");
+    private final String supabaseUrl;
+    private final String clave;
+    private final String bucket;
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
+
+    public SubirArchivosService(@Value("${supabase.url}") String supabaseUrl,
+                                @Value("${supabase.key}") String clave,
+                                @Value("${supabase.bucket:fotos}") String bucket) {
+        this.supabaseUrl = supabaseUrl.endsWith("/") ? supabaseUrl.substring(0, supabaseUrl.length() - 1) : supabaseUrl;
+        this.clave = clave;
+        this.bucket = bucket;
+    }
 
     @Override
-    public String copiar(MultipartFile file) throws IOException {
-        String extension = switch (String.valueOf(file.getContentType())) {
+    public String subir(MultipartFile file, String carpeta) throws IOException {
+        String tipo = String.valueOf(file.getContentType());
+        String extension = switch (tipo) {
             case "image/png" -> ".png";
             case "image/webp" -> ".webp";
             default -> ".jpg";
         };
-        String nombre = UUID.randomUUID() + extension;
+        String ruta = carpeta + "/" + UUID.randomUUID() + extension;
 
-        Files.createDirectories(CARPETA);
-        try (InputStream entrada = file.getInputStream()) {
-            Files.copy(entrada, CARPETA.resolve(nombre), StandardCopyOption.REPLACE_EXISTING);
+        HttpRequest peticion = HttpRequest.newBuilder(URI.create(supabaseUrl + "/storage/v1/object/" + bucket + "/" + ruta))
+                .timeout(Duration.ofSeconds(60))
+                .header("Authorization", "Bearer " + clave)
+                .header("apikey", clave)
+                .header("Content-Type", tipo.startsWith("image/") ? tipo : "image/jpeg")
+                .header("Cache-Control", "max-age=31536000")
+                .POST(HttpRequest.BodyPublishers.ofByteArray(file.getBytes()))
+                .build();
+        try {
+            HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
+            if (respuesta.statusCode() >= 300) {
+                throw new IOException("Supabase Storage respondió " + respuesta.statusCode() + ": " + respuesta.body());
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Subida interrumpida", e);
         }
-        return nombre;
+        return prefijoPublico() + ruta;
     }
 
     @Override
-    public boolean borrar(String filename) {
-        if (filename == null || filename.isBlank()) return false;
+    public boolean borrar(String url) {
+        if (!esNuestra(url)) return false;
+        String ruta = url.substring(prefijoPublico().length());
+        if (ruta.contains("..")) return false;
+        HttpRequest peticion = HttpRequest.newBuilder(URI.create(supabaseUrl + "/storage/v1/object/" + bucket + "/" + ruta))
+                .timeout(Duration.ofSeconds(30))
+                .header("Authorization", "Bearer " + clave)
+                .header("apikey", clave)
+                .DELETE()
+                .build();
         try {
-            Path archivo = CARPETA.resolve(filename).normalize();
-            // Evita borrar nada fuera de la carpeta de subidas
-            if (!archivo.startsWith(CARPETA)) return false;
-            return Files.deleteIfExists(archivo);
+            return http.send(peticion, HttpResponse.BodyHandlers.discarding()).statusCode() < 300;
         } catch (IOException e) {
             return false;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
         }
+    }
+
+    @Override
+    public boolean esNuestra(String url) {
+        return url != null && url.startsWith(prefijoPublico());
+    }
+
+    private String prefijoPublico() {
+        return supabaseUrl + "/storage/v1/object/public/" + bucket + "/";
     }
 }

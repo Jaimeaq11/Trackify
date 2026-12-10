@@ -7,6 +7,13 @@ import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.repositories.DatosRepository;
 import com.jaime.trackifybackend.repositories.RutaRepository;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
+import com.jaime.trackifybackend.models.FotoRuta;
+import com.jaime.trackifybackend.repositories.MotoRepository;
+import com.jaime.trackifybackend.services.ErrorUsuario;
+import com.jaime.trackifybackend.services.MotoService;
+import com.jaime.trackifybackend.services.RutaService;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -27,12 +34,19 @@ public class RutasController {
     private final DetallesUsuarioService usuarioService;
     private final RutaRepository rutaRepository;
     private final DatosRepository datosRepository;
+    private final RutaService rutaService;
+    private final MotoService motoService;
+    private final MotoRepository motoRepository;
 
     public RutasController(DetallesUsuarioService usuarioService, RutaRepository rutaRepository,
-                           DatosRepository datosRepository) {
+                           DatosRepository datosRepository, RutaService rutaService,
+                           MotoService motoService, MotoRepository motoRepository) {
         this.usuarioService = usuarioService;
         this.rutaRepository = rutaRepository;
         this.datosRepository = datosRepository;
+        this.rutaService = rutaService;
+        this.motoService = motoService;
+        this.motoRepository = motoRepository;
     }
 
     // ---------- Panel ----------
@@ -52,11 +66,16 @@ public class RutasController {
     // ---------- Historial ----------
 
     @GetMapping("/rutas")
-    public String rutas(Authentication auth, Model model) {
+    public String rutas(@RequestParam(required = false) Long moto, Authentication auth, Model model) {
         Usuario usuario = usuarioObligatorio(auth);
         List<Ruta> rutas = rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario);
+        if (moto != null) {
+            rutas = rutas.stream().filter(r -> moto.equals(r.getMotoId())).toList();
+        }
         model.addAttribute("rutas", rutas);
         model.addAttribute("stats", Estadisticas.de(rutas));
+        model.addAttribute("motos", motoService.deUsuario(usuario));
+        model.addAttribute("motoFiltro", moto);
         return "app/rutas";
     }
 
@@ -64,8 +83,39 @@ public class RutasController {
 
     @GetMapping("/rutas/{id}")
     public String detalle(@PathVariable Long id, Authentication auth, Model model) {
-        model.addAttribute("ruta", rutaDelUsuario(id, auth));
+        Ruta ruta = rutaDelUsuario(id, auth);
+        model.addAttribute("ruta", ruta);
+        model.addAttribute("fotos", rutaService.fotos(ruta));
+        model.addAttribute("maxFotos", FotoRuta.MAX_POR_RUTA);
+        model.addAttribute("motos", motoService.deUsuario(ruta.getUsuario()));
         return "app/ruta";
+    }
+
+    @PostMapping("/rutas/{id}/fotos")
+    public String subirFoto(@PathVariable Long id, @RequestParam(required = false) MultipartFile foto,
+                            Authentication auth, RedirectAttributes redirect) {
+        Ruta ruta = rutaDelUsuario(id, auth);
+        try {
+            rutaService.anadirFoto(ruta, foto);
+            redirect.addFlashAttribute("aviso", "Foto añadida");
+        } catch (ErrorUsuario e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        } catch (IOException e) {
+            redirect.addFlashAttribute("error", "No se pudo guardar la foto. Inténtalo de nuevo.");
+        }
+        return "redirect:/rutas/" + id + "#fotos";
+    }
+
+    @PostMapping("/rutas/{id}/fotos/{fotoId}/eliminar")
+    public String borrarFoto(@PathVariable Long id, @PathVariable Long fotoId, Authentication auth, RedirectAttributes redirect) {
+        Ruta ruta = rutaDelUsuario(id, auth);
+        try {
+            rutaService.borrarFoto(ruta, fotoId);
+            redirect.addFlashAttribute("aviso", "Foto eliminada");
+        } catch (ErrorUsuario e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/rutas/" + id + "#fotos";
     }
 
     /** Puntos de la trazada en formato compacto: [lat, lon, velocidad, inclinación, "hh:mm:ss"]. */
@@ -88,6 +138,7 @@ public class RutasController {
     public String editar(@PathVariable Long id,
                          @RequestParam String nombre,
                          @RequestParam(required = false, defaultValue = "") String descripcion,
+                         @RequestParam(required = false) Long motoId,
                          Authentication auth, RedirectAttributes redirect) {
         Ruta ruta = rutaDelUsuario(id, auth);
         String nombreLimpio = nombre.trim();
@@ -100,6 +151,9 @@ public class RutasController {
         } else {
             ruta.setNombre(nombreLimpio);
             ruta.setDescripcion(descripcionLimpia);
+            // motoId vacío = sin moto; si no es suya se ignora
+            ruta.setMoto(motoId == null ? null
+                    : motoRepository.findByIdAndUsuario(motoId, ruta.getUsuario()).orElse(ruta.getMoto()));
             rutaRepository.save(ruta);
             redirect.addFlashAttribute("aviso", "Ruta actualizada");
         }
@@ -109,7 +163,7 @@ public class RutasController {
     @PostMapping("/rutas/{id}/eliminar")
     public String eliminar(@PathVariable Long id, Authentication auth, RedirectAttributes redirect) {
         Ruta ruta = rutaDelUsuario(id, auth);
-        rutaRepository.delete(ruta);
+        rutaService.borrar(ruta);
         redirect.addFlashAttribute("aviso", "Ruta «" + ruta.getNombre() + "» eliminada");
         return "redirect:/rutas";
     }

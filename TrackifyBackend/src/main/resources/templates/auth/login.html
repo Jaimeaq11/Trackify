@@ -18,6 +18,12 @@
             <div class="alerta alerta-error" th:if="${param.errorGoogle}" role="alert">
                 <svg class="i"><use href="#i-alerta"/></svg>No se pudo iniciar sesión con Google. Inténtalo de nuevo.
             </div>
+            <div class="alerta alerta-error" th:if="${param.bloqueada}" role="alert">
+                <svg class="i"><use href="#i-alerta"/></svg>Tu cuenta está bloqueada. Si crees que es un error, escríbenos.
+            </div>
+            <div class="alerta alerta-ok" th:if="${param.restablecida}" role="status">
+                <svg class="i"><use href="#i-ok"/></svg>Contraseña cambiada. Ya puedes iniciar sesión.
+            </div>
             <div class="alerta alerta-ok" th:if="${param.logout}" role="status">
                 <svg class="i"><use href="#i-ok"/></svg>Has cerrado sesión.
             </div>
@@ -44,6 +50,7 @@
                 </div>
                 <div class="fila">
                     <label class="check"><input type="checkbox" name="recordarme" checked>Mantener la sesión iniciada</label>
+                    <a class="enlace-suave" th:href="@{/recuperar}">¿Olvidaste la contraseña?</a>
                 </div>
                 <button class="btn btn-primario btn-grande btn-bloque" type="submit">Iniciar sesión</button>
             </form>
@@ -56,5 +63,6 @@
 
     <aside th:replace="~{fragments/auth :: visual('Revive cada curva.', 'Tu trazada, tu tumbada máxima y tu velocidad, guardadas ruta a ruta.')}"></aside>
 </div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>

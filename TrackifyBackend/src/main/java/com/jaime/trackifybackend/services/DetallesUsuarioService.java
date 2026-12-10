@@ -14,7 +14,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 
+import com.jaime.trackifybackend.repositories.DispositivoRepository;
+import com.jaime.trackifybackend.repositories.FotoRutaRepository;
+import com.jaime.trackifybackend.repositories.MotoRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -25,6 +32,18 @@ public class DetallesUsuarioService implements UserDetailsService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private DispositivoRepository dispositivoRepository;
+
+    @Autowired
+    private MotoRepository motoRepository;
+
+    @Autowired
+    private FotoRutaRepository fotoRutaRepository;
+
+    @Autowired
+    private ISubirArchivosService almacen;
 
     public boolean existeEmail(String email) {
         return usuarioRepository.existsByEmail(email);
@@ -45,8 +64,28 @@ public class DetallesUsuarioService implements UserDetailsService {
         return usuarioRepository.save(usuario);
     }
 
+    /** Cambia la contraseña (la cifra con BCrypt). */
+    public void cambiarContrasenia(Usuario usuario, String nueva) {
+        usuario.setContrasenia(passwordEncoder.encode(nueva));
+        usuarioRepository.save(usuario);
+    }
+
+    /**
+     * Borra la cuenta con todo lo suyo: rutas (con sus puntos y fotos), motos y enlaces
+     * de recuperación. Sus dispositivos no se borran: quedan libres para vincularlos de nuevo.
+     * También quita sus fotos del almacén.
+     */
+    @Transactional
     public void eliminar(Usuario usuario) {
+        List<String> fotos = new ArrayList<>(fotoRutaRepository.urlsDeUsuario(usuario));
+        fotos.add(usuario.getFotoURL());
+        motoRepository.findByUsuarioOrderByIdAsc(usuario).forEach(m -> fotos.add(m.getFotoURL()));
+
+        dispositivoRepository.liberarDeUsuario(usuario);
         usuarioRepository.delete(usuario);
+        usuarioRepository.flush();
+
+        fotos.forEach(almacen::borrar);
     }
 
     /**
@@ -96,10 +135,11 @@ public class DetallesUsuarioService implements UserDetailsService {
         Usuario usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
-        return new User(
-                usuario.getEmail(),
-                usuario.getContrasenia(),
-                Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().toUpperCase()))
-        );
+        // Una cuenta bloqueada por un admin queda "disabled": Spring no la deja entrar
+        return User.withUsername(usuario.getEmail())
+                .password(usuario.getContrasenia())
+                .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().toUpperCase())))
+                .disabled(usuario.isBloqueado())
+                .build();
     }
 }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Privacidad')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+<main class="principal">
+    <div class="contenedor legal">
+        <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
+        <h1>Política de privacidad</h1>
+        <p class="tenue">Última actualización: diciembre de 2026</p>
+
+        <h2>Qué datos guardamos</h2>
+        <ul>
+            <li><strong>Cuenta:</strong> correo, nombre, país, biografía y foto de perfil (opcionales salvo el correo). La contraseña se guarda cifrada (BCrypt); si entras con Google, recibimos tu correo, nombre y foto de Google.</li>
+            <li><strong>Rutas:</strong> posición GPS, velocidad e inclinación que mide el dispositivo Trackify mientras grabas, con fecha, hora, nombre, notas y fotos que añadas.</li>
+            <li><strong>Motos y dispositivos:</strong> los datos de tus motos y el número de serie del dispositivo Trackify vinculado.</li>
+        </ul>
+
+        <h2>Para qué los usamos</h2>
+        <p>Solo para que puedas grabar y consultar tus rutas y estadísticas en la app y en la web. No vendemos ni cedemos tus datos, no hay publicidad y tus rutas no son públicas.</p>
+
+        <h2>Ubicación y Bluetooth en el móvil</h2>
+        <p>La app usa el Bluetooth para conectarse a tu dispositivo Trackify y mantiene un servicio en primer plano (con notificación visible) para seguir grabando con la pantalla apagada. La ubicación la mide el GPS del dispositivo Trackify; el permiso de ubicación del móvil lo pide Android para poder buscar dispositivos Bluetooth.</p>
+
+        <h2>Dónde se guardan</h2>
+        <p>En servidores en la Unión Europea: base de datos y fotos en Supabase (París) y la aplicación en Render. Las comunicaciones van cifradas (HTTPS).</p>
+
+        <h2>Quién puede verlos</h2>
+        <p>Solo tú. Los administradores de Trackify pueden acceder a las cuentas únicamente para dar soporte o moderar (por ejemplo, eliminar contenido inapropiado o bloquear un uso indebido).</p>
+
+        <h2>Tus derechos</h2>
+        <p>Puedes ver y corregir tus datos desde tu perfil, y <strong>eliminar tu cuenta</strong> en cualquier momento desde la app o la web: se borran tu perfil, rutas, motos y fotos. Para cualquier duda o para ejercer tus derechos de acceso, rectificación, supresión u oposición, escríbenos al correo de contacto de la ficha de la app.</p>
+
+        <p style="margin-top:32px"><a class="btn btn-secundario" th:href="@{/}"><svg class="i"><use href="#i-atras"/></svg>Volver</a></p>
+    </div>
+</main>
+</body>
+</html>

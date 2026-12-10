@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recuperar contraseña')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+<div class="auth">
+    <section class="auth-form">
+        <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
+
+        <div class="cuerpo">
+            <h1>¿Olvidaste la contraseña?</h1>
+
+            <th:block th:unless="${enviado}">
+                <p class="sub">Escribe tu correo y te mandamos un enlace para elegir una nueva.</p>
+                <form th:action="@{/recuperar}" method="post" novalidate>
+                    <div class="campo">
+                        <label for="email">Correo electrónico</label>
+                        <input class="entrada" id="email" name="email" type="email" autocomplete="email" required autofocus
+                               placeholder="tu@correo.com">
+                    </div>
+                    <button class="btn btn-primario btn-grande btn-bloque" type="submit" style="margin-top:24px">Enviar enlace</button>
+                </form>
+            </th:block>
+
+            <th:block th:if="${enviado}">
+                <div class="alerta alerta-ok" role="status">
+                    <svg class="i"><use href="#i-ok"/></svg>
+                    <span>Si <strong th:text="${email}">tu correo</strong> tiene cuenta en Trackify, te llegará un enlace en unos minutos. Mira también en spam.</span>
+                </div>
+                <p class="sub">El enlace caduca en 30 minutos. Si entraste con Google, no tienes contraseña: usa "Continuar con Google".</p>
+            </th:block>
+
+            <p class="pie-form"><a th:href="@{/login}">Volver a iniciar sesión</a></p>
+        </div>
+
+        <p class="auth-legal">La misma cuenta sirve para la app Trackify en el móvil.</p>
+    </section>
+
+    <aside th:replace="~{fragments/auth :: visual('Tranquilo, pasa.', 'En un minuto vuelves a estar dentro.')}"></aside>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

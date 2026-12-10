@@ -1,0 +1,74 @@
+package com.example.trackifyandroidstudio
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.ByteArrayOutputStream
+import kotlin.concurrent.thread
+
+/**
+ * Prepara una imagen del móvil para subirla al servidor (Supabase Storage por detrás):
+ * la reduce a un tamaño razonable y la comprime en JPEG para no pasar del límite de 5 MB
+ * ni gastar datos de más. El trabajo pesado va en otro hilo y el resultado vuelve al principal.
+ */
+object SubidaFotos {
+
+    private const val LADO_MAX_PX = 1600
+    private const val CALIDAD_JPEG = 85
+    private val principal = Handler(Looper.getMainLooper())
+
+    /** Devuelve (en el hilo principal) la parte multipart "foto", o null si no se pudo leer la imagen. */
+    fun preparar(context: Context, uri: Uri, alTerminar: (MultipartBody.Part?) -> Unit) {
+        val appContext = context.applicationContext
+        thread {
+            val parte = try {
+                val bytes = comprimir(appContext, uri)
+                bytes?.let {
+                    MultipartBody.Part.createFormData(
+                        "foto",
+                        "foto.jpg",
+                        it.toRequestBody("image/jpeg".toMediaType())
+                    )
+                }
+            } catch (_: Exception) {
+                null
+            }
+            principal.post { alTerminar(parte) }
+        }
+    }
+
+    private fun comprimir(context: Context, uri: Uri): ByteArray? {
+        val resolver = context.contentResolver
+
+        // 1. Solo medidas, para no cargar en memoria una foto de 50 MP entera
+        val medidas = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, medidas) }
+        if (medidas.outWidth <= 0 || medidas.outHeight <= 0) return null
+
+        var muestreo = 1
+        while (maxOf(medidas.outWidth, medidas.outHeight) / (muestreo * 2) >= LADO_MAX_PX) muestreo *= 2
+
+        val bitmap = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = muestreo })
+        } ?: return null
+
+        // 2. Ajuste fino al lado máximo
+        val escala = LADO_MAX_PX.toFloat() / maxOf(bitmap.width, bitmap.height)
+        val final = if (escala < 1f) {
+            Bitmap.createScaledBitmap(bitmap, (bitmap.width * escala).toInt(), (bitmap.height * escala).toInt(), true)
+        } else {
+            bitmap
+        }
+
+        return ByteArrayOutputStream().use { salida ->
+            final.compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, salida)
+            salida.toByteArray()
+        }
+    }
+}

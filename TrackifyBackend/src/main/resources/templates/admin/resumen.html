@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administración')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('admin')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <div class="cabecera-pagina">
+            <div>
+                <h1>Administración</h1>
+                <p class="sub">Estado general de Trackify.</p>
+            </div>
+        </div>
+        <nav th:replace="~{fragments/layout :: admin-nav('resumen')}"></nav>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-perfil"/></svg>Usuarios</div>
+                <div class="val" th:text="${totalUsuarios}">0</div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-admin"/></svg>Admins · bloqueados</div>
+                <div class="val"><span th:text="${totalAdmins}">0</span><small th:text="' · ' + ${totalBloqueados}"> · 0</small></div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-ruta"/></svg>Rutas</div>
+                <div class="val" th:text="${stats.rutas}">0</div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Kilómetros</div>
+                <div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 0)}">0</span><small>km</small></div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-chip"/></svg>Dispositivos vinculados</div>
+                <div class="val"><span th:text="${dispositivosVinculados}">0</span><small th:text="'/ ' + ${totalDispositivos}">/ 0</small></div>
+            </div>
+        </div>
+
+        <div class="panel-rejilla" style="margin-top:20px">
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera"><h2>Altas de los últimos 6 meses</h2></div>
+                <div class="tarjeta-cuerpo">
+                    <div class="barras">
+                        <div class="barra" th:each="m : ${registrosPorMes}">
+                            <span class="barra-n" th:text="${m.n}">0</span>
+                            <span class="barra-relleno" th:style="'height:' + ${m.pct < 4 ? 4 : m.pct} + '%'"></span>
+                            <span class="barra-mes" th:text="${m.mes}">ene</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="tarjeta">
+                <div class="tarjeta-cabecera"><h2>Últimos registros</h2><a class="enlace-suave" th:href="@{/admin/usuarios}">Ver todos</a></div>
+                <table class="tabla">
+                    <tbody>
+                    <tr th:each="u : ${ultimosUsuarios}">
+                        <td><a th:href="@{/admin/usuarios/{id}(id=${u.id})}" th:text="${#strings.isEmpty(u.nombre) ? u.email : u.nombre}">Piloto</a>
+                            <span class="tenue celda-sub" th:text="${u.email}">correo</span></td>
+                        <td class="dcha tenue" th:text="${u.fechaRegistro != null ? @formato.fecha(u.fechaRegistro) : '—'}">fecha</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+
+        <section class="tarjeta" style="margin-top:20px">
+            <div class="tarjeta-cabecera"><h2>Últimas rutas</h2><a class="enlace-suave" th:href="@{/admin/rutas}">Ver todas</a></div>
+            <table class="tabla">
+                <thead><tr><th>Ruta</th><th>Piloto</th><th class="dcha">Distancia</th><th class="dcha">Tumbada</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${ultimasRutas}">
+                    <td><a th:href="@{/admin/rutas/{id}(id=${r.id})}" th:text="${r.nombre}">Ruta</a>
+                        <span class="tenue celda-sub" th:text="${@formato.fecha(r.fecha)}">fecha</span></td>
+                    <td th:text="${r.usuario.email}">correo</td>
+                    <td class="dcha" th:text="${@formato.distancia(r.distanciaKm)}">0 km</td>
+                    <td class="dcha"><span class="chip" th:classappend="'chip-' + ${@formato.franja(r.inclinacionMaxima)}"
+                                           th:text="${@formato.inclinacion(r.inclinacionMaxima)}">0°</span></td>
+                </tr>
+                <tr th:if="${ultimasRutas.isEmpty()}"><td colspan="4" class="tenue">Aún no hay rutas.</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

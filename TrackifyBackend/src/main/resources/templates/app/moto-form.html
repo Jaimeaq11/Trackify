@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${nueva} ? 'Añadir moto' : 'Editar moto')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('motos')}"></header>
+
+<main class="principal">
+    <div class="contenedor" style="max-width:760px">
+        <a class="migas" th:href="${nueva} ? @{/motos} : @{/motos/{id}(id=${moto.id})}"><svg class="i"><use href="#i-atras"/></svg><span th:text="${nueva} ? 'Mis motos' : ${moto.nombreVisible}">Mis motos</span></a>
+        <div class="cabecera-pagina">
+            <div><h1 th:text="${nueva} ? 'Añadir moto' : 'Editar moto'">Añadir moto</h1></div>
+        </div>
+
+        <div class="alerta alerta-error" th:if="${error}" role="alert">
+            <svg class="i"><use href="#i-alerta"/></svg><span th:text="${error}"></span>
+        </div>
+
+        <section class="tarjeta">
+            <form class="tarjeta-cuerpo" th:object="${form}" method="post"
+                  th:action="${nueva} ? @{/motos/nueva} : @{/motos/{id}/editar(id=${moto.id})}">
+                <div class="dos-col">
+                    <div class="campo"><label for="marca">Marca</label>
+                        <input class="entrada" id="marca" th:field="*{marca}" required maxlength="40" placeholder="Yamaha"></div>
+                    <div class="campo"><label for="modelo">Modelo</label>
+                        <input class="entrada" id="modelo" th:field="*{modelo}" required maxlength="40" placeholder="MT-07"></div>
+                </div>
+                <div class="campo"><label for="apodo">Apodo <span class="tenue">(opcional)</span></label>
+                    <input class="entrada" id="apodo" th:field="*{apodo}" maxlength="30" placeholder="La Negra"></div>
+                <div class="dos-col" style="margin-top:16px">
+                    <div class="campo"><label for="anio">Año</label>
+                        <input class="entrada" id="anio" th:field="*{anio}" type="number" min="1900" max="2100" placeholder="2021"></div>
+                    <div class="campo"><label for="color">Color</label>
+                        <input class="entrada" id="color" th:field="*{color}" maxlength="30" placeholder="Negro mate"></div>
+                </div>
+                <div class="dos-col" style="margin-top:16px">
+                    <div class="campo"><label for="cilindrada">Cilindrada (cc)</label>
+                        <input class="entrada" id="cilindrada" th:field="*{cilindrada}" type="number" min="0" max="3000" placeholder="689"></div>
+                    <div class="campo"><label for="potencia">Potencia (CV)</label>
+                        <input class="entrada" id="potencia" th:field="*{potencia}" type="number" step="0.1" min="0" max="500" placeholder="73.4"></div>
+                </div>
+                <div class="form-acciones">
+                    <a class="btn btn-fantasma" th:href="${nueva} ? @{/motos} : @{/motos/{id}(id=${moto.id})}">Cancelar</a>
+                    <button class="btn btn-primario" type="submit" th:text="${nueva} ? 'Añadir moto' : 'Guardar cambios'">Guardar</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

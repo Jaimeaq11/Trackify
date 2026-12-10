@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 09/12/2026 (estado tras el `commit 22`; alcance ampliado a producto real, ver sección 3 "Hoja de ruta").
+> Última actualización: 09/12/2026 (hoja de ruta de producto real implementada en código, pendiente de revisar, configurar variables y commitear; ver sección 3).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -48,7 +48,8 @@
   * Lectura continua del MPU6050/6500 por I2C con filtrado paso bajo (`0.85` / `0.15`) y cálculo vectorial 3D de inclinación (`atan2`) independiente de la postura de montaje.
   * Calibración en 2 pasos (`C1` moto recta, `C2` inclinada a la derecha) persistida en Flash (`Preferences`), con confirmación `CAL_OK` / `CAL_ERR` hacia la app.
   * GPS por UART2 con `TinyGPSPlus`.
-  * Servidor BLE UART anunciado como `Trackify_ESP32` que envía cada 200 ms una trama CSV de 5 campos (`lat,lon,vel,inclinacionActual,maxInclinacion2s`) con el pico de inclinación de cada tramo de 2 s.
+  * Identidad por dispositivo: se anuncia como `Trackify-XXXXXX` (6 hex sacados de la MAC = **serie**), PIN de 6 cifras aleatorio guardado en Flash, `BLESecurity` con PIN estático y características cifradas (MITM). Comando serie `INFO` para ver serie y PIN; mantener BOOT 10 s borra emparejamientos y genera PIN nuevo.
+  * Servidor BLE UART que envía cada 200 ms una trama CSV de 5 campos (`lat,lon,vel,inclinacionActual,maxInclinacion2s`) con el pico de inclinación de cada tramo de 2 s.
   * Vuelve a anunciarse desde el `loop` tras una desconexión (reconexión fiable).
 
 * **Backend Spring Boot (`com.jaime.trackifybackend`, carpeta `TrackifyBackend`):**
@@ -93,7 +94,15 @@
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
   * `CLAUDE.md`, este traspaso y skills en `.claude/skills/` (incluida `android-material3` y una guía de patrones UX).
 
-### Hoja de ruta (plan acordado el 09/12/2026, un commit por fase)
+* **Producto real (implementado el 09/12/2026, sin commitear todavía):**
+  * Fotos (perfil, motos y rutas) en **Supabase Storage**, bucket público `fotos` (carpetas `perfiles/`, `motos/`, `rutas/`), subidas desde web y app.
+  * Web: ojito para ver la contraseña, recuperar contraseña por correo (`/recuperar`, `/restablecer`, token SHA-256 de un solo uso, 30 min, máx. 3/hora), cuentas bloqueadas.
+  * Panel `/admin` (rol ADMIN): resumen, usuarios (editar, rol, bloquear, enviar recuperación, eliminar), rutas (editar, borrar fotos, eliminar) y dispositivos (alta con serie+PIN, cambiar PIN, liberar, eliminar). Nunca se queda sin admins (`Inicializador`).
+  * Motos y dispositivos: entidades `Dispositivo` y `FotoRuta`, `/motos` en web y `/api/motos`, `/api/dispositivos` en la API; ruta asociada a la moto (por `dispositivoSerie` al grabar o elegida al editar); estadísticas por moto.
+  * Android: Mis motos (lista, detalle con estadísticas, formulario con foto), vincular dispositivo (escaneo `Trackify-*`, PIN validado por el servidor y emparejamiento BLE), conexión solo a dispositivos propios, fotos de ruta (máx. 5) en el detalle, foto de perfil subida al servidor, "¿Olvidaste la contraseña?" en el login.
+  * Distribución: `/descargar` (redirige a la APK de GitHub Releases), QR en la landing y página `/privacidad`.
+
+### Hoja de ruta (plan acordado el 09/12/2026; fases 0–8 y parte web de la 9 hechas)
 
 0. Actualizar este traspaso con el nuevo alcance.
 1. Web: botón para mostrar/ocultar la contraseña en login y registro.
@@ -101,7 +110,7 @@
 3. Recuperar contraseña por correo (token de un solo uso con caducidad, Gmail con contraseña de aplicación).
 4. Panel de administración web (`/admin`): resumen global, usuarios (editar, bloquear, borrar, ascender/degradar), rutas y dispositivos; nunca puede quedarse sin admins.
 5. Motos y dispositivos en backend y web: entidad `Dispositivo` (serie, hash del PIN, usuario, moto), moto en cada ruta, vincular/desvincular, estadísticas por moto.
-6. Firmware: nombre `Trackify-XXXX` (MAC), PIN aleatorio en Flash, `BLESecurity` con PIN estático y reset con BOOT 10 s.
+6. Firmware: nombre `Trackify-XXXXXX` (MAC), PIN aleatorio en Flash, `BLESecurity` con PIN estático y reset con BOOT 10 s.
 7. Android: Mis motos, vincular dispositivo, conexión solo a dispositivos propios, ruta asociada a la moto.
 8. Fotos en las rutas (hasta 5 por ruta) en app y web.
 9. Distribución: APK firmada en GitHub Releases con botón y QR en la landing, página `/privacidad` y preparación de Play Store (prueba cerrada con 12 testers durante 14 días).
@@ -138,7 +147,11 @@
 * **`usuarios` (`Usuario`):** `id`, `nombre`, `email` (único), `contrasenia` (BCrypt), `biografia`, `fotoURL`, `pais`, `onboardingCompletado`, `rol`; relaciones con `Ruta` y `Moto`.
 * **`ruta` (`Ruta`):** `id`, `nombre`, `fecha`, `horaInicio`, `horaFin`, `descripcion`, `distanciaKm`, `duracionSegundos`, `velocidadMaxima`, `inclinacionMaxima`, `fotoURL`, `@ManyToOne` con `Usuario` y `@OneToMany(cascade = ALL)` con los puntos (con `@JsonIgnore` en el listado).
 * **`datos` (`Datos`):** `id`, `latitud`, `longitud`, `velocidad`, `inclinacion`, `hora` (`LocalTime`), `@ManyToOne` con `Ruta`.
-* **`moto` (`Moto`):** `id`, `marca`, `modelo`, `cilindrada`, `color`, `potencia`, `@ManyToOne` con `Usuario` (sin uso activo).
+* **`moto` (`Moto`):** `id`, `marca`, `modelo`, `apodo`, `anio`, `cilindrada`, `color`, `potencia`, `fotoURL`, `@ManyToOne` con `Usuario`, `@OneToOne` con `Dispositivo`.
+* **`dispositivo` (`Dispositivo`):** `id`, `serie` (única, 6 hex), `pinHash` (BCrypt), `notas`, `fechaAlta`, `fechaVinculacion`, `usuario` y `moto` (nulos si está libre).
+* **`foto_ruta` (`FotoRuta`):** `id`, `url`, `fecha`, `@ManyToOne` con `Ruta` (máx. 5 por ruta).
+* **`token_recuperacion` (`TokenRecuperacion`):** `tokenHash`, `caduca`, `usado`, `usuario`.
+* `usuarios` suma `bloqueado` y `fechaRegistro`; `ruta` suma `moto` (opcional) y sus fotos.
 
 ---
 
@@ -148,7 +161,7 @@
 
 * **Backend:**
   * Desplegado en Render (`https://trackify-sc4j.onrender.com/`) y también arranca en local en el `8080` (`arrancar-servidor.bat` o Run Configuration de IntelliJ).
-  * Variables de entorno: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CLIENT_ID`, `CLIENT_SECRET`, `REMEMBER_ME_KEY` y `PORT` (solo en Render). Nunca en `application.properties`.
+  * Variables de entorno: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CLIENT_ID`, `CLIENT_SECRET`, `REMEMBER_ME_KEY`, `SUPABASE_URL`, `SUPABASE_KEY` (clave service_role / secret), `MAIL_USERNAME`, `MAIL_PASSWORD` (contraseña de aplicación de Gmail), `APP_URL`, `ADMIN_EMAIL`, `CONTRASENIA_ADMIN`, `APK_URL` (opcional) y `PORT` (solo en Render). Nunca en `application.properties`.
   * Los tests pasan sin Supabase (H2).
 
 * **App Móvil:**
@@ -166,18 +179,18 @@
 
 ### Problemas abiertos
 
-1. **Fotos de perfil de la web en disco efímero:** `SubirArchivosService` guarda en `uploads/` y Render borra ese disco en cada redeploy o reinicio, así que las fotos subidas desde la web se pierden.
-2. **Render en plan gratuito:** el servidor se duerme por inactividad y la primera petición tarda (por eso los timeouts de 60 s en la app).
-3. **Suspensión de Supabase:** en el plan gratuito la BD se pausa tras 7 días sin actividad y hay que pulsar *Restore* en su panel.
-4. **Repositorio dentro de OneDrive:** riesgo de conflictos en `.git` y bloqueos de archivos al compilar al alternar entre sobremesa y portátil.
+1. **Render en plan gratuito:** el servidor se duerme por inactividad y la primera petición tarda (por eso los timeouts de 60 s en la app).
+2. **Suspensión de Supabase:** en el plan gratuito la BD se pausa tras 7 días sin actividad y hay que pulsar *Restore* en su panel.
+3. **Repositorio dentro de OneDrive:** riesgo de conflictos en `.git` y bloqueos de archivos al compilar al alternar entre sobremesa y portátil.
 
 ### Siguientes pasos recomendados
 
-1. **Arreglar el almacenamiento de fotos** (por ejemplo Supabase Storage) para que no se pierdan en Render.
-2. **Pruebas reales en moto y montaje del hardware** (caja estanca, fusible y Buck a 5V).
-3. **Modo offline** (opcional): cola de rutas pendientes de subir.
-4. **Sacar el repo de OneDrive** a una ruta local (ej. `C:\Proyectos\Trackify`) y sincronizar solo por GitHub.
-5. **Redacción de la memoria del TFG.**
+1. **Configurar variables, flashear el firmware nuevo, probar y commitear** lo implementado el 09/12/2026.
+2. **Publicar la APK firmada** en GitHub Releases (`trackify.apk`) y preparar Play Store.
+3. **Pruebas reales en moto y montaje del hardware** (caja estanca, fusible y Buck a 5V).
+4. **Modo offline** (opcional): cola de rutas pendientes de subir.
+5. **Sacar el repo de OneDrive** a una ruta local (ej. `C:\Proyectos\Trackify`) y sincronizar solo por GitHub.
+6. **Redacción de la memoria del TFG.**
 
 ---
 

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dispositivos · Admin')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('admin')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <div class="cabecera-pagina">
+            <div>
+                <h1>Administración</h1>
+                <p class="sub">Da de alta cada ESP32 con la serie y el PIN que saca por el Monitor Serie.</p>
+            </div>
+        </div>
+        <nav th:replace="~{fragments/layout :: admin-nav('dispositivos')}"></nav>
+
+        <section class="tarjeta">
+            <div class="tarjeta-cabecera"><h2>Dar de alta un dispositivo</h2></div>
+            <form class="tarjeta-cuerpo form-linea" th:action="@{/admin/dispositivos}" method="post">
+                <div class="campo"><label for="serie">Serie</label>
+                    <input class="entrada" id="serie" name="serie" required maxlength="15" placeholder="A1B2C3" autocomplete="off" style="text-transform:uppercase"></div>
+                <div class="campo"><label for="pin">PIN</label>
+                    <input class="entrada" id="pin" name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 números" autocomplete="off"></div>
+                <div class="campo"><label for="notas">Notas (opcional)</label>
+                    <input class="entrada" id="notas" name="notas" maxlength="100" placeholder="Prototipo 1, caja negra…"></div>
+                <button class="btn btn-primario" type="submit"><svg class="i"><use href="#i-mas"/></svg>Dar de alta</button>
+            </form>
+        </section>
+
+        <section class="tarjeta" style="margin-top:20px">
+            <table class="tabla">
+                <thead><tr><th>Dispositivo</th><th>Dueño</th><th class="opc">Moto</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${dispositivos}">
+                    <td><strong th:text="${d.nombreBle}">Trackify-A1B2C3</strong>
+                        <span class="tenue celda-sub" th:text="${d.notas != null ? d.notas : 'Alta: ' + #temporals.format(d.fechaAlta, 'dd/MM/yyyy')}">notas</span></td>
+                    <td>
+                        <a th:if="${d.usuario != null}" th:href="@{/admin/usuarios/{id}(id=${d.usuario.id})}" th:text="${d.usuario.email}">correo</a>
+                        <span class="insignia" th:if="${d.usuario == null}">Libre</span>
+                    </td>
+                    <td class="opc" th:text="${d.motoNombre != null ? d.motoNombre : '—'}">—</td>
+                    <td class="dcha acciones-fila">
+                        <form th:action="@{/admin/dispositivos/{id}/pin(id=${d.id})}" method="post" class="mini-form">
+                            <input class="entrada" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="PIN nuevo" required aria-label="PIN nuevo">
+                            <button class="btn btn-fantasma btn-peq" type="submit">Cambiar</button>
+                        </form>
+                        <form th:if="${d.usuario != null}" th:action="@{/admin/dispositivos/{id}/liberar(id=${d.id})}" method="post">
+                            <button class="btn btn-secundario btn-peq" type="submit">Liberar</button>
+                        </form>
+                        <form th:action="@{/admin/dispositivos/{id}/eliminar(id=${d.id})}" method="post"
+                              onsubmit="return confirm('¿Eliminar este dispositivo? Habrá que darlo de alta otra vez.')">
+                            <button class="btn btn-icono" type="submit" title="Eliminar" aria-label="Eliminar"><svg class="i"><use href="#i-borrar"/></svg></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${dispositivos.isEmpty()}"><td colspan="4" class="tenue">Aún no hay dispositivos dados de alta.</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

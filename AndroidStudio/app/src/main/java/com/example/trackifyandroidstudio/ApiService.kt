@@ -1,13 +1,17 @@
 package com.example.trackifyandroidstudio
 
 import okhttp3.Interceptor
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import retrofit2.Call
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.Header
+import retrofit2.http.Multipart
+import retrofit2.http.Part
 import retrofit2.http.POST
 import retrofit2.http.GET
 import retrofit2.http.PUT
@@ -58,7 +62,10 @@ data class NuevaRutaRequest(
     val duracionSegundos: Long,
     val velocidadMaxima: Double,
     val inclinacionMaxima: Double,
-    val puntos: List<PuntoRequest>
+    val puntos: List<PuntoRequest>,
+    /** Serie del dispositivo con el que se grabó: el servidor asocia la ruta a su moto. */
+    val dispositivoSerie: String? = null,
+    val motoId: Long? = null
 )
 
 
@@ -80,7 +87,9 @@ data class RutaResponse(
     val distanciaKm: Double,
     val duracionSegundos: Long,
     val velocidadMaxima: Double,
-    val inclinacionMaxima: Double
+    val inclinacionMaxima: Double,
+    val motoId: Long? = null,
+    val motoNombre: String? = null
 ) : Serializable
 
 /** Punto GPS de una ruta ya guardada (para pintar la trazada en el mapa). */
@@ -93,11 +102,79 @@ data class PuntoResponse(
 
 data class ActualizarRutaRequest(
     val nombre: String,
-    val descripcion: String
+    val descripcion: String,
+    /** null = no cambiar la moto, 0 = quitarla, otro = poner esa moto. */
+    val motoId: Long? = null
+)
+
+data class FotoRutaResponse(
+    val id: Long,
+    val url: String
+)
+
+data class FotoSubidaResponse(
+    val fotoURL: String
+)
+
+/** Moto del usuario. "nombre" lo calcula el servidor (apodo o marca + modelo). */
+data class MotoResponse(
+    val id: Long,
+    val marca: String,
+    val modelo: String,
+    val apodo: String? = null,
+    val anio: Int? = null,
+    val cilindrada: Int = 0,
+    val color: String? = null,
+    val potencia: Double = 0.0,
+    val fotoURL: String? = null,
+    val nombre: String = "",
+    val dispositivoSerie: String? = null
+) : Serializable
+
+data class MotoRequest(
+    val marca: String,
+    val modelo: String,
+    val apodo: String?,
+    val anio: Int?,
+    val cilindrada: Int?,
+    val color: String?,
+    val potencia: Double?
+)
+
+data class EstadisticasMoto(
+    val rutas: Long = 0,
+    val distanciaKm: Double = 0.0,
+    val segundos: Long = 0,
+    val inclinacionMaxima: Double = 0.0,
+    val velocidadMaxima: Double = 0.0
+)
+
+data class MotoDetalleResponse(
+    val moto: MotoResponse,
+    val estadisticas: EstadisticasMoto
+)
+
+/** Dispositivo Trackify vinculado a la cuenta (uno por moto). */
+data class DispositivoResponse(
+    val id: Long,
+    val serie: String,
+    val nombreBle: String,
+    val motoId: Long? = null,
+    val motoNombre: String? = null
+)
+
+data class VincularRequest(
+    val serie: String,
+    val pin: String,
+    val motoId: Long
 )
 
 // 2. Definición de la llamada POST /api/rutas
 interface TrackifyApi {
+
+    /** Despierta el servidor (Render) y la BD; no necesita token. */
+    @GET("api/ping")
+    fun ping(): Call<Void>
 
     @POST("api/auth/login")
     fun login(@Body request: LoginRequest): Call<AuthResponse>
@@ -148,11 +225,103 @@ interface TrackifyApi {
     fun eliminarCuenta(
         @Header("Authorization") bearerToken: String
     ): Call<Void>
+
+    @Multipart
+    @POST("api/usuario/foto")
+    fun subirFotoPerfil(
+        @Header("Authorization") bearerToken: String,
+        @Part foto: MultipartBody.Part
+    ): Call<FotoSubidaResponse>
+
+    // ---------- Fotos de rutas ----------
+
+    @GET("api/rutas/{id}/fotos")
+    fun obtenerFotosRuta(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long
+    ): Call<List<FotoRutaResponse>>
+
+    @Multipart
+    @POST("api/rutas/{id}/fotos")
+    fun subirFotoRuta(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long,
+        @Part foto: MultipartBody.Part
+    ): Call<FotoRutaResponse>
+
+    @DELETE("api/rutas/{id}/fotos/{fotoId}")
+    fun eliminarFotoRuta(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long,
+        @Path("fotoId") fotoId: Long
+    ): Call<Void>
+
+    // ---------- Motos ----------
+
+    @GET("api/motos")
+    fun obtenerMotos(@Header("Authorization") bearerToken: String): Call<List<MotoResponse>>
+
+    @GET("api/motos/{id}")
+    fun obtenerMoto(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long
+    ): Call<MotoDetalleResponse>
+
+    @POST("api/motos")
+    fun crearMoto(
+        @Header("Authorization") bearerToken: String,
+        @Body moto: MotoRequest
+    ): Call<MotoResponse>
+
+    @PUT("api/motos/{id}")
+    fun editarMoto(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long,
+        @Body moto: MotoRequest
+    ): Call<MotoResponse>
+
+    @DELETE("api/motos/{id}")
+    fun eliminarMoto(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long
+    ): Call<Void>
+
+    @Multipart
+    @POST("api/motos/{id}/foto")
+    fun subirFotoMoto(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: Long,
+        @Part foto: MultipartBody.Part
+    ): Call<MotoResponse>
+
+    // ---------- Dispositivos ----------
+
+    @GET("api/dispositivos")
+    fun obtenerDispositivos(@Header("Authorization") bearerToken: String): Call<List<DispositivoResponse>>
+
+    @POST("api/dispositivos/vincular")
+    fun vincularDispositivo(
+        @Header("Authorization") bearerToken: String,
+        @Body request: VincularRequest
+    ): Call<DispositivoResponse>
+
+    @POST("api/dispositivos/{serie}/desvincular")
+    fun desvincularDispositivo(
+        @Header("Authorization") bearerToken: String,
+        @Path("serie") serie: String
+    ): Call<Void>
+}
+
+/** Mensaje de error que manda el servidor en texto (o null si es HTML/JSON o vacío). */
+fun <T> Response<T>.mensajeError(): String? {
+    val texto = try { errorBody()?.string()?.trim() } catch (_: Exception) { null }
+    if (texto.isNullOrBlank() || texto.startsWith("<") || texto.startsWith("{")) return null
+    return texto.take(200)
 }
 
 // 3. Cliente que apunta al backend desplegado en Render
 object RetrofitClient {
-    private const val BASE_URL = "https://trackify-sc4j.onrender.com/"
+    const val BASE_URL = "https://trackify-sc4j.onrender.com/"
 
     /**
      * Si el servidor responde 401 a una petición con token (caducado o de una cuenta

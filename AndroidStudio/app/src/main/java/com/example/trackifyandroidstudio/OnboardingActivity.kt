@@ -120,16 +120,23 @@ class OnboardingActivity : AppCompatActivity() {
 
         val token = session.obtenerToken()
         if (!token.isNullOrEmpty()) {
-            val req = PerfilUpdateRequest(
-                nombre = nombreInput.trim(),
-                pais = paisInput.trim(),
-                biografia = bioInput.trim(),
-                fotoURL = fotoUriInput
-            )
-            RetrofitClient.api.actualizarPerfil("Bearer $token", req).enqueue(object : Callback<Void> {
-                override fun onResponse(call: Call<Void>, response: Response<Void>) {}
-                override fun onFailure(call: Call<Void>, t: Throwable) {}
-            })
+            val nombre = nombreInput.trim()
+            val pais = paisInput.trim()
+            val bio = bioInput.trim()
+            val appContext = applicationContext
+            // La foto recortada se sube primero (Supabase Storage) y luego se guarda el perfil con su URL.
+            // Va en segundo plano: el usuario entra ya a la app con la foto local.
+            FotoPerfilHelper.subirSiEsLocal(appContext, token, fotoUriInput) { url ->
+                if (url != null && url != fotoUriInput) {
+                    SessionManager(appContext).actualizarPerfilLocal(nombre, pais, bio, url)
+                }
+                // Si la subida falló se manda la URI local, que el servidor ignora (la foto se queda solo en el móvil)
+                val req = PerfilUpdateRequest(nombre = nombre, pais = pais, biografia = bio, fotoURL = url ?: fotoUriInput)
+                RetrofitClient.api.actualizarPerfil("Bearer $token", req).enqueue(object : Callback<Void> {
+                    override fun onResponse(call: Call<Void>, response: Response<Void>) {}
+                    override fun onFailure(call: Call<Void>, t: Throwable) {}
+                })
+            }
         }
 
         val intent = Intent(this, MainActivity::class.java).apply {

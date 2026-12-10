@@ -6,8 +6,13 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
@@ -17,10 +22,13 @@ import androidx.core.view.updatePadding
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import org.osmdroid.views.MapView
@@ -34,6 +42,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         const val EXTRA_RUTA = "extra_ruta"
         /** Mensaje que el historial muestra en un Snackbar al volver (p. ej. "Ruta eliminada"). */
         const val EXTRA_MENSAJE = "extra_mensaje"
+        private const val MAX_FOTOS = 5
     }
 
     private lateinit var ruta: RutaResponse
@@ -54,6 +63,21 @@ class RutaDetalleActivity : AppCompatActivity() {
     private lateinit var tvMapaVacio: TextView
     private lateinit var btnReintentarMapa: MaterialButton
     private lateinit var btnAmpliarMapa: MaterialButton
+    private lateinit var tvMoto: TextView
+    private lateinit var tvTituloFotos: TextView
+    private lateinit var progressFotos: CircularProgressIndicator
+    private lateinit var scrollFotos: View
+    private lateinit var contenedorFotos: LinearLayout
+    private lateinit var tvFotosVacio: TextView
+    private lateinit var btnAnadirFoto: MaterialButton
+
+    private var fotos: List<FotoRutaResponse> = emptyList()
+    private var motos: List<MotoResponse> = emptyList()
+    private val token by lazy { "Bearer " + (SessionManager(this).obtenerToken() ?: "") }
+
+    private val elegirFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) subirFoto(uri)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
@@ -125,8 +149,21 @@ class RutaDetalleActivity : AppCompatActivity() {
         btnAmpliarMapa.setOnClickListener(abrirMapa)
         btnReintentarMapa.setOnClickListener { cargarTrazada() }
 
+        tvMoto = findViewById(R.id.tvDetalleMoto)
+        tvTituloFotos = findViewById(R.id.tvTituloFotos)
+        progressFotos = findViewById(R.id.progressFotos)
+        scrollFotos = findViewById(R.id.scrollFotos)
+        contenedorFotos = findViewById(R.id.contenedorFotos)
+        tvFotosVacio = findViewById(R.id.tvFotosVacio)
+        btnAnadirFoto = findViewById(R.id.btnAnadirFoto)
+        btnAnadirFoto.setOnClickListener {
+            elegirFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+
         mostrarDatosRuta()
         cargarTrazada()
+        cargarFotos()
+        cargarMotos()
     }
 
     override fun onResume() {
@@ -205,6 +242,13 @@ class RutaDetalleActivity : AppCompatActivity() {
             tvDescripcion.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurface))
         }
 
+        if (ruta.motoNombre.isNullOrBlank()) {
+            tvMoto.visibility = View.GONE
+        } else {
+            tvMoto.text = ruta.motoNombre
+            tvMoto.visibility = View.VISIBLE
+        }
+
         tvInclinacion.text = Formato.inclinacion(ruta.inclinacionMaxima)
         tvVelocidad.text = Formato.velocidad(ruta.velocidadMaxima)
         tvDistancia.text = Formato.distancia(ruta.distanciaKm)
@@ -252,6 +296,34 @@ class RutaDetalleActivity : AppCompatActivity() {
         container.addView(tilNombre)
         container.addView(tilDescripcion)
 
+        // Moto de la ruta (solo si el usuario tiene alguna)
+        val opcionesMoto = listOf("Sin moto") + motos.map { it.nombre }
+        var motoElegida = motos.indexOfFirst { it.id == ruta.motoId } + 1 // 0 = sin moto
+        if (motos.isNotEmpty()) {
+            val tilMoto = TextInputLayout(
+                this,
+                null,
+                com.google.android.material.R.attr.textInputOutlinedExposedDropdownMenuStyle
+            ).apply {
+                hint = "Moto"
+                endIconMode = TextInputLayout.END_ICON_DROPDOWN_MENU
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = (12 * resources.displayMetrics.density).toInt()
+                }
+            }
+            val actvMoto = MaterialAutoCompleteTextView(tilMoto.context).apply {
+                inputType = android.text.InputType.TYPE_NULL
+                setAdapter(ArrayAdapter(this@RutaDetalleActivity, android.R.layout.simple_list_item_1, opcionesMoto))
+                setText(opcionesMoto[motoElegida], false)
+                setOnItemClickListener { _, _, posicion, _ -> motoElegida = posicion }
+            }
+            tilMoto.addView(actvMoto)
+            container.addView(tilMoto)
+        }
+
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("Editar ruta")
             .setView(container)
@@ -269,20 +341,26 @@ class RutaDetalleActivity : AppCompatActivity() {
                 }
                 tilNombre.error = null
                 dialog.dismiss()
-                actualizarRutaEnServidor(nuevoNombre, nuevaDesc)
+                // 0 = quitar la moto; null = dejarla como está (si no hay motos no se toca)
+                val motoId = when {
+                    motos.isEmpty() -> null
+                    motoElegida == 0 -> 0L
+                    else -> motos[motoElegida - 1].id
+                }
+                actualizarRutaEnServidor(nuevoNombre, nuevaDesc, motoId)
             }
         }
         dialog.show()
     }
 
-    private fun actualizarRutaEnServidor(nuevoNombre: String, nuevaDescripcion: String) {
+    private fun actualizarRutaEnServidor(nuevoNombre: String, nuevaDescripcion: String, motoId: Long?) {
         val token = SessionManager(this).obtenerToken() ?: ""
         setCargando(true)
 
         RetrofitClient.api.actualizarRuta(
             "Bearer $token",
             ruta.id,
-            ActualizarRutaRequest(nuevoNombre, nuevaDescripcion)
+            ActualizarRutaRequest(nuevoNombre, nuevaDescripcion, motoId)
         ).enqueue(object : Callback<RutaResponse> {
             override fun onResponse(call: Call<RutaResponse>, response: Response<RutaResponse>) {
                 setCargando(false)
@@ -294,7 +372,7 @@ class RutaDetalleActivity : AppCompatActivity() {
                     Snackbar.make(rootView, "Ruta actualizada", Snackbar.LENGTH_SHORT).show()
                 } else {
                     errorDeRed("No se pudieron guardar los cambios") {
-                        actualizarRutaEnServidor(nuevoNombre, nuevaDescripcion)
+                        actualizarRutaEnServidor(nuevoNombre, nuevaDescripcion, motoId)
                     }
                 }
             }
@@ -302,7 +380,7 @@ class RutaDetalleActivity : AppCompatActivity() {
             override fun onFailure(call: Call<RutaResponse>, t: Throwable) {
                 setCargando(false)
                 errorDeRed("No se pudieron guardar los cambios. Revisa tu conexión.") {
-                    actualizarRutaEnServidor(nuevoNombre, nuevaDescripcion)
+                    actualizarRutaEnServidor(nuevoNombre, nuevaDescripcion, motoId)
                 }
             }
         })
@@ -343,6 +421,170 @@ class RutaDetalleActivity : AppCompatActivity() {
             override fun onFailure(call: Call<Void>, t: Throwable) {
                 setCargando(false)
                 errorDeRed("No se pudo eliminar la ruta. Revisa tu conexión.") { borrarRutaEnServidor() }
+            }
+        })
+    }
+
+    // ---------- Motos (para el selector de editar) ----------
+
+    private fun cargarMotos() {
+        RetrofitClient.api.obtenerMotos(token).enqueue(object : Callback<List<MotoResponse>> {
+            override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
+                motos = response.body().orEmpty()
+            }
+
+            override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) {
+                // Sin motos el diálogo de editar simplemente no muestra el selector
+            }
+        })
+    }
+
+    // ---------- Fotos de la ruta ----------
+
+    private fun cargarFotos() {
+        progressFotos.visibility = View.VISIBLE
+        RetrofitClient.api.obtenerFotosRuta(token, ruta.id).enqueue(object : Callback<List<FotoRutaResponse>> {
+            override fun onResponse(call: Call<List<FotoRutaResponse>>, response: Response<List<FotoRutaResponse>>) {
+                if (isFinishing || isDestroyed) return
+                progressFotos.visibility = View.GONE
+                val lista = response.body()
+                if (response.isSuccessful && lista != null) {
+                    fotos = lista
+                    pintarFotos()
+                } else {
+                    tvFotosVacio.text = "No se pudieron cargar las fotos"
+                }
+            }
+
+            override fun onFailure(call: Call<List<FotoRutaResponse>>, t: Throwable) {
+                if (isFinishing || isDestroyed) return
+                progressFotos.visibility = View.GONE
+                tvFotosVacio.text = "No se pudieron cargar las fotos. Revisa tu conexión."
+            }
+        })
+    }
+
+    private fun pintarFotos() {
+        val densidad = resources.displayMetrics.density
+        val lado = (112 * densidad).toInt()
+        contenedorFotos.removeAllViews()
+        fotos.forEach { foto ->
+            val tarjeta = MaterialCardView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(lado, lado).apply { marginEnd = (8 * densidad).toInt() }
+                radius = 16 * densidad
+                cardElevation = 0f
+                strokeWidth = 0
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Ver foto"
+                setOnClickListener { verFoto(foto) }
+            }
+            val imagen = ImageView(this).apply {
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                load(foto.url) { crossfade(true) }
+            }
+            tarjeta.addView(imagen)
+            contenedorFotos.addView(tarjeta)
+        }
+        scrollFotos.visibility = if (fotos.isEmpty()) View.GONE else View.VISIBLE
+        tvFotosVacio.visibility = if (fotos.isEmpty()) View.VISIBLE else View.GONE
+        tvFotosVacio.text = "Añade hasta $MAX_FOTOS fotos para recordar la ruta."
+        tvTituloFotos.text = if (fotos.isEmpty()) "FOTOS" else "FOTOS · ${fotos.size}/$MAX_FOTOS"
+        // El botón se queda visible pero deshabilitado con el motivo
+        btnAnadirFoto.isEnabled = fotos.size < MAX_FOTOS
+        btnAnadirFoto.text = if (fotos.size < MAX_FOTOS) "Añadir foto" else "Máximo de $MAX_FOTOS fotos"
+    }
+
+    private fun subirFoto(uri: android.net.Uri) {
+        progressFotos.visibility = View.VISIBLE
+        btnAnadirFoto.isEnabled = false
+        SubidaFotos.preparar(this, uri) { parte ->
+            if (isFinishing || isDestroyed) return@preparar
+            if (parte == null) {
+                progressFotos.visibility = View.GONE
+                pintarFotos()
+                Snackbar.make(rootView, "No se pudo leer esa imagen", Snackbar.LENGTH_LONG).show()
+                return@preparar
+            }
+            RetrofitClient.api.subirFotoRuta(token, ruta.id, parte).enqueue(object : Callback<FotoRutaResponse> {
+                override fun onResponse(call: Call<FotoRutaResponse>, response: Response<FotoRutaResponse>) {
+                    if (isFinishing || isDestroyed) return
+                    progressFotos.visibility = View.GONE
+                    val nueva = response.body()
+                    if (response.isSuccessful && nueva != null) {
+                        fotos = fotos + nueva
+                        pintarFotos()
+                        Snackbar.make(rootView, "Foto añadida", Snackbar.LENGTH_SHORT).show()
+                    } else {
+                        pintarFotos()
+                        val mensaje = response.mensajeError() ?: "No se pudo subir la foto"
+                        errorDeRed(mensaje) { subirFoto(uri) }
+                    }
+                }
+
+                override fun onFailure(call: Call<FotoRutaResponse>, t: Throwable) {
+                    if (isFinishing || isDestroyed) return
+                    progressFotos.visibility = View.GONE
+                    pintarFotos()
+                    errorDeRed("No se pudo subir la foto. Revisa tu conexión.") { subirFoto(uri) }
+                }
+            })
+        }
+    }
+
+    /** Foto en grande con la opción de eliminarla. */
+    private fun verFoto(foto: FotoRutaResponse) {
+        val imagen = ImageView(this).apply {
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            load(foto.url) { crossfade(true) }
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setView(imagen)
+            .setNegativeButton("Cerrar", null)
+            .setPositiveButton("Eliminar") { _, _ -> confirmarBorrarFoto(foto) }
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
+        }
+        dialog.show()
+    }
+
+    private fun confirmarBorrarFoto(foto: FotoRutaResponse) {
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("¿Eliminar esta foto?")
+            .setMessage("La foto se borrará de la ruta. Esta acción no se puede deshacer.")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Eliminar") { _, _ -> borrarFoto(foto) }
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
+        }
+        dialog.show()
+    }
+
+    private fun borrarFoto(foto: FotoRutaResponse) {
+        progressFotos.visibility = View.VISIBLE
+        RetrofitClient.api.eliminarFotoRuta(token, ruta.id, foto.id).enqueue(object : Callback<Void> {
+            override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                if (isFinishing || isDestroyed) return
+                progressFotos.visibility = View.GONE
+                if (response.isSuccessful) {
+                    fotos = fotos.filter { it.id != foto.id }
+                    pintarFotos()
+                    Snackbar.make(rootView, "Foto eliminada", Snackbar.LENGTH_SHORT).show()
+                } else {
+                    errorDeRed("No se pudo eliminar la foto") { borrarFoto(foto) }
+                }
+            }
+
+            override fun onFailure(call: Call<Void>, t: Throwable) {
+                if (isFinishing || isDestroyed) return
+                progressFotos.visibility = View.GONE
+                errorDeRed("No se pudo eliminar la foto. Revisa tu conexión.") { borrarFoto(foto) }
             }
         })
     }

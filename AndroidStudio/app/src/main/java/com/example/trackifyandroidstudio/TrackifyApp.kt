@@ -5,6 +5,9 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 /** Application de la app: solo se usa para poder reaccionar a una sesión caducada desde cualquier pantalla. */
 class TrackifyApp : Application() {
@@ -15,6 +18,19 @@ class TrackifyApp : Application() {
         // Carga una ruta que se estuviera grabando si el proceso murió (se reanuda al abrir la app
         // o cuando el sistema vuelve a levantar GrabacionService)
         GrabacionRuta.inicializar(this)
+        despertarServidor()
+    }
+
+    /**
+     * Render (plan gratis) duerme el servidor: se le da un toque nada más abrir la app
+     * para que vaya arrancando mientras el usuario entra o carga el historial.
+     * Da igual la respuesta, solo importa que llegue la petición.
+     */
+    private fun despertarServidor() {
+        RetrofitClient.api.ping().enqueue(object : Callback<Void> {
+            override fun onResponse(call: Call<Void>, response: Response<Void>) {}
+            override fun onFailure(call: Call<Void>, t: Throwable) {}
+        })
     }
 
     companion object {

@@ -23,6 +23,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.*;
 
@@ -88,6 +89,10 @@ public class AuthRestController {
                 jwt.getClaimAsString("picture")
         );
 
+        if (usuario.isBloqueado()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Tu cuenta está bloqueada. Contacta con el soporte de Trackify.");
+        }
+
         String token = jwtService.generarToken(usuario.getEmail());
         return ResponseEntity.ok(new AuthResponseDTO(
                 token,
@@ -120,6 +125,8 @@ public class AuthRestController {
                     usuario.isOnboardingCompletado()
             ));
 
+        } catch (DisabledException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Tu cuenta está bloqueada. Contacta con el soporte de Trackify.");
         } catch (AuthenticationException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Correo o contraseña incorrectos");
         }

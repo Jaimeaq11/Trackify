@@ -2,6 +2,15 @@ package com.jaime.trackifybackend.controllers;
 
 import com.jaime.trackifybackend.DTO.NuevaRutaDTO;
 import com.jaime.trackifybackend.models.Datos;
+import com.jaime.trackifybackend.models.Dispositivo;
+import com.jaime.trackifybackend.models.Moto;
+import com.jaime.trackifybackend.repositories.DispositivoRepository;
+import com.jaime.trackifybackend.repositories.MotoRepository;
+import com.jaime.trackifybackend.services.ErrorUsuario;
+import com.jaime.trackifybackend.services.RutaService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
 import com.jaime.trackifybackend.models.Ruta;
 import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.repositories.RutaRepository;
@@ -28,6 +37,15 @@ public class RutaController {
     @Autowired
     private DetallesUsuarioService usuarioService;
 
+    @Autowired
+    private MotoRepository motoRepository;
+
+    @Autowired
+    private DispositivoRepository dispositivoRepository;
+
+    @Autowired
+    private RutaService rutaService;
+
     // 1. Android llama aquí al pulsar "Finalizar Ruta"
     @PostMapping
     public ResponseEntity<?> guardarRuta(@RequestBody NuevaRutaDTO dto, Authentication authentication) {
@@ -48,6 +66,7 @@ public class RutaController {
         ruta.setVelocidadMaxima(dto.getVelocidadMaxima());
         ruta.setInclinacionMaxima(dto.getInclinacionMaxima());
         ruta.setUsuario(usuario);
+        ruta.setMoto(motoDeLaRuta(dto, usuario));
 
         if (dto.getPuntos() != null) {
             List<Datos> listaPuntos = new ArrayList<>();
@@ -66,6 +85,24 @@ public class RutaController {
 
         Ruta guardada = rutaRepository.save(ruta);
         return ResponseEntity.ok(guardada.getId());
+    }
+
+    /**
+     * La moto se saca del dispositivo con el que se grabó (si es del piloto y está en una moto);
+     * si no, de la moto elegida a mano. Si nada cuadra, la ruta se guarda sin moto.
+     */
+    private Moto motoDeLaRuta(NuevaRutaDTO dto, Usuario usuario) {
+        if (dto.getDispositivoSerie() != null && !dto.getDispositivoSerie().isBlank()) {
+            Moto moto = dispositivoRepository.findBySerie(Dispositivo.normalizarSerie(dto.getDispositivoSerie()))
+                    .filter(d -> d.getUsuario() != null && d.getUsuario().getId().equals(usuario.getId()))
+                    .map(Dispositivo::getMoto)
+                    .orElse(null);
+            if (moto != null) return moto;
+        }
+        if (dto.getMotoId() != null) {
+            return motoRepository.findByIdAndUsuario(dto.getMotoId(), usuario).orElse(null);
+        }
+        return null;
     }
 
     // 2. Android o la Web llaman aquí para listar las rutas de un usuario
@@ -125,6 +162,16 @@ public class RutaController {
 
         ruta.setNombre(request.getNombre().trim());
         ruta.setDescripcion(request.getDescripcion() != null ? request.getDescripcion().trim() : "");
+        // motoId: null = no se toca, 0 = quitar la moto, otro = cambiar a esa moto (si es suya)
+        if (request.getMotoId() != null) {
+            if (request.getMotoId() == 0) {
+                ruta.setMoto(null);
+            } else {
+                Moto moto = motoRepository.findByIdAndUsuario(request.getMotoId(), usuario).orElse(null);
+                if (moto == null) return ResponseEntity.badRequest().body("Esa moto no es tuya");
+                ruta.setMoto(moto);
+            }
+        }
         Ruta actualizada = rutaRepository.save(ruta);
         return ResponseEntity.ok(actualizada);
     }
@@ -146,13 +193,53 @@ public class RutaController {
             return ResponseEntity.status(403).body("No tienes permiso para eliminar esta ruta");
         }
 
-        rutaRepository.delete(ruta);
+        rutaService.borrar(ruta);
         return ResponseEntity.noContent().build();
+    }
+
+    // 5. Fotos de la ruta (hasta 5)
+    @GetMapping("/{id}/fotos")
+    public ResponseEntity<?> fotos(@PathVariable Long id, Authentication authentication) {
+        Ruta ruta = rutaPropia(id, authentication);
+        return ResponseEntity.ok(rutaService.fotos(ruta));
+    }
+
+    @PostMapping(value = "/{id}/fotos", consumes = "multipart/form-data")
+    public ResponseEntity<?> subirFoto(@PathVariable Long id, @RequestParam("foto") MultipartFile foto,
+                                       Authentication authentication) throws IOException {
+        Ruta ruta = rutaPropia(id, authentication);
+        return ResponseEntity.ok(rutaService.anadirFoto(ruta, foto));
+    }
+
+    @DeleteMapping("/{id}/fotos/{fotoId}")
+    public ResponseEntity<?> borrarFoto(@PathVariable Long id, @PathVariable Long fotoId, Authentication authentication) {
+        Ruta ruta = rutaPropia(id, authentication);
+        rutaService.borrarFoto(ruta, fotoId);
+        return ResponseEntity.noContent().build();
+    }
+
+    private Ruta rutaPropia(Long id, Authentication authentication) {
+        Usuario usuario = usuarioService.buscarUsuarioPorEmail(authentication.getName());
+        if (usuario == null) throw new ErrorUsuario(HttpStatus.UNAUTHORIZED, "Usuario no encontrado");
+        Ruta ruta = rutaRepository.findById(id).orElseThrow(() -> ErrorUsuario.noEncontrado("Ruta no encontrada"));
+        if (!ruta.getUsuario().getId().equals(usuario.getId())) {
+            throw new ErrorUsuario(HttpStatus.FORBIDDEN, "No tienes permiso para esta ruta");
+        }
+        return ruta;
     }
 
     public static class ActualizarRutaRequest {
         private String nombre;
         private String descripcion;
+        private Long motoId;
+
+        public Long getMotoId() {
+            return motoId;
+        }
+
+        public void setMotoId(Long motoId) {
+            this.motoId = motoId;
+        }
 
         public String getNombre() {
             return nombre;

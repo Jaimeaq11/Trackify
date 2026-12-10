@@ -1,5 +1,8 @@
 package com.jaime.trackifybackend.config;
 
+import com.jaime.trackifybackend.models.Usuario;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,11 +33,16 @@ public class GoogleLoginExitoHandler extends SavedRequestAwareAuthenticationSucc
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws ServletException, IOException {
         if (authentication.getPrincipal() instanceof OAuth2User google) {
-            usuarioService.procesarLoginGoogle(
+            Usuario usuario = usuarioService.procesarLoginGoogle(
                     google.getAttribute("email"),
                     google.getAttribute("name"),
                     google.getAttribute("picture")
             );
+            if (usuario.isBloqueado()) {
+                new SecurityContextLogoutHandler().logout(request, response, authentication);
+                response.sendRedirect(request.getContextPath() + "/login?bloqueada");
+                return;
+            }
         }
         super.onAuthenticationSuccess(request, response, authentication);
     }

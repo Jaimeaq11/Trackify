@@ -49,6 +49,15 @@ class LoginActivity : AppCompatActivity() {
         val etPassword = findViewById<TextInputEditText>(R.id.etPassword)
         val btnEntrar = findViewById<MaterialButton>(R.id.btnEntrar)
 
+        // Recuperar la contraseña se hace en la web (llega un enlace por correo)
+        findViewById<MaterialButton>(R.id.btnOlvidoContrasenia).setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(RetrofitClient.BASE_URL + "recuperar")))
+            } catch (_: android.content.ActivityNotFoundException) {
+                Snackbar.make(it, "No hay ningún navegador para abrir la recuperación", Snackbar.LENGTH_LONG).show()
+            }
+        }
+
         etEmail.doAfterTextChanged {
             tilEmail.error = null
             tilPassword.error = null

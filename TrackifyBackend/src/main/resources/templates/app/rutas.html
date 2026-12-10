@@ -23,12 +23,22 @@
         </div>
 
         <section class="tarjeta">
-            <div class="herramientas" th:if="${!rutas.isEmpty()}">
+            <div class="herramientas" th:if="${!rutas.isEmpty() or motoFiltro != null}">
                 <label class="buscador">
                     <span class="sr-only">Buscar ruta</span>
                     <svg class="i"><use href="#i-buscar"/></svg>
                     <input class="entrada" type="search" id="buscar-ruta" placeholder="Buscar por nombre…" autocomplete="off">
                 </label>
+                <form th:if="${!motos.isEmpty()}" th:action="@{/rutas}" method="get">
+                    <label>
+                        <span class="sr-only">Filtrar por moto</span>
+                        <select class="entrada" name="moto" onchange="this.form.submit()">
+                            <option value="">Todas las motos</option>
+                            <option th:each="m : ${motos}" th:value="${m.id}" th:text="${m.nombreVisible}"
+                                    th:selected="${m.id == motoFiltro}">Moto</option>
+                        </select>
+                    </label>
+                </form>
                 <label>
                     <span class="sr-only">Ordenar</span>
                     <select class="entrada" id="ordenar-rutas">

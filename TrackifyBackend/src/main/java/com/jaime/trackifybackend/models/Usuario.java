@@ -1,5 +1,9 @@
 package com.jaime.trackifybackend.models;
 
+import java.time.LocalDate;
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -45,11 +49,39 @@ public class Usuario {
     private boolean onboardingCompletado = false;
     private String rol = "usuario";
 
+    /** Un admin puede bloquear la cuenta: no puede entrar ni usar la API hasta que se desbloquee. */
+    private boolean bloqueado = false;
+
+    /** Día en que se creó la cuenta (las cuentas antiguas lo tienen vacío). */
+    private LocalDate fechaRegistro;
+
+    @PrePersist
+    void alCrear() {
+        if (fechaRegistro == null) fechaRegistro = LocalDate.now();
+    }
+
+    public boolean esAdmin() {
+        return "admin".equalsIgnoreCase(rol);
+    }
+
     // Cascada: al eliminar la cuenta se borran también sus motos y rutas
     // (y cada ruta borra sus puntos de telemetría)
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Moto> moto;
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Ruta> rutas;
+
+    // Enlaces de "recuperar contraseña" pendientes: se borran con la cuenta
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<TokenRecuperacion> tokensRecuperacion;
 }

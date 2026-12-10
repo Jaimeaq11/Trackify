@@ -9,7 +9,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.trackifyandroidstudio"
+        applicationId = "com.jaimeaq.trackify"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -21,7 +21,7 @@ android {
     buildTypes {
         release {
             optimization {
-                enable = true
+                enable = false
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }

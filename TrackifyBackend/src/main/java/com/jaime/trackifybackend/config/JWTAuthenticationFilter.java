@@ -39,6 +39,11 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 try {
                     String email = jwtService.extraerEmail(token);
                     UserDetails userDetails = detallesUsuarioService.loadUserByUsername(email);
+                    if (!userDetails.isEnabled()) {
+                        // Cuenta bloqueada por un admin: la petición sigue sin autenticar (401)
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
 
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());

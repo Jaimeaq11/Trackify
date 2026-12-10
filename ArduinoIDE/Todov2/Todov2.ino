@@ -5,6 +5,8 @@
 #include <BLEServer.h>
 #include <BLEUtils.h>
 #include <BLE2902.h>
+#include <BLESecurity.h>
+#include <esp_gap_ble_api.h>
 
 // --- Pines y Constantes ---
 constexpr int GPS_RX = 16, GPS_TX = 17;
@@ -12,6 +14,8 @@ constexpr int MPU_SDA = 21, MPU_SCL = 22;
 constexpr int MPU_ADDR = 0x68;
 constexpr unsigned long INTERVALO_ENVIO_MS = 200; // 5 envíos por segundo (cada 200 ms)
 constexpr unsigned long INTERVALO_MAX_INCLINACION_MS = 2000; // Ventana de 2 segundos para pico de inclinación
+constexpr int BOTON_BOOT = 0;                          // Botón BOOT de la placa (GPIO0)
+constexpr unsigned long PULSACION_RESET_MS = 10000;    // Mantener 10 s = reset de seguridad
 
 // --- UUIDs Bluetooth BLE (Estándar UART) ---
 #define SERVICE_UUID      "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
@@ -32,6 +36,11 @@ String comandoPendiente = "";
 unsigned long ultimoEnvio = 0;
 unsigned long ultimoReseteoMax = 0;
 float maxInclinacion2s = 0.0f;
+
+// --- Identidad y seguridad del dispositivo ---
+String serie = "";          // Últimos 6 caracteres de la MAC (ej. "A1B2C3")
+uint32_t pinBle = 0;        // PIN de emparejamiento (6 dígitos), guardado en Flash
+unsigned long inicioPulsacionBoot = 0;
 
 // --- Vectores 3D de la moto y filtrado ---
 float ux = 0.0f, uy = 0.0f, uz = 1.0f; // Vector Vertical (Arriba)
@@ -69,6 +78,40 @@ class RxCallbacks : public BLECharacteristicCallbacks {
 // 2. FUNCIONES DE INICIALIZACIÓN
 // =========================================================================
 
+// Serie única a partir de la MAC grabada de fábrica en el chip (eFuse)
+String calcularSerie() {
+  uint64_t mac = ESP.getEfuseMac();
+  char buffer[7];
+  snprintf(buffer, sizeof(buffer), "%02X%02X%02X",
+           (uint8_t)(mac >> 24), (uint8_t)(mac >> 32), (uint8_t)(mac >> 40));
+  return String(buffer);
+}
+
+uint32_t generarPin() {
+  return 100000 + (esp_random() % 900000); // siempre 6 dígitos
+}
+
+// El PIN se genera la primera vez que arranca y se queda en Flash (no cambia al reflashear)
+void cargarPin() {
+  Preferences seguridad;
+  seguridad.begin("trackifyseg", false);
+  pinBle = seguridad.getUInt("pin", 0);
+  if (pinBle < 100000 || pinBle > 999999) {
+    pinBle = generarPin();
+    seguridad.putUInt("pin", pinBle);
+    Serial.println("SEGURIDAD: PIN nuevo generado.");
+  }
+  seguridad.end();
+}
+
+void mostrarIdentidad() {
+  Serial.println("==============================================");
+  Serial.printf(" DISPOSITIVO: Trackify-%s\n", serie.c_str());
+  Serial.printf(" SERIE: %s   PIN: %06lu\n", serie.c_str(), (unsigned long)pinBle);
+  Serial.println(" (Da de alta serie y PIN en /admin/dispositivos)");
+  Serial.println("==============================================");
+}
+
 void iniciarIMU() {
   Wire.begin(MPU_SDA, MPU_SCL);
   Wire.beginTransmission(MPU_ADDR);
@@ -89,26 +132,41 @@ void iniciarGPS() {
 }
 
 void iniciarBLE() {
-  BLEDevice::init("Trackify_ESP32");
+  String nombre = "Trackify-" + serie;
+  BLEDevice::init(nombre.c_str());
   BLEDevice::setMTU(128);
+
+  // Seguridad: emparejamiento con PIN fijo (passkey) y enlace cifrado.
+  // Sin el PIN no se puede suscribir a la telemetría ni mandar comandos.
+  // (API del core ESP32 3.x, como el ejemplo oficial Server_secure_static_passkey)
+  BLESecurity *pSecurity = new BLESecurity();
+  pSecurity->setPassKey(true, pinBle);               // PIN fijo de 6 cifras
+  pSecurity->setCapability(ESP_IO_CAP_OUT);          // el dispositivo "muestra" el PIN: el móvil lo pide
+  pSecurity->setAuthenticationMode(true, true, true); // bonding + MITM + Secure Connections
+
   pServer = BLEDevice::createServer();
   pServer->setCallbacks(new ServerCallbacks());
 
   BLEService *pService = pServer->createService(SERVICE_UUID);
-  
+
   pTxCharacteristic = pService->createCharacteristic(
     CHARACTERISTIC_TX, BLECharacteristic::PROPERTY_NOTIFY
   );
-  pTxCharacteristic->addDescriptor(new BLE2902());
+  pTxCharacteristic->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM);
+  BLE2902 *cccd = new BLE2902();
+  // Activar las notificaciones (escribir el CCCD) exige estar emparejado con el PIN
+  cccd->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM | ESP_GATT_PERM_WRITE_ENC_MITM);
+  pTxCharacteristic->addDescriptor(cccd);
 
   BLECharacteristic *pRxCharacteristic = pService->createCharacteristic(
     CHARACTERISTIC_RX, BLECharacteristic::PROPERTY_WRITE
   );
+  pRxCharacteristic->setAccessPermissions(ESP_GATT_PERM_WRITE_ENC_MITM);
   pRxCharacteristic->setCallbacks(new RxCallbacks());
 
   pService->start();
   pServer->getAdvertising()->start();
-  Serial.println("BLE: Esperando conexion desde la app movil...");
+  Serial.printf("BLE: Anunciando como %s, esperando a la app...\n", nombre.c_str());
 }
 
 void cargarCalibracionFlash() {
@@ -241,7 +299,9 @@ void procesarComandos() {
     comandoPendiente.trim();
   }
 
-  if (comandoPendiente == "C1") {
+  if (comandoPendiente == "INFO") {
+    mostrarIdentidad();
+  } else if (comandoPendiente == "C1") {
     calibrarPaso1_MotoRecta();
   } else if (comandoPendiente == "C2") {
     calibrarPaso2_InclinarDerecha();
@@ -289,6 +349,41 @@ void enviarTelemetria() {
 }
 
 // =========================================================================
+// 6. RESET DE SEGURIDAD (BOOT 10 s)
+// =========================================================================
+
+// Borra los móviles emparejados y genera un PIN nuevo (por ejemplo, al cambiar de dueño).
+// Después hay que poner el PIN nuevo en /admin/dispositivos y volver a vincularlo desde la app.
+void resetSeguridad() {
+  Serial.println("RESET: Borrando emparejamientos y generando PIN nuevo...");
+  int num = esp_ble_get_bond_device_num();
+  if (num > 0) {
+    esp_ble_bond_dev_t *lista = (esp_ble_bond_dev_t *)malloc(sizeof(esp_ble_bond_dev_t) * num);
+    if (lista != nullptr) {
+      esp_ble_get_bond_device_list(&num, lista);
+      for (int i = 0; i < num; i++) esp_ble_remove_bond_device(lista[i].bd_addr);
+      free(lista);
+    }
+  }
+  Preferences seguridad;
+  seguridad.begin("trackifyseg", false);
+  seguridad.putUInt("pin", generarPin());
+  seguridad.end();
+  Serial.println("RESET: Hecho. Reiniciando...");
+  delay(300);
+  ESP.restart();
+}
+
+void vigilarBotonReset() {
+  if (digitalRead(BOTON_BOOT) == LOW) {
+    if (inicioPulsacionBoot == 0) inicioPulsacionBoot = millis();
+    if (millis() - inicioPulsacionBoot >= PULSACION_RESET_MS) resetSeguridad();
+  } else {
+    inicioPulsacionBoot = 0;
+  }
+}
+
+// =========================================================================
 // PROGRAMA PRINCIPAL
 // =========================================================================
 
@@ -305,6 +400,10 @@ void gestionarReconexionBLE() {
 
 void setup() {
   Serial.begin(115200);
+  pinMode(BOTON_BOOT, INPUT_PULLUP);
+  serie = calcularSerie();
+  cargarPin();
+  mostrarIdentidad();
   iniciarIMU();
   iniciarGPS();
   cargarCalibracionFlash();
@@ -323,6 +422,7 @@ void loop() {
   }
 
   gestionarReconexionBLE();
+  vigilarBotonReset();
   procesarComandos();
   enviarTelemetria();
 }
