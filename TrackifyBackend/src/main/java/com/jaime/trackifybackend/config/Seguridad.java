@@ -1,8 +1,14 @@
 package com.jaime.trackifybackend.config;
 
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +16,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -41,6 +48,12 @@ public class Seguridad {
 
     @Autowired
     private GoogleLoginExitoHandler googleLoginExitoHandler;
+
+    /** Las rutas de los controladores; sirve para distinguir "página privada" de "página que no existe". */
+    @Autowired
+    @Lazy
+    @Qualifier("requestMappingHandlerMapping")
+    private RequestMappingHandlerMapping rutasControladores;
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
@@ -85,12 +98,21 @@ public class Seguridad {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/registro", "/error",
-                                "/recuperar", "/restablecer", "/privacidad", "/descargar", "/descargar/**",
+                                "/recuperar", "/restablecer", "/verificar", "/reenviar-verificacion", "/privacidad", "/descargar", "/descargar/**",
                                 "/css/**", "/js/**", "/img/**", "/favicon.svg").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .securityContext(ctx -> ctx.securityContextRepository(securityContextRepository()))
+
+                // Sin sesión: si la página existe → al login; si no existe → 404 (antes también mandaba al login)
+                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
+                    if (existeRuta(request)) {
+                        alLogin.commence(request, response, authException);
+                    } else {
+                        response.sendError(HttpStatus.NOT_FOUND.value());
+                    }
+                }))
 
                 .formLogin(form -> form
                         .loginPage("/login")
@@ -98,9 +120,11 @@ public class Seguridad {
                         .usernameParameter("email")
                         .passwordParameter("contrasenia")
                         .defaultSuccessUrl("/panel")
-                        // Cuenta bloqueada por un admin → aviso propio; si no, "correo o contraseña incorrectos"
-                        .failureHandler((request, response, ex) -> response.sendRedirect(
-                                request.getContextPath() + (ex instanceof DisabledException ? "/login?bloqueada" : "/login?error")))
+                        // Cuenta bloqueada por un admin o sin verificar el correo → aviso propio;
+                        // si no, "correo o contraseña incorrectos"
+                        .failureHandler((request, response, ex) -> response.sendRedirect(request.getContextPath() +
+                                (ex instanceof DisabledException ? "/login?bloqueada"
+                                        : ex instanceof LockedException ? "/login?sinVerificar" : "/login?error")))
                         .permitAll()
                 )
 
@@ -129,5 +153,16 @@ public class Seguridad {
         http.addFilterAfter(new CuentaBloqueadaFilter(detallesUsuarioService), AnonymousAuthenticationFilter.class);
         // CSRF queda activado (por defecto): Thymeleaf mete el token en los formularios con th:action
         return http.build();
+    }
+
+    private final AuthenticationEntryPoint alLogin = new LoginUrlAuthenticationEntryPoint("/login");
+
+    /** ¿Hay algún controlador para esta URL? Ante la duda (p. ej. método distinto) se trata como que existe. */
+    private boolean existeRuta(HttpServletRequest request) {
+        try {
+            return rutasControladores.getHandler(request) != null;
+        } catch (Exception e) {
+            return true;
+        }
     }
 }

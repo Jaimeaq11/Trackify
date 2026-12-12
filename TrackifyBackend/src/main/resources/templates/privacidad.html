@@ -30,14 +30,14 @@
         <p>Solo tú. Los administradores de Trackify pueden acceder a las cuentas únicamente para dar soporte o moderar (por ejemplo, eliminar contenido inapropiado o bloquear un uso indebido).</p>
 
         <h2>Tus derechos</h2>
-        <p>Puedes ver y corregir tus datos desde tu perfil, y <strong>eliminar tu cuenta</strong> en cualquier momento desde la app o la web: se borran tu perfil, rutas, motos y fotos. Para cualquier duda o para ejercer tus derechos de acceso, rectificación, supresión u oposición, escríbenos al correo de contacto de la ficha de la app.</p>
+        <p>Puedes ver y corregir tus datos desde tu perfil, y <strong>eliminar tu cuenta</strong> en cualquier momento desde la app o la web: se borran tu perfil, rutas, motos y fotos. Para cualquier duda o para ejercer tus derechos de acceso, rectificación, supresión u oposición, escríbenos a <a th:if="${contacto}" th:href="'mailto:' + ${contacto}" th:text="${contacto}">contacto</a><th:block th:unless="${contacto}">nuestro correo de contacto</th:block>.</p>
 
         <h2 id="eliminar-cuenta">Cómo eliminar tu cuenta de Trackify</h2>
         <p>Puedes borrar tu cuenta de Trackify tú mismo, sin pedírnoslo, desde la app o desde la web:</p>
         <ul>
             <li><strong>En la app Trackify:</strong> entra en <em>Perfil</em>, baja hasta <em>Zona peligrosa</em>, pulsa <em>Eliminar cuenta</em>, escribe <code>ELIMINAR</code> y confirma.</li>
             <li><strong>En la web:</strong> inicia sesión, ve a <em>Perfil</em>, pulsa <em>Eliminar cuenta</em>, escribe <code>ELIMINAR</code> y confirma.</li>
-            <li><strong>Si ya no puedes entrar:</strong> escríbenos desde el correo de tu cuenta al correo de contacto de la ficha de la app y la borraremos por ti.</li>
+            <li><strong>Si ya no puedes entrar:</strong> escríbenos desde el correo de tu cuenta a <a th:if="${contacto}" th:href="'mailto:' + ${contacto}" th:text="${contacto}">contacto</a><th:block th:unless="${contacto}">nuestro correo de contacto</th:block> y la borraremos por ti.</li>
         </ul>
         <p><strong>Qué se borra:</strong> al momento y de forma definitiva se eliminan tu perfil (correo, nombre, país, biografía, foto y contraseña), todas tus rutas con sus puntos GPS, velocidad e inclinación, las fotos de tus rutas, tus motos y sus fotos.</p>
         <p><strong>Qué se conserva:</strong> nada de tus datos personales. Los dispositivos Trackify que tenías vinculados no se borran: quedan libres y sin relación con tu cuenta para poder vincularlos de nuevo. No hay periodo de retención adicional.</p>

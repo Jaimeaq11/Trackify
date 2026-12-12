@@ -52,6 +52,14 @@ public class Usuario {
     /** Un admin puede bloquear la cuenta: no puede entrar ni usar la API hasta que se desbloquee. */
     private boolean bloqueado = false;
 
+    /**
+     * Correo confirmado con el enlace que se manda al registrarse. Solo el registro con correo
+     * lo pone a false; las cuentas antiguas, las de Google y el admin quedan verificadas
+     * (por eso el valor por defecto de la columna es true).
+     */
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean verificado = true;
+
     /** Día en que se creó la cuenta (las cuentas antiguas lo tienen vacío). */
     private LocalDate fechaRegistro;
 
@@ -84,4 +92,11 @@ public class Usuario {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<TokenRecuperacion> tokensRecuperacion;
+
+    // Enlaces de verificación del correo: también se borran con la cuenta
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<TokenVerificacion> tokensVerificacion;
 }

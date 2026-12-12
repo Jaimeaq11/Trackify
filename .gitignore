@@ -47,3 +47,9 @@ node_modules/
 
 # Variables de entorno con contraseñas
 .env
+
+# Credenciales locales (cuenta demo para capturas, etc.)
+*.local.txt
+
+# Capturas para la ficha de Play Store
+capturas-play/

@@ -11,6 +11,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.time.Duration;
@@ -19,16 +20,19 @@ import java.util.Map;
 /**
  * Descarga de la app Android: /descargar lleva a la última APK publicada (GitHub Releases)
  * y /descargar/qr.svg es el QR de esa misma dirección, para escanearlo desde el móvil.
- * También la página de privacidad (Play Store la exige).
+ * También la página de privacidad, con el correo de contacto.
  */
 @Controller
 public class DescargaController {
 
     private final String apkUrl;
     private final String urlPublica;
+    private final String contacto;
 
-    public DescargaController(@Value("${app.apk-url}") String apkUrl, @Value("${app.url-publica}") String urlPublica) {
+    public DescargaController(@Value("${app.apk-url}") String apkUrl, @Value("${app.url-publica}") String urlPublica,
+                              @Value("${app.contacto:}") String contacto) {
         this.apkUrl = apkUrl;
+        this.contacto = contacto;
         this.urlPublica = urlPublica.endsWith("/") ? urlPublica.substring(0, urlPublica.length() - 1) : urlPublica;
     }
 
@@ -58,7 +62,8 @@ public class DescargaController {
     }
 
     @GetMapping("/privacidad")
-    public String privacidad() {
+    public String privacidad(Model model) {
+        model.addAttribute("contacto", contacto.isBlank() ? null : contacto);
         return "privacidad";
     }
 }

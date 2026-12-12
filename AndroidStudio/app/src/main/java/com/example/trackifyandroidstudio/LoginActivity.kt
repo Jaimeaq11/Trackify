@@ -2,6 +2,7 @@ package com.example.trackifyandroidstudio
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -128,6 +129,13 @@ class LoginActivity : AppCompatActivity() {
                         }
                         // Error inline en el campo, sin Toast
                         tilPassword.error = errorMsg
+                        if (VerificacionCorreo.esCuentaSinVerificar(response.code(), rawError)) {
+                            val raiz = findViewById<View>(android.R.id.content)
+                            Snackbar.make(raiz, "¿No te llegó el enlace?", Snackbar.LENGTH_LONG)
+                                .setDuration(8000)
+                                .setAction("Reenviar") { VerificacionCorreo.reenviar(raiz, email) }
+                                .show()
+                        }
                     }
                 }
 

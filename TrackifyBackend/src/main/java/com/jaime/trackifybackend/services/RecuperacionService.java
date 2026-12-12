@@ -83,6 +83,7 @@ public class RecuperacionService {
         Optional<TokenRecuperacion> encontrado = validar(token);
         if (encontrado.isEmpty()) return false;
         Usuario usuario = encontrado.get().getUsuario();
+        usuario.setVerificado(true); // el enlace llegó a su correo: queda demostrado que es suyo
         usuarioService.cambiarContrasenia(usuario, nueva);
         tokenRepository.invalidarDeUsuario(usuario);
         return true;

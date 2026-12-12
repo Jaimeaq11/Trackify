@@ -30,6 +30,16 @@ data class RegistroRequest(
     val contrasenia: String
 )
 
+/** El registro con correo no da token: la cuenta se activa al pulsar el enlace del correo. */
+data class RegistroResponse(
+    val email: String,
+    val verificacionPendiente: Boolean = true
+)
+
+data class ReenviarVerificacionRequest(
+    val email: String
+)
+
 data class GoogleLoginRequest(
     val idToken: String
 )
@@ -213,7 +223,11 @@ interface TrackifyApi {
     ): Call<Void>
 
     @POST("api/auth/registro")
-    fun registrarMovil(@Body request: RegistroRequest): Call<AuthResponse>
+    fun registrarMovil(@Body request: RegistroRequest): Call<RegistroResponse>
+
+    /** Responde siempre 200, exista o no la cuenta (no revela qué correos están registrados). */
+    @POST("api/auth/reenviar-verificacion")
+    fun reenviarVerificacion(@Body request: ReenviarVerificacionRequest): Call<Void>
 
     @PUT("api/usuario/perfil")
     fun actualizarPerfil(

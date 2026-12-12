@@ -1,17 +1,10 @@
 package com.jaime.trackifybackend.controllers.web;
 
 import com.jaime.trackifybackend.DTO.RegistroUsuarioDTO;
-import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import com.jaime.trackifybackend.services.VerificacionService;
 import jakarta.validation.Valid;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,15 +17,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class PublicoController {
 
     private final DetallesUsuarioService usuarioService;
-    private final AuthenticationManager authenticationManager;
-    private final SecurityContextRepository securityContextRepository;
+    private final VerificacionService verificacionService;
 
-    public PublicoController(DetallesUsuarioService usuarioService,
-                             AuthenticationManager authenticationManager,
-                             SecurityContextRepository securityContextRepository) {
+    public PublicoController(DetallesUsuarioService usuarioService, VerificacionService verificacionService) {
         this.usuarioService = usuarioService;
-        this.authenticationManager = authenticationManager;
-        this.securityContextRepository = securityContextRepository;
+        this.verificacionService = verificacionService;
     }
 
     @GetMapping("/")
@@ -55,8 +44,7 @@ public class PublicoController {
     @PostMapping("/registro")
     public String registrar(@Valid @ModelAttribute("registro") RegistroUsuarioDTO dto,
                             BindingResult result,
-                            HttpServletRequest request,
-                            HttpServletResponse response) {
+                            Model model) {
 
         String email = dto.getEmail() == null ? "" : dto.getEmail().trim().toLowerCase();
         dto.setEmail(email);
@@ -64,31 +52,17 @@ public class PublicoController {
         if (!dto.getContrasenia().equals(dto.getConfirmarContrasenia())) {
             result.rejectValue("confirmarContrasenia", "noCoinciden", "Las contraseñas no coinciden");
         }
-        if (!email.isEmpty() && usuarioService.existeEmail(email)) {
+        if (!email.isEmpty() && verificacionService.emailOcupado(email)) {
             result.rejectValue("email", "existe", "Ya hay una cuenta con este correo");
         }
         if (result.hasErrors()) {
             return "auth/registro";
         }
 
-        Usuario nuevo = new Usuario();
-        nuevo.setNombre(dto.getNombre().trim());
-        nuevo.setEmail(email);
-        nuevo.setContrasenia(dto.getContrasenia());
-        nuevo.setFotoURL("");
-        nuevo.setOnboardingCompletado(false);
-        usuarioService.guardarUsuario(nuevo);
-
-        // Inicio de sesión automático para entrar directo sin pasar por el login
-        Authentication auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, dto.getContrasenia()));
-        SecurityContext contexto = SecurityContextHolder.createEmptyContext();
-        contexto.setAuthentication(auth);
-        SecurityContextHolder.setContext(contexto);
-        request.getSession(true);
-        request.changeSessionId();
-        securityContextRepository.saveContext(contexto, request, response);
-
-        return "redirect:/bienvenida";
+        // La cuenta nace sin verificar: no se entra hasta pulsar el enlace del correo
+        verificacionService.registrar(dto.getNombre(), email, dto.getContrasenia());
+        model.addAttribute("enviado", true);
+        model.addAttribute("email", email);
+        return "auth/verificar";
     }
 }

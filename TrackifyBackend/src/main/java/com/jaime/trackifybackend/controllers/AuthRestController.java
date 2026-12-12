@@ -7,6 +7,7 @@ import com.jaime.trackifybackend.DTO.RegistroMovilDTO;
 import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
 import com.jaime.trackifybackend.services.JWTService;
+import com.jaime.trackifybackend.services.VerificacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -19,11 +20,13 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,6 +42,9 @@ public class AuthRestController {
 
     @Autowired
     private DetallesUsuarioService usuarioService;
+
+    @Autowired
+    private VerificacionService verificacionService;
 
     // Client ID web de Google (el mismo del login web, variable de entorno CLIENT_ID)
     @Value("${spring.security.oauth2.client.registration.google.client-id}")
@@ -125,6 +131,8 @@ public class AuthRestController {
                     usuario.isOnboardingCompletado()
             ));
 
+        } catch (LockedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(MENSAJE_SIN_VERIFICAR);
         } catch (DisabledException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Tu cuenta está bloqueada. Contacta con el soporte de Trackify.");
         } catch (AuthenticationException e) {
@@ -132,6 +140,14 @@ public class AuthRestController {
         }
     }
 
+    /** Mensaje del 403 de cuenta sin verificar: la app lo reconoce por empezar por "Verifica". */
+    public static final String MENSAJE_SIN_VERIFICAR =
+            "Verifica tu correo antes de entrar: pulsa el enlace que te enviamos al registrarte.";
+
+    /**
+     * Registro con correo: la cuenta nace sin verificar, así que no se devuelve token.
+     * La app enseña "revisa tu correo" y el usuario entra cuando haya pulsado el enlace.
+     */
     @PostMapping("/registro")
     public ResponseEntity<?> registrarMovil(@RequestBody RegistroMovilDTO dto) {
         if (dto.getEmail() == null || dto.getEmail().isBlank()) {
@@ -140,28 +156,19 @@ public class AuthRestController {
         if (dto.getContrasenia() == null || dto.getContrasenia().length() < 6) {
             return ResponseEntity.badRequest().body("La contraseña debe tener al menos 6 caracteres");
         }
-        if (usuarioService.existeEmail(dto.getEmail().trim())) {
+        String email = dto.getEmail().trim();
+        if (verificacionService.emailOcupado(email)) {
             return ResponseEntity.badRequest().body("Este correo ya está registrado");
         }
 
-        Usuario nuevoUsuario = new Usuario();
-        nuevoUsuario.setNombre(dto.getNombre() != null ? dto.getNombre().trim() : "");
-        nuevoUsuario.setEmail(dto.getEmail().trim());
-        nuevoUsuario.setContrasenia(dto.getContrasenia());
-        nuevoUsuario.setFotoURL("");
-        nuevoUsuario.setOnboardingCompletado(false);
+        verificacionService.registrar(dto.getNombre(), email, dto.getContrasenia());
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("email", email, "verificacionPendiente", true));
+    }
 
-        usuarioService.guardarUsuario(nuevoUsuario);
-
-        String token = jwtService.generarToken(nuevoUsuario.getEmail());
-        return ResponseEntity.ok(new AuthResponseDTO(
-                token,
-                nuevoUsuario.getNombre(),
-                nuevoUsuario.getEmail(),
-                nuevoUsuario.getPais(),
-                nuevoUsuario.getBiografia(),
-                nuevoUsuario.getFotoURL(),
-                nuevoUsuario.isOnboardingCompletado()
-        ));
+    /** Reenvía el enlace de verificación. Responde siempre igual, exista o no el correo. */
+    @PostMapping("/reenviar-verificacion")
+    public ResponseEntity<?> reenviarVerificacion(@RequestBody Map<String, String> cuerpo) {
+        verificacionService.reenviar(cuerpo.get("email"));
+        return ResponseEntity.ok(Map.of("mensaje", "Si la cuenta está pendiente de verificar, te llegará un enlace nuevo."));
     }
 }

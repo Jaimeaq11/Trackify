@@ -35,7 +35,8 @@
                     <td>
                         <span class="insignia insignia-admin" th:if="${u.esAdmin()}">Admin</span>
                         <span class="insignia insignia-bloq" th:if="${u.bloqueado}">Bloqueado</span>
-                        <span class="insignia" th:if="${!u.esAdmin() and !u.bloqueado}">Activo</span>
+                        <span class="insignia" th:if="${!u.esAdmin() and !u.bloqueado and u.verificado}">Activo</span>
+                        <span class="insignia" th:if="${!u.bloqueado and !u.verificado}" title="Aún no ha pulsado el enlace del correo">Sin verificar</span>
                     </td>
                     <td class="dcha tenue opc" th:text="${u.fechaRegistro != null ? @formato.fecha(u.fechaRegistro) : '—'}">fecha</td>
                     <td class="dcha"><a class="btn btn-fantasma btn-peq" th:href="@{/admin/usuarios/{id}(id=${u.id})}">Gestionar<svg class="i"><use href="#i-chevron-der"/></svg></a></td>

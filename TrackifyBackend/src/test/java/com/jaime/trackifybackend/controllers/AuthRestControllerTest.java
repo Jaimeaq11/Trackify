@@ -1,11 +1,15 @@
 package com.jaime.trackifybackend.controllers;
 
+import com.jaime.trackifybackend.models.Usuario;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.emptyOrNullString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,18 +17,62 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AuthRestControllerTest extends ApiTestBase {
 
     @Test
-    void registroCorrectoDevuelveTokenYEntraSinOnboarding() throws Exception {
+    void registroCorrectoNoDaTokenHastaVerificarElCorreo() throws Exception {
         String email = emailAleatorio();
         mockMvc.perform(post("/api/auth/registro")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"nombre": "  Jaime  ", "email": "%s", "contrasenia": "secreta123"}
                                 """.formatted(email)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token", not(emptyOrNullString())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.token").doesNotExist())
                 .andExpect(jsonPath("$.email").value(email))
-                .andExpect(jsonPath("$.nombre").value("Jaime"))
-                .andExpect(jsonPath("$.onboardingCompletado").value(false));
+                .andExpect(jsonPath("$.verificacionPendiente").value(true));
+
+        Usuario creado = usuarioRepository.findByEmail(email).orElseThrow();
+        assertThat(creado.isVerificado()).isFalse();
+        assertThat(creado.getNombre()).isEqualTo("Jaime");
+    }
+
+    @Test
+    void loginSinVerificarElCorreoDa403ConAviso() throws Exception {
+        String email = emailAleatorio();
+        mockMvc.perform(post("/api/auth/registro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre": "Piloto", "email": "%s", "contrasenia": "secreta123"}
+                                """.formatted(email)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "%s", "contrasenia": "secreta123"}
+                                """.formatted(email)))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(startsWith("Verifica")));
+    }
+
+    @Test
+    void registrarseEncimaDeUnaCuentaSinVerificarLaSustituye() throws Exception {
+        String email = emailAleatorio();
+        for (String contrasenia : new String[]{"delintruso1", "delduenio1"}) {
+            mockMvc.perform(post("/api/auth/registro")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"nombre": "Piloto", "email": "%s", "contrasenia": "%s"}
+                                    """.formatted(email, contrasenia)))
+                    .andExpect(status().isCreated());
+        }
+        assertThat(usuarioRepository.findAll().stream().filter(u -> u.getEmail().equals(email)).count()).isEqualTo(1);
+    }
+
+    @Test
+    void reenviarVerificacionRespondeIgualExistaONoElCorreo() throws Exception {
+        mockMvc.perform(post("/api/auth/reenviar-verificacion")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\": \"%s\"}".formatted(emailAleatorio())))
+                .andExpect(status().isOk());
     }
 
     @Test

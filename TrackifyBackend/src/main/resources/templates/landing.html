@@ -43,7 +43,8 @@
                         <span th:text="${usuario == null} ? 'Empezar gratis' : 'Ir a mi panel'">Empezar gratis</span>
                         <svg class="i"><use href="#i-flecha"/></svg>
                     </a>
-                    <a class="btn btn-secundario btn-grande" href="#como-funciona">Cómo funciona</a>
+                    <a class="btn btn-secundario btn-grande solo-movil" th:href="@{/descargar}"><svg class="i"><use href="#i-descargar"/></svg>Descargar la app</a>
+                    <a class="btn btn-secundario btn-grande solo-pc" href="#descargar"><svg class="i"><use href="#i-descargar"/></svg>Descargar la app</a>
                 </div>
                 <p class="hero-nota entrar" style="--i:4"><svg class="i"><use href="#i-escudo"/></svg>Tus rutas son privadas: solo las ves tú.</p>
             </div>
@@ -53,7 +54,7 @@
                 <div class="cabina borde-vivo" id="cabina" data-tilt>
                     <div class="cabina-barra">
                         <span class="en-vivo"><span class="punto"></span>EN DIRECTO</span>
-                        <span class="tenue">Trackify_ESP32 · 5 Hz</span>
+                        <span class="tenue">Trackify-A1B2C3 · 5 Hz</span>
                     </div>
 
                     <svg class="cabina-svg" viewBox="0 0 400 250">
@@ -414,12 +415,13 @@
                     </th:block>
                     <a th:if="${usuario != null}" class="btn btn-primario btn-grande btn-brillo" th:href="@{/panel}">Ir a mi panel</a>
                 </div>
-                <div class="descarga-app">
-                    <img th:src="@{/descargar/qr.svg}" alt="Código QR para descargar la app" width="112" height="112" loading="lazy">
+                <div class="descarga-app" id="descargar">
+                    <img class="solo-pc" th:src="@{/descargar/qr.svg}" alt="Código QR para descargar la app" width="112" height="112" loading="lazy">
                     <div>
                         <strong>Llévate Trackify en el móvil</strong>
-                        <p>Escanea el código o descarga la app para Android. La misma cuenta sirve en la web y en el móvil.</p>
-                        <a class="btn btn-secundario" th:href="@{/descargar}"><svg class="i"><use href="#i-descargar"/></svg>Descargar para Android</a>
+                        <p class="solo-pc">Escanea el código con tu Android para descargar la app. La misma cuenta sirve en la web y en el móvil.</p>
+                        <p class="solo-movil">Descarga la app para Android. La misma cuenta sirve en la web y en el móvil.</p>
+                        <a class="btn btn-secundario solo-movil" th:href="@{/descargar}"><svg class="i"><use href="#i-descargar"/></svg>Descargar para Android</a>
                     </div>
                 </div>
             </div>

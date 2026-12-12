@@ -21,6 +21,14 @@
             <div class="alerta alerta-error" th:if="${param.bloqueada}" role="alert">
                 <svg class="i"><use href="#i-alerta"/></svg>Tu cuenta está bloqueada. Si crees que es un error, escríbenos.
             </div>
+            <div class="alerta alerta-error" th:if="${param.sinVerificar}" role="alert">
+                <svg class="i"><use href="#i-alerta"/></svg>
+                <span>Verifica tu correo antes de entrar: pulsa el enlace que te enviamos al registrarte.
+                    <a th:href="@{/reenviar-verificacion}">Reenviar el enlace</a></span>
+            </div>
+            <div class="alerta alerta-ok" th:if="${param.verificada}" role="status">
+                <svg class="i"><use href="#i-ok"/></svg>Correo verificado. Ya puedes iniciar sesión, aquí o en la app.
+            </div>
             <div class="alerta alerta-ok" th:if="${param.restablecida}" role="status">
                 <svg class="i"><use href="#i-ok"/></svg>Contraseña cambiada. Ya puedes iniciar sesión.
             </div>

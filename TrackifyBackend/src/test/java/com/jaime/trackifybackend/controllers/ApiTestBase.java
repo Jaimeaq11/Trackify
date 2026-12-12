@@ -1,5 +1,7 @@
 package com.jaime.trackifybackend.controllers;
 
+import com.jaime.trackifybackend.models.Usuario;
+import com.jaime.trackifybackend.repositories.UsuarioRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,18 +26,35 @@ abstract class ApiTestBase {
     @Autowired
     protected MockMvc mockMvc;
 
+    @Autowired
+    protected UsuarioRepository usuarioRepository;
+
     protected static String emailAleatorio() {
         return "piloto-" + UUID.randomUUID() + "@test.com";
     }
 
-    /** Registra un usuario por la API y devuelve su token JWT. */
+    /**
+     * Registra un usuario por la API, lo da por verificado (como si hubiera pulsado el enlace
+     * del correo) e inicia sesión para devolver su token JWT.
+     */
     protected String registrar(String email, String contrasenia) throws Exception {
         String json = """
                 {"nombre": "Piloto", "email": "%s", "contrasenia": "%s"}
                 """.formatted(email, contrasenia);
-        String respuesta = mockMvc.perform(post("/api/auth/registro")
+        mockMvc.perform(post("/api/auth/registro")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
+                .andExpect(status().isCreated());
+
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow();
+        usuario.setVerificado(true);
+        usuarioRepository.save(usuario);
+
+        String respuesta = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "%s", "contrasenia": "%s"}
+                                """.formatted(email, contrasenia)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(respuesta, "$.token");

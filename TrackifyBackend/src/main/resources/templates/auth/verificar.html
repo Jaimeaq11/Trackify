@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Verifica tu correo')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+<div class="auth">
+    <section class="auth-form">
+        <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
+
+        <div class="cuerpo">
+            <h1 th:text="${enviado} ? 'Revisa tu correo' : 'Verifica tu correo'">Verifica tu correo</h1>
+
+            <th:block th:if="${enviado}">
+                <div class="alerta alerta-ok" role="status">
+                    <svg class="i"><use href="#i-ok"/></svg>
+                    <span>Te hemos enviado un enlace a <strong th:text="${email}">tu correo</strong>. Púlsalo para activar tu cuenta. Mira también en spam.</span>
+                </div>
+                <p class="sub">El enlace caduca en 24 horas. Hasta que lo pulses no podrás iniciar sesión, ni en la web ni en la app.</p>
+            </th:block>
+
+            <th:block th:unless="${enviado}">
+                <div class="alerta alerta-error" th:if="${invalido}" role="alert">
+                    <svg class="i"><use href="#i-alerta"/></svg>Este enlace ya no vale: ha caducado o ya se usó. Pide otro abajo.
+                </div>
+                <p class="sub">Escribe el correo con el que te registraste y te mandamos otro enlace para activar la cuenta.</p>
+            </th:block>
+
+            <form th:action="@{/reenviar-verificacion}" method="post" novalidate>
+                <div class="campo" th:unless="${enviado}">
+                    <label for="email">Correo electrónico</label>
+                    <input class="entrada" id="email" name="email" type="email" autocomplete="email" required autofocus
+                           placeholder="tu@correo.com">
+                </div>
+                <input th:if="${enviado}" type="hidden" name="email" th:value="${email}">
+                <button class="btn btn-grande btn-bloque" type="submit" style="margin-top:24px"
+                        th:classappend="${enviado} ? 'btn-secundario' : 'btn-primario'"
+                        th:text="${enviado} ? '¿No te llega? Reenviar enlace' : 'Enviar enlace'">Enviar enlace</button>
+            </form>
+
+            <p class="pie-form"><a th:href="@{/login}">Ir a iniciar sesión</a></p>
+        </div>
+
+        <p class="auth-legal">La misma cuenta sirve para la app Trackify en el móvil.</p>
+    </section>
+
+    <aside th:replace="~{fragments/auth :: visual('Un último paso.', 'Confirma tu correo y sal a rodar.')}"></aside>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

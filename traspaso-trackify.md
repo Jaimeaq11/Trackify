@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 09/12/2026 (hoja de ruta de producto real implementada en código, pendiente de revisar, configurar variables y commitear; ver sección 3).
+> Última actualización: 12/12/2026 (verificación del correo al registrarse, en el `commit 27`; ver sección 3).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -15,7 +15,7 @@
 * **Usuarios objetivo:**
   * Motoristas particulares registrados en la plataforma; cada usuario accede únicamente a sus propios datos, rutas y estadísticas.
 
-* **Alcance (ampliado el 09/12/2026):** el proyecto deja de ser solo un MVP de TFG y se plantea como **aplicación real**, publicable en Play Store. Cuanto más completo llegue a la defensa, mejor.
+* **Alcance (ampliado el 09/12/2026 y ajustado el 11/12/2026):** aplicación completa y funcional para la defensa del TFG, **sin publicarla en Play Store**: la app se reparte como APK firmada en GitHub Releases. La gestión de usuarios y dispositivos se mantiene como diseño preparado para varios usuarios, probado con un único prototipo, y no se amplía más.
   * Sistema dividido en capas: Hardware embarcado (ESP32 + IMU + GPS), App Móvil Android (interfaz principal), Backend Spring Boot (API REST + web Thymeleaf como interfaz complementaria) desplegado en Render, y Base de Datos y almacenamiento de fotos en la nube (PostgreSQL y Storage en Supabase).
   * **Varias motos por usuario**, con **un dispositivo Trackify por moto** vinculado a la cuenta del usuario (identificado por la MAC del ESP32 y protegido con PIN BLE).
   * **Administradores** que gestionan usuarios, rutas y dispositivos desde la web, sin tocar la base de datos.
@@ -56,7 +56,7 @@
   * Renombrado desde ElTumbometro (carpeta, paquete y `pom`).
   * Seguridad en **dos cadenas**: `/api/**` solo con JWT (sin sesión, devuelve 401 si el token caduca o el usuario ya no existe) para Android, y la web con sesión, CSRF, Remember-Me y Google OAuth2. Contraseñas con BCrypt.
   * Endpoints REST:
-    * `POST /api/auth/login`, `POST /api/auth/registro` (con auto-login) y `POST /api/auth/google` (verifica el token de Google del móvil).
+    * `POST /api/auth/login`, `POST /api/auth/registro` (sin token: la cuenta queda pendiente de verificar), `POST /api/auth/reenviar-verificacion` y `POST /api/auth/google` (verifica el token de Google del móvil).
     * `GET /api/rutas`, `POST /api/rutas`, `PUT /api/rutas/{id}`, `DELETE /api/rutas/{id}` y `GET /api/rutas/{id}/puntos` (el listado ya no manda los puntos, `@JsonIgnore`).
     * `PUT /api/usuario/perfil` y `DELETE /api/usuario` (borra el usuario con todas sus rutas y puntos).
   * Estadísticas del piloto (`DTO/Estadisticas`) y utilidades de formato (`web/Formato`).
@@ -67,7 +67,7 @@
 * **Web (Thymeleaf + CSS propio `trackify.css`, sin Tailwind):**
   * Rehecha desde cero en el `commit 16` (se borró el prototipo antiguo) y rediseñada en el `commit 20`.
   * Landing con medidor de tumbada en directo simulado, marquesina de datos, funciones en bento y animaciones al hacer scroll.
-  * Login y registro (correo o Google, recordarme, entrada directa tras registrarse) con panel lateral animado.
+  * Login y registro (correo o Google, recordarme) con panel lateral animado. El registro con correo pide verificarlo (ver "Verificación del correo").
   * Pantalla de bienvenida para completar el perfil (nombre, país, foto y bio).
   * Panel con estadísticas animadas, rutas recientes y récords.
   * Historial de rutas con buscador y ordenación.
@@ -79,7 +79,7 @@
 
 * **App Móvil Android (`com.example.trackifyandroidstudio`, carpeta `AndroidStudio`):**
   * Kotlin + Material Design 3 en tema oscuro, navegación inferior con `TelemetriaFragment`, `HistorialFragment` y `PerfilFragment`. Snackbars, iconos Material y formato común de fechas/km/duración/inclinación (`Formato.kt`).
-  * Login y registro (correo o Google con Credential Manager, `GoogleAuthHelper`), sesión y JWT en `SessionManager`; si el token caduca se cierra sesión y vuelve al login (salvo al guardar una ruta, para no perderla).
+  * Login y registro (correo o Google con Credential Manager, `GoogleAuthHelper`); tras registrarse con correo, diálogo "revisa tu correo" y en el login aviso con "Reenviar" si la cuenta no está verificada (`VerificacionCorreo`). Sesión y JWT en `SessionManager`; si el token caduca se cierra sesión y vuelve al login (salvo al guardar una ruta, para no perderla).
   * Onboarding tras el registro (`OnboardingActivity`) y edición de perfil a pantalla completa (`EditarPerfilActivity`), con recorte de foto (zoom, mover, girar; `FotoPerfilHelper`) y foto de Google cargada con Coil.
   * Perfil con tarjeta de estadísticas (rutas, distancia total, tiempo en moto, récord de inclinación y velocidad máxima), ajustes de calibración y cerrar sesión, y "zona peligrosa" para eliminar la cuenta escribiendo `ELIMINAR`.
   * Calibración guiada en su propia pantalla (`CalibracionActivity`).
@@ -94,13 +94,19 @@
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
   * `CLAUDE.md`, este traspaso y skills en `.claude/skills/` (incluida `android-material3` y una guía de patrones UX).
 
-* **Producto real (implementado el 09/12/2026, sin commitear todavía):**
+* **Producto real (implementado el 09/12/2026, en el `commit 24`):**
   * Fotos (perfil, motos y rutas) en **Supabase Storage**, bucket público `fotos` (carpetas `perfiles/`, `motos/`, `rutas/`), subidas desde web y app.
   * Web: ojito para ver la contraseña, recuperar contraseña por correo (`/recuperar`, `/restablecer`, token SHA-256 de un solo uso, 30 min, máx. 3/hora), cuentas bloqueadas.
   * Panel `/admin` (rol ADMIN): resumen, usuarios (editar, rol, bloquear, enviar recuperación, eliminar), rutas (editar, borrar fotos, eliminar) y dispositivos (alta con serie+PIN, cambiar PIN, liberar, eliminar). Nunca se queda sin admins (`Inicializador`).
   * Motos y dispositivos: entidades `Dispositivo` y `FotoRuta`, `/motos` en web y `/api/motos`, `/api/dispositivos` en la API; ruta asociada a la moto (por `dispositivoSerie` al grabar o elegida al editar); estadísticas por moto.
   * Android: Mis motos (lista, detalle con estadísticas, formulario con foto), vincular dispositivo (escaneo `Trackify-*`, PIN validado por el servidor y emparejamiento BLE), conexión solo a dispositivos propios, fotos de ruta (máx. 5) en el detalle, foto de perfil subida al servidor, "¿Olvidaste la contraseña?" en el login.
   * Distribución: `/descargar` (redirige a la APK de GitHub Releases), QR en la landing y página `/privacidad`.
+
+* **Verificación del correo al registrarse (12/12/2026, en el `commit 27`):**
+  * La cuenta con correo y contraseña nace sin verificar (`Usuario.verificado`) y no puede entrar (web ni app) hasta pulsar el enlace (`/verificar?token=`, 24 h, un solo uso, máx. 3 envíos/hora; `VerificacionService`, `TokenVerificacion`).
+  * Reenviar desde `/reenviar-verificacion` o desde la app. Registrarse con un correo sin verificar sustituye esa cuenta.
+  * Google, el restablecer contraseña por correo, el admin y las cuentas anteriores cuentan como verificadas (Google además cambia la contraseña de una cuenta sin verificar). El admin ve "Sin verificar" en la lista de usuarios.
+  * Diseño en `docs/superpowers/specs/2026-12-12-verificacion-email-design.md`.
 
 ### Hoja de ruta (plan acordado el 09/12/2026; fases 0–8 y parte web de la 9 hechas)
 
@@ -113,7 +119,7 @@
 6. Firmware: nombre `Trackify-XXXXXX` (MAC), PIN aleatorio en Flash, `BLESecurity` con PIN estático y reset con BOOT 10 s.
 7. Android: Mis motos, vincular dispositivo, conexión solo a dispositivos propios, ruta asociada a la moto.
 8. Fotos en las rutas (hasta 5 por ruta) en app y web.
-9. Distribución: APK firmada en GitHub Releases con botón y QR en la landing, página `/privacidad` y preparación de Play Store (prueba cerrada con 12 testers durante 14 días).
+9. Distribución: APK firmada en GitHub Releases con botón y QR en la landing y página `/privacidad` (Play Store descartada el 11/12/2026).
 
 ### Pendientes
 
@@ -124,6 +130,7 @@
 
 ### Descartadas (fuera del alcance del TFG)
 
+* **Publicación en Play Store** (descartada el 11/12/2026): basta con la APK de GitHub Releases y el QR.
 * **Red social y comunidad:** rutas públicas, feeds, seguidores o rankings.
 * **Web como interfaz principal:** la interfaz principal sigue siendo el móvil; la web es un complemento para consultar las rutas desde el ordenador (aunque ya está completa).
 * **Modificación del Anexo II y trabajo desde la red de la UHU.**
@@ -150,8 +157,8 @@
 * **`moto` (`Moto`):** `id`, `marca`, `modelo`, `apodo`, `anio`, `cilindrada`, `color`, `potencia`, `fotoURL`, `@ManyToOne` con `Usuario`, `@OneToOne` con `Dispositivo`.
 * **`dispositivo` (`Dispositivo`):** `id`, `serie` (única, 6 hex), `pinHash` (BCrypt), `notas`, `fechaAlta`, `fechaVinculacion`, `usuario` y `moto` (nulos si está libre).
 * **`foto_ruta` (`FotoRuta`):** `id`, `url`, `fecha`, `@ManyToOne` con `Ruta` (máx. 5 por ruta).
-* **`token_recuperacion` (`TokenRecuperacion`):** `tokenHash`, `caduca`, `usado`, `usuario`.
-* `usuarios` suma `bloqueado` y `fechaRegistro`; `ruta` suma `moto` (opcional) y sus fotos.
+* **`token_recuperacion` (`TokenRecuperacion`) y `token_verificacion` (`TokenVerificacion`):** `tokenHash`, `caduca`, `usado`, `usuario`.
+* `usuarios` suma `bloqueado`, `verificado` (por defecto `true`) y `fechaRegistro`; `ruta` suma `moto` (opcional) y sus fotos.
 
 ---
 
@@ -185,12 +192,13 @@
 
 ### Siguientes pasos recomendados
 
-1. **Configurar variables, flashear el firmware nuevo, probar y commitear** lo implementado el 09/12/2026.
-2. **Publicar la APK firmada** en GitHub Releases (`trackify.apk`) y preparar Play Store.
-3. **Pruebas reales en moto y montaje del hardware** (caja estanca, fusible y Buck a 5V).
-4. **Modo offline** (opcional): cola de rutas pendientes de subir.
-5. **Sacar el repo de OneDrive** a una ruta local (ej. `C:\Proyectos\Trackify`) y sincronizar solo por GitHub.
-6. **Redacción de la memoria del TFG.**
+1. **Probar la verificación del correo** con Gmail real (en Render y en la app) y subir la APK nueva (la actual espera token al registrarse).
+2. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
+3. **Publicar la APK firmada** en GitHub Releases (`trackify.apk`).
+4. **Pruebas reales en moto y montaje del hardware** (caja estanca, fusible y Buck a 5V).
+5. **Modo offline** (opcional): cola de rutas pendientes de subir.
+6. **Sacar el repo de OneDrive** a una ruta local (ej. `C:\Proyectos\Trackify`) y sincronizar solo por GitHub.
+7. **Redacción de la memoria del TFG.**
 
 ---
 

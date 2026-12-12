@@ -1,6 +1,5 @@
 package com.example.trackifyandroidstudio
 
-import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
 import android.view.inputmethod.EditorInfo
@@ -8,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -82,25 +82,14 @@ class RegistroActivity : AppCompatActivity() {
             btnRegistrar.text = "Creando cuenta…"
 
             val request = RegistroRequest(nombre = "", email = email, contrasenia = pass)
-            RetrofitClient.api.registrarMovil(request).enqueue(object : Callback<AuthResponse> {
-                override fun onResponse(call: Call<AuthResponse>, response: Response<AuthResponse>) {
+            RetrofitClient.api.registrarMovil(request).enqueue(object : Callback<RegistroResponse> {
+                override fun onResponse(call: Call<RegistroResponse>, response: Response<RegistroResponse>) {
                     btnRegistrar.isEnabled = true
                     btnRegistrar.text = "Crear cuenta"
 
-                    if (response.isSuccessful && response.body() != null) {
-                        val datos = response.body()!!
-                        SessionManager(this@RegistroActivity).guardarSesion(
-                            token = datos.token,
-                            nombre = "",
-                            email = datos.email,
-                            onboardingCompletado = false
-                        )
-
-                        val intent = Intent(this@RegistroActivity, OnboardingActivity::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        }
-                        startActivity(intent)
-                        finish()
+                    if (response.isSuccessful) {
+                        // La cuenta no entra hasta pulsar el enlace del correo
+                        mostrarRevisaTuCorreo(email)
                     } else {
                         val rawError = response.errorBody()?.string()?.trim().orEmpty()
                         val esTextoLegible = rawError.isNotBlank() && !rawError.startsWith("<") && !rawError.startsWith("{")
@@ -115,13 +104,23 @@ class RegistroActivity : AppCompatActivity() {
                     }
                 }
 
-                override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
+                override fun onFailure(call: Call<RegistroResponse>, t: Throwable) {
                     btnRegistrar.isEnabled = true
                     btnRegistrar.text = "Crear cuenta"
                     mostrarError("No se pudo conectar con el servidor. Revisa tu conexión.")
                 }
             })
         }
+    }
+
+    private fun mostrarRevisaTuCorreo(email: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Revisa tu correo")
+            .setMessage("Te hemos enviado un enlace a $email. Púlsalo para activar tu cuenta y después inicia sesión.\n\n" +
+                    "El enlace caduca en 24 horas. Si no te llega, mira en spam o pide otro desde el inicio de sesión.")
+            .setCancelable(false)
+            .setPositiveButton("Ir a iniciar sesión") { _, _ -> finish() }
+            .show()
     }
 
     private fun mostrarError(mensaje: String) {

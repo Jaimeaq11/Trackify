@@ -118,6 +118,15 @@ public class DetallesUsuarioService implements UserDetailsService {
             usuario.setContrasenia(passwordEncoder.encode(UUID.randomUUID().toString()));
 
             usuarioRepository.save(usuario);
+        } else if (!usuario.isVerificado()) {
+            // Cuenta registrada con este correo pero sin verificar: Google demuestra que el correo es suyo.
+            // Se verifica y se cambia la contraseña, por si la puso otra persona que usó su correo
+            usuario.setVerificado(true);
+            usuario.setContrasenia(passwordEncoder.encode(UUID.randomUUID().toString()));
+            if (fotoGoogle != null && (usuario.getFotoURL() == null || usuario.getFotoURL().isBlank())) {
+                usuario.setFotoURL(fotoGoogle);
+            }
+            usuarioRepository.save(usuario);
         } else {
             // Ya existe: solo ponemos la foto de Google si no tiene ninguna,
             // para no pisar la que haya subido desde la app o la web
@@ -135,11 +144,13 @@ public class DetallesUsuarioService implements UserDetailsService {
         Usuario usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
-        // Una cuenta bloqueada por un admin queda "disabled": Spring no la deja entrar
+        // Una cuenta bloqueada por un admin queda "disabled" y una sin verificar el correo queda "locked":
+        // Spring no deja entrar a ninguna de las dos, y así se distingue el mensaje que se enseña
         return User.withUsername(usuario.getEmail())
                 .password(usuario.getContrasenia())
                 .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().toUpperCase())))
                 .disabled(usuario.isBloqueado())
+                .accountLocked(!usuario.isVerificado())
                 .build();
     }
 }

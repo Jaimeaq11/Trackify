@@ -7,6 +7,7 @@ Contexto completo del proyecto (idea, arquitectura, pendientes): @traspaso-track
 - Enfoque MVP: que el flujo principal funcione antes de añadir complejidad. Nada de sobreingeniería.
 - **Antes de editar archivos**: explicar qué archivos se van a tocar y por qué, esperar mi confirmación y avanzar archivo por archivo.
 - Leer siempre el archivo real antes de editarlo (el documento de traspaso puede estar desfasado respecto al código).
+- Al terminar una tarea que cambie funcionalidades o el estado del proyecto, actualizar `traspaso-trackify.md` sin preguntar: reflejar el estado actual (hecho, pendiente, siguientes pasos), sin añadir historial ni detalles que ya estén en los commits.
 - Al tocar UI Android (layouts, fragments, activities, temas en `AndroidStudio/`) seguir la skill `android-material3` (`.claude/skills/android-material3/`).
 
 ## Convención de commits
