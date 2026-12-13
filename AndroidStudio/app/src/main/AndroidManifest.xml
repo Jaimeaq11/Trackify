@@ -39,6 +39,24 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- El enlace del correo de verificación se abre aquí (App Links). Android comprueba
+             https://trackify-sc4j.onrender.com/.well-known/assetlinks.json al instalar la app. -->
+        <activity
+            android:name=".VerificarEnlaceActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:scheme="https"
+                    android:host="trackify-sc4j.onrender.com"
+                    android:path="/verificar" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".RegistroActivity"
             android:exported="false"

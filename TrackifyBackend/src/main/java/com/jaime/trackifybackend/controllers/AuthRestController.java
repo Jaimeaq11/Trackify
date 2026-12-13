@@ -165,6 +165,27 @@ public class AuthRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("email", email, "verificacionPendiente", true));
     }
 
+    /**
+     * La app abre el enlace del correo (App Links) y manda aquí su token: se verifica la cuenta
+     * y se devuelve la sesión (JWT), así el usuario entra sin escribir la contraseña.
+     */
+    @PostMapping("/verificar")
+    public ResponseEntity<?> verificarDesdeApp(@RequestBody Map<String, String> cuerpo) {
+        Usuario usuario = verificacionService.verificar(cuerpo.get("token")).orElse(null);
+        if (usuario == null) {
+            return ResponseEntity.badRequest().body("Este enlace ya no vale: ha caducado o ya se usó. Pide otro desde el inicio de sesión.");
+        }
+        return ResponseEntity.ok(new AuthResponseDTO(
+                jwtService.generarToken(usuario.getEmail()),
+                usuario.getNombre(),
+                usuario.getEmail(),
+                usuario.getPais(),
+                usuario.getBiografia(),
+                usuario.getFotoURL(),
+                usuario.isOnboardingCompletado()
+        ));
+    }
+
     /** Reenvía el enlace de verificación. Responde siempre igual, exista o no el correo. */
     @PostMapping("/reenviar-verificacion")
     public ResponseEntity<?> reenviarVerificacion(@RequestBody Map<String, String> cuerpo) {

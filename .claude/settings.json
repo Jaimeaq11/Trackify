@@ -3,5 +3,17 @@
     "deny": [
       "Read(./TrackifyBackend/.env)"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "h=$(hostname); case \"$h\" in LENOVOJAIME) c='naranja (portatil)';; DESKTOP-6JUEDSB) c='azul (sobremesa)';; *) c='desconocido, pregunta a Jaime que equipo es';; esac; echo \"Equipo desde el que se abre este chat: $h. Color: $c. ANTES DE NADA, renombra este chat (set_session_title, session_id self) con el emoji del color delante de un titulo corto del tema, segun la regla del CLAUDE.md.\" 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
   }
 }

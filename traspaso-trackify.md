@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 13/12/2026 (correos por la API de Brevo porque Render gratis bloquea el SMTP, en el `commit 28`).
+> Última actualización: 13/12/2026 (el enlace de verificación deja dentro en la web y abre la app con App Links; sin commitear).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -56,7 +56,7 @@
   * Renombrado desde ElTumbometro (carpeta, paquete y `pom`).
   * Seguridad en **dos cadenas**: `/api/**` solo con JWT (sin sesión, devuelve 401 si el token caduca o el usuario ya no existe) para Android, y la web con sesión, CSRF, Remember-Me y Google OAuth2. Contraseñas con BCrypt.
   * Endpoints REST:
-    * `POST /api/auth/login`, `POST /api/auth/registro` (sin token: la cuenta queda pendiente de verificar), `POST /api/auth/reenviar-verificacion` y `POST /api/auth/google` (verifica el token de Google del móvil).
+    * `POST /api/auth/login`, `POST /api/auth/registro` (sin token: la cuenta queda pendiente de verificar), `POST /api/auth/verificar` (la app manda el token del enlace y recibe el JWT), `POST /api/auth/reenviar-verificacion` y `POST /api/auth/google` (verifica el token de Google del móvil).
     * `GET /api/rutas`, `POST /api/rutas`, `PUT /api/rutas/{id}`, `DELETE /api/rutas/{id}` y `GET /api/rutas/{id}/puntos` (el listado ya no manda los puntos, `@JsonIgnore`).
     * `PUT /api/usuario/perfil` y `DELETE /api/usuario` (borra el usuario con todas sus rutas y puntos).
   * Estadísticas del piloto (`DTO/Estadisticas`) y utilidades de formato (`web/Formato`).
@@ -79,7 +79,7 @@
 
 * **App Móvil Android (`com.example.trackifyandroidstudio`, carpeta `AndroidStudio`):**
   * Kotlin + Material Design 3 en tema oscuro, navegación inferior con `TelemetriaFragment`, `HistorialFragment` y `PerfilFragment`. Snackbars, iconos Material y formato común de fechas/km/duración/inclinación (`Formato.kt`).
-  * Login y registro (correo o Google con Credential Manager, `GoogleAuthHelper`); tras registrarse con correo, diálogo "revisa tu correo" y en el login aviso con "Reenviar" si la cuenta no está verificada (`VerificacionCorreo`). Sesión y JWT en `SessionManager`; si el token caduca se cierra sesión y vuelve al login (salvo al guardar una ruta, para no perderla).
+  * Login y registro (correo o Google con Credential Manager, `GoogleAuthHelper`); tras registrarse con correo, diálogo "revisa tu correo" y en el login aviso con "Reenviar" si la cuenta no está verificada (`VerificacionCorreo`). El enlace del correo abre la app (`VerificarEnlaceActivity`, App Links) y entra sin contraseña. Sesión y JWT en `SessionManager`; si el token caduca se cierra sesión y vuelve al login (salvo al guardar una ruta, para no perderla).
   * Onboarding tras el registro (`OnboardingActivity`) y edición de perfil a pantalla completa (`EditarPerfilActivity`), con recorte de foto (zoom, mover, girar; `FotoPerfilHelper`) y foto de Google cargada con Coil.
   * Perfil con tarjeta de estadísticas (rutas, distancia total, tiempo en moto, récord de inclinación y velocidad máxima), ajustes de calibración y cerrar sesión, y "zona peligrosa" para eliminar la cuenta escribiendo `ELIMINAR`.
   * Calibración guiada en su propia pantalla (`CalibracionActivity`).
@@ -107,6 +107,10 @@
   * Reenviar desde `/reenviar-verificacion` o desde la app. Registrarse con un correo sin verificar sustituye esa cuenta.
   * Google, el restablecer contraseña por correo, el admin y las cuentas anteriores cuentan como verificadas (Google además cambia la contraseña de una cuenta sin verificar). El admin ve "Sin verificar" en la lista de usuarios.
   * Diseño en `docs/superpowers/specs/2026-12-12-verificacion-email-design.md`.
+* **Entrar directamente al verificar (13/12/2026, sin commitear):**
+  * Web: al pulsar el enlace (`/verificar`) se abre la sesión y se va a `/bienvenida` (o `/panel` si ya la hizo), sin pasar por el login.
+  * App (Android App Links): el enlace `https://trackify-sc4j.onrender.com/verificar?token=` se abre en `VerificarEnlaceActivity`, que llama a `POST /api/auth/verificar`, guarda la sesión y lleva al onboarding. Si Android no reconoce la app, el enlace abre la web y también se entra.
+  * Android solo abre la app si la huella SHA-256 de la firma de la APK está en `/.well-known/assetlinks.json` (`AssetLinksController`, propiedad `app.android.huellas` en `application.properties`, separadas por comas; no son secretas). Ahora solo está la huella de la clave de release `trackify-upload.jks` (guardada fuera del repo en `OneDrive\Clave firma Trackify`, con su contraseña): la APK instalada desde Android Studio (firma de depuración) abre la web en vez de la app.
 * **Correos por la API de Brevo (13/12/2026, en el `commit 28`):** Render en plan gratuito bloquea los puertos SMTP (25, 465, 587), así que con `BREVO_API_KEY` `CorreoService` envía por HTTPS a Brevo; sin ella sigue por Gmail SMTP (en local). Afecta a la verificación y a recuperar la contraseña.
 
 ### Hoja de ruta (plan acordado el 09/12/2026; fases 0–8 y parte web de la 9 hechas)
@@ -193,7 +197,7 @@
 
 ### Siguientes pasos recomendados
 
-1. **Poner `BREVO_API_KEY` en Render** (Brevo ya tiene `trackifyapp.noreply@gmail.com` verificado como remitente), **probar la verificación y recuperar contraseña** en Render y en la app, y subir la APK nueva (la actual espera token al registrarse).
+1. **Generar la APK firmada con `trackify-upload.jks`** (Build → Generate Signed APK), **probar en el móvil** que el enlace del correo abre la app y entra, **probar la verificación y recuperar contraseña** en Render (`BREVO_API_KEY` ya puesta) y subir la APK nueva (la actual espera token al registrarse y no abre los enlaces).
 2. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
 3. **Publicar la APK firmada** en GitHub Releases (`trackify.apk`).
 4. **Pruebas reales en moto y montaje del hardware** (caja estanca, fusible y Buck a 5V).

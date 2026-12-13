@@ -62,15 +62,15 @@ class VerificacionServiceTest {
         assertThat(usuarioRepository.findByEmail(email).orElseThrow().isVerificado()).isFalse();
 
         String token = ultimoToken(email, 1);
-        assertThat(verificacionService.verificar(token)).isTrue();
+        assertThat(verificacionService.verificar(token)).get().extracting(Usuario::getEmail).isEqualTo(email);
         assertThat(usuarioRepository.findByEmail(email).orElseThrow().isVerificado()).isTrue();
-        assertThat(verificacionService.verificar(token)).isFalse();
+        assertThat(verificacionService.verificar(token)).isEmpty();
     }
 
     @Test
     void unTokenInventadoNoVerificaNada() {
-        assertThat(verificacionService.verificar("inventado")).isFalse();
-        assertThat(verificacionService.verificar("")).isFalse();
+        assertThat(verificacionService.verificar("inventado")).isEmpty();
+        assertThat(verificacionService.verificar("")).isEmpty();
     }
 
     @Test
@@ -85,9 +85,9 @@ class VerificacionServiceTest {
         verificacionService.reenviar(email); // el cuarto en una hora ya no se manda
         verify(correoService, times(3)).enviarVerificacion(eq(email), any(), anyString());
 
-        assertThat(verificacionService.verificar(primero)).isFalse();
+        assertThat(verificacionService.verificar(primero)).isEmpty();
         // el segundo también quedó invalidado por el tercero; el tercero sí vale
-        assertThat(verificacionService.verificar(segundo)).isFalse();
+        assertThat(verificacionService.verificar(segundo)).isEmpty();
     }
 
     @Test

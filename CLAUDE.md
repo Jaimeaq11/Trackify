@@ -3,6 +3,7 @@
 Contexto completo del proyecto (idea, arquitectura, pendientes): @traspaso-trackify.md
 
 ## Cómo trabajo
+- **Lo primero de cada chat, antes que cualquier tarea**: renombrarlo (`set_session_title`, `session_id: "self"`) con el color del equipo delante de un título corto del tema, sin comentarlo. 🟠 portátil (`LENOVOJAIME`), 🔵 sobremesa (`DESKTOP-6JUEDSB`); si es otro equipo, preguntar. El hook `SessionStart` dice el equipo; si no llega, `hostname`. Ejemplo: `🟠 Verificación de correo`.
 - Respuestas al grano, tono cercano e informal, en español.
 - Enfoque MVP: que el flujo principal funcione antes de añadir complejidad. Nada de sobreingeniería.
 - **Antes de editar archivos**: explicar qué archivos se van a tocar y por qué, esperar mi confirmación y avanzar archivo por archivo.

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
+import java.util.Optional;
 
 /**
  * Registro con correo y contraseña: la cuenta nace sin verificar y no puede entrar
@@ -77,19 +78,22 @@ public class VerificacionService {
         enviarEnlace(usuario);
     }
 
-    /** Marca la cuenta como verificada y gasta el enlace. Devuelve false si el enlace no vale. */
+    /**
+     * Marca la cuenta como verificada y gasta el enlace. Devuelve el usuario para abrirle
+     * la sesión directamente (web o app), o vacío si el enlace no vale o la cuenta está bloqueada.
+     */
     @Transactional
-    public boolean verificar(String token) {
-        if (token == null || token.isBlank()) return false;
+    public Optional<Usuario> verificar(String token) {
+        if (token == null || token.isBlank()) return Optional.empty();
         TokenVerificacion t = tokenRepository.findByTokenHash(RecuperacionService.hash(token))
                 .filter(TokenVerificacion::esValido).orElse(null);
-        if (t == null) return false;
+        if (t == null || t.getUsuario().isBloqueado()) return Optional.empty();
 
         Usuario usuario = t.getUsuario();
         usuario.setVerificado(true);
         usuarioService.actualizar(usuario);
         tokenRepository.invalidarDeUsuario(usuario);
-        return true;
+        return Optional.of(usuario);
     }
 
     private void enviarEnlace(Usuario usuario) {

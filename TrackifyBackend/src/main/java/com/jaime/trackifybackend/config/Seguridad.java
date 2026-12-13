@@ -98,7 +98,7 @@ public class Seguridad {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/registro", "/error",
-                                "/recuperar", "/restablecer", "/verificar", "/reenviar-verificacion", "/privacidad", "/descargar", "/descargar/**",
+                                "/recuperar", "/restablecer", "/verificar", "/reenviar-verificacion", "/.well-known/assetlinks.json", "/privacidad", "/descargar", "/descargar/**",
                                 "/css/**", "/js/**", "/img/**", "/favicon.svg").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

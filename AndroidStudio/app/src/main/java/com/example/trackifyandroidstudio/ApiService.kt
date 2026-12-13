@@ -36,6 +36,11 @@ data class RegistroResponse(
     val verificacionPendiente: Boolean = true
 )
 
+/** Token del enlace del correo, cuando la app lo abre (App Links). */
+data class VerificarCorreoRequest(
+    val token: String
+)
+
 data class ReenviarVerificacionRequest(
     val email: String
 )
@@ -224,6 +229,10 @@ interface TrackifyApi {
 
     @POST("api/auth/registro")
     fun registrarMovil(@Body request: RegistroRequest): Call<RegistroResponse>
+
+    /** Verifica la cuenta con el token del enlace y devuelve la sesión (como el login). */
+    @POST("api/auth/verificar")
+    fun verificarCorreo(@Body request: VerificarCorreoRequest): Call<AuthResponse>
 
     /** Responde siempre 200, exista o no la cuenta (no revela qué correos están registrados). */
     @POST("api/auth/reenviar-verificacion")
