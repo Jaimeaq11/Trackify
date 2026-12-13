@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 12/12/2026 (verificación del correo al registrarse, en el `commit 27`; ver sección 3).
+> Última actualización: 13/12/2026 (correos por la API de Brevo porque Render gratis bloquea el SMTP, en el `commit 28`).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -107,6 +107,7 @@
   * Reenviar desde `/reenviar-verificacion` o desde la app. Registrarse con un correo sin verificar sustituye esa cuenta.
   * Google, el restablecer contraseña por correo, el admin y las cuentas anteriores cuentan como verificadas (Google además cambia la contraseña de una cuenta sin verificar). El admin ve "Sin verificar" en la lista de usuarios.
   * Diseño en `docs/superpowers/specs/2026-12-12-verificacion-email-design.md`.
+* **Correos por la API de Brevo (13/12/2026, en el `commit 28`):** Render en plan gratuito bloquea los puertos SMTP (25, 465, 587), así que con `BREVO_API_KEY` `CorreoService` envía por HTTPS a Brevo; sin ella sigue por Gmail SMTP (en local). Afecta a la verificación y a recuperar la contraseña.
 
 ### Hoja de ruta (plan acordado el 09/12/2026; fases 0–8 y parte web de la 9 hechas)
 
@@ -168,7 +169,7 @@
 
 * **Backend:**
   * Desplegado en Render (`https://trackify-sc4j.onrender.com/`) y también arranca en local en el `8080` (`arrancar-servidor.bat` o Run Configuration de IntelliJ).
-  * Variables de entorno: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CLIENT_ID`, `CLIENT_SECRET`, `REMEMBER_ME_KEY`, `SUPABASE_URL`, `SUPABASE_KEY` (clave service_role / secret), `MAIL_USERNAME`, `MAIL_PASSWORD` (contraseña de aplicación de Gmail), `APP_URL`, `ADMIN_EMAIL`, `CONTRASENIA_ADMIN`, `APK_URL` (opcional) y `PORT` (solo en Render). Nunca en `application.properties`.
+  * Variables de entorno: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CLIENT_ID`, `CLIENT_SECRET`, `REMEMBER_ME_KEY`, `SUPABASE_URL`, `SUPABASE_KEY` (clave service_role / secret), `MAIL_USERNAME` (remitente, verificado como *sender* en Brevo), `MAIL_PASSWORD` (contraseña de aplicación de Gmail, solo para SMTP en local), `BREVO_API_KEY` (envío en Render), `APP_URL`, `ADMIN_EMAIL`, `CONTRASENIA_ADMIN`, `APK_URL` (opcional) y `PORT` (solo en Render). Nunca en `application.properties`.
   * Los tests pasan sin Supabase (H2).
 
 * **App Móvil:**
@@ -186,13 +187,13 @@
 
 ### Problemas abiertos
 
-1. **Render en plan gratuito:** el servidor se duerme por inactividad y la primera petición tarda (por eso los timeouts de 60 s en la app).
+1. **Render en plan gratuito:** el servidor se duerme por inactividad y la primera petición tarda (por eso los timeouts de 60 s en la app), y no deja salir correo por SMTP (de ahí Brevo).
 2. **Suspensión de Supabase:** en el plan gratuito la BD se pausa tras 7 días sin actividad y hay que pulsar *Restore* en su panel.
 3. **Repositorio dentro de OneDrive:** riesgo de conflictos en `.git` y bloqueos de archivos al compilar al alternar entre sobremesa y portátil.
 
 ### Siguientes pasos recomendados
 
-1. **Probar la verificación del correo** con Gmail real (en Render y en la app) y subir la APK nueva (la actual espera token al registrarse).
+1. **Poner `BREVO_API_KEY` en Render** (Brevo ya tiene `trackifyapp.noreply@gmail.com` verificado como remitente), **probar la verificación y recuperar contraseña** en Render y en la app, y subir la APK nueva (la actual espera token al registrarse).
 2. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
 3. **Publicar la APK firmada** en GitHub Releases (`trackify.apk`).
 4. **Pruebas reales en moto y montaje del hardware** (caja estanca, fusible y Buck a 5V).

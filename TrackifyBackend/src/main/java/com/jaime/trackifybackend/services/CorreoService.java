@@ -2,32 +2,55 @@ package com.jaime.trackifybackend.services;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * Envía los correos de la app: verificar el correo al registrarse y recuperar la contraseña.
- * Si no hay credenciales de correo configuradas (en local o en los tests),
- * no envía nada y deja el enlace en el log para poder probar igualmente.
+ * - Con BREVO_API_KEY: por la API HTTP de Brevo (Render gratis bloquea los puertos SMTP).
+ * - Sin ella: por Gmail SMTP (sirve en local).
+ * Si no hay remitente configurado (en local o en los tests), no envía nada y deja el enlace
+ * en el log para poder probar igualmente.
  */
 @Service
 public class CorreoService {
 
     private static final Logger log = LoggerFactory.getLogger(CorreoService.class);
 
+    private static final String URL_BREVO = "https://api.brevo.com/v3/smtp/email";
+
     private final JavaMailSender mailSender;
     private final String remitente;
+    private final String claveBrevo;
+    private final RestClient brevo;
 
-    public CorreoService(JavaMailSender mailSender, @Value("${spring.mail.username:}") String remitente) {
+    @Autowired
+    public CorreoService(JavaMailSender mailSender,
+                         @Value("${spring.mail.username:}") String remitente,
+                         @Value("${app.brevo.api-key:}") String claveBrevo) {
+        this(mailSender, remitente, claveBrevo, RestClient.builder());
+    }
+
+    /** Para los tests: permite simular la API de Brevo. */
+    CorreoService(JavaMailSender mailSender, String remitente, String claveBrevo, RestClient.Builder builder) {
         this.mailSender = mailSender;
         this.remitente = remitente;
+        this.claveBrevo = claveBrevo == null ? "" : claveBrevo.trim();
+        this.brevo = builder.build();
     }
 
     @Async
@@ -75,6 +98,10 @@ public class CorreoService {
             log.warn("Correo sin configurar (MAIL_USERNAME). Enlace de {} para {}: {}", tipo, para, enlace);
             return;
         }
+        if (!claveBrevo.isBlank()) {
+            enviarPorBrevo(para, asunto, html, tipo);
+            return;
+        }
         try {
             MimeMessage mensaje = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mensaje, "UTF-8");
@@ -85,6 +112,27 @@ public class CorreoService {
             mailSender.send(mensaje);
         } catch (MessagingException | MailException | java.io.UnsupportedEncodingException e) {
             log.error("No se pudo enviar el correo de {} a {}: {}", tipo, para, e.getMessage());
+        }
+    }
+
+    /** API transaccional de Brevo: va por HTTPS (puerto 443), que Render no bloquea. */
+    private void enviarPorBrevo(String para, String asunto, String html, String tipo) {
+        Map<String, Object> cuerpo = Map.of(
+                "sender", Map.of("name", "Trackify", "email", remitente),
+                "to", List.of(Map.of("email", para)),
+                "subject", asunto,
+                "htmlContent", html);
+        try {
+            brevo.post()
+                    .uri(URL_BREVO)
+                    .header("api-key", claveBrevo)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .body(cuerpo)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            log.error("No se pudo enviar el correo de {} a {} por Brevo: {}", tipo, para, e.getMessage());
         }
     }
 }
