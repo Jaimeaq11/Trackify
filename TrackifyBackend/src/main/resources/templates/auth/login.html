@@ -35,6 +35,9 @@
             <div class="alerta alerta-ok" th:if="${param.logout}" role="status">
                 <svg class="i"><use href="#i-ok"/></svg>Has cerrado sesión.
             </div>
+            <div class="alerta alerta-info" th:if="${param.contraseniaCambiada}" role="status">
+                <svg class="i"><use href="#i-ok"/></svg>Tu contraseña ha cambiado. Inicia sesión con la nueva.
+            </div>
             <div class="alerta alerta-info" th:if="${param.eliminada}" role="status">
                 <svg class="i"><use href="#i-ok"/></svg>Tu cuenta y todas tus rutas se han eliminado.
             </div>

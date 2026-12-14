@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
@@ -68,7 +69,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         if (resultado.values.all { it }) {
             conectarDispositivo()
         } else {
-            mostrarMensaje("Trackify necesita permiso de Bluetooth y ubicación para conectar con el dispositivo")
+            mostrarMensaje("Trackify necesita permiso de Bluetooth para conectar con el dispositivo")
         }
     }
 
@@ -279,6 +280,13 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     private fun conectarDispositivo() {
         val ctx = context ?: return
+        // Sin ningún Trackify vinculado no tiene sentido pedir permisos ni Bluetooth
+        if (SessionManager(ctx).obtenerDispositivos().isEmpty()) {
+            mostrarMensaje("Aún no tienes ningún Trackify vinculado", "Vincular") {
+                startActivity(Intent(ctx, MotosActivity::class.java))
+            }
+            return
+        }
         if (!ConexionBle.tienePermisos(ctx)) {
             pedirPermisosLauncher.launch(ConexionBle.permisos)
             return
@@ -290,6 +298,12 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         }
         if (!adapter.isEnabled) {
             activarBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            return
+        }
+        if (ConexionBle.faltaUbicacionActiva(ctx)) {
+            mostrarMensaje("Activa la ubicación del móvil para buscar tu Trackify", "Activar") {
+                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            }
             return
         }
         ConexionBle.conectar()

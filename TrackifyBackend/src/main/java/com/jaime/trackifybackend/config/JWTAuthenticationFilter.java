@@ -1,5 +1,6 @@
 package com.jaime.trackifybackend.config;
 
+import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
 import com.jaime.trackifybackend.services.JWTService;
 import jakarta.servlet.FilterChain;
@@ -41,6 +42,12 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                     UserDetails userDetails = detallesUsuarioService.loadUserByUsername(email);
                     if (!userDetails.isEnabled()) {
                         // Cuenta bloqueada por un admin: la petición sigue sin autenticar (401)
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
+                    Usuario usuario = detallesUsuarioService.buscarUsuarioPorEmail(email);
+                    if (usuario == null || usuario.getVersionSesion() != jwtService.extraerVersion(token)) {
+                        // Token de antes de cambiar la contraseña: ya no vale (401 y la app vuelve al login)
                         filterChain.doFilter(request, response);
                         return;
                     }

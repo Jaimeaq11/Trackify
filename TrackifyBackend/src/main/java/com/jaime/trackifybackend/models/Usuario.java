@@ -60,6 +60,13 @@ public class Usuario {
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean verificado = true;
 
+    /**
+     * Sube cada vez que cambia la contraseña. Va dentro del JWT y en la sesión web:
+     * si ya no coincide, esa sesión es de antes del cambio y se cierra (móvil y web).
+     */
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private int versionSesion = 0;
+
     /** Día en que se creó la cuenta (las cuentas antiguas lo tienen vacío). */
     private LocalDate fechaRegistro;
 

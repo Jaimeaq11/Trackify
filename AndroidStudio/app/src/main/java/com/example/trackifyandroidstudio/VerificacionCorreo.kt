@@ -21,11 +21,15 @@ object VerificacionCorreo {
             .enqueue(object : Callback<Void> {
                 override fun onResponse(call: Call<Void>, response: Response<Void>) {
                     val texto = if (response.isSuccessful) {
-                        "Enlace reenviado a $email. Mira también en spam."
+                        // El servidor responde igual aunque haya llegado al límite (3 por hora)
+                        "Si la cuenta está pendiente, te llegará un enlace a $email (mira en spam). " +
+                            "Máximo 3 por hora: si no llega, usa el último o espera un rato."
                     } else {
                         "No se pudo reenviar el enlace. Inténtalo más tarde."
                     }
-                    Snackbar.make(vista, texto, Snackbar.LENGTH_LONG).show()
+                    Snackbar.make(vista, texto, Snackbar.LENGTH_LONG)
+                        .apply { setTextMaxLines(4) }
+                        .show()
                 }
 
                 override fun onFailure(call: Call<Void>, t: Throwable) {

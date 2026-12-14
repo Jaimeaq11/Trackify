@@ -19,10 +19,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import java.util.UUID
 import kotlin.math.abs
 
@@ -128,17 +130,28 @@ object ConexionBle {
 
     val permisos: Array<String>
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Android 12+: BLUETOOTH_SCAN va con neverForLocation, así que no hace falta ubicación
             arrayOf(
                 Manifest.permission.BLUETOOTH_SCAN,
-                Manifest.permission.BLUETOOTH_CONNECT,
-                Manifest.permission.ACCESS_FINE_LOCATION
+                Manifest.permission.BLUETOOTH_CONNECT
             )
         } else {
+            // Android 11 o inferior: el sistema exige ubicación para buscar dispositivos BLE
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
         }
 
     fun tienePermisos(context: Context): Boolean = permisos.all {
         ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+    }
+
+    /**
+     * En Android 11 o inferior, con la ubicación del sistema apagada la búsqueda BLE
+     * no da error pero tampoco encuentra nada. Devuelve true si hay que pedir que la active.
+     */
+    fun faltaUbicacionActiva(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return false
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        return !LocationManagerCompat.isLocationEnabled(lm)
     }
 
     fun inicializar(context: Context) {

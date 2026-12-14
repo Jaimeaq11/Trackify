@@ -17,6 +17,7 @@
                     <span>Te hemos enviado un enlace a <strong th:text="${email}">tu correo</strong>. Púlsalo para activar tu cuenta. Mira también en spam.</span>
                 </div>
                 <p class="sub">El enlace caduca en 24 horas. Hasta que lo pulses no podrás iniciar sesión, ni en la web ni en la app.</p>
+                <p class="sub">Solo se pueden pedir 3 enlaces por hora. Si ya has pedido 3 y no te llega otro, usa el último que te llegó o espera un rato.</p>
             </th:block>
 
             <th:block th:unless="${enviado}">

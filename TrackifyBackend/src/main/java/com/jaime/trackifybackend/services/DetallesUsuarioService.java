@@ -67,6 +67,8 @@ public class DetallesUsuarioService implements UserDetailsService {
     /** Cambia la contraseña (la cifra con BCrypt). */
     public void cambiarContrasenia(Usuario usuario, String nueva) {
         usuario.setContrasenia(passwordEncoder.encode(nueva));
+        // Cierra las sesiones abiertas en otros sitios (JWT del móvil y sesiones web)
+        usuario.setVersionSesion(usuario.getVersionSesion() + 1);
         usuarioRepository.save(usuario);
     }
 
@@ -123,6 +125,7 @@ public class DetallesUsuarioService implements UserDetailsService {
             // Se verifica y se cambia la contraseña, por si la puso otra persona que usó su correo
             usuario.setVerificado(true);
             usuario.setContrasenia(passwordEncoder.encode(UUID.randomUUID().toString()));
+            usuario.setVersionSesion(usuario.getVersionSesion() + 1);
             if (fotoGoogle != null && (usuario.getFotoURL() == null || usuario.getFotoURL().isBlank())) {
                 usuario.setFotoURL(fotoGoogle);
             }

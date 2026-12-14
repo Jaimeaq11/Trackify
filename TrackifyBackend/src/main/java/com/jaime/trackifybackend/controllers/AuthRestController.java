@@ -99,7 +99,7 @@ public class AuthRestController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Tu cuenta está bloqueada. Contacta con el soporte de Trackify.");
         }
 
-        String token = jwtService.generarToken(usuario.getEmail());
+        String token = jwtService.generarToken(usuario.getEmail(), usuario.getVersionSesion());
         return ResponseEntity.ok(new AuthResponseDTO(
                 token,
                 usuario.getNombre(),
@@ -119,7 +119,7 @@ public class AuthRestController {
             );
 
             Usuario usuario = usuarioService.buscarUsuarioPorEmail(request.getEmail());
-            String token = jwtService.generarToken(usuario.getEmail());
+            String token = jwtService.generarToken(usuario.getEmail(), usuario.getVersionSesion());
 
             return ResponseEntity.ok(new AuthResponseDTO(
                     token,
@@ -176,7 +176,7 @@ public class AuthRestController {
             return ResponseEntity.badRequest().body("Este enlace ya no vale: ha caducado o ya se usó. Pide otro desde el inicio de sesión.");
         }
         return ResponseEntity.ok(new AuthResponseDTO(
-                jwtService.generarToken(usuario.getEmail()),
+                jwtService.generarToken(usuario.getEmail(), usuario.getVersionSesion()),
                 usuario.getNombre(),
                 usuario.getEmail(),
                 usuario.getPais(),

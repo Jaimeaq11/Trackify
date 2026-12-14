@@ -37,7 +37,6 @@ public class Ruta {
     private long duracionSegundos;
     private double velocidadMaxima;
     private double inclinacionMaxima;
-    private String fotoURL;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)

@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,10 +18,13 @@ import java.io.IOException;
 
 /**
  * Web: si un admin bloquea (o borra) a alguien que tenía la sesión abierta,
- * en su siguiente petición se le cierra la sesión y vuelve al login.
+ * o si se cambia la contraseña desde otro sitio, en su siguiente petición
+ * se le cierra la sesión y vuelve al login.
  * No es un @Component a propósito: solo se añade a la cadena de la web.
  */
 public class CuentaBloqueadaFilter extends OncePerRequestFilter {
+
+    static final String ATRIBUTO_VERSION = "versionSesion";
 
     private final DetallesUsuarioService usuarioService;
 
@@ -49,6 +53,15 @@ public class CuentaBloqueadaFilter extends OncePerRequestFilter {
         }
         if (usuario.isBloqueado()) {
             cerrar(request, response, auth, "/login?bloqueada");
+            return;
+        }
+        // La sesión guarda la versión con la que empezó; si la contraseña cambió después, ya no vale
+        HttpSession sesion = request.getSession();
+        Object version = sesion.getAttribute(ATRIBUTO_VERSION);
+        if (version == null) {
+            sesion.setAttribute(ATRIBUTO_VERSION, usuario.getVersionSesion());
+        } else if ((int) version != usuario.getVersionSesion()) {
+            cerrar(request, response, auth, "/login?contraseniaCambiada");
             return;
         }
         filterChain.doFilter(request, response);

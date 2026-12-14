@@ -14,6 +14,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.text.InputFilter
 import android.text.InputType
 import android.view.Gravity
@@ -144,6 +145,13 @@ class VincularDispositivoActivity : AppCompatActivity() {
         }
         if (!adapter.isEnabled) {
             activarBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            return
+        }
+        if (ConexionBle.faltaUbicacionActiva(this)) {
+            mostrarSinResultados("Activa la ubicación del móvil para buscar tu dispositivo.")
+            Snackbar.make(rootView, "La ubicación está apagada", Snackbar.LENGTH_LONG)
+                .setAction("Activar") { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+                .show()
             return
         }
         val scanner = adapter.bluetoothLeScanner ?: run {

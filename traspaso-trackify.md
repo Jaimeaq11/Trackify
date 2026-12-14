@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 14/12/2026 (plan del modo móvil de captura y vuelta a Play Store; aún sin implementar).
+> Última actualización: 14/12/2026 (cambiar la contraseña cierra las sesiones; permisos BLE sin ubicación en Android 12+; modo móvil de captura aún sin implementar).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -113,6 +113,9 @@
   * App (Android App Links): el enlace `https://trackify-sc4j.onrender.com/verificar?token=` se abre en `VerificarEnlaceActivity`, que llama a `POST /api/auth/verificar`, guarda la sesión y lleva al onboarding. Si Android no reconoce la app, el enlace abre la web y también se entra.
   * Android solo abre la app si la huella SHA-256 de la firma de la APK está en `/.well-known/assetlinks.json` (`AssetLinksController`, en `application.properties`; no son secretas). Hay una propiedad con nombre por clave, que `app.android.huellas` une (las vacías se ignoran): `app.android.huella.release` (`trackify-upload.jks`, APK de GitHub Releases y clave de subida de Play; guardada con su contraseña en la carpeta `firma/` del repo, ignorada en `.gitignore`: nunca se sube a GitHub y su copia de seguridad es OneDrive), `app.android.huella.debug` (`debug.keystore` del sobremesa; el del portátil tiene otra huella y con esa la app instalada desde Android Studio abre la web) y `app.android.huella.playstore` (Play App Signing, sacada de Play Console → Firma de aplicaciones).
 * **Correos por la API de Brevo (13/12/2026, en el `commit 28`):** Render en plan gratuito bloquea los puertos SMTP (25, 465, 587), así que con `BREVO_API_KEY` `CorreoService` envía por HTTPS a Brevo; sin ella sigue por Gmail SMTP (en local). Afecta a la verificación y a recuperar la contraseña.
+* **Cambiar la contraseña cierra las sesiones (14/12/2026, en el `commit 31`):** `Usuario.versionSesion` sube en `cambiarContrasenia` (recuperar contraseña) y al verificar con Google una cuenta sin verificar. Va como dato `ver` en el JWT (los tokens antiguos cuentan como 0): si no coincide, `JWTAuthenticationFilter` deja la petición sin autenticar (401) y la app vuelve al login. En la web, `CuentaBloqueadaFilter` guarda la versión en la sesión y la cierra con `/login?contraseniaCambiada`. Test: `CambioContraseniaSesionTest`.
+* **Aviso del límite de enlaces (14/12/2026, en el `commit 31`):** recuperar contraseña y reenviar la verificación (web y app) siempre dicen lo mismo exista o no la cuenta, y ahora explican que hay un máximo de 3 enlaces por hora (si se pasa, el servidor no envía nada pero el aviso no cambia, para no revelar qué correos están registrados).
+* **Permisos BLE (14/12/2026, en el `commit 31`):** la ubicación solo se pide en Android 11 o inferior (`maxSdkVersion="30"` en el manifest; en 12+ basta `BLUETOOTH_SCAN` con `neverForLocation`). En Android 11 o inferior, si la ubicación del sistema está apagada, Telemetría y Vincular dispositivo avisan con botón para activarla (`ConexionBle.faltaUbicacionActiva`), porque si no el escaneo no encuentra nada. Cuando llegue el modo móvil de captura, la ubicación se pedirá al grabar con el móvil. Si no hay ningún Trackify vinculado, "Conectar dispositivo" ya no pide permisos ni Bluetooth: avisa directamente con un botón "Vincular" que abre Mis motos.
 
 ### Hoja de ruta (plan acordado el 09/12/2026; fases 0–8 y parte web de la 9 hechas)
 
@@ -136,7 +139,7 @@
   * Backend: añadir a `Ruta` un campo `origen` (`DISPOSITIVO` / `MOVIL`) para mostrarlo y comparar; el resto de la API se queda igual.
   * **Inclinación con giróscopo en los dos modos:** en una curva estable el acelerómetro ve la gravedad alineada con la moto y mide casi 0°, y eso también afecta al firmware actual (paso bajo + `atan2` solo con acelerómetro). Idea: tumbada ≈ `atan(velocidad × velocidad de giro / g)`, con la velocidad del GPS y el giro del giróscopo (el MPU6050 también lo tiene).
   * Play Store: declarar en Play Console el servicio en primer plano de ubicación (puede pedir vídeo); no hace falta ubicación en segundo plano porque la grabación empieza con la app abierta.
-* **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; puede ir en paralelo al resto.
+* **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; **no empieza hasta que esté terminado el modo móvil de captura**.
 * **Pruebas reales en moto** del flujo completo (grabación en segundo plano, reconexión BLE, subida a Render).
 * **Hardware y montaje final:** caja estanca en la moto alimentada desde la batería (12V–14.5V) con fusible de 2A y convertidor Buck DC-DC a 5.0V (preferiblemente bajo llave de contacto).
 * **Modo offline (opcional):** sincronizar más tarde las rutas que no se pudieron subir (ahora hay reintento, pero no cola persistente de rutas pendientes de subir).
@@ -165,7 +168,7 @@
 ### Estructura de la Base de Datos (Entidades JPA)
 
 * **`usuarios` (`Usuario`):** `id`, `nombre`, `email` (único), `contrasenia` (BCrypt), `biografia`, `fotoURL`, `pais`, `onboardingCompletado`, `rol`; relaciones con `Ruta` y `Moto`.
-* **`ruta` (`Ruta`):** `id`, `nombre`, `fecha`, `horaInicio`, `horaFin`, `descripcion`, `distanciaKm`, `duracionSegundos`, `velocidadMaxima`, `inclinacionMaxima`, `fotoURL`, `@ManyToOne` con `Usuario` y `@OneToMany(cascade = ALL)` con los puntos (con `@JsonIgnore` en el listado).
+* **`ruta` (`Ruta`):** `id`, `nombre`, `fecha`, `horaInicio`, `horaFin`, `descripcion`, `distanciaKm`, `duracionSegundos`, `velocidadMaxima`, `inclinacionMaxima`, `@ManyToOne` con `Usuario` y `@OneToMany(cascade = ALL)` con los puntos (con `@JsonIgnore` en el listado).
 * **`datos` (`Datos`):** `id`, `latitud`, `longitud`, `velocidad`, `inclinacion`, `hora` (`LocalTime`), `@ManyToOne` con `Ruta`.
 * **`moto` (`Moto`):** `id`, `marca`, `modelo`, `apodo`, `anio`, `cilindrada`, `color`, `potencia`, `fotoURL`, `@ManyToOne` con `Usuario`, `@OneToOne` con `Dispositivo`.
 * **`dispositivo` (`Dispositivo`):** `id`, `serie` (única, 6 hex), `pinHash` (BCrypt), `notas`, `fechaAlta`, `fechaVinculacion`, `usuario` y `moto` (nulos si está libre).
@@ -211,7 +214,7 @@
 3. **Diseñar e implementar el modo móvil de captura:** capa de fuente de telemetría + modo móvil, después la inclinación con giróscopo en los dos modos (app y firmware).
 4. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
 5. **Pruebas reales en moto con los dos modos a la vez** (sirve de validación y de capítulo de resultados) y montaje del hardware (caja estanca, fusible y Buck a 5V).
-6. **Prueba cerrada en Play Console** (12 testers, 14 días) en paralelo, y pedir acceso a producción.
+6. **Prueba cerrada en Play Console** (12 testers, 14 días) cuando el modo móvil esté terminado, y pedir acceso a producción.
 7. **Modo offline** (opcional): cola de rutas pendientes de subir.
 8. **Redacción de la memoria del TFG.**
 
