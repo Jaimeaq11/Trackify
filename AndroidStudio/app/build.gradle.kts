@@ -18,8 +18,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     buildTypes {
+        // Debug (el ▶ de Android Studio): servidor local del sobremesa en la red de casa
+        debug {
+            buildConfigField("String", "URL_SERVIDOR", "\"http://192.168.1.45:8080/\"")
+        }
+        // Release (GitHub Releases y Play Store): servidor de Render
         release {
+            buildConfigField("String", "URL_SERVIDOR", "\"https://trackify-sc4j.onrender.com/\"")
             optimization {
                 enable = false
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

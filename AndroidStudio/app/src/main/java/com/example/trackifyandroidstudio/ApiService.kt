@@ -342,9 +342,9 @@ fun <T> Response<T>.mensajeError(): String? {
     return texto.take(200)
 }
 
-// 3. Cliente que apunta al backend desplegado en Render
+// 3. Cliente del backend: Render en release y el servidor local en debug (build.gradle.kts)
 object RetrofitClient {
-    const val BASE_URL = "https://trackify-sc4j.onrender.com/"
+    const val BASE_URL = BuildConfig.URL_SERVIDOR
 
     /**
      * Si el servidor responde 401 a una petición con token (caducado o de una cuenta

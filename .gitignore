@@ -56,3 +56,8 @@ capturas-play/
 
 # Seguimiento personal del estudio para la defensa
 docs/defensa/
+
+# Clave de firma de la APK (trackify-upload.jks) y su contraseña: NUNCA a GitHub
+firma/
+*.jks
+*.keystore

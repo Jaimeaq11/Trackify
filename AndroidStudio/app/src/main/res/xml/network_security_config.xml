@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release: solo conexiones cifradas (https). La versión debug tiene su propio archivo
+     en src/debug/res/xml que además deja usar http con el servidor local. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

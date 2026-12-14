@@ -38,7 +38,7 @@
                         th:text="${enviado} ? '¿No te llega? Reenviar enlace' : 'Enviar enlace'">Enviar enlace</button>
             </form>
 
-            <p class="pie-form"><a th:href="@{/login}">Ir a iniciar sesión</a></p>
+            <p class="pie-form" th:unless="${enviado}"><a th:href="@{/login}">Ir a iniciar sesión</a></p>
         </div>
 
         <p class="auth-legal">La misma cuenta sirve para la app Trackify en el móvil.</p>

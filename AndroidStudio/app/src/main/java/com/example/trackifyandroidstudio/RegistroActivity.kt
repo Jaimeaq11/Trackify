@@ -1,8 +1,11 @@
 package com.example.trackifyandroidstudio
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
 import android.view.inputmethod.EditorInfo
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.appbar.MaterialToolbar
@@ -116,11 +119,25 @@ class RegistroActivity : AppCompatActivity() {
     private fun mostrarRevisaTuCorreo(email: String) {
         MaterialAlertDialogBuilder(this)
             .setTitle("Revisa tu correo")
-            .setMessage("Te hemos enviado un enlace a $email. Púlsalo para activar tu cuenta y después inicia sesión.\n\n" +
-                    "El enlace caduca en 24 horas. Si no te llega, mira en spam o pide otro desde el inicio de sesión.")
+            .setMessage("Te hemos enviado un enlace a $email. Púlsalo y entrarás directamente en la app.\n\n" +
+                    "El enlace caduca en 24 horas. Si no lo ves, mira en spam.")
             .setCancelable(false)
-            .setPositiveButton("Ir a iniciar sesión") { _, _ -> finish() }
+            .setPositiveButton("Abrir correo") { _, _ -> abrirAppCorreo() }
+            .setNegativeButton("Ahora no") { _, _ -> finish() }
             .show()
+    }
+
+    /** Abre la app de correo del móvil (Gmail, Outlook…) y vuelve al login por debajo. */
+    private fun abrirAppCorreo() {
+        val intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            // Toast y no Snackbar: la pantalla se cierra justo después
+            Toast.makeText(this, "No hay ninguna app de correo en el móvil", Toast.LENGTH_LONG).show()
+        }
+        finish()
     }
 
     private fun mostrarError(mensaje: String) {

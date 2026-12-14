@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 13/12/2026 (el enlace de verificación deja dentro en la web y abre la app con App Links; sin commitear).
+> Última actualización: 14/12/2026 (plan del modo móvil de captura y vuelta a Play Store; aún sin implementar).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -15,7 +15,8 @@
 * **Usuarios objetivo:**
   * Motoristas particulares registrados en la plataforma; cada usuario accede únicamente a sus propios datos, rutas y estadísticas.
 
-* **Alcance (ampliado el 09/12/2026 y ajustado el 11/12/2026):** aplicación completa y funcional para la defensa del TFG, **sin publicarla en Play Store**: la app se reparte como APK firmada en GitHub Releases. La gestión de usuarios y dispositivos se mantiene como diseño preparado para varios usuarios, probado con un único prototipo, y no se amplía más.
+* **Alcance (ampliado el 09/12/2026, ajustado el 11/12/2026 y el 14/12/2026):** aplicación completa y funcional para la defensa del TFG, repartida como APK firmada en GitHub Releases y, **desde el 14/12/2026, también camino de Play Store** (ver "Modo móvil de captura"). La gestión de usuarios y dispositivos se mantiene como diseño preparado para varios usuarios, probado con un único prototipo, y no se amplía más.
+  * **Dos modos de captura (decidido el 14/12/2026, entra en el TFG):** con el dispositivo Trackify en la moto (BLE) o **solo con el móvil** (GPS y sensores del teléfono), para que cualquiera pueda usar la app sin hardware. El backend recibe la ruta igual en los dos casos.
   * Sistema dividido en capas: Hardware embarcado (ESP32 + IMU + GPS), App Móvil Android (interfaz principal), Backend Spring Boot (API REST + web Thymeleaf como interfaz complementaria) desplegado en Render, y Base de Datos y almacenamiento de fotos en la nube (PostgreSQL y Storage en Supabase).
   * **Varias motos por usuario**, con **un dispositivo Trackify por moto** vinculado a la cuenta del usuario (identificado por la MAC del ESP32 y protegido con PIN BLE).
   * **Administradores** que gestionan usuarios, rutas y dispositivos desde la web, sin tocar la base de datos.
@@ -79,7 +80,7 @@
 
 * **App Móvil Android (`com.example.trackifyandroidstudio`, carpeta `AndroidStudio`):**
   * Kotlin + Material Design 3 en tema oscuro, navegación inferior con `TelemetriaFragment`, `HistorialFragment` y `PerfilFragment`. Snackbars, iconos Material y formato común de fechas/km/duración/inclinación (`Formato.kt`).
-  * Login y registro (correo o Google con Credential Manager, `GoogleAuthHelper`); tras registrarse con correo, diálogo "revisa tu correo" y en el login aviso con "Reenviar" si la cuenta no está verificada (`VerificacionCorreo`). El enlace del correo abre la app (`VerificarEnlaceActivity`, App Links) y entra sin contraseña. Sesión y JWT en `SessionManager`; si el token caduca se cierra sesión y vuelve al login (salvo al guardar una ruta, para no perderla).
+  * Login y registro (correo o Google con Credential Manager, `GoogleAuthHelper`); tras registrarse con correo, diálogo "revisa tu correo" con botón "Abrir correo" (abre la app de correo del móvil) y en el login aviso con "Reenviar" si la cuenta no está verificada (`VerificacionCorreo`). El enlace del correo abre la app (`VerificarEnlaceActivity`, App Links) y entra sin contraseña. Sesión y JWT en `SessionManager`; si el token caduca se cierra sesión y vuelve al login (salvo al guardar una ruta, para no perderla).
   * Onboarding tras el registro (`OnboardingActivity`) y edición de perfil a pantalla completa (`EditarPerfilActivity`), con recorte de foto (zoom, mover, girar; `FotoPerfilHelper`) y foto de Google cargada con Coil.
   * Perfil con tarjeta de estadísticas (rutas, distancia total, tiempo en moto, récord de inclinación y velocidad máxima), ajustes de calibración y cerrar sesión, y "zona peligrosa" para eliminar la cuenta escribiendo `ELIMINAR`.
   * Calibración guiada en su propia pantalla (`CalibracionActivity`).
@@ -87,7 +88,7 @@
   * **Servicio en primer plano** (`GrabacionService`) con notificación y cronómetro: la grabación sigue con la pantalla apagada o la app cerrada. La ruta se guarda en disco mientras se graba y se recupera al reabrir la app (sigue grabando, o queda pendiente si pasaron más de 30 min). El botón atrás manda la app a segundo plano.
   * Telemetría con un solo botón principal (Iniciar/Finalizar), deshabilitado sin dispositivo; al finalizar se puede nombrar, describir o descartar la ruta, con reintento si falla la subida.
   * Historial con estados vacío y de error y tarjetas resumidas; detalle de ruta (`RutaDetalleActivity`) con editar/eliminar en la toolbar y mapa OSMDroid en modo oscuro coloreado por inclinación, que se abre a pantalla completa (`MapaRutaActivity`) con zoom y botón de centrar.
-  * Apunta al backend en Render por **https** (sin `usesCleartextTraffic`) con timeouts de 60 s.
+  * Dirección del backend según la versión (`BuildConfig.URL_SERVIDOR` en `build.gradle.kts`): **release** → Render por **https**; **debug** (el ▶ de Android Studio) → servidor local del sobremesa `http://192.168.1.45:8080/`. El `http` solo se permite en debug y solo a esa IP (`src/debug/res/xml/network_security_config.xml`); release exige `https`. Timeouts de 60 s.
   * Tests unitarios: lectura de tramas (`ConexionBle.Telemetria.desdeTrama()`), distancia Haversine y formatos.
 
 * **Identidad visual y repo:**
@@ -107,10 +108,10 @@
   * Reenviar desde `/reenviar-verificacion` o desde la app. Registrarse con un correo sin verificar sustituye esa cuenta.
   * Google, el restablecer contraseña por correo, el admin y las cuentas anteriores cuentan como verificadas (Google además cambia la contraseña de una cuenta sin verificar). El admin ve "Sin verificar" en la lista de usuarios.
   * Diseño en `docs/superpowers/specs/2026-12-12-verificacion-email-design.md`.
-* **Entrar directamente al verificar (13/12/2026, sin commitear):**
+* **Entrar directamente al verificar (13/12/2026, en el `commit 29`):**
   * Web: al pulsar el enlace (`/verificar`) se abre la sesión y se va a `/bienvenida` (o `/panel` si ya la hizo), sin pasar por el login.
   * App (Android App Links): el enlace `https://trackify-sc4j.onrender.com/verificar?token=` se abre en `VerificarEnlaceActivity`, que llama a `POST /api/auth/verificar`, guarda la sesión y lleva al onboarding. Si Android no reconoce la app, el enlace abre la web y también se entra.
-  * Android solo abre la app si la huella SHA-256 de la firma de la APK está en `/.well-known/assetlinks.json` (`AssetLinksController`, propiedad `app.android.huellas` en `application.properties`, separadas por comas; no son secretas). Ahora solo está la huella de la clave de release `trackify-upload.jks` (guardada fuera del repo en `OneDrive\Clave firma Trackify`, con su contraseña): la APK instalada desde Android Studio (firma de depuración) abre la web en vez de la app.
+  * Android solo abre la app si la huella SHA-256 de la firma de la APK está en `/.well-known/assetlinks.json` (`AssetLinksController`, en `application.properties`; no son secretas). Hay una propiedad con nombre por clave, que `app.android.huellas` une (las vacías se ignoran): `app.android.huella.release` (`trackify-upload.jks`, APK de GitHub Releases y clave de subida de Play; guardada con su contraseña en la carpeta `firma/` del repo, ignorada en `.gitignore`: nunca se sube a GitHub y su copia de seguridad es OneDrive), `app.android.huella.debug` (`debug.keystore` del sobremesa; el del portátil tiene otra huella y con esa la app instalada desde Android Studio abre la web) y `app.android.huella.playstore` (Play App Signing, sacada de Play Console → Firma de aplicaciones).
 * **Correos por la API de Brevo (13/12/2026, en el `commit 28`):** Render en plan gratuito bloquea los puertos SMTP (25, 465, 587), así que con `BREVO_API_KEY` `CorreoService` envía por HTTPS a Brevo; sin ella sigue por Gmail SMTP (en local). Afecta a la verificación y a recuperar la contraseña.
 
 ### Hoja de ruta (plan acordado el 09/12/2026; fases 0–8 y parte web de la 9 hechas)
@@ -124,10 +125,18 @@
 6. Firmware: nombre `Trackify-XXXXXX` (MAC), PIN aleatorio en Flash, `BLESecurity` con PIN estático y reset con BOOT 10 s.
 7. Android: Mis motos, vincular dispositivo, conexión solo a dispositivos propios, ruta asociada a la moto.
 8. Fotos en las rutas (hasta 5 por ruta) en app y web.
-9. Distribución: APK firmada en GitHub Releases con botón y QR en la landing y página `/privacidad` (Play Store descartada el 11/12/2026).
+9. Distribución: APK firmada en GitHub Releases con botón y QR en la landing y página `/privacidad` (Play Store se descartó el 11/12/2026 y se recupera el 14/12/2026 junto con el modo móvil).
 
 ### Pendientes
 
+* **Modo móvil de captura (plan del 14/12/2026, sin diseño detallado ni código todavía):**
+  * Capa de **fuente de telemetría** en Android con dos implementaciones: el ESP32 por BLE (lo actual, `ConexionBle`) y los sensores del móvil (GPS + giróscopo/orientación). Las dos generan la misma `Telemetria` (lat, lon, velocidad, inclinación, máx. 2 s), así que `GrabacionRuta`, `GrabacionService` y la subida no cambian.
+  * El modo se elige **por ruta, no por usuario**: al pulsar Iniciar, si un Trackify propio está conectado se usa; si no, se ofrece grabar con el móvil.
+  * El móvil tiene que ir **sujeto a la moto** (soporte de manillar) y calibrado como el ESP32 (recto e inclinado); la app debe avisarlo.
+  * Backend: añadir a `Ruta` un campo `origen` (`DISPOSITIVO` / `MOVIL`) para mostrarlo y comparar; el resto de la API se queda igual.
+  * **Inclinación con giróscopo en los dos modos:** en una curva estable el acelerómetro ve la gravedad alineada con la moto y mide casi 0°, y eso también afecta al firmware actual (paso bajo + `atan2` solo con acelerómetro). Idea: tumbada ≈ `atan(velocidad × velocidad de giro / g)`, con la velocidad del GPS y el giro del giróscopo (el MPU6050 también lo tiene).
+  * Play Store: declarar en Play Console el servicio en primer plano de ubicación (puede pedir vídeo); no hace falta ubicación en segundo plano porque la grabación empieza con la app abierta.
+* **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; puede ir en paralelo al resto.
 * **Pruebas reales en moto** del flujo completo (grabación en segundo plano, reconexión BLE, subida a Render).
 * **Hardware y montaje final:** caja estanca en la moto alimentada desde la batería (12V–14.5V) con fusible de 2A y convertidor Buck DC-DC a 5.0V (preferiblemente bajo llave de contacto).
 * **Modo offline (opcional):** sincronizar más tarde las rutas que no se pudieron subir (ahora hay reintento, pero no cola persistente de rutas pendientes de subir).
@@ -135,7 +144,6 @@
 
 ### Descartadas (fuera del alcance del TFG)
 
-* **Publicación en Play Store** (descartada el 11/12/2026): basta con la APK de GitHub Releases y el QR.
 * **Red social y comunidad:** rutas públicas, feeds, seguidores o rankings.
 * **Web como interfaz principal:** la interfaz principal sigue siendo el móvil; la web es un complemento para consultar las rutas desde el ordenador (aunque ya está completa).
 * **Modificación del Anexo II y trabajo desde la red de la UHU.**
@@ -178,6 +186,7 @@
 
 * **App Móvil:**
   * Compila y funciona en el Xiaomi de pruebas contra el backend de Render.
+  * **Probar en local:** arrancar el servidor en el sobremesa, móvil en la misma wifi y ▶ en Android Studio. El `.env` local tiene `APP_URL` de Render para que los enlaces de los correos abran la app (la BD es la misma, así que el servidor local valida el token). Si cambia la IP del PC, actualizarla en `build.gradle.kts` y en el `network_security_config.xml` de debug. Pasar de la APK de GitHub/Play a la de Android Studio (o al revés) obliga a desinstalar, por la firma distinta.
   * La carpeta `build` de Gradle va a `C:/AndroidBuilds/Trackify` para evitar bloqueos con OneDrive.
 
 * **Hardware ESP32:**
@@ -193,17 +202,18 @@
 
 1. **Render en plan gratuito:** el servidor se duerme por inactividad y la primera petición tarda (por eso los timeouts de 60 s en la app), y no deja salir correo por SMTP (de ahí Brevo).
 2. **Suspensión de Supabase:** en el plan gratuito la BD se pausa tras 7 días sin actividad y hay que pulsar *Restore* en su panel.
-3. **Repositorio dentro de OneDrive:** riesgo de conflictos en `.git` y bloqueos de archivos al compilar al alternar entre sobremesa y portátil.
+3. **Repositorio dentro de OneDrive:** riesgo de conflictos en `.git` y bloqueos de archivos al compilar al alternar entre sobremesa y portátil. Se queda en OneDrive a propósito (es la copia de seguridad de `firma/` y se comparte entre los dos PCs); el `build` de Gradle ya va fuera, a `C:/AndroidBuilds/Trackify`.
 
 ### Siguientes pasos recomendados
 
-1. **Generar la APK firmada con `trackify-upload.jks`** (Build → Generate Signed APK), **probar en el móvil** que el enlace del correo abre la app y entra, **probar la verificación y recuperar contraseña** en Render (`BREVO_API_KEY` ya puesta) y subir la APK nueva (la actual espera token al registrarse y no abre los enlaces).
-2. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
-3. **Publicar la APK firmada** en GitHub Releases (`trackify.apk`).
-4. **Pruebas reales en moto y montaje del hardware** (caja estanca, fusible y Buck a 5V).
-5. **Modo offline** (opcional): cola de rutas pendientes de subir.
-6. **Sacar el repo de OneDrive** a una ruta local (ej. `C:\Proyectos\Trackify`) y sincronizar solo por GitHub.
-7. **Redacción de la memoria del TFG.**
+1. **Probar en el móvil la APK de la release `v1.1`** (firmada con `trackify-upload.jks`, publicada el 14/12/2026 y descargable desde `/descargar`): que el enlace del correo abre la app y entra, y probar la verificación y recuperar contraseña en Render (`BREVO_API_KEY` ya puesta).
+2. **Repasar los puntos de la defensa que toca el modo móvil** (arquitectura, inclinación, puntos en local, servicio en primer plano, trama BLE/GATT) en `docs/defensa/estudio-defensa.md`.
+3. **Diseñar e implementar el modo móvil de captura:** capa de fuente de telemetría + modo móvil, después la inclinación con giróscopo en los dos modos (app y firmware).
+4. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
+5. **Pruebas reales en moto con los dos modos a la vez** (sirve de validación y de capítulo de resultados) y montaje del hardware (caja estanca, fusible y Buck a 5V).
+6. **Prueba cerrada en Play Console** (12 testers, 14 días) en paralelo, y pedir acceso a producción.
+7. **Modo offline** (opcional): cola de rutas pendientes de subir.
+8. **Redacción de la memoria del TFG.**
 
 ---
 

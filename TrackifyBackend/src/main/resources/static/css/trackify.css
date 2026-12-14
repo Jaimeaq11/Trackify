@@ -517,6 +517,7 @@ select.entrada { appearance: none; padding-right: 40px; cursor: pointer;
 .perfil-bio.vacia { color: var(--texto-tenue); font-style: italic; }
 .ajustes { display: grid; gap: 0; }
 .ajuste { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 24px; border-top: 1px solid var(--borde); }
+.ajuste > .btn, .ajuste > form { flex-shrink: 0; }
 .ajuste:first-child { border-top: 0; }
 .ajuste h3 { font-size: 15px; }
 .ajuste p { font-size: 13.5px; color: var(--texto-suave); margin-top: 2px; }
