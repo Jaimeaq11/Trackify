@@ -15,7 +15,8 @@ import kotlin.math.sin
 
 /**
  * Medidor de aguja de la tumbada, como la cabina de la web (sin la moto): arco de −60° a +60°
- * con 0° arriba, aguja del color de la tumbada. [objetivo] es la tumbada con signo
+ * con 0° arriba y una aguja corta del color de la tumbada que acaba en un punto sobre el arco
+ * (el centro queda libre para el número). [objetivo] es la tumbada con signo
  * (derecha positiva); la aguja se acerca a ella poco a poco en cada frame, así no da saltos
  * aunque los datos lleguen cada 200 ms (dispositivo) o cada 20 ms (móvil).
  */
@@ -28,6 +29,8 @@ class MedidorInclinacion @JvmOverloads constructor(
         private const val ESCALA = 60.0
         private const val SUAVIZADO = 0.15
         private const val PARADA = 0.05
+        /** La aguja va desde aquí (fracción del radio) hasta el arco: deja el centro libre para el número. */
+        private const val INICIO_AGUJA = 0.72f
     }
 
     /** Grados con signo a los que va la aguja. */
@@ -59,9 +62,6 @@ class MedidorInclinacion @JvmOverloads constructor(
         strokeWidth = 4 * dp
     }
     private val pintaPunto = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pintaEje = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = MaterialColors.getColor(this@MedidorInclinacion, com.google.android.material.R.attr.colorOnSurface)
-    }
     private val pintaReferencia = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1 * dp
@@ -78,18 +78,24 @@ class MedidorInclinacion @JvmOverloads constructor(
     private var centroY = 0f
     private var radio = 0f
 
+    /** Hueco arriba para la etiqueta "0°", encima del arco. */
+    private val margenArriba get() = pintaPista.strokeWidth + pintaEtiqueta.textSize * 1.6f
+
+    private fun radioPara(ancho: Int) =
+        (ancho - 2 * pintaPista.strokeWidth) / (2 * sin(Math.toRadians(ESCALA))).toFloat()
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // Proporción de la cabina de la web: el arco ocupa el ancho y la aguja sale de abajo
+        // Solo la parte de arriba del círculo: del arco hasta sus extremos (r·cos60° = r/2) y las etiquetas
         val ancho = MeasureSpec.getSize(widthMeasureSpec)
-        setMeasuredDimension(ancho, resolveSize((ancho * 0.62f).toInt(), heightMeasureSpec))
+        val alto = margenArriba + radioPara(ancho) * 0.5f + pintaEtiqueta.textSize * 2.2f
+        setMeasuredDimension(ancho, resolveSize(alto.toInt(), heightMeasureSpec))
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        val margen = pintaPista.strokeWidth
-        // Ancho del arco = 2·r·sin60°; alto desde el eje = r (arriba)
-        radio = minOf((w - 2 * margen) / (2 * sin(Math.toRadians(ESCALA))).toFloat(), h - margen * 2.2f)
+        radio = radioPara(w)
         centroX = w / 2f
-        centroY = margen + radio
+        // El centro del círculo queda por debajo de la vista: solo se ve el arco
+        centroY = margenArriba + radio
         ovalo.set(centroX - radio, centroY - radio, centroX + radio, centroY + radio)
         val inicio = centroX - radio * sin(Math.toRadians(ESCALA)).toFloat()
         val fin = centroX + radio * sin(Math.toRadians(ESCALA)).toFloat()
@@ -111,14 +117,14 @@ class MedidorInclinacion @JvmOverloads constructor(
         canvas.drawArc(ovalo, inicioArco, barrido, false, pintaPista)
         canvas.drawArc(ovalo, inicioArco, barrido, false, pintaArco)
 
-        // Referencia de 0° (vertical)
-        canvas.drawLine(centroX, centroY, centroX, centroY - radio + pintaPista.strokeWidth, pintaReferencia)
+        // Referencia de 0° (vertical, del tramo de la aguja)
+        canvas.drawLine(centroX, centroY - radio * INICIO_AGUJA, centroX, centroY - radio + pintaPista.strokeWidth, pintaReferencia)
 
         // Etiquetas
         val bajoArco = centroY - radio * cos(Math.toRadians(ESCALA)).toFloat() + pintaEtiqueta.textSize * 1.8f
         canvas.drawText("60°", centroX - radio * sin(Math.toRadians(ESCALA)).toFloat(), bajoArco, pintaEtiqueta)
         canvas.drawText("60°", centroX + radio * sin(Math.toRadians(ESCALA)).toFloat(), bajoArco, pintaEtiqueta)
-        canvas.drawText("0°", centroX, centroY - radio + pintaPista.strokeWidth + pintaEtiqueta.textSize * 1.4f, pintaEtiqueta)
+        canvas.drawText("0°", centroX, centroY - radio - pintaPista.strokeWidth * 0.9f, pintaEtiqueta)
 
         // Aguja: se acerca al objetivo un 15 % por frame
         val diferencia = objetivo - mostrado
@@ -127,11 +133,12 @@ class MedidorInclinacion @JvmOverloads constructor(
         val color = ColorTumbada.argb(mostrado)
         pintaAguja.color = color
         pintaPunto.color = color
-        val puntaX = centroX + radio * sin(angulo).toFloat()
-        val puntaY = centroY - radio * cos(angulo).toFloat()
-        canvas.drawLine(centroX, centroY, puntaX, puntaY, pintaAguja)
+        val seno = sin(angulo).toFloat()
+        val coseno = cos(angulo).toFloat()
+        val puntaX = centroX + radio * seno
+        val puntaY = centroY - radio * coseno
+        canvas.drawLine(centroX + radio * INICIO_AGUJA * seno, centroY - radio * INICIO_AGUJA * coseno, puntaX, puntaY, pintaAguja)
         canvas.drawCircle(puntaX, puntaY, 7 * dp, pintaPunto)
-        canvas.drawCircle(centroX, centroY, 6 * dp, pintaEje)
 
         if (mostrado != objetivo) postInvalidateOnAnimation()
     }

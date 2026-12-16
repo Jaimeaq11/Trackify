@@ -136,7 +136,7 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:paddingHorizontal="16dp"
-                    android:paddingVertical="28dp">
+                    android:paddingVertical="20dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -158,12 +158,12 @@
                         android:id="@+id/tvInclinacion"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="-64dp"
                         android:fontFeatureSettings="tnum"
                         android:text="0,0°"
                         android:textColor="#4ADE80"
                         android:fontFamily="@font/space_grotesk"
-                        android:textSize="56sp"
+                        android:textSize="52sp"
                         android:textStyle="bold" />
 
                     <TextView
