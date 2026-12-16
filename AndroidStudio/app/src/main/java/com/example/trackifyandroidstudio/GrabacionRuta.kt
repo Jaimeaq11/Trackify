@@ -6,6 +6,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
@@ -58,6 +59,9 @@ object GrabacionRuta : ConexionBle.Observador {
 
     val listaPuntos: List<PuntoRequest> get() = puntos.toList()
 
+    /** Mayor tumbada a cada lado: se mira en cada lectura, no solo en el punto de cada 2 s. */
+    val maximos = MaximosLado()
+
     val segundos: Long
         get() {
             val tramoActual = if (grabando) max(0L, System.currentTimeMillis() - inicioTramoMs) else 0L
@@ -77,6 +81,7 @@ object GrabacionRuta : ConexionBle.Observador {
 
     fun iniciar() {
         puntos.clear()
+        maximos.reiniciar()
         ficheroPuntos().delete()
         acumuladoMs = 0L
         ultimoPuntoMs = 0L
@@ -117,6 +122,7 @@ object GrabacionRuta : ConexionBle.Observador {
         pendiente = false
         recuperadaPendiente = false
         puntos.clear()
+        maximos.reiniciar()
         acumuladoMs = 0L
         ultimoPuntoMs = 0L
         horaInicio = ""
@@ -141,8 +147,9 @@ object GrabacionRuta : ConexionBle.Observador {
 
     // ---------- Telemetría ----------
 
-    override fun onTelemetria(telemetria: ConexionBle.Telemetria) {
+    override fun onTelemetria(telemetria: Telemetria) {
         if (!grabando) return
+        maximos.registrar(telemetria.inclinacion)
         val ahora = System.currentTimeMillis()
         // Se registra 1 punto cada 2 s con el pico de inclinación de esa ventana
         if (ultimoPuntoMs != 0L && ahora - ultimoPuntoMs < INTERVALO_PUNTO_MS) return
@@ -152,7 +159,7 @@ object GrabacionRuta : ConexionBle.Observador {
             latitud = telemetria.latitud,
             longitud = telemetria.longitud,
             velocidad = telemetria.velocidad,
-            inclinacion = telemetria.maxInclinacion2s,
+            inclinacion = abs(telemetria.maxInclinacion2s),
             hora = formatoFechaHoraPunto.format(Date(ahora))
         )
         puntos.add(punto)

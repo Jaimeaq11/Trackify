@@ -86,8 +86,8 @@ class CalibracionActivity : AppCompatActivity() {
     }
 
     private val observadorBle = object : ConexionBle.Observador {
-        override fun onTelemetria(telemetria: ConexionBle.Telemetria) {
-            inclinacionActual = telemetria.inclinacion
+        override fun onTelemetria(telemetria: Telemetria) {
+            inclinacionActual = kotlin.math.abs(telemetria.inclinacion)
             actualizarInclinacionEnVivo()
         }
 

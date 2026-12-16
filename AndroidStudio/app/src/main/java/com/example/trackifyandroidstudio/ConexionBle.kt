@@ -26,7 +26,6 @@ import android.os.Looper
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import java.util.UUID
-import kotlin.math.abs
 
 /**
  * Conexión Bluetooth con el ESP32, independiente de las pantallas.
@@ -50,39 +49,6 @@ object ConexionBle {
         ERROR_ESCANEO("No se pudo buscar el dispositivo. Espera unos segundos y vuelve a intentarlo.", true),
         ERROR_CONEXION("No se pudo conectar con el dispositivo. Vuelve a intentarlo.", true),
         CONEXION_PERDIDA("Se ha perdido la conexión con el dispositivo", true)
-    }
-
-    data class Telemetria(
-        val latitud: Double,
-        val longitud: Double,
-        val velocidad: Double,
-        val inclinacion: Double,
-        val maxInclinacion2s: Double
-    ) {
-        companion object {
-            /**
-             * Lee una trama de datos del ESP32: "lat,lon,vel,inclinacion[,maxInclinacion2s]".
-             * Devuelve null si no tiene al menos 4 campos. La inclinación siempre en positivo.
-             */
-            fun desdeTrama(trama: String): Telemetria? {
-                val partes = trama.trim().split(",")
-                if (partes.size < 4) return null
-
-                val inclinacionActual = abs(partes[3].toDoubleOrNull() ?: 0.0)
-                return Telemetria(
-                    latitud = partes[0].toDoubleOrNull() ?: 0.0,
-                    longitud = partes[1].toDoubleOrNull() ?: 0.0,
-                    velocidad = partes[2].toDoubleOrNull() ?: 0.0,
-                    inclinacion = inclinacionActual,
-                    // maxInclinacion2s viene en el 5º campo; si no estuviera, se usa la inclinación actual
-                    maxInclinacion2s = if (partes.size >= 5) {
-                        abs(partes[4].toDoubleOrNull() ?: inclinacionActual)
-                    } else {
-                        inclinacionActual
-                    }
-                )
-            }
-        }
     }
 
     interface Observador {
