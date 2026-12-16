@@ -54,6 +54,7 @@ class RutaDetalleActivity : AppCompatActivity() {
     private lateinit var tvHorario: TextView
     private lateinit var tvDescripcion: TextView
     private lateinit var tvInclinacion: TextView
+    private lateinit var tvLados: TextView
     private lateinit var tvVelocidad: TextView
     private lateinit var tvDistancia: TextView
     private lateinit var tvDuracion: TextView
@@ -130,6 +131,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvHorario = findViewById(R.id.tvDetalleHorario)
         tvDescripcion = findViewById(R.id.tvDetalleDescripcion)
         tvInclinacion = findViewById(R.id.tvDetalleInclinacion)
+        tvLados = findViewById(R.id.tvDetalleLados)
         tvVelocidad = findViewById(R.id.tvDetalleVelocidad)
         tvDistancia = findViewById(R.id.tvDetalleDistancia)
         tvDuracion = findViewById(R.id.tvDetalleDuracion)
@@ -250,6 +252,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         }
 
         tvInclinacion.text = Formato.inclinacion(ruta.inclinacionMaxima)
+        tvLados.text = Formato.lados(ruta.inclinacionMaxIzquierda, ruta.inclinacionMaxDerecha)
         tvVelocidad.text = Formato.velocidad(ruta.velocidadMaxima)
         tvDistancia.text = Formato.distancia(ruta.distanciaKm)
         tvDuracion.text = Formato.duracion(ruta.duracionSegundos)

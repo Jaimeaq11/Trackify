@@ -169,6 +169,8 @@ data class EstadisticasMoto(
     val distanciaKm: Double = 0.0,
     val segundos: Long = 0,
     val inclinacionMaxima: Double = 0.0,
+    val inclinacionMaxIzquierda: Double = 0.0,
+    val inclinacionMaxDerecha: Double = 0.0,
     val velocidadMaxima: Double = 0.0
 )
 

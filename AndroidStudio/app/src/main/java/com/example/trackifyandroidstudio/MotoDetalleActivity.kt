@@ -49,6 +49,7 @@ class MotoDetalleActivity : AppCompatActivity() {
     private lateinit var tvDistancia: TextView
     private lateinit var tvTiempo: TextView
     private lateinit var tvInclinacion: TextView
+    private lateinit var tvLados: TextView
     private lateinit var tvVelocidad: TextView
     private lateinit var ivDispositivo: ImageView
     private lateinit var tvDispositivoNombre: TextView
@@ -109,6 +110,7 @@ class MotoDetalleActivity : AppCompatActivity() {
         tvDistancia = findViewById(R.id.tvMotoStatDistancia)
         tvTiempo = findViewById(R.id.tvMotoStatTiempo)
         tvInclinacion = findViewById(R.id.tvMotoStatInclinacion)
+        tvLados = findViewById(R.id.tvMotoStatLados)
         tvVelocidad = findViewById(R.id.tvMotoStatVelocidad)
         ivDispositivo = findViewById(R.id.ivMotoDispositivo)
         tvDispositivoNombre = findViewById(R.id.tvMotoDispositivoNombre)
@@ -163,6 +165,7 @@ class MotoDetalleActivity : AppCompatActivity() {
         tvDistancia.text = Formato.distancia(e.distanciaKm)
         tvTiempo.text = Formato.duracion(e.segundos)
         tvInclinacion.text = Formato.inclinacion(e.inclinacionMaxima)
+        tvLados.text = Formato.lados(e.inclinacionMaxIzquierda, e.inclinacionMaxDerecha)
         tvVelocidad.text = if (e.rutas > 0) {
             "Velocidad máxima registrada: ${Formato.velocidad(e.velocidadMaxima)}"
         } else {
