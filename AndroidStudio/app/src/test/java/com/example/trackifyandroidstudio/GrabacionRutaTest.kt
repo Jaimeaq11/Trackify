@@ -64,7 +64,7 @@ class GrabacionRutaTest {
 
     @Test
     fun puntoGuardaElPicoSinSigno() {
-        val p = puntoDesde(Telemetria(37.0, -6.9, 60.0, -30.0, -41.0), "2026-12-16T10:00:00")
+        val p = puntoDesde(Telemetria(37.0, -6.9, 60.0, -30.0, -41.0), -41.0, "2026-12-16T10:00:00")
 
         assertEquals(41.0, p.inclinacion, 1e-9)
         assertEquals(60.0, p.velocidad, 1e-9)

@@ -61,9 +61,9 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     private var ultimoFixMs = 0L
     private var paradoDesdeMs: Long? = null
 
-    // Gravedad que ve el móvil (TYPE_GRAVITY o el acelerómetro suavizado)
+    // Gravedad aparente que ve el móvil: el acelerómetro suavizado. No vale TYPE_GRAVITY, que quita la
+    // aceleración de la curva y da la vertical de verdad (con ella la fórmula marcaría de más).
     private val gravedad = FloatArray(3)
-    private var usaAcelerometro = false
     private val filtrosAcelerometro = List(3) { FiltroPasoBajo(ALFA_ACELEROMETRO) }
 
     private val correccion = CorreccionGiro()
@@ -121,9 +121,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
         }
         val sm = sensores()
         sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE)?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
-        val sensorGravedad = sm.getDefaultSensor(Sensor.TYPE_GRAVITY)
-        usaAcelerometro = sensorGravedad == null
-        (sensorGravedad ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER))
+        sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
             ?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
 
         midiendo = true
@@ -187,10 +185,8 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     override fun onSensorChanged(event: SensorEvent) {
         if (!midiendo) return
         when (event.sensor.type) {
-            Sensor.TYPE_GRAVITY -> event.values.copyInto(gravedad, endIndex = 3)
-            Sensor.TYPE_ACCELEROMETER -> if (usaAcelerometro) {
+            Sensor.TYPE_ACCELEROMETER ->
                 for (i in 0..2) gravedad[i] = filtrosAcelerometro[i].filtrar(event.values[i].toDouble()).toFloat()
-            }
             Sensor.TYPE_GYROSCOPE -> alGirar(event.values)
         }
     }

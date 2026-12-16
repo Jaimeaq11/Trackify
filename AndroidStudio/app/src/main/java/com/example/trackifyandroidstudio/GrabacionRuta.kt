@@ -68,6 +68,7 @@ object GrabacionRuta : ObservadorFuente {
 
     /** Mayor tumbada a cada lado: se mira en cada lectura, no solo en el punto de cada 2 s. */
     val maximos = MaximosLado()
+    private val picoEntrePuntos = PicoEntrePuntos()
 
     val segundos: Long
         get() {
@@ -104,6 +105,7 @@ object GrabacionRuta : ObservadorFuente {
         cambiarOrigen(origen)
         puntos.clear()
         maximos.reiniciar()
+        picoEntrePuntos.tomar()
         ficheroPuntos().delete()
         acumuladoMs = 0L
         ultimoPuntoMs = 0L
@@ -176,13 +178,17 @@ object GrabacionRuta : ObservadorFuente {
 
     override fun onTelemetria(telemetria: Telemetria) {
         if (!grabando) return
+        // Cada dato cuenta para los máximos y para el pico del próximo punto (con el dispositivo,
+        // también el pico de 2 s del firmware), así no se pierde ninguna tumbada entre puntos
         maximos.registrar(telemetria.inclinacion)
+        maximos.registrar(telemetria.maxInclinacion2s)
+        picoEntrePuntos.registrar(telemetria)
         val ahora = System.currentTimeMillis()
-        // Se registra 1 punto cada 2 s con el pico de inclinación de esa ventana
+        // Se registra 1 punto cada 2 s con el pico de inclinación desde el punto anterior
         if (ultimoPuntoMs != 0L && ahora - ultimoPuntoMs < INTERVALO_PUNTO_MS) return
         ultimoPuntoMs = ahora
 
-        val punto = puntoDesde(telemetria, formatoFechaHoraPunto.format(Date(ahora)))
+        val punto = puntoDesde(telemetria, picoEntrePuntos.tomar(), formatoFechaHoraPunto.format(Date(ahora)))
         puntos.add(punto)
         try {
             ficheroPuntos().appendText(gson.toJson(punto) + "\n")
@@ -278,14 +284,35 @@ object GrabacionRuta : ObservadorFuente {
     }
 }
 
-/** Punto que se guarda cada 2 s: el pico de inclinación de esa ventana, sin signo. */
-fun puntoDesde(telemetria: Telemetria, hora: String) = PuntoRequest(
+/** Punto que se guarda cada 2 s: el pico de inclinación desde el punto anterior, sin signo. */
+fun puntoDesde(telemetria: Telemetria, pico: Double, hora: String) = PuntoRequest(
     latitud = telemetria.latitud,
     longitud = telemetria.longitud,
     velocidad = telemetria.velocidad,
-    inclinacion = abs(telemetria.maxInclinacion2s),
+    inclinacion = abs(pico),
     hora = hora
 )
+
+/** La tumbada de más magnitud (con signo) desde que se tomó el último punto. */
+class PicoEntrePuntos {
+    private var pico = 0.0
+
+    fun registrar(telemetria: Telemetria) {
+        for (valor in listOf(telemetria.inclinacion, telemetria.maxInclinacion2s)) {
+            if (valor.isFinite() && abs(valor) > abs(pico)) pico = valor
+        }
+    }
+
+    /** Devuelve el pico y empieza de cero para el siguiente punto. */
+    fun tomar(): Double = pico.also { pico = 0.0 }
+}
+
+/**
+ * Android relanza el servicio solo (intent nulo) tras matar la app. Con el móvil el GPS
+ * no llega en segundo plano, así que en vez de seguir "grabando" sin datos se avisa y se para.
+ */
+fun avisarParadaAlRelanzar(intentNulo: Boolean, grabando: Boolean, origen: Origen?): Boolean =
+    intentNulo && grabando && origen == Origen.MOVIL
 
 /** Lee el origen guardado en disco; null si no hay o no se reconoce. */
 fun origenDesdeTexto(texto: String?): Origen? = Origen.entries.firstOrNull { it.name == texto }

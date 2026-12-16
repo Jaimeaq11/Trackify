@@ -65,6 +65,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     private val handler = Handler(Looper.getMainLooper())
     private var subiendoRuta = false
+    /** Pidiendo las motos para el diálogo de guardar: que otro toque no abra otro diálogo. */
+    private var preparandoGuardar = false
     /** Con qué se va a empezar la ruta mientras se piden permisos. */
     private var origenPorEmpezar = Origen.DISPOSITIVO
 
@@ -509,6 +511,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     }
 
     private fun mostrarDialogoGuardarRuta() {
+        if (preparandoGuardar) return
         // El tiempo se para mientras se decide; "Seguir grabando" continúa desde aquí
         GrabacionRuta.pausar()
         if (GrabacionRuta.origen != Origen.MOVIL) {
@@ -517,17 +520,25 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             return
         }
         // Con el móvil hace falta la lista de motos (nombres) para el campo Moto
+        preparandoGuardar = true
+        btnFinalizar.isEnabled = false
+        mostrarMensaje("Preparando la ruta…")
         val token = SessionManager(requireContext()).obtenerToken() ?: ""
         RetrofitClient.api.obtenerMotos("Bearer $token").enqueue(object : Callback<List<MotoResponse>> {
             override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
+                preparandoGuardar = false
                 if (!isAdded) return
+                btnFinalizar.isEnabled = true
                 val motos = response.body()?.takeIf { response.isSuccessful }
                 motos?.let { SessionManager(requireContext()).guardarMotos(it.map { m -> m.id }) }
                 construirDialogoGuardar(motos)
             }
 
             override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) {
-                if (isAdded) construirDialogoGuardar(null)
+                preparandoGuardar = false
+                if (!isAdded) return
+                btnFinalizar.isEnabled = true
+                construirDialogoGuardar(null)
             }
         })
     }
@@ -677,7 +688,12 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             distanciaKm = GrabacionRuta.calcularDistanciaKm(puntos),
             duracionSegundos = GrabacionRuta.segundos,
             velocidadMaxima = puntos.maxOfOrNull { it.velocidad } ?: 0.0,
-            inclinacionMaxima = puntos.maxOfOrNull { it.inclinacion } ?: 0.0,
+            // Que la máxima nunca salga menor que la de un lado (los lados ven todos los datos)
+            inclinacionMaxima = maxOf(
+                puntos.maxOfOrNull { it.inclinacion } ?: 0.0,
+                GrabacionRuta.maximos.izquierda,
+                GrabacionRuta.maximos.derecha
+            ),
             inclinacionMaxIzquierda = GrabacionRuta.maximos.izquierda,
             inclinacionMaxDerecha = GrabacionRuta.maximos.derecha,
             origen = (GrabacionRuta.origen ?: Origen.DISPOSITIVO).name,
@@ -731,7 +747,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             distanciaKm = ruta.distanciaKm,
             duracionSegundos = ruta.duracionSegundos,
             velocidadMaxima = ruta.velocidadMaxima,
-            inclinacionMaxima = ruta.inclinacionMaxima
+            inclinacionMaxima = ruta.inclinacionMaxima,
+            inclinacionMaxIzquierda = ruta.inclinacionMaxIzquierda,
+            inclinacionMaxDerecha = ruta.inclinacionMaxDerecha,
+            origen = ruta.origen,
+            motoId = ruta.motoId
         )
         startActivity(Intent(ctx, RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, resumen))
     }

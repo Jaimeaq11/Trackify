@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Que el giróscopo siga midiendo con la pantalla apagada (solo en rutas con el móvil) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Sin giróscopo la app se instala igual: graba sin inclinación -->
     <uses-feature
         android:name="android.hardware.sensor.gyroscope"

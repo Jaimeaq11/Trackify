@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -56,6 +57,7 @@ class GrabacionService : Service(), ObservadorFuente {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Si el sistema reinició el proceso, la ruta se vuelve a cargar del disco
         GrabacionRuta.inicializar(this)
+        val relanzadoConMovil = avisarParadaAlRelanzar(intent == null, GrabacionRuta.grabando, GrabacionRuta.origen)
 
         // startForeground es obligatorio tras startForegroundService, aunque luego se pare
         try {
@@ -75,6 +77,13 @@ class GrabacionService : Service(), ObservadorFuente {
             return START_NOT_STICKY
         }
 
+        if (relanzadoConMovil) {
+            // En Android 11–13 startForeground no falla, pero el GPS no llegaría: se avisa igual
+            avisarGrabacionParada()
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         if (!GrabacionRuta.grabando) {
             stopSelf()
             return START_NOT_STICKY
@@ -82,10 +91,13 @@ class GrabacionService : Service(), ObservadorFuente {
 
         GrabacionRuta.fuente?.añadirObservador(this)
         GrabacionRuta.reconectarSiHaceFalta()
+        if (GrabacionRuta.origen == Origen.MOVIL) mantenerDespierto()
         return START_STICKY
     }
 
     override fun onDestroy() {
+        wakeLock?.takeIf { it.isHeld }?.release()
+        wakeLock = null
         GrabacionRuta.fuente?.quitarObservador(this)
         ConexionBle.quitarObservador(this)
         super.onDestroy()
@@ -94,6 +106,20 @@ class GrabacionService : Service(), ObservadorFuente {
     /** El texto de la notificación refleja el estado de la fuente (conectado, reconectando, esperando GPS…). */
     override fun onEstadoFuente(fuente: FuenteTelemetria) {
         getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION, crearNotificacion(fuente))
+    }
+
+    /**
+     * Con el móvil el giróscopo no despierta al procesador: con la pantalla apagada muchos móviles
+     * se duermen entre dato y dato del GPS y se perderían tumbadas. Con el dispositivo no hace
+     * falta (cada dato que llega por Bluetooth ya lo despierta).
+     */
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    private fun mantenerDespierto() {
+        if (wakeLock?.isHeld == true) return
+        wakeLock = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Trackify:grabacionMovil")
+            .apply { acquire(12 * 60 * 60 * 1000L) } // tope de 12 h por si algo falla
     }
 
     private fun avisarGrabacionParada() {
