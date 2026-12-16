@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 16/12/2026 (RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura hecho en `feature/modo-movil`, commits 33–44, pendiente de PR y de la prueba en moto).
+> Última actualización: 16/12/2026 (RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; falta la prueba en moto).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -117,7 +117,7 @@
 * **Aviso del límite de enlaces (14/12/2026, en el `commit 31`):** recuperar contraseña y reenviar la verificación (web y app) siempre dicen lo mismo exista o no la cuenta, y ahora explican que hay un máximo de 3 enlaces por hora (si se pasa, el servidor no envía nada pero el aviso no cambia, para no revelar qué correos están registrados).
 * **Permisos BLE (14/12/2026, en el `commit 31`):** la ubicación solo se pide en Android 11 o inferior (`maxSdkVersion="30"` en el manifest; en 12+ basta `BLUETOOTH_SCAN` con `neverForLocation`). En Android 11 o inferior, si la ubicación del sistema está apagada, Telemetría y Vincular dispositivo avisan con botón para activarla (`ConexionBle.faltaUbicacionActiva`), porque si no el escaneo no encuentra nada. Desde el modo móvil la ubicación ("mientras se usa la app") se pide en todas las versiones al grabar con el móvil. Si no hay ningún Trackify vinculado, "Conectar dispositivo" ya no pide permisos ni Bluetooth: avisa directamente con un botón "Vincular" que abre Mis motos.
 
-* **Modo móvil de captura (16/12/2026, rama `feature/modo-movil`, commits 33–44):** se graba también solo con el móvil, sin el ESP32. Diseño en `docs/superpowers/specs/2026-12-16-modo-movil-design.md`.
+* **Modo móvil de captura (16/12/2026, commits 33–45, fusionado en `master` con el PR #1):** se graba también solo con el móvil, sin el ESP32. Diseño en `docs/superpowers/specs/2026-12-16-modo-movil-design.md`.
   * Dos fuentes con la misma interfaz `FuenteTelemetria`: `ConexionBle` (ESP32) y `SensoresMovil` (GPS 1/s + giróscopo y acelerómetro ~50/s). `Telemetria` lleva el signo (derecha positiva, izquierda negativa, igual que el firmware); los puntos y la máxima se guardan sin signo.
   * Tumbada con el móvil sin calibrar: `asin(velocidad × giro alrededor de la gravedad aparente / g)` (`CalculoTumbada`), 0 por debajo de 10 km/h, con el error del giróscopo corregido al estar parado. Da igual dónde vaya el móvil (manillar, bolsillo o chaqueta).
   * Elección sola al pulsar Iniciar (`EleccionFuente`): sin dispositivo vinculado, con el móvil; con él conectado, con el dispositivo; vinculado pero sin conectar, pregunta. La moto es obligatoria: sin motos se pide añadirla, y con varias hay campo Moto al guardar (la última usada con el móvil ya elegida).
@@ -125,7 +125,7 @@
   * Servicio en primer plano de tipo `location` con el móvil (`connectedDevice` con el ESP32) y wake lock para que no se duerma; solo ubicación "mientras se usa la app". Si Android para la grabación en segundo plano, avisa con una notificación para volver a abrir la app.
   * Backend y web: `Ruta.origen` (`DISPOSITIVO`/`MOVIL`) e `inclinacionMaxIzquierda`/`Derecha`, obligatorios (400 si faltan); récords por lado en las estadísticas y por moto; icono de origen en el historial (web y app) y "Izq. · Der." en el detalle, el perfil y cada moto. Las rutas antiguas (todas de prueba) se borraron de Supabase al añadir las columnas.
   * Probado en el Xiaomi contra el servidor local: grabar, guardar, historial, detalle, perfil, matar la app y recuperar la ruta, descartar. Falta la prueba en moto.
-  * Ojo al fusionar: la APK `v1.1` de `/descargar` no manda `origen` y no podrá guardar rutas contra el backend nuevo; hay que publicar la APK nueva justo después.
+  * **Release `v1.2`** (16/12/2026, `commit 46`, versionCode 2): APK firmada con `trackify-upload.jks` y publicada en GitHub Releases; `/descargar` ya la da (apunta a la última release). La `v1.1` ya no puede guardar rutas (no manda `origen`): quien la tenga debe actualizar. Para firmar: `assembleRelease`, `zipalign` y `apksigner sign --ks firma/trackify-upload.jks` (la contraseña la escribe Jaime).
 
 ### Hoja de ruta (plan acordado el 09/12/2026; fases 0–8 y parte web de la 9 hechas)
 
@@ -147,9 +147,10 @@
   * **Giróscopo en el firmware** (siguiente fase): el ESP32 sigue con paso bajo + `atan2` solo con el acelerómetro, que en una curva estable mide casi 0°. Usar la misma fórmula que el móvil con el giróscopo del MPU6050 y la velocidad del GPS.
   * Play Store: declarar en Play Console el servicio en primer plano de ubicación (puede pedir vídeo).
   * Idea para más adelante: guardar el lado (izquierda/derecha) en cada punto, no solo en los máximos de la ruta.
-  * Arreglos menores que dejó la revisión: al perder el GPS (túnel) el estado no vuelve a "Esperando señal GPS"; reintentar sin red puede guardar la ruta del móvil sin moto; validar en el backend los máximos por lado.
-* **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; **empieza cuando el modo móvil esté fusionado en `master` y publicada su APK**.
-* **Pruebas reales en moto** del flujo completo (grabación en segundo plano, reconexión BLE, subida a Render).
+  * Probar con el ESP32 el caso "vinculado pero sin conectar" (pregunta Conectar / Grabar con el móvil) y que, al elegir el móvil, deja de buscar el dispositivo. No se ha podido probar porque no hay ningún Trackify vinculado a la cuenta.
+  * Arreglos menores que dejó la revisión: al perder el GPS (túnel) el estado no vuelve a "Esperando señal GPS"; reintentar sin red puede guardar la ruta del móvil sin moto; validar en el backend los máximos por lado (`@PositiveOrZero`) y el `motoId` de las rutas del móvil; el número de la inclinación se refresca ~50 veces por segundo (basta 5–10); `GrabacionService.onDestroy` no se quita explícitamente de `SensoresMovil`; con solo ubicación aproximada el aviso debería decir "ubicación precisa"; en una instalación nueva sin red con un dispositivo en la cuenta graba con el móvil sin preguntar.
+* **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; ya se puede empezar (el modo móvil está publicado); antes hay que subir el `versionCode 2` a Play y declarar el servicio de ubicación.
+* **Pruebas reales en moto** del flujo completo con los dos modos (grabación en segundo plano, reconexión BLE, subida a Render), con la APK `v1.2`.
 * **Hardware y montaje final:** caja estanca en la moto alimentada desde la batería (12V–14.5V) con fusible de 2A y convertidor Buck DC-DC a 5.0V (preferiblemente bajo llave de contacto).
 * **Modo offline (opcional):** sincronizar más tarde las rutas que no se pudieron subir (ahora hay reintento, pero no cola persistente de rutas pendientes de subir).
 * **Memoria del TFG:** redacción del documento (avance **por confirmar**).
@@ -190,7 +191,7 @@
 ## 5. Estado actual del código
 
 * **Repositorio (`Trackify`):** en `C:\Users\Jaime\OneDrive\Trackify`, subido a `github.com/Jaimeaq11/Trackify`. Carpetas: `TrackifyBackend`, `AndroidStudio`, `ArduinoIDE`, más `README.md`, `logo.svg`, `CLAUDE.md` y este traspaso.
-  * **Ramas y PRs (desde el 15/12/2026):** `master` es lo que despliega Render y los cambios pequeños van directos a ella; las funcionalidades grandes van en una rama `feature/...` o `fix/...` y entran en `master` con un PR fusionado con *merge commit* (reglas en `CLAUDE.md`). La primera será `feature/modo-movil`. Lo anterior se hizo directamente en `master` y se deja así.
+  * **Ramas y PRs (desde el 15/12/2026):** `master` es lo que despliega Render y los cambios pequeños van directos a ella; las funcionalidades grandes van en una rama `feature/...` o `fix/...` y entran en `master` con un PR fusionado con *merge commit* (reglas en `CLAUDE.md`). La primera fue `feature/modo-movil` (PR #1, fusionado el 16/12/2026). Lo anterior se hizo directamente en `master` y se deja así.
   * **Integración continua:** GitHub Actions (`.github/workflows/tests-backend.yml`) ejecuta los tests del backend (H2, sin secretos) en cada PR a `master` y en cada push a `master`.
 
 * **Backend:**
@@ -200,7 +201,7 @@
   * **Seguridad de la BD en Supabase (16/12/2026):** todas las tablas de `public` tienen RLS activado, sin políticas y sin permisos para `anon` ni `authenticated`, así que solo se accede a través del backend (entra como `postgres`, que se salta el RLS) o con la clave `service_role`. El aviso "RLS Enabled No Policy" (nivel INFO) es intencionado. Los permisos por defecto de `public` ya no dan acceso a `anon`/`authenticated` en las tablas que cree Hibernate, pero el RLS no se activa solo: **cada tabla nueva hay que activarle el RLS a mano** (`alter table public.<tabla> enable row level security;`) o Supabase volverá a mandar el correo de vulnerabilidad.
 
 * **App Móvil:**
-  * Compila y funciona en el Xiaomi de pruebas contra el backend de Render.
+  * Compila y funciona en el Xiaomi de pruebas. La versión publicada es la `v1.2` (contra Render). El 16/12/2026 el Xiaomi tiene instalada la de Android Studio (contra el servidor local, ya parado): para usar Render hay que desinstalarla e instalar la `v1.2` desde `/descargar`.
   * **Probar en local:** arrancar el servidor en el sobremesa, móvil en la misma wifi y ▶ en Android Studio. El `.env` local tiene `APP_URL` de Render para que los enlaces de los correos abran la app (la BD es la misma, así que el servidor local valida el token). Ojo: por eso los enlaces de verificar y de restablecer la contraseña siempre los procesa **Render**, aunque pruebes en local, así que lo que cambie en esos flujos solo se nota cuando Render tiene el commit desplegado. Si cambia la IP del PC, actualizarla en `build.gradle.kts` y en el `network_security_config.xml` de debug. Pasar de la APK de GitHub/Play a la de Android Studio (o al revés) obliga a desinstalar, por la firma distinta.
   * La carpeta `build` de Gradle va a `C:/AndroidBuilds/Trackify` para evitar bloqueos con OneDrive.
 
@@ -221,14 +222,14 @@
 
 ### Siguientes pasos recomendados
 
-1. **Fusionar `feature/modo-movil`** con el PR cuando los tests estén en verde, y **publicar una release nueva de la APK** enseguida (la `v1.1` no puede guardar rutas contra el backend nuevo).
-2. **Probar en moto los dos modos a la vez** y ajustar los filtros (ver Pendientes); también la APK firmada con el enlace del correo y recuperar contraseña en Render.
+1. **Instalar la `v1.2` en el Xiaomi** (desinstalando antes la de Android Studio) y **probar en moto los dos modos a la vez**: ajustar los filtros (ver Pendientes) y comprobar la pantalla apagada. De paso, el enlace del correo y recuperar la contraseña en Render con la APK firmada.
+2. **Probar con el ESP32** el caso "vinculado pero sin conectar".
 3. **Repasar en `docs/defensa/estudio-defensa.md` los puntos nuevos del modo móvil** (39 a 44) y los de la inclinación con giróscopo (P9–P12).
 4. **Giróscopo en el firmware** con la misma fórmula que el móvil.
 5. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
 6. **Montaje del hardware** (caja estanca, fusible y Buck a 5V); las pruebas en moto sirven de validación y de capítulo de resultados.
-7. **Prueba cerrada en Play Console** (12 testers, 14 días) cuando el modo móvil esté terminado, y pedir acceso a producción.
-8. **Modo offline** (opcional): cola de rutas pendientes de subir.
+7. **Play Console:** subir la `v1.2` (versionCode 2), declarar el servicio en primer plano de ubicación y empezar la prueba cerrada (12 testers, 14 días) para pedir acceso a producción.
+8. **Arreglos menores del modo móvil** (lista en Pendientes) y **modo offline** (opcional): cola de rutas pendientes de subir.
 9. **Redacción de la memoria del TFG.**
 
 ---
