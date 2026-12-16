@@ -332,7 +332,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             return
         }
         tvTiempo.text = Formato.duracion(0L)
-        GrabacionRuta.iniciar()
+        GrabacionRuta.iniciar(Origen.DISPOSITIVO)
     }
 
     private fun mostrarDialogoGuardarRuta() {
@@ -439,7 +439,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             inclinacionMaxima = puntos.maxOfOrNull { it.inclinacion } ?: 0.0,
             inclinacionMaxIzquierda = GrabacionRuta.maximos.izquierda,
             inclinacionMaxDerecha = GrabacionRuta.maximos.derecha,
-            origen = Origen.DISPOSITIVO.name,
+            origen = (GrabacionRuta.origen ?: Origen.DISPOSITIVO).name,
             puntos = puntos,
             // El servidor asocia la ruta a la moto que lleva este dispositivo
             dispositivoSerie = ConexionBle.serieConectada

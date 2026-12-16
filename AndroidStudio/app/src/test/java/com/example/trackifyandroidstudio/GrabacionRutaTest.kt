@@ -1,6 +1,9 @@
 package com.example.trackifyandroidstudio
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Cálculo de la distancia de la ruta (fórmula de Haversine) con sus filtros. */
@@ -55,5 +58,30 @@ class GrabacionRutaTest {
         // Basta con que uno de los dos puntos vaya en marcha
         val km = distancia(punto(37.0, -6.9, velocidad = 0.0), punto(38.0, -6.9, velocidad = 50.0))
         assertEquals(111.19, km, 0.001)
+    }
+
+    // ---------- Fuente y puntos ----------
+
+    @Test
+    fun puntoGuardaElPicoSinSigno() {
+        val p = puntoDesde(Telemetria(37.0, -6.9, 60.0, -30.0, -41.0), "2026-12-16T10:00:00")
+
+        assertEquals(41.0, p.inclinacion, 1e-9)
+        assertEquals(60.0, p.velocidad, 1e-9)
+    }
+
+    @Test
+    fun origenSeLeeDelTextoGuardado() {
+        assertEquals(Origen.MOVIL, origenDesdeTexto("MOVIL"))
+        assertEquals(Origen.DISPOSITIVO, origenDesdeTexto("DISPOSITIVO"))
+        assertNull(origenDesdeTexto(null))
+        assertNull(origenDesdeTexto("otro"))
+    }
+
+    @Test
+    fun soloSeReconectaElDispositivoEnRutasDelDispositivo() {
+        assertTrue(mantenerConexionPara(true, Origen.DISPOSITIVO))
+        assertFalse(mantenerConexionPara(true, Origen.MOVIL))
+        assertFalse(mantenerConexionPara(false, Origen.DISPOSITIVO))
     }
 }

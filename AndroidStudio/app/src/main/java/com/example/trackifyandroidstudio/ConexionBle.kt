@@ -19,6 +19,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.location.LocationManager
 import android.os.Build
 import android.os.Handler
@@ -35,7 +36,7 @@ import java.util.UUID
  * Todo el estado se toca solo desde el hilo principal.
  */
 @SuppressLint("MissingPermission")
-object ConexionBle {
+object ConexionBle : FuenteTelemetria {
 
     enum class Estado(val texto: String, val esError: Boolean = false) {
         DESCONECTADO("Desconectado"),
@@ -51,9 +52,9 @@ object ConexionBle {
         CONEXION_PERDIDA("Se ha perdido la conexión con el dispositivo", true)
     }
 
-    interface Observador {
+    /** Para las pantallas del Bluetooth: además de lo de cualquier fuente, el estado BLE y la calibración. */
+    interface Observador : ObservadorFuente {
         fun onEstado(estado: Estado) {}
-        fun onTelemetria(telemetria: Telemetria) {}
         fun onCalibracion(evento: String) {}
     }
 
@@ -70,7 +71,7 @@ object ConexionBle {
 
     private lateinit var appContext: Context
     private val handler = Handler(Looper.getMainLooper())
-    private val observadores = mutableSetOf<Observador>()
+    private val observadores = mutableSetOf<ObservadorFuente>()
 
     var estado = Estado.DESCONECTADO
         private set
@@ -131,13 +132,34 @@ object ConexionBle {
         )
     }
 
-    fun añadirObservador(observador: Observador) {
+    // ---------- FuenteTelemetria ----------
+
+    override val origen = Origen.DISPOSITIVO
+    override val lista: Boolean get() = estaConectado
+    override val textoEstado: String get() = estado.texto
+    override val esError: Boolean get() = estado.esError
+    override val tipoServicio = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+
+    override fun añadirObservador(observador: ObservadorFuente) {
         observadores.add(observador)
-        observador.onEstado(estado)
+        avisarEstado(observador)
     }
 
-    fun quitarObservador(observador: Observador) {
+    override fun quitarObservador(observador: ObservadorFuente) {
         observadores.remove(observador)
+    }
+
+    /** Durante una ruta: si no hay conexión ni se está buscando, se busca el dispositivo. */
+    override fun empezar() {
+        if (!estaConectado && !estaOcupado) conectar()
+    }
+
+    /** La conexión se mantiene: sirve para la siguiente ruta o para calibrar. */
+    override fun parar() {}
+
+    private fun avisarEstado(observador: ObservadorFuente) {
+        (observador as? Observador)?.onEstado(estado)
+        observador.onEstadoFuente(this)
     }
 
     fun nombreBle(serie: String) = PREFIJO_NOMBRE + serie.uppercase()
@@ -298,7 +320,7 @@ object ConexionBle {
 
     private fun cambiarEstado(nuevo: Estado) {
         estado = nuevo
-        observadores.toList().forEach { it.onEstado(nuevo) }
+        observadores.toList().forEach { avisarEstado(it) }
     }
 
     // Si se apaga el Bluetooth del móvil, Android no siempre avisa por el callback GATT:
@@ -416,7 +438,7 @@ object ConexionBle {
     private fun procesarTrama(trama: String) {
         val mensaje = trama.trim()
         if (mensaje.startsWith("CAL_")) {
-            observadores.toList().forEach { it.onCalibracion(mensaje) }
+            observadores.toList().forEach { (it as? Observador)?.onCalibracion(mensaje) }
             return
         }
 

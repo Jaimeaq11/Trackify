@@ -17,13 +17,13 @@ import kotlin.math.sqrt
 /**
  * Ruta en curso, independiente de las pantallas.
  *
- * Recibe la telemetría de ConexionBle, guarda 1 punto cada 2 s y lo escribe también en disco,
+ * Recibe la telemetría de la fuente de la ruta (dispositivo o móvil), guarda 1 punto cada 2 s y lo escribe también en disco,
  * de forma que si la app se cierra o Android mata el proceso, la ruta se recupera al volver
  * (y si se estaba grabando, sigue grabando).
  *
  * Estados: grabando → (Finalizar) pendiente → (Guardar / Descartar) sin ruta.
  */
-object GrabacionRuta : ConexionBle.Observador {
+object GrabacionRuta : ObservadorFuente {
 
     private const val PREFS = "ruta_en_curso"
     private const val FICHERO_PUNTOS = "ruta_en_curso.jsonl"
@@ -59,6 +59,13 @@ object GrabacionRuta : ConexionBle.Observador {
 
     val listaPuntos: List<PuntoRequest> get() = puntos.toList()
 
+    /** Con qué se graba la ruta en curso (null si no hay ruta). Se guarda en disco con ella. */
+    var origen: Origen? = null
+        private set
+
+    /** La fuente de la ruta en curso. */
+    val fuente: FuenteTelemetria? get() = origen?.let { fuentePara(it) }
+
     /** Mayor tumbada a cada lado: se mira en cada lectura, no solo en el punto de cada 2 s. */
     val maximos = MaximosLado()
 
@@ -72,14 +79,29 @@ object GrabacionRuta : ConexionBle.Observador {
         if (::appContext.isInitialized) return
         appContext = context.applicationContext
         ConexionBle.inicializar(appContext)
-        ConexionBle.mantenerConexion = { grabando }
-        ConexionBle.añadirObservador(this)
+        // Solo se busca el dispositivo sin parar si la ruta se graba con él
+        ConexionBle.mantenerConexion = { mantenerConexionPara(grabando, origen) }
         cargarDeDisco()
+        fuente?.añadirObservador(this)
+    }
+
+    private fun fuentePara(origen: Origen): FuenteTelemetria = when (origen) {
+        Origen.DISPOSITIVO -> ConexionBle
+        // SensoresMovil llega en la Task 7 del plan; hasta entonces nadie inicia rutas con el móvil
+        Origen.MOVIL -> error("Modo móvil todavía no disponible")
+    }
+
+    /** Deja de escuchar la fuente anterior y escucha la de [nuevo]. */
+    private fun cambiarOrigen(nuevo: Origen?) {
+        fuente?.quitarObservador(this)
+        origen = nuevo
+        fuente?.añadirObservador(this)
     }
 
     // ---------- Acciones ----------
 
-    fun iniciar() {
+    fun iniciar(origen: Origen) {
+        cambiarOrigen(origen)
         puntos.clear()
         maximos.reiniciar()
         ficheroPuntos().delete()
@@ -90,6 +112,7 @@ object GrabacionRuta : ConexionBle.Observador {
         grabando = true
         pendiente = false
         guardarEstado()
+        fuente?.empezar()
         GrabacionService.arrancar(appContext)
         notificar()
     }
@@ -101,6 +124,7 @@ object GrabacionRuta : ConexionBle.Observador {
         grabando = false
         pendiente = true
         guardarEstado()
+        fuente?.parar()
         GrabacionService.parar(appContext)
         notificar()
     }
@@ -128,6 +152,8 @@ object GrabacionRuta : ConexionBle.Observador {
         horaInicio = ""
         ficheroPuntos().delete()
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit()
+        fuente?.parar()
+        cambiarOrigen(null)
         GrabacionService.parar(appContext)
         notificar()
     }
@@ -139,8 +165,9 @@ object GrabacionRuta : ConexionBle.Observador {
         reconectarSiHaceFalta()
     }
 
+    /** Con la ruta grabándose, la fuente se pone a dar datos si no lo estaba (reconectar, sensores…). */
     fun reconectarSiHaceFalta() {
-        if (grabando && !ConexionBle.estaConectado && !ConexionBle.estaOcupado) ConexionBle.conectar()
+        if (grabando) fuente?.empezar()
     }
 
     fun distanciaKm(): Double = calcularDistanciaKm(puntos)
@@ -155,13 +182,7 @@ object GrabacionRuta : ConexionBle.Observador {
         if (ultimoPuntoMs != 0L && ahora - ultimoPuntoMs < INTERVALO_PUNTO_MS) return
         ultimoPuntoMs = ahora
 
-        val punto = PuntoRequest(
-            latitud = telemetria.latitud,
-            longitud = telemetria.longitud,
-            velocidad = telemetria.velocidad,
-            inclinacion = abs(telemetria.maxInclinacion2s),
-            hora = formatoFechaHoraPunto.format(Date(ahora))
-        )
+        val punto = puntoDesde(telemetria, formatoFechaHoraPunto.format(Date(ahora)))
         puntos.add(punto)
         try {
             ficheroPuntos().appendText(gson.toJson(punto) + "\n")
@@ -170,6 +191,8 @@ object GrabacionRuta : ConexionBle.Observador {
         }
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putLong("ultimoPuntoMs", ahora)
+            .putFloat("maxIzquierda", maximos.izquierda.toFloat())
+            .putFloat("maxDerecha", maximos.derecha.toFloat())
             .apply()
     }
 
@@ -184,6 +207,9 @@ object GrabacionRuta : ConexionBle.Observador {
             .putString("horaInicio", horaInicio)
             .putLong("acumuladoMs", acumuladoMs)
             .putLong("inicioTramoMs", inicioTramoMs)
+            .putString("origen", origen?.name)
+            .putFloat("maxIzquierda", maximos.izquierda.toFloat())
+            .putFloat("maxDerecha", maximos.derecha.toFloat())
             .commit()
     }
 
@@ -196,6 +222,12 @@ object GrabacionRuta : ConexionBle.Observador {
         horaInicio = prefs.getString("horaInicio", "").orEmpty()
         acumuladoMs = prefs.getLong("acumuladoMs", 0L)
         inicioTramoMs = prefs.getLong("inicioTramoMs", System.currentTimeMillis())
+        // Rutas en curso de antes de existir el modo móvil: se grababan con el dispositivo
+        origen = origenDesdeTexto(prefs.getString("origen", null)) ?: Origen.DISPOSITIVO
+        maximos.restaurar(
+            prefs.getFloat("maxIzquierda", 0f).toDouble(),
+            prefs.getFloat("maxDerecha", 0f).toDouble()
+        )
 
         puntos.clear()
         try {
@@ -245,3 +277,18 @@ object GrabacionRuta : ConexionBle.Observador {
         return (totalKm * 100).roundToInt() / 100.0
     }
 }
+
+/** Punto que se guarda cada 2 s: el pico de inclinación de esa ventana, sin signo. */
+fun puntoDesde(telemetria: Telemetria, hora: String) = PuntoRequest(
+    latitud = telemetria.latitud,
+    longitud = telemetria.longitud,
+    velocidad = telemetria.velocidad,
+    inclinacion = abs(telemetria.maxInclinacion2s),
+    hora = hora
+)
+
+/** Lee el origen guardado en disco; null si no hay o no se reconoce. */
+fun origenDesdeTexto(texto: String?): Origen? = Origen.entries.firstOrNull { it.name == texto }
+
+/** El dispositivo solo se busca y reconecta solo durante una ruta que se graba con él. */
+fun mantenerConexionPara(grabando: Boolean, origen: Origen?): Boolean = grabando && origen == Origen.DISPOSITIVO

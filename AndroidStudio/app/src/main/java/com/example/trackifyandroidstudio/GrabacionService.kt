@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -17,10 +16,10 @@ import androidx.core.content.ContextCompat
  * Servicio en primer plano mientras se graba una ruta.
  *
  * No tiene lógica propia: su notificación hace que Android no mate el proceso con la pantalla
- * apagada o la app cerrada, así ConexionBle y GrabacionRuta siguen funcionando.
+ * apagada o la app cerrada, así la fuente de la ruta (dispositivo o móvil) y GrabacionRuta siguen funcionando.
  * Si aun así el sistema mata el proceso, START_STICKY lo vuelve a levantar y se reconecta solo.
  */
-class GrabacionService : Service(), ConexionBle.Observador {
+class GrabacionService : Service(), ObservadorFuente {
 
     companion object {
         private const val CANAL = "grabacion_ruta"
@@ -55,14 +54,15 @@ class GrabacionService : Service(), ConexionBle.Observador {
 
         // startForeground es obligatorio tras startForegroundService, aunque luego se pare
         try {
-            val notificacion = crearNotificacion(ConexionBle.estado)
+            val fuente = GrabacionRuta.fuente ?: ConexionBle
+            val notificacion = crearNotificacion(fuente)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(ID_NOTIFICACION, notificacion, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+                startForeground(ID_NOTIFICACION, notificacion, fuente.tipoServicio)
             } else {
                 startForeground(ID_NOTIFICACION, notificacion)
             }
         } catch (_: Exception) {
-            // Sin permiso de Bluetooth Android no deja usar este tipo de servicio
+            // Sin el permiso de la fuente (Bluetooth o ubicación) Android no deja usar este tipo de servicio
             stopSelf()
             return START_NOT_STICKY
         }
@@ -72,29 +72,30 @@ class GrabacionService : Service(), ConexionBle.Observador {
             return START_NOT_STICKY
         }
 
-        ConexionBle.añadirObservador(this)
+        GrabacionRuta.fuente?.añadirObservador(this)
         GrabacionRuta.reconectarSiHaceFalta()
         return START_STICKY
     }
 
     override fun onDestroy() {
+        GrabacionRuta.fuente?.quitarObservador(this)
         ConexionBle.quitarObservador(this)
         super.onDestroy()
     }
 
-    /** El texto de la notificación refleja si el dispositivo sigue conectado. */
-    override fun onEstado(estado: ConexionBle.Estado) {
-        getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION, crearNotificacion(estado))
+    /** El texto de la notificación refleja el estado de la fuente (conectado, reconectando, esperando GPS…). */
+    override fun onEstadoFuente(fuente: FuenteTelemetria) {
+        getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION, crearNotificacion(fuente))
     }
 
-    private fun crearNotificacion(estado: ConexionBle.Estado): Notification {
+    private fun crearNotificacion(fuente: FuenteTelemetria): Notification {
         // Abre la app como el icono del launcher: vuelve a la pantalla existente sin duplicarla
         val abrirApp = packageManager.getLaunchIntentForPackage(packageName)
             ?: Intent(this, LoginActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
             this, 0, abrirApp, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val texto = if (estado == ConexionBle.Estado.CONECTADO) "Registrando inclinación y velocidad" else estado.texto
+        val texto = if (fuente.lista) "Registrando inclinación y velocidad" else fuente.textoEstado
 
         return NotificationCompat.Builder(this, CANAL)
             .setSmallIcon(R.drawable.ic_telemetry)
