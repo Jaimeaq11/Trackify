@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
@@ -27,6 +28,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import retrofit2.Call
@@ -38,8 +40,9 @@ import java.util.Locale
 
 /**
  * Pantalla de telemetría: solo muestra y manda órdenes.
- * La conexión con el ESP32 vive en ConexionBle y la ruta en GrabacionRuta, así que
- * cerrar esta pantalla (o la app) no corta la grabación.
+ * Los datos vienen de la fuente de la ruta (ConexionBle o SensoresMovil) y la ruta vive en
+ * GrabacionRuta, así que cerrar esta pantalla (o la app) no corta la grabación.
+ * Qué fuente se usa lo decide EleccionFuente al pulsar Iniciar.
  */
 class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.Observador {
 
@@ -47,6 +50,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var topAppBar: MaterialToolbar
     private lateinit var ivEstadoDispositivo: ImageView
     private lateinit var tvEstado: TextView
+    private lateinit var tvTituloFuente: TextView
+    private lateinit var tvFuente: TextView
     private lateinit var tvInclinacion: TextView
     private lateinit var tvVelocidad: TextView
     private lateinit var tvTiempo: TextView
@@ -58,6 +63,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     private val handler = Handler(Looper.getMainLooper())
     private var subiendoRuta = false
+    /** Con qué se va a empezar la ruta mientras se piden permisos. */
+    private var origenPorEmpezar = Origen.DISPOSITIVO
 
     private val formatoSoloFecha = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     private val formatoSoloHora = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
@@ -86,7 +93,36 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     // Notificación de "Grabando ruta": si se deniega, la ruta se graba igual (solo no se ve el aviso)
     private val pedirNotificacionesLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { comenzarRuta() }
+    ) { comenzarRuta(origenPorEmpezar) }
+
+    // La ubicación se pide al pulsar Iniciar con el móvil, solo "mientras se usa la app"
+    private val pedirUbicacionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        if (SensoresMovil.tienePermisos(requireContext())) {
+            prepararRutaMovil()
+        } else {
+            mostrarMensaje("Trackify necesita tu ubicación para grabar la ruta con el móvil")
+        }
+    }
+
+    // Primera moto antes de la primera ruta: al volver del formulario se intenta iniciar otra vez
+    private val añadirMotoLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { resultado ->
+        if (resultado.resultCode == Activity.RESULT_OK) refrescarMotos { iniciarRuta() }
+    }
+
+    /** Datos y estado de los sensores del móvil (solo cuando la ruta se graba con él). */
+    private val observadorMovil = object : ObservadorFuente {
+        override fun onEstadoFuente(fuente: FuenteTelemetria) {
+            if (view != null) actualizarPantalla()
+        }
+
+        override fun onTelemetria(telemetria: Telemetria) {
+            if (GrabacionRuta.origen == Origen.MOVIL) mostrarTelemetria(telemetria)
+        }
+    }
 
     private val callbackAtras = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
@@ -109,6 +145,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         topAppBar = view.findViewById(R.id.topAppBar)
         ivEstadoDispositivo = view.findViewById(R.id.ivEstadoDispositivo)
         tvEstado = view.findViewById(R.id.tvEstado)
+        tvTituloFuente = view.findViewById(R.id.tvTituloFuente)
+        tvFuente = view.findViewById(R.id.tvFuente)
         tvInclinacion = view.findViewById(R.id.tvInclinacion)
         tvVelocidad = view.findViewById(R.id.tvVelocidad)
         tvTiempo = view.findViewById(R.id.tvTiempo)
@@ -123,6 +161,12 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         btnConectarBle.setOnClickListener { conectarDispositivo() }
         btnIniciar.setOnClickListener { iniciarRuta() }
         btnFinalizar.setOnClickListener { mostrarDialogoGuardarRuta() }
+        tvAyudaIniciar.setOnClickListener {
+            // "¿Tienes un dispositivo Trackify? Vincúlalo": lleva a Mis motos
+            if (SessionManager(requireContext()).obtenerDispositivos().isEmpty() && !GrabacionRuta.grabando) {
+                startActivity(Intent(requireContext(), MotosActivity::class.java))
+            }
+        }
 
         // Atrás con una ruta en curso: la app pasa a segundo plano (como el botón de inicio)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callbackAtras)
@@ -130,6 +174,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         GrabacionRuta.inicializar(requireContext())
         GrabacionRuta.alCambiar = { actualizarPantalla() }
         ConexionBle.añadirObservador(this)
+        SensoresMovil.añadirObservador(observadorMovil)
+        refrescarMotos()
 
         // Si la app se cerró con una ruta grabándose, se vuelve a poner en marcha
         GrabacionRuta.asegurarEnMarcha()
@@ -155,6 +201,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         Animaciones.latido(vPuntoGrabando, false)
         handler.removeCallbacks(relojCronometro)
         ConexionBle.quitarObservador(this)
+        SensoresMovil.quitarObservador(observadorMovil)
         GrabacionRuta.alCambiar = null
         super.onDestroyView()
     }
@@ -180,9 +227,35 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     }
 
     override fun onTelemetria(telemetria: Telemetria) {
+        // Durante una ruta con el móvil no se mezclan datos del dispositivo
+        if (GrabacionRuta.origen != Origen.MOVIL) mostrarTelemetria(telemetria)
+    }
+
+    private fun mostrarTelemetria(telemetria: Telemetria) {
         if (view == null) return
         tvInclinacion.text = Formato.inclinacion(kotlin.math.abs(telemetria.inclinacion))
         tvVelocidad.text = Formato.velocidad(telemetria.velocidad)
+    }
+
+    /** Refresca en local las motos de la cuenta (para saber si hay que pedir una antes de grabar). */
+    private fun refrescarMotos(despues: (() -> Unit)? = null) {
+        val ctx = context ?: return
+        val token = SessionManager(ctx).obtenerToken() ?: return
+        RetrofitClient.api.obtenerMotos("Bearer $token").enqueue(object : Callback<List<MotoResponse>> {
+            override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
+                val motos = response.body()
+                val c = context
+                if (response.isSuccessful && motos != null && c != null) {
+                    SessionManager(c).guardarMotos(motos.map { it.id })
+                    SessionManager(c).guardarDispositivos(motos.mapNotNull { it.dispositivoSerie }.toSet())
+                }
+                if (isAdded) despues?.invoke()
+            }
+
+            override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) {
+                if (isAdded) despues?.invoke()
+            }
+        })
     }
 
     // ---------- Estado visual ----------
@@ -213,17 +286,41 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         val estado = ConexionBle.estado
         val conectado = ConexionBle.estaConectado
         val grabando = GrabacionRuta.grabando
+        val conMovil = GrabacionRuta.origen == Origen.MOVIL
+        val tieneDispositivos = SessionManager(requireContext()).obtenerDispositivos().isNotEmpty()
 
-        when {
+        // Tarjeta de arriba: la fuente de la ruta en curso, o el dispositivo si no hay ruta con el móvil
+        val iconoMovil = conMovil || (!tieneDispositivos && !GrabacionRuta.grabando)
+        tvTituloFuente.text = if (iconoMovil) "MÓVIL" else "DISPOSITIVO TRACKIFY"
+        ivEstadoDispositivo.setImageResource(if (iconoMovil) R.drawable.ic_smartphone else R.drawable.ic_bluetooth)
+        if (conMovil) {
+            val movil = SensoresMovil
+            when {
+                grabando && movil.lista -> mostrarEstadoDispositivo("Grabando ruta…", R.color.md_theme_primary)
+                movil.esError -> mostrarEstadoDispositivo(movil.textoEstado, R.color.md_theme_error)
+                else -> mostrarEstadoDispositivo(movil.textoEstado, R.color.md_theme_onSurface)
+            }
+        } else when {
             grabando && conectado -> mostrarEstadoDispositivo("Grabando ruta…", R.color.md_theme_primary)
             conectado -> mostrarEstadoDispositivo(estado.texto, R.color.md_theme_secondary)
+            !tieneDispositivos -> mostrarEstadoDispositivo("Sin dispositivo: se graba con el móvil", R.color.md_theme_onSurface)
             estado.esError -> mostrarEstadoDispositivo(estado.texto, R.color.md_theme_error)
             else -> mostrarEstadoDispositivo(estado.texto, R.color.md_theme_onSurface)
         }
 
-        // Durante una ruta la reconexión es automática: no hace falta el botón
-        Animaciones.mostrar(btnConectarBle, !(conectado || grabando))
+        // Durante una ruta la reconexión es automática: no hace falta el botón; sin dispositivo, tampoco
+        val hayRuta = grabando || GrabacionRuta.pendiente
+        Animaciones.mostrar(btnConectarBle, tieneDispositivos && !conectado && !hayRuta)
         btnConectarBle.isEnabled = !ConexionBle.estaOcupado
+
+        // Con qué se mide (o se va a medir)
+        tvFuente.text = when {
+            hayRuta && conMovil -> "📱 Se mide con el móvil"
+            hayRuta -> "🏍 Se mide con tu dispositivo"
+            conectado -> "🏍 Se medirá con tu dispositivo"
+            tieneDispositivos -> "Tu dispositivo no está conectado"
+            else -> "📱 Se medirá con el móvil"
+        }
 
         // Un solo botón principal visible: Iniciar (deshabilitado sin dispositivo) o Finalizar
         when {
@@ -248,13 +345,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             else -> {
                 Animaciones.mostrar(btnFinalizar, false)
                 Animaciones.mostrar(btnIniciar, true)
-                btnIniciar.isEnabled = conectado
-                tvAyudaIniciar.text = if (SessionManager(requireContext()).obtenerDispositivos().isEmpty()) {
-                    "Vincula tu dispositivo Trackify en Perfil › Mis motos para empezar"
-                } else {
-                    "Conecta el dispositivo para empezar una ruta"
-                }
-                Animaciones.mostrar(tvAyudaIniciar, !conectado)
+                btnIniciar.isEnabled = true
+                tvAyudaIniciar.text = "¿Tienes un dispositivo Trackify? Vincúlalo en Perfil › Mis motos"
+                Animaciones.mostrar(tvAyudaIniciar, !tieneDispositivos)
             }
         }
 
@@ -312,32 +405,127 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     // ---------- Grabación de ruta ----------
 
     private fun iniciarRuta() {
-        if (!ConexionBle.estaConectado) {
-            actualizarPantalla()
+        if (GrabacionRuta.grabando || GrabacionRuta.pendiente || subiendoRuta) return
+        val sesion = SessionManager(requireContext())
+        val accion = EleccionFuente.alPulsarIniciar(
+            tieneDispositivos = sesion.obtenerDispositivos().isNotEmpty(),
+            dispositivoConectado = ConexionBle.estaConectado,
+            motosEnCache = sesion.obtenerMotos()?.size
+        )
+        when (accion) {
+            AccionIniciar.GRABAR_DISPOSITIVO -> pedirNotificacionesYEmpezar(Origen.DISPOSITIVO)
+            AccionIniciar.GRABAR_MOVIL -> prepararRutaMovil()
+            AccionIniciar.PREGUNTAR_CONECTAR -> preguntarConectar()
+            AccionIniciar.PEDIR_MOTO -> pedirPrimeraMoto()
+        }
+    }
+
+    /** Dispositivo vinculado pero sin conectar: que no se grabe con el móvil sin querer. */
+    private fun preguntarConectar() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Tu dispositivo no está conectado")
+            .setMessage("Conéctalo para medir con él, o graba esta ruta con los sensores del móvil.")
+            .setPositiveButton("Conectar") { _, _ -> conectarDispositivo() }
+            .setNegativeButton("Grabar con el móvil") { _, _ ->
+                // Que no siga buscando el dispositivo durante la ruta
+                ConexionBle.desconectar()
+                if (SessionManager(requireContext()).obtenerMotos()?.isEmpty() == true) pedirPrimeraMoto() else prepararRutaMovil()
+            }
+            .show()
+    }
+
+    private fun pedirPrimeraMoto() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Añade tu moto")
+            .setMessage("Antes de tu primera ruta, dinos qué moto llevas.")
+            .setPositiveButton("Añadir moto") { _, _ ->
+                añadirMotoLauncher.launch(Intent(requireContext(), MotoFormActivity::class.java))
+            }
+            .setNegativeButton("Ahora no", null)
+            .show()
+    }
+
+    /** Permiso de ubicación y ubicación del sistema encendida antes de grabar con el móvil. */
+    private fun prepararRutaMovil() {
+        val ctx = requireContext()
+        if (!SensoresMovil.tienePermisos(ctx)) {
+            pedirUbicacionLauncher.launch(SensoresMovil.permisos)
             return
         }
+        if (SensoresMovil.ubicacionApagada(ctx)) {
+            mostrarMensaje("Activa la ubicación del móvil para grabar la ruta", "Activar") {
+                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            }
+            return
+        }
+        pedirNotificacionesYEmpezar(Origen.MOVIL)
+    }
+
+    private fun pedirNotificacionesYEmpezar(origen: Origen) {
+        origenPorEmpezar = origen
         val ctx = requireContext()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             pedirNotificacionesLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            comenzarRuta()
+            comenzarRuta(origen)
         }
     }
 
-    private fun comenzarRuta() {
-        if (!ConexionBle.estaConectado || GrabacionRuta.grabando) {
+    private fun comenzarRuta(origen: Origen) {
+        if (GrabacionRuta.grabando || (origen == Origen.DISPOSITIVO && !ConexionBle.estaConectado)) {
             actualizarPantalla()
             return
         }
         tvTiempo.text = Formato.duracion(0L)
-        GrabacionRuta.iniciar(Origen.DISPOSITIVO)
+        GrabacionRuta.iniciar(origen)
+        if (origen == Origen.MOVIL) {
+            mostrarMensaje(
+                if (SensoresMovil.tieneGiroscopio) "Para más precisión, sujeta el móvil al manillar"
+                else "Este móvil no tiene giróscopo: la ruta se graba sin inclinación"
+            )
+        }
     }
 
     private fun mostrarDialogoGuardarRuta() {
         // El tiempo se para mientras se decide; "Seguir grabando" continúa desde aquí
         GrabacionRuta.pausar()
+        if (GrabacionRuta.origen != Origen.MOVIL) {
+            // Con el dispositivo, la moto sale de su serie en el servidor
+            construirDialogoGuardar(null)
+            return
+        }
+        // Con el móvil hace falta la lista de motos (nombres) para el campo Moto
+        val token = SessionManager(requireContext()).obtenerToken() ?: ""
+        RetrofitClient.api.obtenerMotos("Bearer $token").enqueue(object : Callback<List<MotoResponse>> {
+            override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
+                if (!isAdded) return
+                val motos = response.body()?.takeIf { response.isSuccessful }
+                motos?.let { SessionManager(requireContext()).guardarMotos(it.map { m -> m.id }) }
+                construirDialogoGuardar(motos)
+            }
+
+            override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) {
+                if (isAdded) construirDialogoGuardar(null)
+            }
+        })
+    }
+
+    /** [motos] = lista del servidor (con nombres) o null si no se pudo pedir (se usa la caché, sin campo). */
+    private fun construirDialogoGuardar(motos: List<MotoResponse>?) {
+        val sesion = SessionManager(requireContext())
+        val conMovil = GrabacionRuta.origen == Origen.MOVIL
+        val decision = if (conMovil) {
+            EleccionFuente.motoAlGuardar(motos?.map { it.id } ?: sesion.obtenerMotos().orEmpty(), sesion.obtenerUltimaMotoMovil())
+        } else {
+            MotoAlGuardar.Ninguna
+        }
+        var motoElegida: Long? = when (decision) {
+            is MotoAlGuardar.Directa -> decision.id
+            is MotoAlGuardar.Elegir -> decision.preseleccion
+            MotoAlGuardar.Ninguna -> null
+        }
 
         val ctx = requireContext()
         val dp = resources.displayMetrics.density
@@ -374,6 +562,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         tilDescripcion.addView(etDescripcion)
 
         container.addView(tilNombre)
+        // Varias motos y lista con nombres: campo Moto con la última usada con el móvil ya elegida
+        if (decision is MotoAlGuardar.Elegir && motos != null) {
+            container.addView(crearCampoMoto(ctx, motos, decision.preseleccion) { motoElegida = it })
+        }
         container.addView(tilDescripcion)
 
         val resumen = "Duración ${Formato.duracion(GrabacionRuta.segundos)} · ${Formato.distancia(GrabacionRuta.distanciaKm())}"
@@ -388,7 +580,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 val nombreFinal = etNombre.text?.toString()?.trim().orEmpty()
                     .ifEmpty { "Ruta del ${Formato.fecha(formatoSoloFecha.format(Date()))}" }
                 val descFinal = etDescripcion.text?.toString()?.trim().orEmpty()
-                finalizarYEnviarRuta(nombreFinal, descFinal)
+                finalizarYEnviarRuta(nombreFinal, descFinal, motoElegida)
             }
             .setNegativeButton("Seguir grabando") { _, _ ->
                 cerrarTeclado(etNombre)
@@ -421,7 +613,36 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         imm?.hideSoftInputFromWindow(view.windowToken, 0)
     }
 
-    private fun finalizarYEnviarRuta(nombreRuta: String, descripcionRuta: String) {
+    /** Desplegable de Material 3 con las motos de la cuenta. */
+    private fun crearCampoMoto(
+        ctx: Context,
+        motos: List<MotoResponse>,
+        preseleccion: Long,
+        alElegir: (Long) -> Unit
+    ): View {
+        val dp = resources.displayMetrics.density
+        val estilo = ContextThemeWrapper(ctx, com.google.android.material.R.style.Widget_Material3_TextInputLayout_OutlinedBox_ExposedDropdownMenu)
+        val tilMoto = TextInputLayout(estilo).apply {
+            hint = "Moto"
+            endIconMode = TextInputLayout.END_ICON_DROPDOWN_MENU
+            setBoxCornerRadii(12 * dp, 12 * dp, 12 * dp, 12 * dp)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (12 * dp).toInt() }
+        }
+        val nombres = motos.map { it.nombre.ifBlank { "${it.marca} ${it.modelo}" } }
+        val campo = MaterialAutoCompleteTextView(tilMoto.context).apply {
+            inputType = android.text.InputType.TYPE_NULL
+            setSimpleItems(nombres.toTypedArray())
+            setText(nombres[motos.indexOfFirst { it.id == preseleccion }.coerceAtLeast(0)], false)
+            setOnItemClickListener { _, _, posicion, _ -> alElegir(motos[posicion].id) }
+        }
+        tilMoto.addView(campo)
+        return tilMoto
+    }
+
+    private fun finalizarYEnviarRuta(nombreRuta: String, descripcionRuta: String, motoId: Long?) {
         subiendoRuta = true
         actualizarPantalla()
 
@@ -442,7 +663,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             origen = (GrabacionRuta.origen ?: Origen.DISPOSITIVO).name,
             puntos = puntos,
             // El servidor asocia la ruta a la moto que lleva este dispositivo
-            dispositivoSerie = ConexionBle.serieConectada
+            dispositivoSerie = if (GrabacionRuta.origen == Origen.DISPOSITIVO) ConexionBle.serieConectada else null,
+            motoId = if (GrabacionRuta.origen == Origen.MOVIL) motoId else null
         )
 
         val token = SessionManager(requireContext()).obtenerToken() ?: ""
@@ -452,6 +674,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 subiendoRuta = false
                 val idRuta = response.body()
                 if (response.isSuccessful) {
+                    if (nuevaRuta.origen == Origen.MOVIL.name && motoId != null) {
+                        context?.let { SessionManager(it).guardarUltimaMotoMovil(motoId) }
+                    }
                     // La ruta ya está en el servidor: se borra del móvil aunque esta pantalla ya no exista
                     GrabacionRuta.terminar()
                     if (idRuta != null) {
@@ -462,13 +687,13 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                         mostrarMensaje("Ruta «$nombreRuta» guardada")
                     }
                 } else {
-                    errorAlGuardar(nombreRuta, descripcionRuta)
+                    errorAlGuardar(nombreRuta, descripcionRuta, motoId)
                 }
             }
 
             override fun onFailure(call: Call<Long>, t: Throwable) {
                 subiendoRuta = false
-                errorAlGuardar(nombreRuta, descripcionRuta)
+                errorAlGuardar(nombreRuta, descripcionRuta, motoId)
             }
         })
     }
@@ -492,14 +717,14 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     }
 
     /** Si falla la subida, la ruta no se pierde: sigue en el móvil (también en disco) y se puede reintentar. */
-    private fun errorAlGuardar(nombreRuta: String, descripcionRuta: String) {
+    private fun errorAlGuardar(nombreRuta: String, descripcionRuta: String, motoId: Long?) {
         actualizarPantalla()
         mostrarMensaje(
             "No se pudo guardar la ruta. Revisa tu conexión.",
             accion = "Reintentar",
             duracion = Snackbar.LENGTH_INDEFINITE
         ) {
-            finalizarYEnviarRuta(nombreRuta, descripcionRuta)
+            finalizarYEnviarRuta(nombreRuta, descripcionRuta, motoId)
         }
     }
 
