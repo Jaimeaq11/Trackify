@@ -106,7 +106,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         if (SensoresMovil.tienePermisos(requireContext())) {
             prepararRutaMovil()
         } else {
-            mostrarMensaje("Trackify necesita tu ubicación para grabar la ruta con el móvil")
+            mostrarMensaje(SensoresMovil.textoSinPermiso(requireContext()))
         }
     }
 
@@ -237,8 +237,17 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         if (GrabacionRuta.origen != Origen.MOVIL) mostrarTelemetria(telemetria)
     }
 
+    /** Cuándo se escribió por última vez el número (con el móvil llegan ~50 datos por segundo). */
+    private var ultimoTextoMs = 0L
+    private val INTERVALO_TEXTO_MS = 150L
+
     private fun mostrarTelemetria(telemetria: Telemetria) {
         if (view == null) return
+        // La aguja recibe todos los datos para moverse fluida; los textos, como mucho cada 150 ms
+        medidor.objetivo = telemetria.inclinacion
+        val ahora = android.os.SystemClock.elapsedRealtime()
+        if (ahora - ultimoTextoMs < INTERVALO_TEXTO_MS) return
+        ultimoTextoMs = ahora
         mostrarInclinacion(telemetria.inclinacion)
         tvVelocidad.text = Formato.velocidad(telemetria.velocidad)
     }
@@ -426,9 +435,14 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     // ---------- Grabación de ruta ----------
 
-    private fun iniciarRuta() {
+    private fun iniciarRuta(yaRefrescado: Boolean = false) {
         if (GrabacionRuta.grabando || GrabacionRuta.pendiente || subiendoRuta) return
         val sesion = SessionManager(requireContext())
+        if (sesion.obtenerMotos() == null && !ConexionBle.estaConectado) {
+            // Nunca se han bajado las motos (instalación nueva): no se sabe si tiene un dispositivo
+            if (!yaRefrescado) refrescarMotos { iniciarRuta(yaRefrescado = true) } else preguntarSinConexion()
+            return
+        }
         val accion = EleccionFuente.alPulsarIniciar(
             tieneDispositivos = sesion.obtenerDispositivos().isNotEmpty(),
             dispositivoConectado = ConexionBle.estaConectado,
@@ -440,6 +454,16 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             AccionIniciar.PREGUNTAR_CONECTAR -> preguntarConectar()
             AccionIniciar.PEDIR_MOTO -> pedirPrimeraMoto()
         }
+    }
+
+    /** Sin red y sin caché: puede que tenga un dispositivo y no lo sepamos, así que se pregunta. */
+    private fun preguntarSinConexion() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Sin conexión")
+            .setMessage("No se ha podido comprobar si tienes un dispositivo Trackify. Puedes grabar esta ruta con los sensores del móvil.")
+            .setPositiveButton("Grabar con el móvil") { _, _ -> prepararRutaMovil() }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     /** Dispositivo vinculado pero sin conectar: que no se grabe con el móvil sin querer. */
@@ -531,16 +555,36 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 btnFinalizar.isEnabled = true
                 val motos = response.body()?.takeIf { response.isSuccessful }
                 motos?.let { SessionManager(requireContext()).guardarMotos(it.map { m -> m.id }) }
-                construirDialogoGuardar(motos)
+                if (motos == null) sinListaDeMotos() else construirDialogoGuardar(motos)
             }
 
             override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) {
                 preparandoGuardar = false
                 if (!isAdded) return
                 btnFinalizar.isEnabled = true
-                construirDialogoGuardar(null)
+                sinListaDeMotos()
             }
         })
+    }
+
+    /**
+     * Ruta con el móvil y sin la lista de motos del servidor (sin red). Con una sola moto en la caché
+     * se sabe cuál es y se sigue; con varias (o sin caché) no se puede elegir, así que no se guarda
+     * a ciegas: sin red la subida tampoco saldría. La ruta sigue pausada y en disco.
+     */
+    private fun sinListaDeMotos() {
+        if (SessionManager(requireContext()).obtenerMotos()?.size == 1) {
+            construirDialogoGuardar(null)
+            return
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Sin conexión")
+            .setMessage("Hace falta conexión para elegir la moto y guardar la ruta. La ruta no se pierde: sigue en el móvil.")
+            .setCancelable(false)
+            .setPositiveButton("Reintentar") { _, _ -> mostrarDialogoGuardarRuta() }
+            .setNegativeButton("Seguir grabando") { _, _ -> GrabacionRuta.reanudar() }
+            .setNeutralButton("Descartar") { _, _ -> confirmarDescartarRuta() }
+            .show()
     }
 
     /** [motos] = lista del servidor (con nombres) o null si no se pudo pedir (se usa la caché, sin campo). */

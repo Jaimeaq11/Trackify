@@ -30,6 +30,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     enum class Estado(val texto: String, val esError: Boolean = false) {
         PARADO("Se medirá con el móvil"),
         SIN_PERMISO("Trackify necesita tu ubicación para grabar con el móvil", true),
+        SOLO_APROXIMADA("Trackify necesita tu ubicación precisa para grabar con el móvil", true),
         UBICACION_APAGADA("Activa la ubicación del móvil para grabar", true),
         ESPERANDO_GPS("Esperando señal GPS…"),
         LISTO("Midiendo con el móvil"),
@@ -75,6 +76,15 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     fun tienePermisos(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /** Permiso de ubicación aproximada pero no precisa: con él no llega el GPS. */
+    fun soloAproximada(context: Context): Boolean =
+        !tienePermisos(context) &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /** Texto para pedir el permiso que falta (precisa o cualquiera). */
+    fun textoSinPermiso(context: Context): String =
+        if (soloAproximada(context)) Estado.SOLO_APROXIMADA.texto else Estado.SIN_PERMISO.texto
+
     fun ubicacionApagada(context: Context): Boolean {
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         return !LocationManagerCompat.isLocationEnabled(lm)
@@ -92,7 +102,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     // ---------- FuenteTelemetria ----------
 
     override val origen = Origen.MOVIL
-    override val lista: Boolean get() = midiendo && ultimoFixMs != 0L
+    override val lista: Boolean get() = midiendo && gpsVigente(SystemClock.elapsedRealtime())
     override val textoEstado: String get() = estado.texto
     override val esError: Boolean get() = estado.esError
     override val tipoServicio = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
@@ -109,7 +119,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     override fun empezar() {
         if (midiendo) return
         if (!tienePermisos(appContext)) {
-            cambiarEstado(Estado.SIN_PERMISO)
+            cambiarEstado(if (soloAproximada(appContext)) Estado.SOLO_APROXIMADA else Estado.SIN_PERMISO)
             return
         }
         try {
@@ -143,7 +153,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     private fun estadoMidiendo(): Estado = when {
         ubicacionApagada(appContext) -> Estado.UBICACION_APAGADA
         !tieneGiroscopio -> Estado.SIN_GIROSCOPIO
-        ultimoFixMs == 0L -> Estado.ESPERANDO_GPS
+        !gpsVigente(SystemClock.elapsedRealtime()) -> Estado.ESPERANDO_GPS
         else -> Estado.LISTO
     }
 
@@ -196,6 +206,8 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     private fun alGirar(valores: FloatArray) {
         val ahora = SystemClock.elapsedRealtime()
         val giro = floatArrayOf(valores[0], valores[1], valores[2])
+        // Sin posición nueva (túnel, garaje…) se vuelve a "Esperando señal GPS"; con la siguiente, a "Midiendo"
+        if (estado == Estado.LISTO && !gpsVigente(ahora)) cambiarEstado(estadoMidiendo())
         val desde = paradoDesdeMs
         correccion.muestra(giro, parado = desde != null && ahora - desde >= PARADO_MIN_MS && gpsVigente(ahora))
         val giroVertical = filtroGiro.filtrar(CalculoTumbada.giroVertical(correccion.corregir(giro), gravedad))
