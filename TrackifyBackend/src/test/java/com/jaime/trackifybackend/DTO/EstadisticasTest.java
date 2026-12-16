@@ -53,4 +53,27 @@ class EstadisticasTest {
         assertThat(stats.rutaMayorTumbada()).isNull();
         assertThat(stats.rutaMasLarga()).isNull();
     }
+
+    private static Ruta conLados(double izquierda, double derecha) {
+        Ruta r = ruta("Lados", 10.0, 600, Math.max(izquierda, derecha), 80.0);
+        r.setInclinacionMaxIzquierda(izquierda);
+        r.setInclinacionMaxDerecha(derecha);
+        return r;
+    }
+
+    @Test
+    void recordsPorLado() {
+        Estadisticas stats = Estadisticas.de(List.of(conLados(30, 41), conLados(45, 20)));
+
+        assertThat(stats.inclinacionMaxIzquierda()).isEqualTo(45.0);
+        assertThat(stats.inclinacionMaxDerecha()).isEqualTo(41.0);
+    }
+
+    @Test
+    void sinRutasLosRecordsPorLadoSonCero() {
+        Estadisticas stats = Estadisticas.de(List.of());
+
+        assertThat(stats.inclinacionMaxIzquierda()).isZero();
+        assertThat(stats.inclinacionMaxDerecha()).isZero();
+    }
 }

@@ -57,6 +57,8 @@ public class MotoRestController {
         stats.put("distanciaKm", e.distanciaKm());
         stats.put("segundos", e.segundos());
         stats.put("inclinacionMaxima", e.inclinacionMaxima());
+        stats.put("inclinacionMaxIzquierda", e.inclinacionMaxIzquierda());
+        stats.put("inclinacionMaxDerecha", e.inclinacionMaxDerecha());
         stats.put("velocidadMaxima", e.velocidadMaxima());
 
         Map<String, Object> respuesta = new LinkedHashMap<>();

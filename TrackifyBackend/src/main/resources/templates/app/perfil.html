@@ -44,6 +44,14 @@
                 <div class="val" th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div>
             </div>
             <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Mejor tumbada a la izquierda</div>
+                <div class="val" th:text="${@formato.inclinacion(stats.inclinacionMaxIzquierda)}">0°</div>
+            </div>
+            <div class="stat">
+                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Mejor tumbada a la derecha</div>
+                <div class="val" th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</div>
+            </div>
+            <div class="stat">
                 <div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad punta</div>
                 <div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
             </div>
