@@ -99,7 +99,9 @@ class GrabacionService : Service(), ObservadorFuente {
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null
         GrabacionRuta.fuente?.quitarObservador(this)
+        // La fuente ya puede ser null al terminar la ruta: se quita de las dos por si acaso
         ConexionBle.quitarObservador(this)
+        SensoresMovil.quitarObservador(this)
         super.onDestroy()
     }
 

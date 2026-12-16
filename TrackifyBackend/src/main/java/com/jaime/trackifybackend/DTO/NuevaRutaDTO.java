@@ -2,6 +2,7 @@ package com.jaime.trackifybackend.DTO;
 
 import com.jaime.trackifybackend.models.Origen;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -19,10 +20,14 @@ public class NuevaRutaDTO {
     private double distanciaKm;
     private long duracionSegundos;
     private double velocidadMaxima;
+    /** Las tumbadas se guardan sin signo (el lado va en Izquierda/Derecha). */
+    @PositiveOrZero
     private double inclinacionMaxima;
     @NotNull
+    @PositiveOrZero
     private Double inclinacionMaxIzquierda;
     @NotNull
+    @PositiveOrZero
     private Double inclinacionMaxDerecha;
 
     /** DISPOSITIVO o MOVIL. */

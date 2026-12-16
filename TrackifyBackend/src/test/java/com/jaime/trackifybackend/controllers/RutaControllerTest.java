@@ -221,4 +221,13 @@ class RutaControllerTest extends ApiTestBase {
                 .andExpect(status().isBadRequest());
         assertThat(rutaRepository.count()).isEqualTo(antes);
     }
+
+    @Test
+    void ladoNegativoDa400() throws Exception {
+        String token = registrarNuevo();
+        long antes = rutaRepository.count();
+        postRuta(token, rutaCon("\"origen\": \"MOVIL\", \"inclinacionMaxIzquierda\": -38.0, \"inclinacionMaxDerecha\": 41.5,"))
+                .andExpect(status().isBadRequest());
+        assertThat(rutaRepository.count()).isEqualTo(antes);
+    }
 }
