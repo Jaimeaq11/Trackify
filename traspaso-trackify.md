@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 16/12/2026 (RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura aún sin implementar).
+> Última actualización: 16/12/2026 (RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura hecho en `feature/modo-movil`, commits 33–44, pendiente de PR y de la prueba en moto).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -115,7 +115,17 @@
 * **Correos por la API de Brevo (13/12/2026, en el `commit 28`):** Render en plan gratuito bloquea los puertos SMTP (25, 465, 587), así que con `BREVO_API_KEY` `CorreoService` envía por HTTPS a Brevo; sin ella sigue por Gmail SMTP (en local). Afecta a la verificación y a recuperar la contraseña.
 * **Cambiar la contraseña cierra las sesiones (14/12/2026, en el `commit 31`):** `Usuario.versionSesion` sube en `cambiarContrasenia` (recuperar contraseña) y al verificar con Google una cuenta sin verificar. Va como dato `ver` en el JWT (los tokens antiguos cuentan como 0): si no coincide, `JWTAuthenticationFilter` deja la petición sin autenticar (401) y la app vuelve al login. En la web, `CuentaBloqueadaFilter` guarda la versión en la sesión y la cierra con `/login?contraseniaCambiada`. Test: `CambioContraseniaSesionTest`. Probado el 14/12/2026 en el móvil contra Render: al restablecer la contraseña, la app vuelve al login en la siguiente petición al servidor (Perfil no la hace, Rutas sí).
 * **Aviso del límite de enlaces (14/12/2026, en el `commit 31`):** recuperar contraseña y reenviar la verificación (web y app) siempre dicen lo mismo exista o no la cuenta, y ahora explican que hay un máximo de 3 enlaces por hora (si se pasa, el servidor no envía nada pero el aviso no cambia, para no revelar qué correos están registrados).
-* **Permisos BLE (14/12/2026, en el `commit 31`):** la ubicación solo se pide en Android 11 o inferior (`maxSdkVersion="30"` en el manifest; en 12+ basta `BLUETOOTH_SCAN` con `neverForLocation`). En Android 11 o inferior, si la ubicación del sistema está apagada, Telemetría y Vincular dispositivo avisan con botón para activarla (`ConexionBle.faltaUbicacionActiva`), porque si no el escaneo no encuentra nada. Cuando llegue el modo móvil de captura, la ubicación se pedirá al grabar con el móvil. Si no hay ningún Trackify vinculado, "Conectar dispositivo" ya no pide permisos ni Bluetooth: avisa directamente con un botón "Vincular" que abre Mis motos.
+* **Permisos BLE (14/12/2026, en el `commit 31`):** la ubicación solo se pide en Android 11 o inferior (`maxSdkVersion="30"` en el manifest; en 12+ basta `BLUETOOTH_SCAN` con `neverForLocation`). En Android 11 o inferior, si la ubicación del sistema está apagada, Telemetría y Vincular dispositivo avisan con botón para activarla (`ConexionBle.faltaUbicacionActiva`), porque si no el escaneo no encuentra nada. Desde el modo móvil la ubicación ("mientras se usa la app") se pide en todas las versiones al grabar con el móvil. Si no hay ningún Trackify vinculado, "Conectar dispositivo" ya no pide permisos ni Bluetooth: avisa directamente con un botón "Vincular" que abre Mis motos.
+
+* **Modo móvil de captura (16/12/2026, rama `feature/modo-movil`, commits 33–44):** se graba también solo con el móvil, sin el ESP32. Diseño en `docs/superpowers/specs/2026-12-16-modo-movil-design.md`.
+  * Dos fuentes con la misma interfaz `FuenteTelemetria`: `ConexionBle` (ESP32) y `SensoresMovil` (GPS 1/s + giróscopo y acelerómetro ~50/s). `Telemetria` lleva el signo (derecha positiva, izquierda negativa, igual que el firmware); los puntos y la máxima se guardan sin signo.
+  * Tumbada con el móvil sin calibrar: `asin(velocidad × giro alrededor de la gravedad aparente / g)` (`CalculoTumbada`), 0 por debajo de 10 km/h, con el error del giróscopo corregido al estar parado. Da igual dónde vaya el móvil (manillar, bolsillo o chaqueta).
+  * Elección sola al pulsar Iniciar (`EleccionFuente`): sin dispositivo vinculado, con el móvil; con él conectado, con el dispositivo; vinculado pero sin conectar, pregunta. La moto es obligatoria: sin motos se pide añadirla, y con varias hay campo Moto al guardar (la última usada con el móvil ya elegida).
+  * Medidor de aguja en Telemetría (`MedidorInclinacion`, colores de `ColorTumbada` como en la web) y línea "Se medirá con el móvil / tu dispositivo".
+  * Servicio en primer plano de tipo `location` con el móvil (`connectedDevice` con el ESP32) y wake lock para que no se duerma; solo ubicación "mientras se usa la app". Si Android para la grabación en segundo plano, avisa con una notificación para volver a abrir la app.
+  * Backend y web: `Ruta.origen` (`DISPOSITIVO`/`MOVIL`) e `inclinacionMaxIzquierda`/`Derecha`, obligatorios (400 si faltan); récords por lado en las estadísticas y por moto; icono de origen en el historial (web y app) y "Izq. · Der." en el detalle, el perfil y cada moto. Las rutas antiguas (todas de prueba) se borraron de Supabase al añadir las columnas.
+  * Probado en el Xiaomi contra el servidor local: grabar, guardar, historial, detalle, perfil, matar la app y recuperar la ruta, descartar. Falta la prueba en moto.
+  * Ojo al fusionar: la APK `v1.1` de `/descargar` no manda `origen` y no podrá guardar rutas contra el backend nuevo; hay que publicar la APK nueva justo después.
 
 ### Hoja de ruta (plan acordado el 09/12/2026; fases 0–8 y parte web de la 9 hechas)
 
@@ -132,14 +142,13 @@
 
 ### Pendientes
 
-* **Modo móvil de captura (plan del 14/12/2026, sin diseño detallado ni código todavía):**
-  * Capa de **fuente de telemetría** en Android con dos implementaciones: el ESP32 por BLE (lo actual, `ConexionBle`) y los sensores del móvil (GPS + giróscopo/orientación). Las dos generan la misma `Telemetria` (lat, lon, velocidad, inclinación, máx. 2 s), así que `GrabacionRuta`, `GrabacionService` y la subida no cambian.
-  * El modo se elige **por ruta, no por usuario**: al pulsar Iniciar, si un Trackify propio está conectado se usa; si no, se ofrece grabar con el móvil.
-  * El móvil tiene que ir **sujeto a la moto** (soporte de manillar) y calibrado como el ESP32 (recto e inclinado); la app debe avisarlo.
-  * Backend: añadir a `Ruta` un campo `origen` (`DISPOSITIVO` / `MOVIL`) para mostrarlo y comparar; el resto de la API se queda igual.
-  * **Inclinación con giróscopo en los dos modos:** en una curva estable el acelerómetro ve la gravedad alineada con la moto y mide casi 0°, y eso también afecta al firmware actual (paso bajo + `atan2` solo con acelerómetro). Idea: tumbada ≈ `atan(velocidad × velocidad de giro / g)`, con la velocidad del GPS y el giro del giróscopo (el MPU6050 también lo tiene).
-  * Play Store: declarar en Play Console el servicio en primer plano de ubicación (puede pedir vídeo); no hace falta ubicación en segundo plano porque la grabación empieza con la app abierta.
-* **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; **no empieza hasta que esté terminado el modo móvil de captura**.
+* **Modo móvil de captura: lo que queda** (está hecho, ver la sección de Hechas):
+  * Probarlo **en moto con los dos modos a la vez**, con el móvil en el manillar y en el bolsillo, y ajustar con lo que salga el filtro del giróscopo (`ALFA_GIRO`), el del acelerómetro y `VELOCIDAD_MIN_MS` (2,8 m/s). Comprobar también que con la pantalla apagada no se pierden datos.
+  * **Giróscopo en el firmware** (siguiente fase): el ESP32 sigue con paso bajo + `atan2` solo con el acelerómetro, que en una curva estable mide casi 0°. Usar la misma fórmula que el móvil con el giróscopo del MPU6050 y la velocidad del GPS.
+  * Play Store: declarar en Play Console el servicio en primer plano de ubicación (puede pedir vídeo).
+  * Idea para más adelante: guardar el lado (izquierda/derecha) en cada punto, no solo en los máximos de la ruta.
+  * Arreglos menores que dejó la revisión: al perder el GPS (túnel) el estado no vuelve a "Esperando señal GPS"; reintentar sin red puede guardar la ruta del móvil sin moto; validar en el backend los máximos por lado.
+* **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; **empieza cuando el modo móvil esté fusionado en `master` y publicada su APK**.
 * **Pruebas reales en moto** del flujo completo (grabación en segundo plano, reconexión BLE, subida a Render).
 * **Hardware y montaje final:** caja estanca en la moto alimentada desde la batería (12V–14.5V) con fusible de 2A y convertidor Buck DC-DC a 5.0V (preferiblemente bajo llave de contacto).
 * **Modo offline (opcional):** sincronizar más tarde las rutas que no se pudieron subir (ahora hay reintento, pero no cola persistente de rutas pendientes de subir).
@@ -212,12 +221,12 @@
 
 ### Siguientes pasos recomendados
 
-1. **Probar en el móvil la APK de la release `v1.1`** (firmada con `trackify-upload.jks`, publicada el 14/12/2026 y descargable desde `/descargar`): que el enlace del correo abre la app y entra, y probar la verificación y recuperar contraseña en Render (`BREVO_API_KEY` ya puesta).
-2. **Repasar los puntos de la defensa que toca el modo móvil** (arquitectura, inclinación, puntos en local, servicio en primer plano, trama BLE/GATT) en `docs/defensa/estudio-defensa.md`.
-3. **Antes de empezar el modo móvil**, subir directamente a `master` lo que está sin subir: workflow de tests, reglas en `CLAUDE.md` y este traspaso. Después, crear `feature/modo-movil`, que estrena el flujo de ramas y PRs. Se hace cuando Jaime diga de empezar con el modo móvil, no antes.
-4. **Diseñar e implementar el modo móvil de captura:** capa de fuente de telemetría + modo móvil, después la inclinación con giróscopo en los dos modos (app y firmware).
+1. **Fusionar `feature/modo-movil`** con el PR cuando los tests estén en verde, y **publicar una release nueva de la APK** enseguida (la `v1.1` no puede guardar rutas contra el backend nuevo).
+2. **Probar en moto los dos modos a la vez** y ajustar los filtros (ver Pendientes); también la APK firmada con el enlace del correo y recuperar contraseña en Render.
+3. **Repasar en `docs/defensa/estudio-defensa.md` los puntos nuevos del modo móvil** (39 a 44) y los de la inclinación con giróscopo (P9–P12).
+4. **Giróscopo en el firmware** con la misma fórmula que el móvil.
 5. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
-6. **Pruebas reales en moto con los dos modos a la vez** (sirve de validación y de capítulo de resultados) y montaje del hardware (caja estanca, fusible y Buck a 5V).
+6. **Montaje del hardware** (caja estanca, fusible y Buck a 5V); las pruebas en moto sirven de validación y de capítulo de resultados.
 7. **Prueba cerrada en Play Console** (12 testers, 14 días) cuando el modo móvil esté terminado, y pedir acceso a producción.
 8. **Modo offline** (opcional): cola de rutas pendientes de subir.
 9. **Redacción de la memoria del TFG.**
