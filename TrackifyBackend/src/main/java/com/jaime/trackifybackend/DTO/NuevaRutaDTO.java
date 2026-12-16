@@ -1,5 +1,7 @@
 package com.jaime.trackifybackend.DTO;
 
+import com.jaime.trackifybackend.models.Origen;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -18,6 +20,15 @@ public class NuevaRutaDTO {
     private long duracionSegundos;
     private double velocidadMaxima;
     private double inclinacionMaxima;
+    @NotNull
+    private Double inclinacionMaxIzquierda;
+    @NotNull
+    private Double inclinacionMaxDerecha;
+
+    /** DISPOSITIVO o MOVIL. */
+    @NotNull
+    private Origen origen;
+
     private List<PuntoDTO> puntos;
 
     /** Moto elegida en la app (opcional). */

@@ -1,5 +1,6 @@
 package com.jaime.trackifybackend.controllers;
 
+import jakarta.validation.Valid;
 import com.jaime.trackifybackend.DTO.NuevaRutaDTO;
 import com.jaime.trackifybackend.models.Datos;
 import com.jaime.trackifybackend.models.Dispositivo;
@@ -48,7 +49,7 @@ public class RutaController {
 
     // 1. Android llama aquí al pulsar "Finalizar Ruta"
     @PostMapping
-    public ResponseEntity<?> guardarRuta(@RequestBody NuevaRutaDTO dto, Authentication authentication) {
+    public ResponseEntity<?> guardarRuta(@Valid @RequestBody NuevaRutaDTO dto, Authentication authentication) {
         String email = authentication.getName(); // Extraído del Token JWT
         Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
         if (usuario == null) {
@@ -65,6 +66,9 @@ public class RutaController {
         ruta.setDuracionSegundos(dto.getDuracionSegundos());
         ruta.setVelocidadMaxima(dto.getVelocidadMaxima());
         ruta.setInclinacionMaxima(dto.getInclinacionMaxima());
+        ruta.setInclinacionMaxIzquierda(dto.getInclinacionMaxIzquierda());
+        ruta.setInclinacionMaxDerecha(dto.getInclinacionMaxDerecha());
+        ruta.setOrigen(dto.getOrigen());
         ruta.setUsuario(usuario);
         ruta.setMoto(motoDeLaRuta(dto, usuario));
 

@@ -81,6 +81,9 @@ abstract class ApiTestBase {
                   "duracionSegundos": 1800,
                   "velocidadMaxima": 112.0,
                   "inclinacionMaxima": 41.5,
+                  "origen": "DISPOSITIVO",
+                  "inclinacionMaxIzquierda": 30.0,
+                  "inclinacionMaxDerecha": 41.5,
                   "puntos": [
                     {"latitud": 37.2614, "longitud": -6.9447, "velocidad": 50.0, "inclinacion": 12.0, "hora": "2026-12-08T10:00:00"},
                     {"latitud": 37.2700, "longitud": -6.9500, "velocidad": 80.0, "inclinacion": 41.5, "hora": "2026-12-08T10:00:02"},

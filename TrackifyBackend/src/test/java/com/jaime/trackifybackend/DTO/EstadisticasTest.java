@@ -1,5 +1,6 @@
 package com.jaime.trackifybackend.DTO;
 
+import com.jaime.trackifybackend.models.Origen;
 import com.jaime.trackifybackend.models.Ruta;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,7 @@ class EstadisticasTest {
     private static Ruta ruta(String nombre, double km, long segundos, double inclinacion, double velocidad) {
         Ruta r = new Ruta();
         r.setNombre(nombre);
+        r.setOrigen(Origen.DISPOSITIVO);
         r.setDistanciaKm(km);
         r.setDuracionSegundos(segundos);
         r.setInclinacionMaxima(inclinacion);
