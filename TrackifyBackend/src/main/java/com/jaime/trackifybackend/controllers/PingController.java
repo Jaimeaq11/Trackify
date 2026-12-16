@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Endpoint público para mantener despierto el servidor.
- * Lo llama un cron externo (cron-job.org / UptimeRobot) cada 10 min para que Render no lo duerma,
+ * Lo llama un cron externo (cron-job.org) cada 10 min para que Render no lo duerma,
  * y la app al abrirse para ir despertándolo mientras el usuario entra.
  * Hace una consulta mínima a la BD para que Supabase tampoco se pause por inactividad.
  */

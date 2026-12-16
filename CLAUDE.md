@@ -28,7 +28,17 @@ commit <N>:
   - varios cambios → lista de viñetas, opcionalmente encabezada por `Implementado:` si son funcionalidades nuevas.
   - Describir de forma práctica qué se ha hecho (pantallas, endpoints, lógica, clases, o si algo queda en progreso).
 - Sin línea `Co-Authored-By`.
-- Se trabaja directamente sobre `master` y se hace push a `origin` (`github.com/Jaimeaq11/Trackify`).
+- Commits y push a `origin` (`github.com/Jaimeaq11/Trackify`).
+
+## Ramas y PRs
+
+- `master` es lo que despliega Render. Los cambios pequeños (arreglos rápidos, traspaso, `.gitignore`, configuración…) van directamente a `master`.
+- Las funcionalidades grandes, que llevan varios commits o días, van en su rama creada desde `master` al día: `feature/<tema>` (p. ej. `feature/modo-movil`) o `fix/<tema>`. Nombres en minúscula y con guiones.
+- Dentro de la rama los commits siguen la convención `commit <N>:` de siempre.
+- Al terminar: push de la rama y PR a `master` con `gh pr create`. Título corto y en español; cuerpo con qué hace, cómo se ha probado y lo que quede pendiente.
+- El PR lanza el workflow `.github/workflows/tests-backend.yml` (tests del backend en GitHub Actions). Solo se fusiona con los tests en verde y con mi OK.
+- Fusionar con *merge commit* (`gh pr merge --merge --delete-branch`), no con squash ni rebase, para que los `commit <N>:` sigan en el historial. Después, `git checkout master` y `git pull`.
+- Si hay una rama abierta, los cambios pequeños que tengan que ver con ella (como el traspaso) van en esa rama.
 
 Antes de commitear:
 1. `git log -n 15 --oneline` y coger el número `commit <N>:` más alto + 1 (ignorar commits sin número, como merges o la unificación del repo).

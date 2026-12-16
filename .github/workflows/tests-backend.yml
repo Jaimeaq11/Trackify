@@ -1,0 +1,33 @@
+# Ejecuta los tests del backend en los servidores de GitHub.
+# Salta al abrir o actualizar un PR hacia master y al llegar cambios a master.
+# Los tests usan H2 en memoria (src/test/resources), así que no necesitan
+# Supabase ni ninguna variable de entorno ni secreto.
+
+name: Tests backend
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: TrackifyBackend
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Ejecutar los tests
+        run: mvn -B test

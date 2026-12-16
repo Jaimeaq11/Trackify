@@ -1,0 +1,30 @@
+# Ping de respaldo para que Render (plan gratuito) no duerma el servidor.
+# El ping principal lo hace cron-job.org cada 10 min; este va aparte por si
+# cron-job.org falla (el 16/12/2026 un ping cortado dejó dormir el servidor
+# y, ya dormido, Render no lo despertaba con las peticiones de cron-job.org).
+# GitHub puede retrasar los "schedule" unos minutos y los pausa si el repo
+# pasa 60 días sin actividad.
+
+name: Ping Render
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Llamar a /api/ping
+        # Hasta 3 intentos con 3 min de espera cada uno: si estaba dormido, el arranque tarda 1-2 min
+        run: |
+          for intento in 1 2 3; do
+            codigo=$(curl -s -o /dev/null -w "%{http_code}" --max-time 180 https://trackify-sc4j.onrender.com/api/ping || true)
+            echo "Intento $intento: HTTP $codigo"
+            [ "$codigo" = "200" ] && exit 0
+            sleep 10
+          done
+          exit 1

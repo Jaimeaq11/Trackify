@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 14/12/2026 (cambiar la contraseña cierra las sesiones; permisos BLE sin ubicación en Android 12+; modo móvil de captura aún sin implementar).
+> Última actualización: 16/12/2026 (RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura aún sin implementar).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -113,7 +113,7 @@
   * App (Android App Links): el enlace `https://trackify-sc4j.onrender.com/verificar?token=` se abre en `VerificarEnlaceActivity`, que llama a `POST /api/auth/verificar`, guarda la sesión y lleva al onboarding. Si Android no reconoce la app, el enlace abre la web y también se entra.
   * Android solo abre la app si la huella SHA-256 de la firma de la APK está en `/.well-known/assetlinks.json` (`AssetLinksController`, en `application.properties`; no son secretas). Hay una propiedad con nombre por clave, que `app.android.huellas` une (las vacías se ignoran): `app.android.huella.release` (`trackify-upload.jks`, APK de GitHub Releases y clave de subida de Play; guardada con su contraseña en la carpeta `firma/` del repo, ignorada en `.gitignore`: nunca se sube a GitHub y su copia de seguridad es OneDrive), `app.android.huella.debug` (`debug.keystore` del sobremesa; el del portátil tiene otra huella y con esa la app instalada desde Android Studio abre la web) y `app.android.huella.playstore` (Play App Signing, sacada de Play Console → Firma de aplicaciones).
 * **Correos por la API de Brevo (13/12/2026, en el `commit 28`):** Render en plan gratuito bloquea los puertos SMTP (25, 465, 587), así que con `BREVO_API_KEY` `CorreoService` envía por HTTPS a Brevo; sin ella sigue por Gmail SMTP (en local). Afecta a la verificación y a recuperar la contraseña.
-* **Cambiar la contraseña cierra las sesiones (14/12/2026, en el `commit 31`):** `Usuario.versionSesion` sube en `cambiarContrasenia` (recuperar contraseña) y al verificar con Google una cuenta sin verificar. Va como dato `ver` en el JWT (los tokens antiguos cuentan como 0): si no coincide, `JWTAuthenticationFilter` deja la petición sin autenticar (401) y la app vuelve al login. En la web, `CuentaBloqueadaFilter` guarda la versión en la sesión y la cierra con `/login?contraseniaCambiada`. Test: `CambioContraseniaSesionTest`.
+* **Cambiar la contraseña cierra las sesiones (14/12/2026, en el `commit 31`):** `Usuario.versionSesion` sube en `cambiarContrasenia` (recuperar contraseña) y al verificar con Google una cuenta sin verificar. Va como dato `ver` en el JWT (los tokens antiguos cuentan como 0): si no coincide, `JWTAuthenticationFilter` deja la petición sin autenticar (401) y la app vuelve al login. En la web, `CuentaBloqueadaFilter` guarda la versión en la sesión y la cierra con `/login?contraseniaCambiada`. Test: `CambioContraseniaSesionTest`. Probado el 14/12/2026 en el móvil contra Render: al restablecer la contraseña, la app vuelve al login en la siguiente petición al servidor (Perfil no la hace, Rutas sí).
 * **Aviso del límite de enlaces (14/12/2026, en el `commit 31`):** recuperar contraseña y reenviar la verificación (web y app) siempre dicen lo mismo exista o no la cuenta, y ahora explican que hay un máximo de 3 enlaces por hora (si se pasa, el servidor no envía nada pero el aviso no cambia, para no revelar qué correos están registrados).
 * **Permisos BLE (14/12/2026, en el `commit 31`):** la ubicación solo se pide en Android 11 o inferior (`maxSdkVersion="30"` en el manifest; en 12+ basta `BLUETOOTH_SCAN` con `neverForLocation`). En Android 11 o inferior, si la ubicación del sistema está apagada, Telemetría y Vincular dispositivo avisan con botón para activarla (`ConexionBle.faltaUbicacionActiva`), porque si no el escaneo no encuentra nada. Cuando llegue el modo móvil de captura, la ubicación se pedirá al grabar con el móvil. Si no hay ningún Trackify vinculado, "Conectar dispositivo" ya no pide permisos ni Bluetooth: avisa directamente con un botón "Vincular" que abre Mis motos.
 
@@ -180,16 +180,19 @@
 
 ## 5. Estado actual del código
 
-* **Repositorio (`Trackify`):** en `C:\Users\Jaime\OneDrive\Trackify`, subido a `github.com/Jaimeaq11/Trackify` (rama `master`). Carpetas: `TrackifyBackend`, `AndroidStudio`, `ArduinoIDE`, más `README.md`, `logo.svg`, `CLAUDE.md` y este traspaso.
+* **Repositorio (`Trackify`):** en `C:\Users\Jaime\OneDrive\Trackify`, subido a `github.com/Jaimeaq11/Trackify`. Carpetas: `TrackifyBackend`, `AndroidStudio`, `ArduinoIDE`, más `README.md`, `logo.svg`, `CLAUDE.md` y este traspaso.
+  * **Ramas y PRs (desde el 15/12/2026):** `master` es lo que despliega Render y los cambios pequeños van directos a ella; las funcionalidades grandes van en una rama `feature/...` o `fix/...` y entran en `master` con un PR fusionado con *merge commit* (reglas en `CLAUDE.md`). La primera será `feature/modo-movil`. Lo anterior se hizo directamente en `master` y se deja así.
+  * **Integración continua:** GitHub Actions (`.github/workflows/tests-backend.yml`) ejecuta los tests del backend (H2, sin secretos) en cada PR a `master` y en cada push a `master`.
 
 * **Backend:**
   * Desplegado en Render (`https://trackify-sc4j.onrender.com/`) y también arranca en local en el `8080` (`arrancar-servidor.bat` o Run Configuration de IntelliJ).
   * Variables de entorno: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CLIENT_ID`, `CLIENT_SECRET`, `REMEMBER_ME_KEY`, `SUPABASE_URL`, `SUPABASE_KEY` (clave service_role / secret), `MAIL_USERNAME` (remitente, verificado como *sender* en Brevo), `MAIL_PASSWORD` (contraseña de aplicación de Gmail, solo para SMTP en local), `BREVO_API_KEY` (envío en Render), `APP_URL`, `ADMIN_EMAIL`, `CONTRASENIA_ADMIN`, `APK_URL` (opcional) y `PORT` (solo en Render). Nunca en `application.properties`.
   * Los tests pasan sin Supabase (H2).
+  * **Seguridad de la BD en Supabase (16/12/2026):** todas las tablas de `public` tienen RLS activado, sin políticas y sin permisos para `anon` ni `authenticated`, así que solo se accede a través del backend (entra como `postgres`, que se salta el RLS) o con la clave `service_role`. El aviso "RLS Enabled No Policy" (nivel INFO) es intencionado. Los permisos por defecto de `public` ya no dan acceso a `anon`/`authenticated` en las tablas que cree Hibernate, pero el RLS no se activa solo: **cada tabla nueva hay que activarle el RLS a mano** (`alter table public.<tabla> enable row level security;`) o Supabase volverá a mandar el correo de vulnerabilidad.
 
 * **App Móvil:**
   * Compila y funciona en el Xiaomi de pruebas contra el backend de Render.
-  * **Probar en local:** arrancar el servidor en el sobremesa, móvil en la misma wifi y ▶ en Android Studio. El `.env` local tiene `APP_URL` de Render para que los enlaces de los correos abran la app (la BD es la misma, así que el servidor local valida el token). Si cambia la IP del PC, actualizarla en `build.gradle.kts` y en el `network_security_config.xml` de debug. Pasar de la APK de GitHub/Play a la de Android Studio (o al revés) obliga a desinstalar, por la firma distinta.
+  * **Probar en local:** arrancar el servidor en el sobremesa, móvil en la misma wifi y ▶ en Android Studio. El `.env` local tiene `APP_URL` de Render para que los enlaces de los correos abran la app (la BD es la misma, así que el servidor local valida el token). Ojo: por eso los enlaces de verificar y de restablecer la contraseña siempre los procesa **Render**, aunque pruebes en local, así que lo que cambie en esos flujos solo se nota cuando Render tiene el commit desplegado. Si cambia la IP del PC, actualizarla en `build.gradle.kts` y en el `network_security_config.xml` de debug. Pasar de la APK de GitHub/Play a la de Android Studio (o al revés) obliga a desinstalar, por la firma distinta.
   * La carpeta `build` de Gradle va a `C:/AndroidBuilds/Trackify` para evitar bloqueos con OneDrive.
 
 * **Hardware ESP32:**
@@ -203,7 +206,7 @@
 
 ### Problemas abiertos
 
-1. **Render en plan gratuito:** el servidor se duerme por inactividad y la primera petición tarda (por eso los timeouts de 60 s en la app), y no deja salir correo por SMTP (de ahí Brevo).
+1. **Render en plan gratuito:** el servidor se duerme tras 15 min sin peticiones y la primera petición tarda (por eso los timeouts de 60 s en la app), y no deja salir correo por SMTP (de ahí Brevo). Para que no se duerma, `GET /api/ping` (público, hace `SELECT 1` para que Supabase tampoco se pause) se llama cada 10 min desde **cron-job.org** (job "ping Trackify", guardando las respuestas; no deja cambiar su `User-Agent`, que parece de navegador) y, de respaldo, desde el workflow `.github/workflows/ping-render.yml` (solo funciona una vez subido a `master`). El 16/12/2026 un ping cortado (403) dejó dormir el servidor y, ya dormido, Render contestaba a cron-job.org con su página HTML de espera (~200 KB, "salida demasiado grande") sin despertarlo, hasta que cron-job.org deshabilitó el job por fallos; si vuelve a pasar, reactivarlo en su panel.
 2. **Suspensión de Supabase:** en el plan gratuito la BD se pausa tras 7 días sin actividad y hay que pulsar *Restore* en su panel.
 3. **Repositorio dentro de OneDrive:** riesgo de conflictos en `.git` y bloqueos de archivos al compilar al alternar entre sobremesa y portátil. Se queda en OneDrive a propósito (es la copia de seguridad de `firma/` y se comparte entre los dos PCs); el `build` de Gradle ya va fuera, a `C:/AndroidBuilds/Trackify`.
 
@@ -211,12 +214,13 @@
 
 1. **Probar en el móvil la APK de la release `v1.1`** (firmada con `trackify-upload.jks`, publicada el 14/12/2026 y descargable desde `/descargar`): que el enlace del correo abre la app y entra, y probar la verificación y recuperar contraseña en Render (`BREVO_API_KEY` ya puesta).
 2. **Repasar los puntos de la defensa que toca el modo móvil** (arquitectura, inclinación, puntos en local, servicio en primer plano, trama BLE/GATT) en `docs/defensa/estudio-defensa.md`.
-3. **Diseñar e implementar el modo móvil de captura:** capa de fuente de telemetría + modo móvil, después la inclinación con giróscopo en los dos modos (app y firmware).
-4. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
-5. **Pruebas reales en moto con los dos modos a la vez** (sirve de validación y de capítulo de resultados) y montaje del hardware (caja estanca, fusible y Buck a 5V).
-6. **Prueba cerrada en Play Console** (12 testers, 14 días) cuando el modo móvil esté terminado, y pedir acceso a producción.
-7. **Modo offline** (opcional): cola de rutas pendientes de subir.
-8. **Redacción de la memoria del TFG.**
+3. **Antes de empezar el modo móvil**, subir directamente a `master` lo que está sin subir: workflow de tests, reglas en `CLAUDE.md` y este traspaso. Después, crear `feature/modo-movil`, que estrena el flujo de ramas y PRs. Se hace cuando Jaime diga de empezar con el modo móvil, no antes.
+4. **Diseñar e implementar el modo móvil de captura:** capa de fuente de telemetría + modo móvil, después la inclinación con giróscopo en los dos modos (app y firmware).
+5. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
+6. **Pruebas reales en moto con los dos modos a la vez** (sirve de validación y de capítulo de resultados) y montaje del hardware (caja estanca, fusible y Buck a 5V).
+7. **Prueba cerrada en Play Console** (12 testers, 14 días) cuando el modo móvil esté terminado, y pedir acceso a producción.
+8. **Modo offline** (opcional): cola de rutas pendientes de subir.
+9. **Redacción de la memoria del TFG.**
 
 ---
 
