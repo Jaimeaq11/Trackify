@@ -79,6 +79,7 @@ object GrabacionRuta : ObservadorFuente {
         if (::appContext.isInitialized) return
         appContext = context.applicationContext
         ConexionBle.inicializar(appContext)
+        SensoresMovil.inicializar(appContext)
         // Solo se busca el dispositivo sin parar si la ruta se graba con él
         ConexionBle.mantenerConexion = { mantenerConexionPara(grabando, origen) }
         cargarDeDisco()
@@ -87,8 +88,7 @@ object GrabacionRuta : ObservadorFuente {
 
     private fun fuentePara(origen: Origen): FuenteTelemetria = when (origen) {
         Origen.DISPOSITIVO -> ConexionBle
-        // SensoresMovil llega en la Task 7 del plan; hasta entonces nadie inicia rutas con el móvil
-        Origen.MOVIL -> error("Modo móvil todavía no disponible")
+        Origen.MOVIL -> SensoresMovil
     }
 
     /** Deja de escuchar la fuente anterior y escucha la de [nuevo]. */

@@ -24,6 +24,8 @@ class GrabacionService : Service(), ObservadorFuente {
     companion object {
         private const val CANAL = "grabacion_ruta"
         private const val ID_NOTIFICACION = 1
+        private const val CANAL_PARADA = "grabacion_parada"
+        private const val ID_NOTIFICACION_PARADA = 2
 
         fun arrancar(context: Context) {
             try {
@@ -45,7 +47,10 @@ class GrabacionService : Service(), ObservadorFuente {
         val canal = NotificationChannel(CANAL, "Grabación de ruta", NotificationManager.IMPORTANCE_LOW).apply {
             description = "Aviso fijo mientras se graba una ruta"
         }
-        getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
+        val canalParada = NotificationChannel(CANAL_PARADA, "Grabación parada", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "Aviso si Android para la grabación de una ruta con el móvil"
+        }
+        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(canal, canalParada))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -62,7 +67,10 @@ class GrabacionService : Service(), ObservadorFuente {
                 startForeground(ID_NOTIFICACION, notificacion)
             }
         } catch (_: Exception) {
-            // Sin el permiso de la fuente (Bluetooth o ubicación) Android no deja usar este tipo de servicio
+            // Sin el permiso de la fuente (Bluetooth o ubicación) Android no deja usar este tipo de servicio.
+            // Con el móvil también pasa si Android relanza el servicio en segundo plano: el GPS solo se
+            // puede pedir con la app abierta, así que se avisa y la ruta sigue al volver a abrirla.
+            if (GrabacionRuta.grabando && GrabacionRuta.origen == Origen.MOVIL) avisarGrabacionParada()
             stopSelf()
             return START_NOT_STICKY
         }
@@ -88,13 +96,32 @@ class GrabacionService : Service(), ObservadorFuente {
         getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION, crearNotificacion(fuente))
     }
 
-    private fun crearNotificacion(fuente: FuenteTelemetria): Notification {
+    private fun avisarGrabacionParada() {
+        val notificacion = NotificationCompat.Builder(this, CANAL_PARADA)
+            .setSmallIcon(R.drawable.ic_telemetry)
+            .setContentTitle("La grabación se ha parado")
+            .setContentText("Abre Trackify para seguir")
+            .setContentIntent(abrirAppIntent())
+            .setAutoCancel(true)
+            .build()
+        try {
+            getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION_PARADA, notificacion)
+        } catch (_: SecurityException) {
+            // Sin permiso de notificaciones no se puede avisar; la ruta sigue en disco igualmente
+        }
+    }
+
+    private fun abrirAppIntent(): PendingIntent {
         // Abre la app como el icono del launcher: vuelve a la pantalla existente sin duplicarla
         val abrirApp = packageManager.getLaunchIntentForPackage(packageName)
             ?: Intent(this, LoginActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
+        return PendingIntent.getActivity(
             this, 0, abrirApp, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+    }
+
+    private fun crearNotificacion(fuente: FuenteTelemetria): Notification {
+        val pendingIntent = abrirAppIntent()
         val texto = if (fuente.lista) "Registrando inclinación y velocidad" else fuente.textoEstado
 
         return NotificationCompat.Builder(this, CANAL)

@@ -1,0 +1,223 @@
+package com.example.trackifyandroidstudio
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Bundle
+import android.os.Looper
+import android.os.SystemClock
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+
+/**
+ * Fuente de telemetría con los sensores del propio móvil: posición y velocidad del GPS
+ * (1 vez por segundo) e inclinación con el giróscopo (unas 50 veces por segundo),
+ * con la fórmula de CalculoTumbada. No necesita calibración.
+ * Todo llega y se avisa en el hilo principal.
+ */
+@SuppressLint("MissingPermission")
+object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
+
+    enum class Estado(val texto: String, val esError: Boolean = false) {
+        PARADO("Se medirá con el móvil"),
+        SIN_PERMISO("Trackify necesita tu ubicación para grabar con el móvil", true),
+        UBICACION_APAGADA("Activa la ubicación del móvil para grabar", true),
+        ESPERANDO_GPS("Esperando señal GPS…"),
+        LISTO("Midiendo con el móvil"),
+        SIN_GIROSCOPIO("Este móvil no tiene giróscopo: se graba sin inclinación", true)
+    }
+
+    private const val INTERVALO_GPS_MS = 1_000L
+    /** Sin posición nueva en este tiempo (túnel, garaje…) la velocidad deja de valer. */
+    private const val GPS_CADUCADO_MS = 5_000L
+    private const val PARADO_MS = 1.0 / 3.6     // por debajo de 1 km/h
+    private const val PARADO_MIN_MS = 2_000L     // parado al menos 2 s para medir el error del giróscopo
+    private const val ALFA_GIRO = 0.15
+    private const val ALFA_ACELEROMETRO = 0.1
+
+    private lateinit var appContext: Context
+    private val observadores = mutableSetOf<ObservadorFuente>()
+
+    var estado = Estado.PARADO
+        private set
+    private var midiendo = false
+
+    var tieneGiroscopio = false
+        private set
+
+    // Último dato del GPS
+    private var latitud = 0.0
+    private var longitud = 0.0
+    private var velocidadMs = 0.0
+    private var ultimoFixMs = 0L
+    private var paradoDesdeMs: Long? = null
+
+    // Gravedad que ve el móvil (TYPE_GRAVITY o el acelerómetro suavizado)
+    private val gravedad = FloatArray(3)
+    private var usaAcelerometro = false
+    private val filtrosAcelerometro = List(3) { FiltroPasoBajo(ALFA_ACELEROMETRO) }
+
+    private val correccion = CorreccionGiro()
+    private var filtroGiro = FiltroPasoBajo(ALFA_GIRO)
+    private var pico = PicoVentana()
+
+    val permisos = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+
+    fun tienePermisos(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    fun ubicacionApagada(context: Context): Boolean {
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        return !LocationManagerCompat.isLocationEnabled(lm)
+    }
+
+    fun inicializar(context: Context) {
+        if (::appContext.isInitialized) return
+        appContext = context.applicationContext
+        tieneGiroscopio = sensores().getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null
+    }
+
+    private fun sensores() = appContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private fun gps() = appContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+
+    // ---------- FuenteTelemetria ----------
+
+    override val origen = Origen.MOVIL
+    override val lista: Boolean get() = midiendo && ultimoFixMs != 0L
+    override val textoEstado: String get() = estado.texto
+    override val esError: Boolean get() = estado.esError
+    override val tipoServicio = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+
+    override fun añadirObservador(observador: ObservadorFuente) {
+        observadores.add(observador)
+        observador.onEstadoFuente(this)
+    }
+
+    override fun quitarObservador(observador: ObservadorFuente) {
+        observadores.remove(observador)
+    }
+
+    override fun empezar() {
+        if (midiendo) return
+        if (!tienePermisos(appContext)) {
+            cambiarEstado(Estado.SIN_PERMISO)
+            return
+        }
+        try {
+            gps().requestLocationUpdates(LocationManager.GPS_PROVIDER, INTERVALO_GPS_MS, 0f, this, Looper.getMainLooper())
+        } catch (_: Exception) {
+            // Sin proveedor GPS (raro) o permiso retirado justo ahora
+            cambiarEstado(Estado.SIN_PERMISO)
+            return
+        }
+        val sm = sensores()
+        sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE)?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+        val sensorGravedad = sm.getDefaultSensor(Sensor.TYPE_GRAVITY)
+        usaAcelerometro = sensorGravedad == null
+        (sensorGravedad ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER))
+            ?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+
+        midiendo = true
+        filtroGiro = FiltroPasoBajo(ALFA_GIRO)
+        pico = PicoVentana()
+        ultimoFixMs = 0L
+        velocidadMs = 0.0
+        cambiarEstado(estadoMidiendo())
+    }
+
+    override fun parar() {
+        if (!midiendo) return
+        midiendo = false
+        sensores().unregisterListener(this)
+        gps().removeUpdates(this)
+        cambiarEstado(Estado.PARADO)
+    }
+
+    private fun estadoMidiendo(): Estado = when {
+        ubicacionApagada(appContext) -> Estado.UBICACION_APAGADA
+        !tieneGiroscopio -> Estado.SIN_GIROSCOPIO
+        ultimoFixMs == 0L -> Estado.ESPERANDO_GPS
+        else -> Estado.LISTO
+    }
+
+    private fun cambiarEstado(nuevo: Estado) {
+        if (nuevo == estado) return
+        estado = nuevo
+        observadores.toList().forEach { it.onEstadoFuente(this) }
+    }
+
+    // ---------- GPS ----------
+
+    override fun onLocationChanged(location: Location) {
+        if (!midiendo) return
+        val ahora = SystemClock.elapsedRealtime()
+        latitud = location.latitude
+        longitud = location.longitude
+        velocidadMs = if (location.hasSpeed()) location.speed.toDouble() else 0.0
+        ultimoFixMs = ahora
+        paradoDesdeMs = if (velocidadMs < PARADO_MS) (paradoDesdeMs ?: ahora) else null
+        cambiarEstado(estadoMidiendo())
+        // Sin giróscopo solo hay datos al ritmo del GPS
+        if (!tieneGiroscopio) emitir(0.0, ahora)
+    }
+
+    // En Android 10 o inferior estos métodos no tienen implementación por defecto
+    @Deprecated("Deprecated in Java")
+    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+
+    override fun onProviderEnabled(provider: String) {
+        if (midiendo) cambiarEstado(estadoMidiendo())
+    }
+
+    override fun onProviderDisabled(provider: String) {
+        if (midiendo) cambiarEstado(estadoMidiendo())
+    }
+
+    // ---------- Sensores ----------
+
+    override fun onSensorChanged(event: SensorEvent) {
+        if (!midiendo) return
+        when (event.sensor.type) {
+            Sensor.TYPE_GRAVITY -> event.values.copyInto(gravedad, endIndex = 3)
+            Sensor.TYPE_ACCELEROMETER -> if (usaAcelerometro) {
+                for (i in 0..2) gravedad[i] = filtrosAcelerometro[i].filtrar(event.values[i].toDouble()).toFloat()
+            }
+            Sensor.TYPE_GYROSCOPE -> alGirar(event.values)
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    private fun alGirar(valores: FloatArray) {
+        val ahora = SystemClock.elapsedRealtime()
+        val giro = floatArrayOf(valores[0], valores[1], valores[2])
+        val desde = paradoDesdeMs
+        correccion.muestra(giro, parado = desde != null && ahora - desde >= PARADO_MIN_MS && gpsVigente(ahora))
+        val giroVertical = filtroGiro.filtrar(CalculoTumbada.giroVertical(correccion.corregir(giro), gravedad))
+        val velocidad = if (gpsVigente(ahora)) velocidadMs else 0.0
+        emitir(CalculoTumbada.tumbadaGrados(velocidad, giroVertical), ahora)
+    }
+
+    private fun gpsVigente(ahora: Long) = ultimoFixMs != 0L && ahora - ultimoFixMs < GPS_CADUCADO_MS
+
+    private fun emitir(tumbada: Double, ahora: Long) {
+        val velocidadKmh = if (gpsVigente(ahora)) velocidadMs * 3.6 else 0.0
+        val telemetria = Telemetria(
+            latitud = latitud,
+            longitud = longitud,
+            velocidad = velocidadKmh,
+            inclinacion = tumbada,
+            maxInclinacion2s = pico.registrar(tumbada, ahora)
+        )
+        observadores.toList().forEach { it.onTelemetria(telemetria) }
+    }
+}
