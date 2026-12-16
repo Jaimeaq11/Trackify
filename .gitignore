@@ -61,3 +61,6 @@ docs/defensa/
 firma/
 *.jks
 *.keystore
+
+# Maquetas del brainstorming (superpowers)
+.superpowers/
