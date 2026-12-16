@@ -95,6 +95,7 @@ class MotosActivity : AppCompatActivity() {
                 }
                 // De paso se refrescan los dispositivos propios (para conectar solo a ellos)
                 SessionManager(this@MotosActivity).guardarDispositivos(motos.mapNotNull { it.dispositivoSerie }.toSet())
+                SessionManager(this@MotosActivity).guardarMotos(motos.map { it.id })
                 adapter.motos = motos
                 rvMotos.visibility = if (motos.isEmpty()) View.GONE else View.VISIBLE
                 if (motos.isEmpty()) {

@@ -3,6 +3,7 @@ package com.example.trackifyandroidstudio
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
@@ -18,6 +19,7 @@ class RutaAdapter(
     class RutaViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val tvNombre: TextView = view.findViewById(R.id.tvItemNombre)
         val tvFecha: TextView = view.findViewById(R.id.tvItemFecha)
+        val ivOrigen: ImageView = view.findViewById(R.id.ivItemOrigen)
         val tvResumen: TextView = view.findViewById(R.id.tvItemResumen)
     }
 
@@ -32,6 +34,9 @@ class RutaAdapter(
         val ruta = rutas[position]
 
         holder.tvNombre.text = ruta.nombre
+        val conMovil = ruta.origen == Origen.MOVIL.name
+        holder.ivOrigen.setImageResource(if (conMovil) R.drawable.ic_smartphone else R.drawable.ic_moto)
+        holder.ivOrigen.contentDescription = if (conMovil) "Grabada con el móvil" else "Grabada con el dispositivo Trackify"
         // Fecha y, si la tiene, la moto: "6 dic 2026 · La Roja"
         holder.tvFecha.text = listOfNotNull(Formato.fecha(ruta.fecha), ruta.motoNombre?.takeIf { it.isNotBlank() })
             .joinToString(" · ")

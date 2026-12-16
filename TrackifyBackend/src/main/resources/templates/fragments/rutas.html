@@ -6,7 +6,10 @@
     th:attr="data-nombre=${#strings.toLowerCase(r.nombre)}, data-fecha=${r.fecha}, data-distancia=${r.distanciaKm},
              data-inclinacion=${@formato.abs(r.inclinacionMaxima)}, data-duracion=${r.duracionSegundos}">
     <a th:href="@{/rutas/{id}(id=${r.id})}">
-        <span class="icono-ruta"><svg class="i"><use href="#i-ruta"/></svg></span>
+        <span class="icono-ruta" th:with="movil=${r.origen.name() == 'MOVIL'}"
+              th:title="${movil} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'">
+            <svg class="i"><use th:href="${movil} ? '#i-movil' : '#i-moto'" href="#i-moto"/></svg>
+        </span>
         <span class="ruta-texto">
             <span class="nombre" th:text="${r.nombre}">Ruta</span>
             <span class="meta" style="display:block">
@@ -28,7 +31,7 @@
 <div th:fragment="vacio" class="vacio">
     <div class="ico"><svg class="i"><use href="#i-ruta"/></svg></div>
     <h3>Aún no tienes rutas</h3>
-    <p>Conecta el dispositivo Trackify con la app del móvil y graba tu primera salida. Aparecerá aquí en cuanto la guardes.</p>
+    <p>Graba tu primera salida con la app del móvil, con o sin el dispositivo Trackify. Aparecerá aquí en cuanto la guardes.</p>
 </div>
 </body>
 </html>

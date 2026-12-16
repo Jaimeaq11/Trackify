@@ -7,8 +7,8 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.PowerManager
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -17,14 +17,16 @@ import androidx.core.content.ContextCompat
  * Servicio en primer plano mientras se graba una ruta.
  *
  * No tiene lógica propia: su notificación hace que Android no mate el proceso con la pantalla
- * apagada o la app cerrada, así ConexionBle y GrabacionRuta siguen funcionando.
+ * apagada o la app cerrada, así la fuente de la ruta (dispositivo o móvil) y GrabacionRuta siguen funcionando.
  * Si aun así el sistema mata el proceso, START_STICKY lo vuelve a levantar y se reconecta solo.
  */
-class GrabacionService : Service(), ConexionBle.Observador {
+class GrabacionService : Service(), ObservadorFuente {
 
     companion object {
         private const val CANAL = "grabacion_ruta"
         private const val ID_NOTIFICACION = 1
+        private const val CANAL_PARADA = "grabacion_parada"
+        private const val ID_NOTIFICACION_PARADA = 2
 
         fun arrancar(context: Context) {
             try {
@@ -46,23 +48,38 @@ class GrabacionService : Service(), ConexionBle.Observador {
         val canal = NotificationChannel(CANAL, "Grabación de ruta", NotificationManager.IMPORTANCE_LOW).apply {
             description = "Aviso fijo mientras se graba una ruta"
         }
-        getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
+        val canalParada = NotificationChannel(CANAL_PARADA, "Grabación parada", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "Aviso si Android para la grabación de una ruta con el móvil"
+        }
+        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(canal, canalParada))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Si el sistema reinició el proceso, la ruta se vuelve a cargar del disco
         GrabacionRuta.inicializar(this)
+        val relanzadoConMovil = avisarParadaAlRelanzar(intent == null, GrabacionRuta.grabando, GrabacionRuta.origen)
 
         // startForeground es obligatorio tras startForegroundService, aunque luego se pare
         try {
-            val notificacion = crearNotificacion(ConexionBle.estado)
+            val fuente = GrabacionRuta.fuente ?: ConexionBle
+            val notificacion = crearNotificacion(fuente)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(ID_NOTIFICACION, notificacion, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+                startForeground(ID_NOTIFICACION, notificacion, fuente.tipoServicio)
             } else {
                 startForeground(ID_NOTIFICACION, notificacion)
             }
         } catch (_: Exception) {
-            // Sin permiso de Bluetooth Android no deja usar este tipo de servicio
+            // Sin el permiso de la fuente (Bluetooth o ubicación) Android no deja usar este tipo de servicio.
+            // Con el móvil también pasa si Android relanza el servicio en segundo plano: el GPS solo se
+            // puede pedir con la app abierta, así que se avisa y la ruta sigue al volver a abrirla.
+            if (GrabacionRuta.grabando && GrabacionRuta.origen == Origen.MOVIL) avisarGrabacionParada()
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        if (relanzadoConMovil) {
+            // En Android 11–13 startForeground no falla, pero el GPS no llegaría: se avisa igual
+            avisarGrabacionParada()
             stopSelf()
             return START_NOT_STICKY
         }
@@ -72,29 +89,66 @@ class GrabacionService : Service(), ConexionBle.Observador {
             return START_NOT_STICKY
         }
 
-        ConexionBle.añadirObservador(this)
+        GrabacionRuta.fuente?.añadirObservador(this)
         GrabacionRuta.reconectarSiHaceFalta()
+        if (GrabacionRuta.origen == Origen.MOVIL) mantenerDespierto()
         return START_STICKY
     }
 
     override fun onDestroy() {
+        wakeLock?.takeIf { it.isHeld }?.release()
+        wakeLock = null
+        GrabacionRuta.fuente?.quitarObservador(this)
         ConexionBle.quitarObservador(this)
         super.onDestroy()
     }
 
-    /** El texto de la notificación refleja si el dispositivo sigue conectado. */
-    override fun onEstado(estado: ConexionBle.Estado) {
-        getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION, crearNotificacion(estado))
+    /** El texto de la notificación refleja el estado de la fuente (conectado, reconectando, esperando GPS…). */
+    override fun onEstadoFuente(fuente: FuenteTelemetria) {
+        getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION, crearNotificacion(fuente))
     }
 
-    private fun crearNotificacion(estado: ConexionBle.Estado): Notification {
+    /**
+     * Con el móvil el giróscopo no despierta al procesador: con la pantalla apagada muchos móviles
+     * se duermen entre dato y dato del GPS y se perderían tumbadas. Con el dispositivo no hace
+     * falta (cada dato que llega por Bluetooth ya lo despierta).
+     */
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    private fun mantenerDespierto() {
+        if (wakeLock?.isHeld == true) return
+        wakeLock = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Trackify:grabacionMovil")
+            .apply { acquire(12 * 60 * 60 * 1000L) } // tope de 12 h por si algo falla
+    }
+
+    private fun avisarGrabacionParada() {
+        val notificacion = NotificationCompat.Builder(this, CANAL_PARADA)
+            .setSmallIcon(R.drawable.ic_telemetry)
+            .setContentTitle("La grabación se ha parado")
+            .setContentText("Abre Trackify para seguir")
+            .setContentIntent(abrirAppIntent())
+            .setAutoCancel(true)
+            .build()
+        try {
+            getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION_PARADA, notificacion)
+        } catch (_: SecurityException) {
+            // Sin permiso de notificaciones no se puede avisar; la ruta sigue en disco igualmente
+        }
+    }
+
+    private fun abrirAppIntent(): PendingIntent {
         // Abre la app como el icono del launcher: vuelve a la pantalla existente sin duplicarla
         val abrirApp = packageManager.getLaunchIntentForPackage(packageName)
             ?: Intent(this, LoginActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
+        return PendingIntent.getActivity(
             this, 0, abrirApp, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val texto = if (estado == ConexionBle.Estado.CONECTADO) "Registrando inclinación y velocidad" else estado.texto
+    }
+
+    private fun crearNotificacion(fuente: FuenteTelemetria): Notification {
+        val pendingIntent = abrirAppIntent()
+        val texto = if (fuente.lista) "Registrando inclinación y velocidad" else fuente.textoEstado
 
         return NotificationCompat.Builder(this, CANAL)
             .setSmallIcon(R.drawable.ic_telemetry)

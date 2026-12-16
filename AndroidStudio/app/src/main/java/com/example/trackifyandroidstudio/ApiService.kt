@@ -77,6 +77,11 @@ data class NuevaRutaRequest(
     val duracionSegundos: Long,
     val velocidadMaxima: Double,
     val inclinacionMaxima: Double,
+    /** Mayor tumbada a cada lado, en positivo. */
+    val inclinacionMaxIzquierda: Double,
+    val inclinacionMaxDerecha: Double,
+    /** Origen.name: "DISPOSITIVO" o "MOVIL". */
+    val origen: String,
     val puntos: List<PuntoRequest>,
     /** Serie del dispositivo con el que se grabó: el servidor asocia la ruta a su moto. */
     val dispositivoSerie: String? = null,
@@ -104,7 +109,10 @@ data class RutaResponse(
     val velocidadMaxima: Double,
     val inclinacionMaxima: Double,
     val motoId: Long? = null,
-    val motoNombre: String? = null
+    val motoNombre: String? = null,
+    val origen: String = Origen.DISPOSITIVO.name,
+    val inclinacionMaxIzquierda: Double = 0.0,
+    val inclinacionMaxDerecha: Double = 0.0
 ) : Serializable
 
 /** Punto GPS de una ruta ya guardada (para pintar la trazada en el mapa). */
@@ -161,6 +169,8 @@ data class EstadisticasMoto(
     val distanciaKm: Double = 0.0,
     val segundos: Long = 0,
     val inclinacionMaxima: Double = 0.0,
+    val inclinacionMaxIzquierda: Double = 0.0,
+    val inclinacionMaxDerecha: Double = 0.0,
     val velocidadMaxima: Double = 0.0
 )
 

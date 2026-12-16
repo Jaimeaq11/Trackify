@@ -7,17 +7,21 @@
         android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- Solo Android 11 o inferior: sin ubicación el sistema no deja buscar dispositivos BLE.
-         En Android 12+ basta con BLUETOOTH_SCAN (neverForLocation) y la ubicación no se pide. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_FINE_LOCATION"
-        android:maxSdkVersion="30" />
-    <uses-permission
-        android:name="android.permission.ACCESS_COARSE_LOCATION"
-        android:maxSdkVersion="30" />
+    <!-- Ubicación "mientras se usa la app": el GPS de las rutas grabadas con el móvil y, en
+         Android 11 o inferior, buscar dispositivos BLE (en 12+ el escaneo va con neverForLocation).
+         Nunca ACCESS_BACKGROUND_LOCATION: el servicio en primer plano basta. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Servicio en primer plano que mantiene viva la grabación de la ruta -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Que el giróscopo siga midiendo con la pantalla apagada (solo en rutas con el móvil) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Sin giróscopo la app se instala igual: graba sin inclinación -->
+    <uses-feature
+        android:name="android.hardware.sensor.gyroscope"
+        android:required="false" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -107,7 +111,7 @@
         <service
             android:name=".GrabacionService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
+            android:foregroundServiceType="connectedDevice|location" />
     </application>
 
 </manifest>

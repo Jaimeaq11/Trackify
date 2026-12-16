@@ -11,7 +11,7 @@ class TramaTest {
 
     @Test
     fun tramaCompletaDeCincoCampos() {
-        val t = ConexionBle.Telemetria.desdeTrama("37.2614,-6.9447,85.5,32.4,41.0")!!
+        val t = Telemetria.desdeTrama("37.2614,-6.9447,85.5,32.4,41.0")!!
 
         assertEquals(37.2614, t.latitud, delta)
         assertEquals(-6.9447, t.longitud, delta)
@@ -22,22 +22,22 @@ class TramaTest {
 
     @Test
     fun tramaAntiguaDeCuatroCamposUsaLaInclinacionActualComoPico() {
-        val t = ConexionBle.Telemetria.desdeTrama("37.2614,-6.9447,85.5,32.4")!!
+        val t = Telemetria.desdeTrama("37.2614,-6.9447,85.5,32.4")!!
 
         assertEquals(32.4, t.maxInclinacion2s, delta)
     }
 
     @Test
-    fun inclinacionALaIzquierdaSeGuardaEnPositivo() {
-        val t = ConexionBle.Telemetria.desdeTrama("37.2614,-6.9447,60.0,-28.0,-35.5")!!
+    fun inclinacionALaIzquierdaConservaElSigno() {
+        val t = Telemetria.desdeTrama("37.2614,-6.9447,60.0,-28.0,-35.5")!!
 
-        assertEquals(28.0, t.inclinacion, delta)
-        assertEquals(35.5, t.maxInclinacion2s, delta)
+        assertEquals(-28.0, t.inclinacion, delta)
+        assertEquals(-35.5, t.maxInclinacion2s, delta)
     }
 
     @Test
     fun sinSenialGpsLlegaACeroYSeAceptaIgual() {
-        val t = ConexionBle.Telemetria.desdeTrama("0.000000,0.000000,0.0,3.1,4.0\r\n")!!
+        val t = Telemetria.desdeTrama("0.000000,0.000000,0.0,3.1,4.0\r\n")!!
 
         assertEquals(0.0, t.latitud, delta)
         assertEquals(0.0, t.longitud, delta)
@@ -46,7 +46,7 @@ class TramaTest {
 
     @Test
     fun camposIlegiblesQuedanACero() {
-        val t = ConexionBle.Telemetria.desdeTrama("abc,-6.9,xx,12.0,yy")!!
+        val t = Telemetria.desdeTrama("abc,-6.9,xx,12.0,yy")!!
 
         assertEquals(0.0, t.latitud, delta)
         assertEquals(0.0, t.velocidad, delta)
@@ -56,7 +56,7 @@ class TramaTest {
 
     @Test
     fun tramaIncompletaSeDescarta() {
-        assertNull(ConexionBle.Telemetria.desdeTrama("37.26,-6.94,85.5"))
-        assertNull(ConexionBle.Telemetria.desdeTrama(""))
+        assertNull(Telemetria.desdeTrama("37.26,-6.94,85.5"))
+        assertNull(Telemetria.desdeTrama(""))
     }
 }

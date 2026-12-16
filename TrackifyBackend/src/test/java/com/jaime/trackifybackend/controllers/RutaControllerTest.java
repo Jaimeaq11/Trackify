@@ -173,4 +173,52 @@ class RutaControllerTest extends ApiTestBase {
                         .content(rutaJson("Anónima")))
                 .andExpect(status().isUnauthorized());
     }
+
+    // ---------- Origen y lado de la tumbada ----------
+
+    /** Ruta base sin origen ni lados, más los campos que se le pasen. */
+    private static String rutaCon(String campos) {
+        String base = rutaJson("Con origen")
+                .replaceAll("\\s*\"origen\": \"[A-Z]+\",", "")
+                .replaceAll("\\s*\"inclinacionMax(Izquierda|Derecha)\": [0-9.]+,", "");
+        return base.replace("\"inclinacionMaxima\": 41.5,", "\"inclinacionMaxima\": 41.5," + campos);
+    }
+
+    private org.springframework.test.web.servlet.ResultActions postRuta(String token, String json) throws Exception {
+        return mockMvc.perform(post("/api/rutas")
+                .header("Authorization", bearer(token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    @Test
+    void guardarRutaConOrigenYLados() throws Exception {
+        String token = registrarNuevo();
+        postRuta(token, rutaCon("\"origen\": \"MOVIL\", \"inclinacionMaxIzquierda\": 38.0, \"inclinacionMaxDerecha\": 41.5,"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].origen").value("MOVIL"))
+                .andExpect(jsonPath("$[0].inclinacionMaxIzquierda").value(38.0))
+                .andExpect(jsonPath("$[0].inclinacionMaxDerecha").value(41.5));
+    }
+
+    @Test
+    void sinOrigenDa400() throws Exception {
+        String token = registrarNuevo();
+        long antes = rutaRepository.count();
+        postRuta(token, rutaCon("\"inclinacionMaxIzquierda\": 38.0, \"inclinacionMaxDerecha\": 41.5,"))
+                .andExpect(status().isBadRequest());
+        assertThat(rutaRepository.count()).isEqualTo(antes);
+    }
+
+    @Test
+    void sinLadosDa400() throws Exception {
+        String token = registrarNuevo();
+        long antes = rutaRepository.count();
+        postRuta(token, rutaCon("\"origen\": \"DISPOSITIVO\", \"inclinacionMaxIzquierda\": 38.0,"))
+                .andExpect(status().isBadRequest());
+        assertThat(rutaRepository.count()).isEqualTo(antes);
+    }
 }

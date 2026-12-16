@@ -37,6 +37,13 @@ public class Ruta {
     private long duracionSegundos;
     private double velocidadMaxima;
     private double inclinacionMaxima;
+    /** Mayor tumbada a cada lado (en positivo); 0 si no hubo curvas a ese lado. */
+    private double inclinacionMaxIzquierda;
+    private double inclinacionMaxDerecha;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Origen origen;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)

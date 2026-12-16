@@ -1,5 +1,6 @@
 package com.jaime.trackifybackend.DTO;
 
+import com.jaime.trackifybackend.models.Origen;
 import com.jaime.trackifybackend.models.Ruta;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,7 @@ class EstadisticasTest {
     private static Ruta ruta(String nombre, double km, long segundos, double inclinacion, double velocidad) {
         Ruta r = new Ruta();
         r.setNombre(nombre);
+        r.setOrigen(Origen.DISPOSITIVO);
         r.setDistanciaKm(km);
         r.setDuracionSegundos(segundos);
         r.setInclinacionMaxima(inclinacion);
@@ -50,5 +52,28 @@ class EstadisticasTest {
         assertThat(stats.velocidadMaxima()).isZero();
         assertThat(stats.rutaMayorTumbada()).isNull();
         assertThat(stats.rutaMasLarga()).isNull();
+    }
+
+    private static Ruta conLados(double izquierda, double derecha) {
+        Ruta r = ruta("Lados", 10.0, 600, Math.max(izquierda, derecha), 80.0);
+        r.setInclinacionMaxIzquierda(izquierda);
+        r.setInclinacionMaxDerecha(derecha);
+        return r;
+    }
+
+    @Test
+    void recordsPorLado() {
+        Estadisticas stats = Estadisticas.de(List.of(conLados(30, 41), conLados(45, 20)));
+
+        assertThat(stats.inclinacionMaxIzquierda()).isEqualTo(45.0);
+        assertThat(stats.inclinacionMaxDerecha()).isEqualTo(41.0);
+    }
+
+    @Test
+    void sinRutasLosRecordsPorLadoSonCero() {
+        Estadisticas stats = Estadisticas.de(List.of());
+
+        assertThat(stats.inclinacionMaxIzquierda()).isZero();
+        assertThat(stats.inclinacionMaxDerecha()).isZero();
     }
 }

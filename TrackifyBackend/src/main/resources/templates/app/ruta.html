@@ -17,7 +17,7 @@
                           th:text="${@formato.inclinacion(ruta.inclinacionMaxima)}">0°</span>
                 </div>
                 <p class="sub">
-                    <span th:text="${@formato.fechaLarga(ruta.fecha)}">fecha</span><th:block th:if="${ruta.horaInicio != null}"> · <span th:text="${@formato.horario(ruta.horaInicio, ruta.horaFin)}"></span></th:block><th:block th:if="${ruta.motoId != null}"> · <a th:href="@{/motos/{id}(id=${ruta.motoId})}" th:text="${ruta.motoNombre}">moto</a></th:block>
+                    <span th:text="${@formato.fechaLarga(ruta.fecha)}">fecha</span><th:block th:if="${ruta.horaInicio != null}"> · <span th:text="${@formato.horario(ruta.horaInicio, ruta.horaFin)}"></span></th:block><th:block> · <span th:text="${ruta.origen.name() == 'MOVIL'} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'">origen</span></th:block><th:block th:if="${ruta.motoId != null}"> · <a th:href="@{/motos/{id}(id=${ruta.motoId})}" th:text="${ruta.motoNombre}">moto</a></th:block>
                 </p>
             </div>
             <div class="acciones">
@@ -30,6 +30,7 @@
             <div class="stat destacada">
                 <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada máxima</div>
                 <div class="val" th:text="${@formato.inclinacion(ruta.inclinacionMaxima)}">0°</div>
+                <div class="lbl" th:text="'Izquierda ' + ${@formato.inclinacion(ruta.inclinacionMaxIzquierda)} + ' · Derecha ' + ${@formato.inclinacion(ruta.inclinacionMaxDerecha)}">Izquierda 0° · Derecha 0°</div>
             </div>
             <div class="stat">
                 <div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad máxima</div>

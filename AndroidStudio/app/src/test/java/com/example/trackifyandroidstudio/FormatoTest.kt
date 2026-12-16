@@ -34,4 +34,9 @@ class FormatoTest {
     fun horaSinSegundos() {
         assertEquals("10:15", Formato.hora("10:15:30"))
     }
+
+    @Test
+    fun ladosMuestraIzquierdaYDerecha() {
+        assertEquals("Izq. 41,0° · Der. 35,5°", Formato.lados(41.0, 35.5))
+    }
 }

@@ -14,6 +14,8 @@ public record Estadisticas(
         double distanciaKm,
         long segundos,
         double inclinacionMaxima,
+        double inclinacionMaxIzquierda,
+        double inclinacionMaxDerecha,
         double velocidadMaxima,
         Ruta rutaMayorTumbada,
         Ruta rutaMasLarga
@@ -24,6 +26,8 @@ public record Estadisticas(
                 lista.stream().mapToDouble(Ruta::getDistanciaKm).sum(),
                 lista.stream().mapToLong(Ruta::getDuracionSegundos).sum(),
                 lista.stream().mapToDouble(r -> Math.abs(r.getInclinacionMaxima())).max().orElse(0),
+                lista.stream().mapToDouble(Ruta::getInclinacionMaxIzquierda).max().orElse(0),
+                lista.stream().mapToDouble(Ruta::getInclinacionMaxDerecha).max().orElse(0),
                 lista.stream().mapToDouble(Ruta::getVelocidadMaxima).max().orElse(0),
                 lista.stream().max(Comparator.comparingDouble(r -> Math.abs(r.getInclinacionMaxima()))).orElse(null),
                 lista.stream().max(Comparator.comparingDouble(Ruta::getDistanciaKm)).orElse(null)

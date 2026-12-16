@@ -70,6 +70,24 @@ class SessionManager(context: Context) {
 
     fun quitarDispositivo(serie: String) = guardarDispositivos(obtenerDispositivos() - serie.uppercase())
 
+    // ---------- Motos de la cuenta (para saber si hay que pedir una antes de grabar) ----------
+
+    /** Ids de las motos, en el orden de la lista del servidor. */
+    fun guardarMotos(ids: List<Long>) {
+        prefs.edit().putString("MOTOS", ids.joinToString(",")).apply()
+    }
+
+    /** null si todavía no se han cargado nunca (p. ej. sin red desde que se inició sesión). */
+    fun obtenerMotos(): List<Long>? =
+        prefs.getString("MOTOS", null)?.split(",")?.mapNotNull { it.toLongOrNull() }
+
+    fun guardarUltimaMotoMovil(id: Long) {
+        prefs.edit().putLong("ULTIMA_MOTO_MOVIL", id).apply()
+    }
+
+    fun obtenerUltimaMotoMovil(): Long? =
+        if (prefs.contains("ULTIMA_MOTO_MOVIL")) prefs.getLong("ULTIMA_MOTO_MOVIL", 0L) else null
+
     fun cerrarSesion() {
         prefs.edit().clear().apply()
     }

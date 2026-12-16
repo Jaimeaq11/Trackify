@@ -46,6 +46,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     private lateinit var tvStatDistancia: TextView
     private lateinit var tvStatTiempo: TextView
     private lateinit var tvStatInclinacion: TextView
+    private lateinit var tvStatLados: TextView
     private lateinit var tvStatVelocidad: TextView
 
     private val editarPerfilLauncher = registerForActivityResult(
@@ -76,6 +77,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         tvStatDistancia = view.findViewById(R.id.tvStatDistancia)
         tvStatTiempo = view.findViewById(R.id.tvStatTiempo)
         tvStatInclinacion = view.findViewById(R.id.tvStatInclinacion)
+        tvStatLados = view.findViewById(R.id.tvStatLados)
         tvStatVelocidad = view.findViewById(R.id.tvStatVelocidad)
 
         refrescarDatosEnPantalla()
@@ -276,6 +278,10 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         Animaciones.contar(tvStatDistancia, rutas.sumOf { it.distanciaKm }) { Formato.distancia(it) }
         Animaciones.contar(tvStatTiempo, rutas.sumOf { it.duracionSegundos }.toDouble()) { formatoTiempoTotal(it.toLong()) }
         Animaciones.contar(tvStatInclinacion, rutas.maxOfOrNull { it.inclinacionMaxima } ?: 0.0) { Formato.inclinacion(it) }
+        tvStatLados.text = Formato.lados(
+            rutas.maxOfOrNull { it.inclinacionMaxIzquierda } ?: 0.0,
+            rutas.maxOfOrNull { it.inclinacionMaxDerecha } ?: 0.0
+        )
 
         val velMax = rutas.maxOfOrNull { it.velocidadMaxima } ?: 0.0
         tvStatVelocidad.visibility = if (velMax > 0) View.VISIBLE else View.GONE

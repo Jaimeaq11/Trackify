@@ -38,6 +38,10 @@ object Formato {
 
     fun inclinacion(grados: Double): String = String.format(localeEs, "%.1f°", grados)
 
+    /** Máximo a cada lado de la curva: "Izq. 41,0° · Der. 35,5°" */
+    fun lados(izquierda: Double, derecha: Double): String =
+        "Izq. ${inclinacion(izquierda)} · Der. ${inclinacion(derecha)}"
+
     /** "2026-12-06" → "6 dic 2026" (si no se puede leer, se devuelve tal cual) */
     fun fecha(fechaApi: String): String = try {
         formatoFechaApi.parse(fechaApi)?.let { formatoFechaVisible.format(it) } ?: fechaApi
