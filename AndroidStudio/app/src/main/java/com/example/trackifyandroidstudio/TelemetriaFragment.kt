@@ -53,6 +53,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var tvTituloFuente: TextView
     private lateinit var tvFuente: TextView
     private lateinit var tvInclinacion: TextView
+    private lateinit var tvLadoInclinacion: TextView
+    private lateinit var medidor: MedidorInclinacion
     private lateinit var tvVelocidad: TextView
     private lateinit var tvTiempo: TextView
     private lateinit var tvAyudaIniciar: TextView
@@ -148,6 +150,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         tvTituloFuente = view.findViewById(R.id.tvTituloFuente)
         tvFuente = view.findViewById(R.id.tvFuente)
         tvInclinacion = view.findViewById(R.id.tvInclinacion)
+        tvLadoInclinacion = view.findViewById(R.id.tvLadoInclinacion)
+        medidor = view.findViewById(R.id.medidorInclinacion)
         tvVelocidad = view.findViewById(R.id.tvVelocidad)
         tvTiempo = view.findViewById(R.id.tvTiempo)
         tvAyudaIniciar = view.findViewById(R.id.tvAyudaIniciar)
@@ -233,8 +237,24 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     private fun mostrarTelemetria(telemetria: Telemetria) {
         if (view == null) return
-        tvInclinacion.text = Formato.inclinacion(kotlin.math.abs(telemetria.inclinacion))
+        mostrarInclinacion(telemetria.inclinacion)
         tvVelocidad.text = Formato.velocidad(telemetria.velocidad)
+    }
+
+    /** Aguja, número (sin signo, con el color de la tumbada) y lado de la curva. */
+    private fun mostrarInclinacion(grados: Double) {
+        val magnitud = kotlin.math.abs(grados)
+        val lado = when {
+            magnitud < 2.0 -> "Recto"
+            grados > 0 -> "Derecha"
+            else -> "Izquierda"
+        }
+        medidor.objetivo = grados
+        tvInclinacion.text = Formato.inclinacion(magnitud)
+        tvInclinacion.setTextColor(ColorTumbada.argb(grados))
+        tvLadoInclinacion.text = lado.uppercase()
+        tvInclinacion.contentDescription = if (magnitud < 2.0) "Inclinación: recto" else
+            "Inclinación: ${Formato.inclinacion(magnitud)} a la ${lado.lowercase()}"
     }
 
     /** Refresca en local las motos de la cuenta (para saber si hay que pedir una antes de grabar). */
