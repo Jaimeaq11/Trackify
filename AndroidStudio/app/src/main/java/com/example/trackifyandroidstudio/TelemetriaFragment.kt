@@ -54,6 +54,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var tvFuente: TextView
     private lateinit var tvInclinacion: TextView
     private lateinit var tvLadoInclinacion: TextView
+    private lateinit var tvAvisoVelocidad: TextView
     private lateinit var medidor: MedidorInclinacion
     private lateinit var tvVelocidad: TextView
     private lateinit var tvTiempo: TextView
@@ -153,7 +154,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         tvFuente = view.findViewById(R.id.tvFuente)
         tvInclinacion = view.findViewById(R.id.tvInclinacion)
         tvLadoInclinacion = view.findViewById(R.id.tvLadoInclinacion)
+        tvAvisoVelocidad = view.findViewById(R.id.tvAvisoVelocidad)
         medidor = view.findViewById(R.id.medidorInclinacion)
+        // El número sigue a la aguja (suavizada), no al dato en bruto: así se lee sin marear
+        medidor.alMoverse = { grados -> mostrarInclinacion(grados) }
         tvVelocidad = view.findViewById(R.id.tvVelocidad)
         tvTiempo = view.findViewById(R.id.tvTiempo)
         tvAyudaIniciar = view.findViewById(R.id.tvAyudaIniciar)
@@ -239,33 +243,59 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     /** Cuándo se escribió por última vez el número (con el móvil llegan ~50 datos por segundo). */
     private var ultimoTextoMs = 0L
-    private val INTERVALO_TEXTO_MS = 150L
+    private val INTERVALO_TEXTO_MS = 40L // por debajo de los 50 ms del ESP32: pasan todas sus tramas aunque lleguen con algo de vaivén
 
     private fun mostrarTelemetria(telemetria: Telemetria) {
         if (view == null) return
-        // La aguja recibe todos los datos para moverse fluida; los textos, como mucho cada 150 ms
+        // La aguja recibe todos los datos y el número la sigue (alMoverse); la velocidad, como mucho cada 40 ms
         medidor.objetivo = telemetria.inclinacion
         val ahora = android.os.SystemClock.elapsedRealtime()
         if (ahora - ultimoTextoMs < INTERVALO_TEXTO_MS) return
         ultimoTextoMs = ahora
-        mostrarInclinacion(telemetria.inclinacion)
         tvVelocidad.text = Formato.velocidad(telemetria.velocidad)
+        actualizarAvisoVelocidad(telemetria.velocidad)
     }
 
-    /** Aguja, número (sin signo, con el color de la tumbada) y lado de la curva. */
+    /**
+     * Con el móvil la tumbada sale de velocidad × giro, así que por debajo de ~10 km/h vale 0:
+     * se avisa para que no parezca que no funciona. Mientras se graba con el móvil el hueco se
+     * reserva (INVISIBLE) para que la tarjeta no cambie de alto al cruzar los 10 km/h ni al perder
+     * el GPS (entonces ya lo dice "Esperando señal GPS…").
+     */
+    private fun actualizarAvisoVelocidad(velocidadKmh: Double = 0.0) {
+        val conMovil = GrabacionRuta.grabando && GrabacionRuta.origen == Origen.MOVIL
+        val lenta = velocidadKmh < CalculoTumbada.VELOCIDAD_MIN_MS * 3.6
+        tvAvisoVelocidad.visibility = when {
+            !conMovil -> View.GONE
+            !SensoresMovil.lista -> View.INVISIBLE
+            lenta -> View.VISIBLE
+            else -> View.INVISIBLE
+        }
+    }
+
+    /** Grados enteros (con signo) que se ven ahora en el número. */
+    private var gradosMostrados = 0
+
+    /**
+     * Número en grados enteros (sin signo, con el color de la tumbada) y lado de la curva, con lo
+     * que marca la aguja. Solo se reescribe cuando cambia el grado entero.
+     */
     private fun mostrarInclinacion(grados: Double) {
-        val magnitud = kotlin.math.abs(grados)
+        val entero = Formato.gradosEnDirecto(grados, gradosMostrados)
+        if (entero == gradosMostrados && tvInclinacion.tag != null) return
+        gradosMostrados = entero
+        tvInclinacion.tag = entero
+        val magnitud = kotlin.math.abs(entero)
         val lado = when {
-            magnitud < 2.0 -> "Recto"
-            grados > 0 -> "Derecha"
+            magnitud < 2 -> "Recto"
+            entero > 0 -> "Derecha"
             else -> "Izquierda"
         }
-        medidor.objetivo = grados
-        tvInclinacion.text = Formato.inclinacion(magnitud)
-        tvInclinacion.setTextColor(ColorTumbada.argb(grados))
+        tvInclinacion.text = "$magnitud°"
+        tvInclinacion.setTextColor(ColorTumbada.argb(entero.toDouble()))
         tvLadoInclinacion.text = lado.uppercase()
-        tvInclinacion.contentDescription = if (magnitud < 2.0) "Inclinación: recto" else
-            "Inclinación: ${Formato.inclinacion(magnitud)} a la ${lado.lowercase()}"
+        tvInclinacion.contentDescription = if (magnitud < 2) "Inclinación: recto" else
+            "Inclinación: $magnitud grados a la ${lado.lowercase()}"
     }
 
     /** Refresca en local las motos de la cuenta (para saber si hay que pedir una antes de grabar). */
@@ -352,6 +382,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             tieneDispositivos -> "Tu dispositivo no está conectado"
             else -> "📱 Se medirá con el móvil"
         }
+        // El aviso de los 10 km/h lo refresca cada dato del móvil; sin ruta con el móvil, fuera
+        if (!(grabando && conMovil)) tvAvisoVelocidad.visibility = View.GONE
 
         // Un solo botón principal visible: Iniciar (deshabilitado sin dispositivo) o Finalizar
         when {

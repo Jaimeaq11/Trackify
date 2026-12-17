@@ -12,7 +12,8 @@
 constexpr int GPS_RX = 16, GPS_TX = 17;
 constexpr int MPU_SDA = 21, MPU_SCL = 22;
 constexpr int MPU_ADDR = 0x68;
-constexpr unsigned long INTERVALO_ENVIO_MS = 200; // 5 envíos por segundo (cada 200 ms)
+constexpr unsigned long INTERVALO_ENVIO_MS = 50;  // 20 envíos por segundo: la aguja de la app se mueve fluida
+                                                  // (la app guarda un punto cada 2 s, así que la ruta no crece)
 constexpr unsigned long INTERVALO_MAX_INCLINACION_MS = 2000; // Ventana de 2 segundos para pico de inclinación
 constexpr int BOTON_BOOT = 0;                          // Botón BOOT de la placa (GPIO0)
 constexpr unsigned long PULSACION_RESET_MS = 10000;    // Mantener 10 s = reset de seguridad

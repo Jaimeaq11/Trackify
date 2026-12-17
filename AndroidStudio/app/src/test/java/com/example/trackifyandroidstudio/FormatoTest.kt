@@ -22,6 +22,19 @@ class FormatoTest {
     }
 
     @Test
+    fun gradosEnDirectoSinParpadeo() {
+        // Cerca del que se ve no cambia (23,5° no salta entre 23 y 24)
+        assertEquals(23, Formato.gradosEnDirecto(23.5, 23))
+        assertEquals(23, Formato.gradosEnDirecto(22.4, 23))
+        // Al alejarse lo suficiente, redondea
+        assertEquals(24, Formato.gradosEnDirecto(23.8, 23))
+        assertEquals(22, Formato.gradosEnDirecto(22.2, 23))
+        assertEquals(41, Formato.gradosEnDirecto(40.9, 23))
+        // Con signo: izquierda negativa
+        assertEquals(-12, Formato.gradosEnDirecto(-12.3, 0))
+    }
+
+    @Test
     fun fechaDeLaApi() {
         // El mes abreviado depende de los datos de idioma del sistema ("dic" o "dic."),
         // así que se comprueba el principio

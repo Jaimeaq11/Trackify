@@ -2,6 +2,8 @@ package com.example.trackifyandroidstudio
 
 import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Formato único para mostrar datos al usuario en toda la app
@@ -37,6 +39,13 @@ object Formato {
         if (valor % 1.0 == 0.0) String.format(localeEs, "%.0f", valor) else String.format(localeEs, "%.1f", valor)
 
     fun inclinacion(grados: Double): String = String.format(localeEs, "%.1f°", grados)
+
+    /**
+     * Grados enteros (con signo) para el número en directo, con histéresis: no cambia hasta que
+     * el valor se aleja 0,75° del que se ve, así no parpadea entre 23° y 24° si está en 23,5°.
+     */
+    fun gradosEnDirecto(grados: Double, anterior: Int): Int =
+        if (abs(grados - anterior) < 0.75) anterior else grados.roundToInt()
 
     /** Máximo a cada lado de la curva: "Izq. 41,0° · Der. 35,5°" */
     fun lados(izquierda: Double, derecha: Double): String =

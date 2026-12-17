@@ -18,7 +18,8 @@ import kotlin.math.sin
  * con 0° arriba y una aguja corta del color de la tumbada que acaba en un punto sobre el arco
  * (el centro queda libre para el número). [objetivo] es la tumbada con signo
  * (derecha positiva); la aguja se acerca a ella poco a poco en cada frame, así no da saltos
- * aunque los datos lleguen cada 200 ms (dispositivo) o cada 20 ms (móvil).
+ * aunque los datos lleguen cada 50 ms (dispositivo) o cada 20 ms (móvil). [alMoverse] avisa en
+ * cada frame de lo que marca, para que el número de la pantalla siga a la aguja y no al dato en bruto.
  */
 class MedidorInclinacion @JvmOverloads constructor(
     context: Context,
@@ -42,6 +43,9 @@ class MedidorInclinacion @JvmOverloads constructor(
 
     /** Grados que marca ahora la aguja. */
     private var mostrado = 0.0
+
+    /** Se llama en cada frame con los grados (con signo) que marca la aguja. */
+    var alMoverse: ((Double) -> Unit)? = null
 
     private val dp = resources.displayMetrics.density
 
@@ -129,6 +133,7 @@ class MedidorInclinacion @JvmOverloads constructor(
         // Aguja: se acerca al objetivo un 15 % por frame
         val diferencia = objetivo - mostrado
         mostrado = if (abs(diferencia) < PARADA) objetivo else mostrado + diferencia * SUAVIZADO
+        alMoverse?.invoke(mostrado)
         val angulo = Math.toRadians(mostrado.coerceIn(-ESCALA, ESCALA))
         val color = ColorTumbada.argb(mostrado)
         pintaAguja.color = color
