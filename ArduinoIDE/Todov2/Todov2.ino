@@ -15,6 +15,18 @@ constexpr int MPU_ADDR = 0x68;
 constexpr unsigned long INTERVALO_ENVIO_MS = 50;  // 20 envíos por segundo: la aguja de la app se mueve fluida
                                                   // (la app guarda un punto cada 2 s, así que la ruta no crece)
 constexpr unsigned long INTERVALO_MAX_INCLINACION_MS = 2000; // Ventana de 2 segundos para pico de inclinación
+constexpr unsigned long INTERVALO_IMU_MS = 20;    // IMU a 50 lecturas/s, como el móvil: así los filtros valen igual
+
+// --- Tumbada con giróscopo (la misma fórmula que el modo móvil, CalculoTumbada.kt) ---
+constexpr float G = 9.81f;
+constexpr float VELOCIDAD_MIN_MS = 2.8f;          // por debajo de ~10 km/h la tumbada vale 0 (manda el ruido)
+constexpr float PARADO_MS = 1.0f / 3.6f;          // por debajo de 1 km/h se considera parado
+constexpr unsigned long PARADO_MIN_MS = 2000;     // parado al menos 2 s para medir el error del giróscopo
+constexpr unsigned long GPS_CADUCADO_MS = 5000;   // sin dato nuevo del GPS en 5 s la velocidad deja de valer
+constexpr float ALFA_GIRO = 0.15f;                // filtro del giro alrededor de la vertical
+constexpr float ALFA_ACELEROMETRO = 0.1f;         // filtro de la gravedad aparente
+constexpr float GIRO_LSB_POR_GRADO_S = 131.0f;    // MPU6050 a ±250 °/s
+constexpr int MUESTRAS_ARRANQUE = 200;            // error del giróscopo al encender (~1 s, moto quieta)
 constexpr int BOTON_BOOT = 0;                          // Botón BOOT de la placa (GPIO0)
 constexpr unsigned long PULSACION_RESET_MS = 10000;    // Mantener 10 s = reset de seguridad
 
@@ -43,10 +55,21 @@ String serie = "";          // Últimos 6 caracteres de la MAC (ej. "A1B2C3")
 uint32_t pinBle = 0;        // PIN de emparejamiento (6 dígitos), guardado en Flash
 unsigned long inicioPulsacionBoot = 0;
 
-// --- Vectores 3D de la moto y filtrado ---
+// --- Calibración C1/C2 (ya no se usa para la tumbada: con el giróscopo da igual cómo vaya
+//     montado el sensor; se mantiene para que la pantalla de calibración de la app siga respondiendo) ---
 float ux = 0.0f, uy = 0.0f, uz = 1.0f; // Vector Vertical (Arriba)
 float rx = 1.0f, ry = 0.0f, rz = 0.0f; // Vector Transversal (Derecha)
-float filtAx = 0.0f, filtAy = 0.0f, filtAz = 1.0f;
+
+// --- Tumbada con giróscopo ---
+float gravX = 0.0f, gravY = 0.0f, gravZ = 1.0f; // gravedad aparente (acelerómetro suavizado, en g)
+float giroVerticalFiltrado = 0.0f;              // rad/s alrededor de la gravedad aparente
+float tumbadaActual = 0.0f;                     // grados, derecha positiva
+unsigned long ultimaLecturaIMU = 0;
+unsigned long paradoDesde = 0;                  // 0 = no está parado
+// Error del giróscopo (°/s): el del arranque vale hasta que el GPS vea la moto parada
+float sesgoArranqueX = 0.0f, sesgoArranqueY = 0.0f, sesgoArranqueZ = 0.0f;
+double sumaParadoX = 0.0, sumaParadoY = 0.0, sumaParadoZ = 0.0;
+unsigned long muestrasParado = 0;
 
 // =========================================================================
 // 1. CALLBACKS BLUETOOTH BLE
@@ -113,12 +136,23 @@ void mostrarIdentidad() {
   Serial.println("==============================================");
 }
 
+void escribirRegistroIMU(byte registro, byte valor) {
+  Wire.beginTransmission(MPU_ADDR);
+  Wire.write(registro);
+  Wire.write(valor);
+  Wire.endTransmission(true);
+}
+
 void iniciarIMU() {
   Wire.begin(MPU_SDA, MPU_SCL);
   Wire.beginTransmission(MPU_ADDR);
   Wire.write(0x6B); // Registro de energía
   Wire.write(0);    // Despertar sensor
   byte error = Wire.endTransmission(true);
+
+  escribirRegistroIMU(0x1A, 3); // Filtro interno a ~44 Hz: quita ruido de las vibraciones del motor
+  escribirRegistroIMU(0x1B, 0); // Giróscopo a ±250 °/s (131 por cada °/s)
+  escribirRegistroIMU(0x1C, 0); // Acelerómetro a ±2 g
 
   if (error == 0) {
     Serial.println("IMU: MPU6050/6500 iniciado en 0x68.");
@@ -203,18 +237,110 @@ void leerAcelerometroNormalizado(float &ax, float &ay, float &az) {
   }
 }
 
-void actualizarFiltroIMU() {
-  float ax, ay, az;
-  leerAcelerometroNormalizado(ax, ay, az);
-  filtAx = 0.85f * filtAx + 0.15f * ax;
-  filtAy = 0.85f * filtAy + 0.15f * ay;
-  filtAz = 0.85f * filtAz + 0.15f * az;
+// Acelerómetro (en g) y giróscopo (en °/s) de una sola lectura: registros 0x3B a 0x48
+void leerIMU(float &ax, float &ay, float &az, float &gx, float &gy, float &gz) {
+  Wire.beginTransmission(MPU_ADDR);
+  Wire.write(0x3B);
+  Wire.endTransmission(false);
+  Wire.requestFrom(MPU_ADDR, 14, true);
+
+  int16_t rawAx = Wire.read() << 8 | Wire.read();
+  int16_t rawAy = Wire.read() << 8 | Wire.read();
+  int16_t rawAz = Wire.read() << 8 | Wire.read();
+  Wire.read(); Wire.read(); // temperatura, no se usa
+  int16_t rawGx = Wire.read() << 8 | Wire.read();
+  int16_t rawGy = Wire.read() << 8 | Wire.read();
+  int16_t rawGz = Wire.read() << 8 | Wire.read();
+
+  ax = rawAx / 16384.0f; // ±2 g
+  ay = rawAy / 16384.0f;
+  az = rawAz / 16384.0f;
+  gx = rawGx / GIRO_LSB_POR_GRADO_S;
+  gy = rawGy / GIRO_LSB_POR_GRADO_S;
+  gz = rawGz / GIRO_LSB_POR_GRADO_S;
 }
 
-float calcularInclinacionMoto() {
-  float fuerzaLateral  = (filtAx * rx) + (filtAy * ry) + (filtAz * rz);
-  float fuerzaVertical = (filtAx * ux) + (filtAy * uy) + (filtAz * uz);
-  return atan2(fuerzaLateral, fuerzaVertical) * 180.0f / PI;
+// Error del giróscopo al encender: la media de ~1 s con la moto quieta (al dar el contacto)
+void medirSesgoArranque() {
+  float sx = 0, sy = 0, sz = 0;
+  for (int i = 0; i < MUESTRAS_ARRANQUE; i++) {
+    float ax, ay, az, gx, gy, gz;
+    leerIMU(ax, ay, az, gx, gy, gz);
+    sx += gx; sy += gy; sz += gz;
+    if (i == 0) { gravX = ax; gravY = ay; gravZ = az; }
+    delay(5);
+  }
+  sesgoArranqueX = sx / MUESTRAS_ARRANQUE;
+  sesgoArranqueY = sy / MUESTRAS_ARRANQUE;
+  sesgoArranqueZ = sz / MUESTRAS_ARRANQUE;
+  Serial.printf("IMU: Error del giroscopio al arrancar: %.2f, %.2f, %.2f deg/s\n",
+                sesgoArranqueX, sesgoArranqueY, sesgoArranqueZ);
+}
+
+bool gpsVigente() {
+  return gps.speed.isValid() && gps.speed.age() < GPS_CADUCADO_MS;
+}
+
+/*
+ * Tumbada con la misma fórmula que el modo móvil (CalculoTumbada.kt):
+ *
+ *   tan(tumbada) = v · ω / g   con ω el giro alrededor de la vertical de verdad.
+ *
+ * El sensor va tumbado con la moto, así que el giro que ve alrededor de la gravedad aparente es
+ * ω · cos(tumbada), y entonces sin(tumbada) = v · giro medido / g. Da igual cómo esté montado,
+ * porque el giro se proyecta sobre la gravedad que ve el propio sensor: no hace falta calibrar.
+ * Con solo el acelerómetro, en una curva estable la gravedad y la fuerza de la curva suman una
+ * fuerza que apunta al suelo de la moto y se mediría casi 0°.
+ */
+void actualizarTumbada() {
+  unsigned long ahora = millis();
+  if (ahora - ultimaLecturaIMU < INTERVALO_IMU_MS) return;
+  ultimaLecturaIMU = ahora;
+
+  float ax, ay, az, gx, gy, gz;
+  leerIMU(ax, ay, az, gx, gy, gz);
+
+  // Gravedad aparente: el acelerómetro suavizado (incluye la fuerza de la curva, a propósito)
+  gravX += ALFA_ACELEROMETRO * (ax - gravX);
+  gravY += ALFA_ACELEROMETRO * (ay - gravY);
+  gravZ += ALFA_ACELEROMETRO * (az - gravZ);
+
+  // Error del giróscopo: con la moto parada al menos 2 s (según el GPS) se mide y se resta
+  float velocidadMs = gpsVigente() ? gps.speed.mps() : 0.0f;
+  if (gpsVigente() && velocidadMs < PARADO_MS) {
+    if (paradoDesde == 0) paradoDesde = ahora;
+  } else {
+    paradoDesde = 0;
+  }
+  if (paradoDesde != 0 && ahora - paradoDesde >= PARADO_MIN_MS) {
+    sumaParadoX += gx; sumaParadoY += gy; sumaParadoZ += gz;
+    muestrasParado++;
+  }
+  float sesgoX = muestrasParado > 0 ? sumaParadoX / muestrasParado : sesgoArranqueX;
+  float sesgoY = muestrasParado > 0 ? sumaParadoY / muestrasParado : sesgoArranqueY;
+  float sesgoZ = muestrasParado > 0 ? sumaParadoZ / muestrasParado : sesgoArranqueZ;
+
+  // Giro alrededor de la gravedad aparente, en rad/s (positivo en sentido antihorario)
+  float modulo = sqrt(gravX * gravX + gravY * gravY + gravZ * gravZ);
+  float giroVertical = 0.0f;
+  if (modulo > 1e-6f) {
+    giroVertical = ((gx - sesgoX) * gravX + (gy - sesgoY) * gravY + (gz - sesgoZ) * gravZ) / modulo;
+    giroVertical *= PI / 180.0f;
+  }
+  giroVerticalFiltrado += ALFA_GIRO * (giroVertical - giroVerticalFiltrado);
+
+  // Una curva a la derecha gira en sentido horario (negativo): el signo menos la deja positiva
+  if (velocidadMs < VELOCIDAD_MIN_MS) {
+    tumbadaActual = 0.0f;
+  } else {
+    float seno = constrain(-velocidadMs * giroVerticalFiltrado / G, -1.0f, 1.0f);
+    tumbadaActual = asin(seno) * 180.0f / PI;
+  }
+
+  // Pico de la ventana de 2 s (conservando el signo)
+  if (abs(tumbadaActual) > abs(maxInclinacion2s)) {
+    maxInclinacion2s = tumbadaActual;
+  }
 }
 
 void actualizarGPS() {
@@ -318,7 +444,7 @@ void enviarTelemetria() {
   if (millis() - ultimoEnvio < INTERVALO_ENVIO_MS) return;
   ultimoEnvio = millis();
 
-  float inclinacionActual = calcularInclinacionMoto();
+  float inclinacionActual = tumbadaActual;
   double latitud    = gps.location.isValid() ? gps.location.lat() : 0.0;
   double longitud   = gps.location.isValid() ? gps.location.lng() : 0.0;
   double velocidad  = gps.speed.isValid()    ? gps.speed.kmph() : 0.0;
@@ -408,20 +534,13 @@ void setup() {
   iniciarIMU();
   iniciarGPS();
   cargarCalibracionFlash();
+  medirSesgoArranque();
   iniciarBLE();
-  leerAcelerometroNormalizado(filtAx, filtAy, filtAz);
 }
 
 void loop() {
   actualizarGPS();
-  actualizarFiltroIMU();
-
-  // Acumular el pico máximo de inclinación en la ventana activa (conservando su signo)
-  float inclinacionLectura = calcularInclinacionMoto();
-  if (abs(inclinacionLectura) > abs(maxInclinacion2s)) {
-    maxInclinacion2s = inclinacionLectura;
-  }
-
+  actualizarTumbada();
   gestionarReconexionBLE();
   vigilarBotonReset();
   procesarComandos();
