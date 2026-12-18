@@ -256,21 +256,25 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     }
 
     /**
-     * Con el móvil la tumbada sale de velocidad × giro, así que por debajo de ~10 km/h vale 0:
-     * se avisa para que no parezca que no funciona. Mientras se graba con el móvil el hueco se
-     * reserva (INVISIBLE) para que la tarjeta no cambie de alto al cruzar los 10 km/h ni al perder
-     * el GPS (entonces ya lo dice "Esperando señal GPS…").
+     * Con el móvil y con el dispositivo la tumbada sale de velocidad × giro, así que por debajo de
+     * ~10 km/h vale 0: se avisa para que no parezca que no funciona. Mientras se graba con el móvil,
+     * o mientras el dispositivo está conectado (manda datos aunque no se grabe), el hueco se reserva
+     * (INVISIBLE) para que la tarjeta no cambie de alto al cruzar los 10 km/h ni al perder el GPS
+     * del móvil (entonces ya lo dice "Esperando señal GPS…").
      */
     private fun actualizarAvisoVelocidad(velocidadKmh: Double = 0.0) {
-        val conMovil = GrabacionRuta.grabando && GrabacionRuta.origen == Origen.MOVIL
         val lenta = velocidadKmh < CalculoTumbada.VELOCIDAD_MIN_MS * 3.6
         tvAvisoVelocidad.visibility = when {
-            !conMovil -> View.GONE
-            !SensoresMovil.lista -> View.INVISIBLE
-            lenta -> View.VISIBLE
-            else -> View.INVISIBLE
+            hayAvisoMovil() -> if (SensoresMovil.lista && lenta) View.VISIBLE else View.INVISIBLE
+            hayAvisoDispositivo() -> if (lenta) View.VISIBLE else View.INVISIBLE
+            else -> View.GONE
         }
     }
+
+    private fun hayAvisoMovil() = GrabacionRuta.grabando && GrabacionRuta.origen == Origen.MOVIL
+
+    /** El dispositivo conectado y sin una ruta con el móvil (entonces sus datos no se muestran). */
+    private fun hayAvisoDispositivo() = GrabacionRuta.origen != Origen.MOVIL && ConexionBle.estaConectado
 
     /** Grados enteros (con signo) que se ven ahora en el número. */
     private var gradosMostrados = 0
@@ -381,8 +385,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             tieneDispositivos -> "Tu dispositivo no está conectado"
             else -> "📱 Se medirá con el móvil"
         }
-        // El aviso de los 10 km/h lo refresca cada dato del móvil; sin ruta con el móvil, fuera
-        if (!(grabando && conMovil)) tvAvisoVelocidad.visibility = View.GONE
+        // El aviso de los 10 km/h lo refresca cada dato; sin ruta con el móvil ni dispositivo conectado, fuera
+        if (!hayAvisoMovil() && !hayAvisoDispositivo()) tvAvisoVelocidad.visibility = View.GONE
 
         // Un solo botón principal visible: Iniciar (deshabilitado sin dispositivo) o Finalizar
         when {

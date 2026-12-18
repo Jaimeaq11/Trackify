@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 17/12/2026 (RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
+> Última actualización: 17/12/2026 (RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto; giróscopo en el firmware del ESP32 con la misma fórmula que el móvil, en la rama `feature/giroscopio-esp32`, probado parado; el aviso de 10 km/h sale también con el dispositivo conectado).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -46,8 +46,8 @@
 ### Hechas (implementadas en el código)
 
 * **Firmware ESP32 (Arduino C++, carpeta `ArduinoIDE`):**
-  * Lectura continua del MPU6050/6500 por I2C con filtrado paso bajo (`0.85` / `0.15`) y cálculo vectorial 3D de inclinación (`atan2`) independiente de la postura de montaje.
-  * Calibración en 2 pasos (`C1` moto recta, `C2` inclinada a la derecha) persistida en Flash (`Preferences`), con confirmación `CAL_OK` / `CAL_ERR` hacia la app.
+  * **Tumbada con giróscopo** (17/12/2026, rama `feature/giroscopio-esp32`): la misma fórmula que el modo móvil, `asin(velocidad GPS × giro alrededor de la gravedad aparente / g)`, con el MPU6050 a 50 lecturas/s (acelerómetro y giróscopo a la vez, filtro interno de ~44 Hz), los mismos filtros (`ALFA_GIRO` 0,15, `ALFA_ACELEROMETRO` 0,1) y 0 por debajo de 10 km/h. El error del giróscopo se mide ~1 s al encender (moto quieta; en el prototipo sale ~6 °/s en un eje) y, cuando el GPS ve la moto parada 2 s, se usa la media de esas paradas. No necesita calibrar: da igual cómo vaya montado. Flasheado y probado parado (arranca, mide el error, manda 0 sin velocidad); falta verlo en moto. Ojo: parado siempre da 0, así que ya no se puede probar inclinándolo en la mesa; por eso la app avisa "La inclinación se mide a partir de 10 km/h" también con el dispositivo conectado (grabando o no).
+  * Calibración en 2 pasos (`C1` moto recta, `C2` inclinada a la derecha) persistida en Flash (`Preferences`), con confirmación `CAL_OK` / `CAL_ERR` hacia la app. Desde el giróscopo ya no se usa para la tumbada (se deja para que la pantalla de calibración de la app siga respondiendo; tras la prueba en moto, decidir si se quita también de la app).
   * GPS por UART2 con `TinyGPSPlus`.
   * Identidad por dispositivo: se anuncia como `Trackify-XXXXXX` (6 hex sacados de la MAC = **serie**), PIN de 6 cifras aleatorio guardado en Flash, `BLESecurity` con PIN estático y características cifradas (MITM). Comando serie `INFO` para ver serie y PIN; mantener BOOT 10 s borra emparejamientos y genera PIN nuevo.
   * Servidor BLE UART que envía cada 50 ms (20 por segundo, para que la aguja de la app vaya fluida; antes 200 ms; flasheado y comprobado el 17/12/2026) una trama CSV de 5 campos (`lat,lon,vel,inclinacionActual,maxInclinacion2s`) con el pico de inclinación de cada tramo de 2 s.
@@ -130,6 +130,7 @@
   * Caso "vinculado pero sin conectar" probado el 17/12/2026 con el ESP32 encendido: sale la pregunta Conectar / Grabar con el móvil, y al elegir el móvil graba con él y no vuelve a conectarse al dispositivo durante la ruta.
   * **Release `v1.2`** (16/12/2026, `commit 46`, versionCode 2): APK firmada con `trackify-upload.jks` y publicada en GitHub Releases; `/descargar` apunta siempre a la última release. La `v1.1` ya no puede guardar rutas (no manda `origen`): quien la tenga debe actualizar. Para firmar: `assembleRelease`, `zipalign` y `apksigner sign --ks firma/trackify-upload.jks` (la contraseña la escribe Jaime).
   * **Release `v1.3`** (17/12/2026, `commit 49`, versionCode 3): los arreglos menores de abajo, firmada con `trackify-upload.jks` (misma clave que la `v1.2`, así que se actualiza encima sin desinstalar) y publicada en GitHub Releases; `/descargar` ya la da.
+  * **`v1.4` sin publicar** (17/12/2026, versionCode 4, el cambio de versión en `build.gradle.kts` sin commitear): lleva el `commit 50` (aviso de 10 km/h, número en grados enteros) y el `commit 52` (el aviso también con el dispositivo), firmada con `trackify-upload.jks` e instalada solo en el Xiaomi para la prueba en moto. Se publica en GitHub Releases y Play después de la prueba (con los ajustes de filtros que salgan, recompilando con el mismo versionCode 4).
   * **Arreglos menores tras la revisión** (16/12/2026, `commit 48`, PR #2, en la `v1.3`): sin posición del GPS durante 5 s (túnel) vuelve a "Esperando señal GPS…" y la notificación lo refleja; con solo ubicación aproximada pide la "ubicación precisa"; al finalizar sin red, si hay varias motos (o ninguna en caché) no se guarda a ciegas: diálogo "Sin conexión" con Reintentar / Seguir grabando / Descartar; en una instalación nueva sin red, antes de grabar intenta bajar las motos y, si no puede, pregunta si grabar con el móvil; el número de la inclinación se refrescaba como mucho cada 150 ms (ahora 40 ms, ver abajo; la aguja con todos los datos); `GrabacionService` se quita siempre de `SensoresMovil`; el backend rechaza tumbadas negativas (`@PositiveOrZero`, 400). Probado el 17/12/2026 en el Xiaomi por ADB contra el servidor del portátil (el túnel con un proveedor GPS de pruebas): todo bien. Una vez, al pulsar Reintentar en "Sin conexión" justo al volver el wifi, no apareció ningún diálogo y la ruta quedó pausada (Finalizar la recupera); no se ha podido repetir.
 
 ### Hoja de ruta (plan acordado el 09/12/2026; fases 0–8 y parte web de la 9 hechas)
@@ -149,12 +150,12 @@
 
 * **Modo móvil de captura: lo que queda** (está hecho, ver la sección de Hechas):
   * Probarlo **en moto con los dos modos a la vez**, con el móvil en el manillar y en el bolsillo, y ajustar con lo que salga el filtro del giróscopo (`ALFA_GIRO`), el del acelerómetro y `VELOCIDAD_MIN_MS` (2,8 m/s). Comprobar también que con la pantalla apagada no se pierden datos.
-  * **Giróscopo en el firmware** (siguiente fase): el ESP32 sigue con paso bajo + `atan2` solo con el acelerómetro, que en una curva estable mide casi 0°. Usar la misma fórmula que el móvil con el giróscopo del MPU6050 y la velocidad del GPS.
+  * **Giróscopo en el firmware:** hecho (ver Hechas, firmware); falta ajustar sus filtros en moto igual que los del móvil.
   * Play Store: declarar en Play Console el servicio en primer plano de ubicación (puede pedir vídeo).
   * Idea para más adelante: guardar el lado (izquierda/derecha) en cada punto, no solo en los máximos de la ruta.
   * Los arreglos menores que dejó la revisión están hechos y publicados en la `v1.3` (ver Hechas). El `motoId` de otra cuenta se sigue ignorando (la ruta queda sin moto) en vez de dar 400, a propósito: con un 400 la `v1.2` reintentaría para siempre y se perdería la ruta.
 * **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; ya se puede empezar (el modo móvil está publicado); antes hay que subir el `versionCode 3` a Play y declarar el servicio de ubicación.
-* **Pruebas reales en moto** del flujo completo con los dos modos (grabación en segundo plano, reconexión BLE, subida a Render), con la APK `v1.3`.
+* **Pruebas reales en moto** del flujo completo con los dos modos (grabación en segundo plano, reconexión BLE, subida a Render), con la APK `v1.4`; después, publicarla.
 * **Hardware y montaje final:** caja estanca en la moto alimentada desde la batería (12V–14.5V) con fusible de 2A y convertidor Buck DC-DC a 5.0V (preferiblemente bajo llave de contacto).
 * **Modo offline (opcional):** sincronizar más tarde las rutas que no se pudieron subir (ahora hay reintento, pero no cola persistente de rutas pendientes de subir).
 * **Memoria del TFG:** redacción del documento (avance **por confirmar**).
@@ -205,7 +206,7 @@
   * **Seguridad de la BD en Supabase (16/12/2026):** todas las tablas de `public` tienen RLS activado, sin políticas y sin permisos para `anon` ni `authenticated`, así que solo se accede a través del backend (entra como `postgres`, que se salta el RLS) o con la clave `service_role`. El aviso "RLS Enabled No Policy" (nivel INFO) es intencionado. Los permisos por defecto de `public` ya no dan acceso a `anon`/`authenticated` en las tablas que cree Hibernate, pero el RLS no se activa solo: **cada tabla nueva hay que activarle el RLS a mano** (`alter table public.<tabla> enable row level security;`) o Supabase volverá a mandar el correo de vulnerabilidad.
 
 * **App Móvil:**
-  * Compila y funciona en el Xiaomi de pruebas. La versión publicada es la `v1.3` (contra Render). El 17/12/2026 el Xiaomi tiene instalada la `v1.3` (contra Render). Para probar desde el portátil: cambiar temporalmente la IP por la suya (sin commitearla) y, para instalar por USB, el Xiaomi necesita "Instalar vía USB" en Opciones de desarrollador (ya activado).
+  * Compila y funciona en el Xiaomi de pruebas. La versión publicada es la `v1.3` (contra Render). El 17/12/2026 el Xiaomi tiene instalada la `v1.4` sin publicar (contra Render). Para probar desde el portátil: cambiar temporalmente la IP por la suya (sin commitearla) y, para instalar por USB, el Xiaomi necesita "Instalar vía USB" en Opciones de desarrollador (ya activado).
   * **Probar en local:** arrancar el servidor en el sobremesa, móvil en la misma wifi y ▶ en Android Studio. El `.env` local tiene `APP_URL` de Render para que los enlaces de los correos abran la app (la BD es la misma, así que el servidor local valida el token). Ojo: por eso los enlaces de verificar y de restablecer la contraseña siempre los procesa **Render**, aunque pruebes en local, así que lo que cambie en esos flujos solo se nota cuando Render tiene el commit desplegado. Si cambia la IP del PC, actualizarla en `build.gradle.kts` y en el `network_security_config.xml` de debug. Pasar de la APK de GitHub/Play a la de Android Studio (o al revés) obliga a desinstalar, por la firma distinta.
   * La carpeta `build` de Gradle va a `C:/AndroidBuilds/Trackify` para evitar bloqueos con OneDrive.
 
@@ -226,14 +227,13 @@
 
 ### Siguientes pasos recomendados
 
-1. **Probar en moto los dos modos a la vez** con la `v1.3` (ya instalada en el Xiaomi): ajustar los filtros (ver Pendientes) y comprobar la pantalla apagada. De paso, el enlace del correo y recuperar la contraseña en Render con la APK firmada.
-2. **Repasar en `docs/defensa/estudio-defensa.md` los puntos nuevos del modo móvil** (39 a 44) y los de la inclinación con giróscopo (P9–P12).
-3. **Giróscopo en el firmware** con la misma fórmula que el móvil.
-4. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
-5. **Montaje del hardware** (caja estanca, fusible y Buck a 5V); las pruebas en moto sirven de validación y de capítulo de resultados.
-6. **Play Console:** subir la `v1.3` (versionCode 3), declarar el servicio en primer plano de ubicación y empezar la prueba cerrada (12 testers, 14 días) para pedir acceso a producción. Antes de empezarla (y para el mes de la defensa) pasar Render a **Starter** (~7 $/mes, no se duerme): de momento se sigue gratis con el ping (decidido el 17/12/2026). Con Starter dejar un ping cada pocas horas para que Supabase no se pause. Si algún día hay dominio propio, comprarlo antes de tener más usuarios, porque la URL va en la APK y en los App Links.
-7. **Modo offline** (opcional): cola de rutas pendientes de subir.
-8. **Redacción de la memoria del TFG.**
+1. **Probar en moto los dos modos a la vez** con la `v1.4` (instalada en el Xiaomi, sin publicar) y el ESP32 con el giróscopo (rama `feature/giroscopio-esp32`, ya flasheado): comparar la tumbada del móvil y la del dispositivo en las mismas curvas, ajustar los filtros (ver Pendientes) y comprobar la pantalla apagada. Encender el ESP32 con la moto quieta (mide el error del giróscopo al arrancar). De paso, el enlace del correo y recuperar la contraseña en Render con la APK firmada.
+2. **Repasar en `docs/defensa/estudio-defensa.md` los puntos nuevos del modo móvil** (39 a 44) y los de la inclinación con giróscopo (P9–P12), que ahora valen también para el dispositivo.
+3. **Configurar variables, flashear el firmware nuevo y probar** lo implementado el 09/12/2026.
+4. **Montaje del hardware** (caja estanca, fusible y Buck a 5V); las pruebas en moto sirven de validación y de capítulo de resultados.
+5. **Play Console:** subir la `v1.3` (versionCode 3), declarar el servicio en primer plano de ubicación y empezar la prueba cerrada (12 testers, 14 días) para pedir acceso a producción. Antes de empezarla (y para el mes de la defensa) pasar Render a **Starter** (~7 $/mes, no se duerme): de momento se sigue gratis con el ping (decidido el 17/12/2026). Con Starter dejar un ping cada pocas horas para que Supabase no se pause. Si algún día hay dominio propio, comprarlo antes de tener más usuarios, porque la URL va en la APK y en los App Links.
+6. **Modo offline** (opcional): cola de rutas pendientes de subir.
+7. **Redacción de la memoria del TFG.**
 
 ---
 
