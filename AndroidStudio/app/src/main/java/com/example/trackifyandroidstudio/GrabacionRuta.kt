@@ -46,6 +46,15 @@ object GrabacionRuta : ObservadorFuente {
     /** Parada pero todavía sin guardar en el servidor (diálogo abierto, subida fallida o recuperada). */
     var pendiente = false
         private set
+    /**
+     * Subiéndose al servidor. Va aquí y no en la pantalla porque esta se puede rehacer a mitad de
+     * la subida (cambio de tema, giro) y no debe dejar guardar la ruta dos veces.
+     */
+    var subiendo = false
+        set(valor) {
+            field = valor
+            notificar()
+        }
     /** true si al arrancar la app se encontró en disco una ruta pendiente; la pantalla avisa una vez. */
     var recuperadaPendiente = false
 

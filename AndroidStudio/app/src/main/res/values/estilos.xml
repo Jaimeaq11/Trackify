@@ -26,6 +26,11 @@
         <item name="fontFamily">@font/space_grotesk</item>
     </style>
 
+    <!-- La barra del título no se tiñe al bajar: queda igual que la barra de estado -->
+    <style name="Widget.Trackify.AppBarLayout" parent="Widget.Material3.AppBarLayout">
+        <item name="liftOnScroll">false</item>
+    </style>
+
     <!-- Transición entre pantallas: fundido con un ligero desplazamiento -->
     <style name="Trackify.TransicionPantallas" parent="@android:style/Animation.Activity">
         <item name="android:activityOpenEnterAnimation">@anim/pantalla_entrar</item>

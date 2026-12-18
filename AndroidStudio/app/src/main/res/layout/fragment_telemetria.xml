@@ -161,7 +161,7 @@
                         android:layout_marginTop="-64dp"
                         android:fontFeatureSettings="tnum"
                         android:text="0°"
-                        android:textColor="#4ADE80"
+                        android:textColor="@color/tumbada_baja"
                         android:fontFamily="@font/space_grotesk"
                         android:textSize="52sp"
                         android:textStyle="bold" />

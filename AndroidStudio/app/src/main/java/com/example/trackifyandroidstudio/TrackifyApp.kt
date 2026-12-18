@@ -9,12 +9,13 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-/** Application de la app: solo se usa para poder reaccionar a una sesión caducada desde cualquier pantalla. */
+/** Application de la app: aplica el tema al arrancar y reacciona a una sesión caducada desde cualquier pantalla. */
 class TrackifyApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
         instancia = this
+        Ajustes.aplicarTema(this)
         // Carga una ruta que se estuviera grabando si el proceso murió (se reanuda al abrir la app
         // o cuando el sistema vuelve a levantar GrabacionService)
         GrabacionRuta.inicializar(this)

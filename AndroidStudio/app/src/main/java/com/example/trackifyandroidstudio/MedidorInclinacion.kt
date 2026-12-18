@@ -47,6 +47,7 @@ class MedidorInclinacion @JvmOverloads constructor(
     /** Se llama en cada frame con los grados (con signo) que marca la aguja. */
     var alMoverse: ((Double) -> Unit)? = null
 
+    private val oscuro = Ajustes.temaOscuro(context)
     private val dp = resources.displayMetrics.density
 
     private val pintaPista = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -104,10 +105,10 @@ class MedidorInclinacion @JvmOverloads constructor(
         val inicio = centroX - radio * sin(Math.toRadians(ESCALA)).toFloat()
         val fin = centroX + radio * sin(Math.toRadians(ESCALA)).toFloat()
         // El degradado fijo de la web: rojo a los lados, verde arriba
+        val (verde, amarillo, naranja, rojo) = ColorTumbada.colores(oscuro)
         pintaArco.shader = LinearGradient(
             inicio, 0f, fin, 0f,
-            intArrayOf(0xFFF87171.toInt(), 0xFFFB923C.toInt(), 0xFFFACC15.toInt(), 0xFF4ADE80.toInt(),
-                0xFFFACC15.toInt(), 0xFFFB923C.toInt(), 0xFFF87171.toInt()),
+            intArrayOf(rojo, naranja, amarillo, verde, amarillo, naranja, rojo),
             floatArrayOf(0f, .14f, .26f, .5f, .74f, .86f, 1f),
             Shader.TileMode.CLAMP
         )
@@ -135,7 +136,7 @@ class MedidorInclinacion @JvmOverloads constructor(
         mostrado = if (abs(diferencia) < PARADA) objetivo else mostrado + diferencia * SUAVIZADO
         alMoverse?.invoke(mostrado)
         val angulo = Math.toRadians(mostrado.coerceIn(-ESCALA, ESCALA))
-        val color = ColorTumbada.argb(mostrado)
+        val color = ColorTumbada.argb(mostrado, oscuro)
         pintaAguja.color = color
         pintaPunto.color = color
         val seno = sin(angulo).toFloat()

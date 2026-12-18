@@ -67,7 +67,7 @@ object MapaRutaHelper {
     }
 
     /**
-     * Mapa OSM en modo oscuro y sin botones de zoom.
+     * Mapa OSM (oscurecido si la app va en modo oscuro) y sin botones de zoom.
      * - interactivo = true: se arrastra y se hace zoom con los dedos (pantalla completa).
      * - interactivo = false: vista previa fija (detalle de ruta); los toques los
      *   recoge una capa encima para abrir el mapa grande.
@@ -79,7 +79,9 @@ object MapaRutaHelper {
         mapView.isFlingEnabled = interactivo
         mapView.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
         mapView.isTilesScaledToDpi = true
-        mapView.overlayManager.tilesOverlay.setColorFilter(filtroModoOscuro())
+        mapView.overlayManager.tilesOverlay.setColorFilter(
+            if (Ajustes.temaOscuro(mapView.context)) filtroModoOscuro() else null
+        )
         mapView.minZoomLevel = 3.0
         mapView.maxZoomLevel = 19.0
         mapView.controller.setZoom(5.0)
@@ -170,7 +172,7 @@ object MapaRutaHelper {
             mapView.overlays.add(crearLinea(mapView, tramoActual, colorActual, density))
         }
 
-        // Marcas de inicio (verde de marca) y fin (blanco)
+        // Marcas de inicio (verde de marca) y fin (color del texto)
         mapView.overlays.add(crearMarca(mapView, geo.first(), R.color.md_theme_secondary, density))
         if (geo.size > 1) {
             mapView.overlays.add(crearMarca(mapView, geo.last(), R.color.md_theme_onSurface, density))

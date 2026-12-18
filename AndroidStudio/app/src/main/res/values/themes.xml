@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Base.Theme.TrackifyAndroidStudio" parent="Theme.Material3.Dark.NoActionBar">
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.TrackifyAndroidStudio" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
@@ -28,6 +28,13 @@
 
         <item name="colorOutline">@color/md_theme_outline</item>
         <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
+
+        <item name="appBarLayoutStyle">@style/Widget.Trackify.AppBarLayout</item>
+        <!-- Barras del sistema del color del fondo, con los iconos oscuros en modo claro -->
+        <item name="android:statusBarColor">@color/md_theme_surface</item>
+        <item name="android:windowLightStatusBar">@bool/tema_claro</item>
+        <item name="android:navigationBarColor">@color/md_theme_surface</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/tema_claro</item>
 
         <!-- Transiciones entre pantallas y tipografía de titulares (estilos en estilos.xml) -->
         <item name="android:windowAnimationStyle">@style/Trackify.TransicionPantallas</item>

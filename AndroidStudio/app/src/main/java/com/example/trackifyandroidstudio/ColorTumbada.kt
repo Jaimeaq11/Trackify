@@ -6,17 +6,24 @@ import kotlin.math.roundToInt
 /**
  * Color de la tumbada, igual que en la web: verde recto, amarillo a 22°, naranja a 38°
  * y rojo desde 52°. Entre medias se mezcla poco a poco. Mismo color a los dos lados.
+ * En modo claro los mismos tonos son más oscuros, para que se lean sobre fondo blanco.
  */
 object ColorTumbada {
 
-    private val tramos = listOf(
-        0.0 to 0xFF4ADE80.toInt(),
-        22.0 to 0xFFFACC15.toInt(),
-        38.0 to 0xFFFB923C.toInt(),
-        52.0 to 0xFFF87171.toInt()
-    )
+    private val limites = listOf(0.0, 22.0, 38.0, 52.0)
+    private val coloresOscuro =
+        listOf(0xFF4ADE80.toInt(), 0xFFFACC15.toInt(), 0xFFFB923C.toInt(), 0xFFF87171.toInt())
+    private val coloresClaro =
+        listOf(0xFF15803D.toInt(), 0xFFB7791F.toInt(), 0xFFEA580C.toInt(), 0xFFDC2626.toInt())
 
-    fun argb(grados: Double): Int {
+    private val tramosOscuro = limites.zip(coloresOscuro)
+    private val tramosClaro = limites.zip(coloresClaro)
+
+    /** Verde, amarillo, naranja y rojo del tema. */
+    fun colores(oscuro: Boolean): List<Int> = if (oscuro) coloresOscuro else coloresClaro
+
+    fun argb(grados: Double, oscuro: Boolean = true): Int {
+        val tramos = if (oscuro) tramosOscuro else tramosClaro
         val g = abs(grados).takeIf { it.isFinite() } ?: 0.0
         val (fin, colorFin) = tramos.last()
         if (g >= fin) return colorFin

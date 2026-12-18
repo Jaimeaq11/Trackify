@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -21,7 +20,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var fragmentActivo: Fragment
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
 
         sessionManager = SessionManager(this)
@@ -75,11 +73,10 @@ class MainActivity : AppCompatActivity() {
             perfilFragment = (supportFragmentManager.findFragmentByTag("PERFIL") as? PerfilFragment)
                 ?: PerfilFragment()
 
-            fragmentActivo = when (bottomNav.selectedItemId) {
-                R.id.nav_rutas -> historialFragment
-                R.id.nav_perfil -> perfilFragment
-                else -> telemetriaFragment
-            }
+            // Al rehacerse la pantalla (cambio de tema, giro) la barra aún no ha recuperado su pestaña:
+            // la activa es la que no estaba oculta
+            fragmentActivo = listOf(historialFragment, perfilFragment)
+                .firstOrNull { it.isAdded && !it.isHidden } ?: telemetriaFragment
         }
 
         bottomNav.setOnItemSelectedListener { item ->

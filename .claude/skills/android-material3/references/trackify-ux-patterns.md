@@ -65,10 +65,10 @@ Toda pantalla que carga datos del servidor define sus 4 estados:
 | **Guardar ruta** | Al finalizar una ruta | Nombre (obligatorio), descripción, resumen de la ruta | Diálogo o bottom sheet: "Guardar" (principal), "Descartar" (con confirmación) |
 | **Historial** | Pestaña 2 | Lista de tarjetas: nombre, fecha, km, inclinación máx. | Tocar tarjeta → Detalle. Estados vacío/carga/error |
 | **Detalle de ruta** | Tocar tarjeta del historial | Mapa de la trazada, métricas completas, descripción | Toolbar: flecha atrás; ⋮ → Editar, Eliminar (con confirmación) |
-| **Perfil** | Pestaña 3 | Avatar + nombre, correo, país, "Sobre mí"; debajo, las secciones de ajustes | Toolbar: ✏️ Editar perfil (también al tocar el avatar) |
+| **Perfil** | Pestaña 3 | Avatar + nombre, correo, país, "Sobre mí", estadísticas y Mis motos | Toolbar: ✏️ Editar perfil (también al tocar el avatar) y ⚙️ Ajustes |
 | **Editar perfil** | ✏️ en Perfil | Foto, nombre, email | Pantalla completa: ✕ cerrar, "Guardar" en toolbar |
-| **Ajustes** | Secciones al final de Perfil (MVP; pasar a pantalla propia con ⚙️ si crecen) | Dispositivo (Calibrar sensor), Cuenta ("Cerrar sesión" al final, en rojo) | Filas de lista clicables de `48dp`+ con chevron |
-| **Calibración** | Perfil → Dispositivo → Calibrar sensor | Flujo guiado de 2 pasos con instrucciones e ilustración ("Pon la moto recta" → "Inclínala a la derecha") | Botón principal por paso: "Calibrar"; progreso visible |
+| **Ajustes** | ⚙️ en Perfil | Apariencia (modo oscuro), Grabación, Dispositivo (Calibrar sensor), Cuenta, Acerca de y Zona peligrosa | Filas de lista clicables de `48dp`+ con chevron; las de sí/no, con interruptor |
+| **Calibración** | Ajustes → Dispositivo → Calibrar sensor | Flujo guiado de 2 pasos con instrucciones e ilustración ("Pon la moto recta" → "Inclínala a la derecha") | Botón principal por paso: "Calibrar"; progreso visible |
 | **Login / Registro** | Inicio sin sesión | Logo, campos, enlace a la otra pantalla | Principal: "Iniciar sesión" / "Crear cuenta". Errores inline. Tras registrarse entra directo a la app |
 
 ---

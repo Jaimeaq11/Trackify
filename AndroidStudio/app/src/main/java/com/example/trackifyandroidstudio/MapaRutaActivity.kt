@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -49,7 +48,6 @@ class MapaRutaActivity : AppCompatActivity() {
     private var puntos: List<PuntoResponse> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         enableEdgeToEdge() // el mapa se dibuja también detrás de las barras del sistema
         super.onCreate(savedInstanceState)
         MapaRutaHelper.inicializar(this) // antes de inflar el MapView

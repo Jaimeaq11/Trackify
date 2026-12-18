@@ -1,35 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Modo claro. Los del modo oscuro, con los mismos nombres, en values-night/colors.xml -->
     <!-- Marca Trackify -->
-    <color name="md_theme_primary">#38BDF8</color>
-    <color name="md_theme_onPrimary">#062638</color>
-    <color name="md_theme_primaryContainer">#0C4A6E</color>
-    <color name="md_theme_onPrimaryContainer">#E0F2FE</color>
+    <color name="md_theme_primary">#0369A1</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#E0F2FE</color>
+    <color name="md_theme_onPrimaryContainer">#0C4A6E</color>
 
     <!-- Secundario / Acento técnico -->
-    <color name="md_theme_secondary">#34D399</color>
-    <color name="md_theme_onSecondary">#032E20</color>
-    <color name="md_theme_secondaryContainer">#064E3B</color>
-    <color name="md_theme_onSecondaryContainer">#D1FAE5</color>
+    <color name="md_theme_secondary">#047857</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_secondaryContainer">#D1FAE5</color>
+    <color name="md_theme_onSecondaryContainer">#064E3B</color>
 
     <!-- Error / Alerta -->
-    <color name="md_theme_error">#F87171</color>
-    <color name="md_theme_onError">#450A0A</color>
+    <color name="md_theme_error">#B91C1C</color>
+    <color name="md_theme_onError">#FFFFFF</color>
 
-    <!-- Superficies oscuras escalonadas (jerarquía M3) -->
-    <color name="md_theme_surface">#0B1120</color>
-    <color name="md_theme_onSurface">#F1F5F9</color>
-    <color name="md_theme_surfaceVariant">#1E293B</color>
-    <color name="md_theme_onSurfaceVariant">#94A3B8</color>
+    <!-- Superficies escalonadas (jerarquía M3) -->
+    <color name="md_theme_surface">#F8FAFC</color>
+    <color name="md_theme_onSurface">#0F172A</color>
+    <color name="md_theme_surfaceVariant">#E2E8F0</color>
+    <color name="md_theme_onSurfaceVariant">#475569</color>
 
-    <color name="md_theme_surfaceContainerLowest">#070B14</color>
-    <color name="md_theme_surfaceContainerLow">#0F172A</color>
-    <color name="md_theme_surfaceContainer">#162032</color>
-    <color name="md_theme_surfaceContainerHigh">#1E293B</color>
-    <color name="md_theme_surfaceContainerHighest">#283548</color>
+    <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
+    <color name="md_theme_surfaceContainerLow">#F3F6FA</color>
+    <color name="md_theme_surfaceContainer">#EEF2F7</color>
+    <color name="md_theme_surfaceContainerHigh">#E2E8F0</color>
+    <color name="md_theme_surfaceContainerHighest">#D5DDE8</color>
 
-    <color name="md_theme_outline">#475569</color>
-    <color name="md_theme_outlineVariant">#334155</color>
+    <color name="md_theme_outline">#64748B</color>
+    <color name="md_theme_outlineVariant">#CBD5E1</color>
 
     <!-- Colores del logo (icono del launcher) -->
     <color name="trackify_fondo">#0B1229</color>
@@ -37,8 +38,8 @@
     <color name="trackify_blanco">#FFFFFF</color>
 
     <!-- Escala de tumbada para la trazada del mapa -->
-    <color name="tumbada_baja">#4ADE80</color>     <!-- < 15° -->
-    <color name="tumbada_media">#FACC15</color>    <!-- 15–30° -->
-    <color name="tumbada_alta">#FB923C</color>     <!-- 30–40° -->
-    <color name="tumbada_extrema">#F87171</color>  <!-- > 40° -->
+    <color name="tumbada_baja">#15803D</color>     <!-- < 15° -->
+    <color name="tumbada_media">#B7791F</color>    <!-- 15–30° -->
+    <color name="tumbada_alta">#EA580C</color>     <!-- 30–40° -->
+    <color name="tumbada_extrema">#DC2626</color>  <!-- > 40° -->
 </resources>

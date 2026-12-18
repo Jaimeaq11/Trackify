@@ -1,0 +1,51 @@
+package com.example.trackifyandroidstudio
+
+import android.app.UiModeManager
+import android.content.Context
+import android.content.res.Configuration
+import android.os.Build
+import androidx.appcompat.app.AppCompatDelegate
+
+/**
+ * Preferencias de la app en este móvil (pantalla de Ajustes). Van en un fichero aparte del de
+ * [SessionManager] para que cerrar sesión no las borre.
+ */
+object Ajustes {
+
+    private const val MODO_OSCURO = "modo_oscuro"
+    private const val PANTALLA_ENCENDIDA = "pantalla_encendida"
+
+    private fun prefs(context: Context) = context.getSharedPreferences("trackify_ajustes", Context.MODE_PRIVATE)
+
+    fun modoOscuro(context: Context): Boolean = prefs(context).getBoolean(MODO_OSCURO, true)
+
+    /** Guarda el modo y lo aplica: Android rehace las pantallas abiertas con los colores nuevos. */
+    fun guardarModoOscuro(context: Context, oscuro: Boolean) {
+        prefs(context).edit().putBoolean(MODO_OSCURO, oscuro).apply()
+        aplicarTema(context)
+    }
+
+    /** Si la pantalla se queda encendida mientras se graba una ruta. */
+    fun pantallaEncendida(context: Context): Boolean = prefs(context).getBoolean(PANTALLA_ENCENDIDA, true)
+
+    fun guardarPantallaEncendida(context: Context, encendida: Boolean) {
+        prefs(context).edit().putBoolean(PANTALLA_ENCENDIDA, encendida).apply()
+    }
+
+    fun aplicarTema(context: Context) {
+        val oscuro = modoOscuro(context)
+        // En Android 12+ el sistema también lo recuerda: así la pantalla de arranque sale ya con el
+        // tema de la app y no con el del móvil (sin pantallazo blanco al abrir)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(UiModeManager::class.java)
+                ?.setApplicationNightMode(if (oscuro) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO)
+        }
+        AppCompatDelegate.setDefaultNightMode(
+            if (oscuro) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
+
+    /** Si [context] (una pantalla) se está pintando en oscuro. */
+    fun temaOscuro(context: Context): Boolean =
+        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+}
