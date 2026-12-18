@@ -24,9 +24,9 @@ Consulta [trackify-ux-patterns.md](./references/trackify-ux-patterns.md) para sa
 3. Si la petición contradice la guía UX, avisa y propón la alternativa profesional.
 
 ### 1. Auditar el contexto actual antes de editar
-1. Revisa [themes.xml](../../../AndroidStudio/app/src/main/res/values/themes.xml) y [colors.xml](../../../AndroidStudio/app/src/main/res/values/colors.xml) para usar únicamente tokens M3 existentes (`?attr/color*`), salvo que necesites añadir un rol semántico nuevo en ambos `values/themes.xml` y `values-night/themes.xml`.
+1. Revisa [themes.xml](../../../AndroidStudio/app/src/main/res/values/themes.xml) y [colors.xml](../../../AndroidStudio/app/src/main/res/values/colors.xml) para usar únicamente tokens M3 existentes (`?attr/color*`), salvo que necesites añadir un rol semántico nuevo: el rol en `values/themes.xml` y su color en `values/colors.xml` (claro) y `values-night/colors.xml` (oscuro).
 2. Comprueba cómo maneja la pantalla las barras del sistema (`ViewCompat.setOnApplyWindowInsetsListener` en `MainActivity.kt`) y la navegación actual (`BottomNavigationView` + `FragmentContainerView` o `Activity` independiente).
-3. Asegúrate de mantener `AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)` si creas una nueva `Activity` de nivel superior, coherente con el tema oscuro de Trackify (`Theme.Material3.Dark.NoActionBar`).
+3. No fijes el modo claro/oscuro en las `Activity`: lo aplica `TrackifyApp` con `Ajustes.aplicarTema` según el interruptor de Ajustes (tema único `Theme.Material3.DayNight.NoActionBar`). Al cambiarlo Android rehace las pantallas, así que no guardes en ellas estado que no se pueda perder.
 
 ### 2. Reglas de implementación Material Design 3 (XML y Kotlin)
 
@@ -68,7 +68,7 @@ Usa siempre las variantes M3 en lugar de widgets legacy de `android.widget.*` o 
 
 ### 3. Validación tras los cambios
 1. **Auditoría rápida de XML**: comprueba que en los layouts tocados no queden colores `#...` literales, `android.app.AlertDialog`, `EditText` sin `TextInputLayout`, ni `Button` sin `MaterialButton` (o estilo M3).
-2. **Sincronía Dark/Light**: si modificaste `values/themes.xml` o `values/colors.xml`, verifica que `values-night/themes.xml` siga alineado.
+2. **Sincronía claro/oscuro**: todo color de tema o de tumbada que haya en `values/colors.xml` tiene que estar también en `values-night/colors.xml`; mira la pantalla en los dos modos.
 3. **Compilación**: ejecuta Gradle desde `AndroidStudio/` para confirmar que los recursos XML y referencias Kotlin compilan sin errores:
    ```powershell
    cd AndroidStudio; .\gradlew.bat assembleDebug

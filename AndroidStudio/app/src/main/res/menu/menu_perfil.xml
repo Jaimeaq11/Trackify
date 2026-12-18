@@ -7,4 +7,10 @@
         android:title="Editar perfil"
         app:iconTint="?attr/colorOnSurface"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/accion_ajustes"
+        android:icon="@drawable/ic_settings"
+        android:title="Ajustes"
+        app:iconTint="?attr/colorOnSurface"
+        app:showAsAction="always" />
 </menu>

@@ -65,7 +65,6 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var vPuntoGrabando: View
 
     private val handler = Handler(Looper.getMainLooper())
-    private var subiendoRuta = false
     /** Pidiendo las motos para el diálogo de guardar: que otro toque no abra otro diálogo. */
     private var preparandoGuardar = false
     /** Con qué se va a empezar la ruta mientras se piden permisos. */
@@ -292,7 +291,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             else -> "Izquierda"
         }
         tvInclinacion.text = "$magnitud°"
-        tvInclinacion.setTextColor(ColorTumbada.argb(entero.toDouble()))
+        tvInclinacion.setTextColor(ColorTumbada.argb(entero.toDouble(), Ajustes.temaOscuro(requireContext())))
         tvLadoInclinacion.text = lado.uppercase()
         tvInclinacion.contentDescription = if (magnitud < 2) "Inclinación: recto" else
             "Inclinación: $magnitud grados a la ${lado.lowercase()}"
@@ -392,7 +391,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 Animaciones.mostrar(btnFinalizar, true)
                 Animaciones.mostrar(tvAyudaIniciar, false)
             }
-            subiendoRuta -> {
+            GrabacionRuta.subiendo -> {
                 Animaciones.mostrar(btnFinalizar, false)
                 Animaciones.mostrar(btnIniciar, true)
                 btnIniciar.isEnabled = false
@@ -419,9 +418,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         vPuntoGrabando.visibility = if (grabando) View.VISIBLE else View.GONE
         Animaciones.latido(vPuntoGrabando, latir)
 
-        // Mantener la pantalla encendida mientras se graba
-        rootView.keepScreenOn = grabando
-        callbackAtras.isEnabled = grabando || GrabacionRuta.pendiente || subiendoRuta
+        // Mantener la pantalla encendida mientras se graba (se puede quitar en Ajustes)
+        rootView.keepScreenOn = grabando && Ajustes.pantallaEncendida(requireContext())
+        callbackAtras.isEnabled = grabando || GrabacionRuta.pendiente || GrabacionRuta.subiendo
 
         handler.removeCallbacks(relojCronometro)
         relojCronometro.run()
@@ -468,7 +467,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     // ---------- Grabación de ruta ----------
 
     private fun iniciarRuta(yaRefrescado: Boolean = false) {
-        if (GrabacionRuta.grabando || GrabacionRuta.pendiente || subiendoRuta) return
+        if (GrabacionRuta.grabando || GrabacionRuta.pendiente || GrabacionRuta.subiendo) return
         val sesion = SessionManager(requireContext())
         if (sesion.obtenerMotos() == null && !ConexionBle.estaConectado) {
             // Nunca se han bajado las motos (instalación nueva): no se sabe si tiene un dispositivo
@@ -750,8 +749,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     }
 
     private fun finalizarYEnviarRuta(nombreRuta: String, descripcionRuta: String, motoId: Long?) {
-        subiendoRuta = true
-        actualizarPantalla()
+        GrabacionRuta.subiendo = true
 
         val ahora = Date()
         val puntos = GrabacionRuta.listaPuntos
@@ -783,7 +781,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
         RetrofitClient.api.guardarRuta("Bearer $token", nuevaRuta).enqueue(object : Callback<Long> {
             override fun onResponse(call: Call<Long>, response: Response<Long>) {
-                subiendoRuta = false
+                GrabacionRuta.subiendo = false
                 val idRuta = response.body()
                 if (response.isSuccessful) {
                     if (nuevaRuta.origen == Origen.MOVIL.name && motoId != null) {
@@ -804,7 +802,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             }
 
             override fun onFailure(call: Call<Long>, t: Throwable) {
-                subiendoRuta = false
+                GrabacionRuta.subiendo = false
                 errorAlGuardar(nombreRuta, descripcionRuta, motoId)
             }
         })
