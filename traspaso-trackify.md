@@ -114,6 +114,7 @@
   * Mis rutas con buscador sin tildes y filtros por fechas (7 días, 30 días, 3 meses, último año o elegirlas), moto y origen, más el orden (`FiltroRutas`). En la web, lo mismo en `trackify.js`; ya no recarga la página al elegir moto.
   * Hasta 3 fotos en pequeño y "+2" en cada ruta (app y web). Al subir una foto el servidor guarda además una copia de 300 px (`Miniatura`, carpeta `rutas/mini/`, columna opcional `foto_ruta.mini_url`); las fotos antiguas y las WEBP usan la original.
   * Tumbada izquierda y derecha en grande ("← 41,5°", "38,0° →") en el detalle de ruta, cada moto, el perfil web y los récords del Panel.
+  * Al tocar una foto de la ruta se abre a pantalla completa (`VisorFotosActivity`, `FotoZoom`): deslizar para pasar, zoom con dos dedos o doble toque, y papelera para eliminarla. Sustituye a la ventana con "Cerrar / Eliminar", que salía vacía.
   * La app se pone en español aunque el móvil esté en otro idioma (`TrackifyApp.ponerEnEspaniol`), para que el calendario y demás piezas de Android no salgan en inglés.
   * Las fotos de la cámara subidas desde la app ya no salen giradas (`SubidaFotos` aplica el giro EXIF antes de comprimir).
 

@@ -75,6 +75,12 @@ class RutaDetalleActivity : AppCompatActivity() {
     /** "Subiendo 2 de 4…" mientras se suben fotos; null si no se está subiendo nada. */
     private var textoSubida: String? = null
 
+    private val visorFotos = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) { // se ha eliminado alguna
+            setResult(Activity.RESULT_OK)
+            cargarFotos()
+        }
+    }
     private val elegirUnaFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         alElegirFotos(listOfNotNull(uri))
     }
@@ -466,7 +472,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         val densidad = resources.displayMetrics.density
         val lado = (112 * densidad).toInt()
         contenedorFotos.removeAllViews()
-        fotos.forEach { foto ->
+        fotos.forEachIndexed { i, foto ->
             val tarjeta = MaterialCardView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(lado, lado).apply { marginEnd = (8 * densidad).toInt() }
                 radius = 16 * densidad
@@ -474,13 +480,15 @@ class RutaDetalleActivity : AppCompatActivity() {
                 strokeWidth = 0
                 isClickable = true
                 isFocusable = true
-                contentDescription = "Ver foto"
-                setOnClickListener { verFoto(foto) }
+                contentDescription = "Ver foto ${i + 1} de ${fotos.size}"
+                setOnClickListener {
+                    visorFotos.launch(VisorFotosActivity.intent(this@RutaDetalleActivity, ruta.id, fotos, i))
+                }
             }
             val imagen = ImageView(this).apply {
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 scaleType = ImageView.ScaleType.CENTER_CROP
-                load(foto.url) { crossfade(true) }
+                load(foto.miniatura ?: foto.url) { crossfade(true) }
             }
             tarjeta.addView(imagen)
             contenedorFotos.addView(tarjeta)
@@ -577,55 +585,6 @@ class RutaDetalleActivity : AppCompatActivity() {
                 }
             })
         }
-    }
-
-    /** Foto en grande con la opción de eliminarla. */
-    private fun verFoto(foto: FotoRutaResponse) {
-        val imagen = ImageView(this).apply {
-            adjustViewBounds = true
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            load(foto.url) { crossfade(true) }
-        }
-        MaterialAlertDialogBuilder(this)
-            .setView(imagen)
-            .setNegativeButton("Cerrar", null)
-            .setPositiveButton("Eliminar") { _, _ -> confirmarBorrarFoto(foto) }
-            .show()
-            .marcarDestructivo()
-    }
-
-    private fun confirmarBorrarFoto(foto: FotoRutaResponse) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("¿Eliminar esta foto?")
-            .setMessage("La foto se borrará de la ruta. Esta acción no se puede deshacer.")
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Eliminar") { _, _ -> borrarFoto(foto) }
-            .show()
-            .marcarDestructivo()
-    }
-
-    private fun borrarFoto(foto: FotoRutaResponse) {
-        progressFotos.visibility = View.VISIBLE
-        RetrofitClient.api.eliminarFotoRuta(token, ruta.id, foto.id).enqueue(object : Callback<Void> {
-            override fun onResponse(call: Call<Void>, response: Response<Void>) {
-                if (isFinishing || isDestroyed) return
-                progressFotos.visibility = View.GONE
-                if (response.isSuccessful) {
-                    fotos = fotos.filter { it.id != foto.id }
-                    setResult(Activity.RESULT_OK)
-                    pintarFotos()
-                    Snackbar.make(rootView, "Foto eliminada", Snackbar.LENGTH_SHORT).show()
-                } else {
-                    errorDeRed("No se pudo eliminar la foto") { borrarFoto(foto) }
-                }
-            }
-
-            override fun onFailure(call: Call<Void>, t: Throwable) {
-                if (isFinishing || isDestroyed) return
-                progressFotos.visibility = View.GONE
-                errorDeRed("No se pudo eliminar la foto. Revisa tu conexión.") { borrarFoto(foto) }
-            }
-        })
     }
 
     private fun errorDeRed(mensaje: String, reintentar: () -> Unit) {

@@ -47,6 +47,8 @@ Aprobado por Jaime (19/12/2026). Rama `feature/rutas-estadisticas`, desde `maste
   - Moto solo sale si hay más de una.
 - Arriba, "8 de 23 rutas" al filtrar. Si no sale ninguna, "Ninguna ruta con esos filtros" y botón Limpiar. Los filtros se mantienen al cambiar de pestaña, no al cerrar la app.
 
+**Foto en grande:** al tocar una foto en el detalle de la ruta se abre a pantalla completa, con "2 de 5", zoom, deslizar para pasar y papelera (pregunta antes de borrar).
+
 **Tumbada a cada lado:** "← 41,5°" y "38,0° →" en grande, uno junto a otro, en lugar de la línea gris "Izq. · Der.". En el detalle de ruta y en el de cada moto, con la velocidad, la distancia y la duración al mismo tamaño.
 
 ## Qué cambia en la web
