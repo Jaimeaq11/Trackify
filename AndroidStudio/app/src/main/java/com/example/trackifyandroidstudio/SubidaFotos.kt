@@ -47,6 +47,15 @@ object SubidaFotos {
     }
 
     private fun comprimir(context: Context, uri: Uri): ByteArray? {
+        val foto = leer(context, uri, LADO_MAX_PX) ?: return null
+        return ByteArrayOutputStream().use { salida ->
+            foto.compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, salida)
+            salida.toByteArray()
+        }
+    }
+
+    /** Lee una imagen del móvil, del derecho y con el lado largo de [ladoMax] como mucho. Llamar en otro hilo. */
+    fun leer(context: Context, uri: Uri, ladoMax: Int): Bitmap? {
         val resolver = context.contentResolver
 
         // 1. Solo medidas, para no cargar en memoria una foto de 50 MP entera
@@ -55,30 +64,25 @@ object SubidaFotos {
         if (medidas.outWidth <= 0 || medidas.outHeight <= 0) return null
 
         var muestreo = 1
-        while (maxOf(medidas.outWidth, medidas.outHeight) / (muestreo * 2) >= LADO_MAX_PX) muestreo *= 2
+        while (maxOf(medidas.outWidth, medidas.outHeight) / (muestreo * 2) >= ladoMax) muestreo *= 2
 
         val bitmap = resolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = muestreo })
         } ?: return null
 
         // 2. Ajuste fino al lado máximo
-        val escala = LADO_MAX_PX.toFloat() / maxOf(bitmap.width, bitmap.height)
+        val escala = ladoMax.toFloat() / maxOf(bitmap.width, bitmap.height)
         val final = if (escala < 1f) {
             Bitmap.createScaledBitmap(bitmap, (bitmap.width * escala).toInt(), (bitmap.height * escala).toInt(), true)
         } else {
             bitmap
         }
 
-        // 3. La cámara guarda la foto tumbada y apunta el giro aparte; al comprimirla ese dato se pierde
+        // 3. La cámara guarda la foto tumbada y apunta el giro aparte; al recomprimirla ese dato se pierde
         val giro = resolver.openInputStream(uri)?.use { gradosDeGiro(it) } ?: 0
-        val derecha = if (giro == 0) final else Bitmap.createBitmap(
+        return if (giro == 0) final else Bitmap.createBitmap(
             final, 0, 0, final.width, final.height, Matrix().apply { postRotate(giro.toFloat()) }, true
         )
-
-        return ByteArrayOutputStream().use { salida ->
-            derecha.compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, salida)
-            salida.toByteArray()
-        }
     }
 
     private fun gradosDeGiro(foto: InputStream): Int =

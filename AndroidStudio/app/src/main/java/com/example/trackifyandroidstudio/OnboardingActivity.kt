@@ -1,7 +1,6 @@
 package com.example.trackifyandroidstudio
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,7 +13,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import com.canhub.cropper.CropImageContract
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -33,25 +31,15 @@ class OnboardingActivity : AppCompatActivity() {
 
     private var ivPreviewRef: ImageView? = null
 
-    // Abre la galería y después el panel para encuadrar la foto (zoom, mover, girar)
-    @Suppress("DEPRECATION")
-    private val seleccionarImagenLauncher = registerForActivityResult(CropImageContract()) { resultado ->
-        val recorte = resultado.uriContent
-        if (resultado.isSuccessful && recorte != null) {
-            val guardada = FotoPerfilHelper.guardarRecorte(this, recorte)
-            if (guardada == null) {
-                Toast.makeText(this, "No se pudo guardar la foto", Toast.LENGTH_SHORT).show()
-                return@registerForActivityResult
-            }
-            fotoUriInput = guardada
-            ivPreviewRef?.let { img ->
-                img.setPadding(0, 0, 0, 0)
-                img.imageTintList = null
-                img.setImageURI(Uri.parse(guardada))
-            }
-        } else if (resultado.error != null) {
-            Toast.makeText(this, "No se pudo recortar la foto", Toast.LENGTH_SHORT).show()
-        }
+    private val selectorFoto = SelectorFotoPerfil(this) { foto ->
+        fotoUriInput = foto
+        ivPreviewRef?.let { mostrarFoto(it) }
+    }
+
+    private fun mostrarFoto(preview: ImageView) {
+        preview.setPadding(0, 0, 0, 0)
+        preview.imageTintList = null
+        FotoPerfilHelper.cargarEn(preview, fotoUriInput)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -190,15 +178,9 @@ class OnboardingActivity : AppCompatActivity() {
                     val cardFoto = holder.itemView.findViewById<MaterialCardView>(R.id.cardSeleccionarFotoOnb)
                     ivPreviewRef = ivPreview
 
-                    if (fotoUriInput.isNotEmpty()) {
-                        ivPreview.setPadding(0, 0, 0, 0)
-                        ivPreview.imageTintList = null
-                        FotoPerfilHelper.cargarEn(ivPreview, fotoUriInput)
-                    }
+                    if (fotoUriInput.isNotEmpty()) mostrarFoto(ivPreview)
 
-                    val abrirGaleria = View.OnClickListener {
-                        seleccionarImagenLauncher.launch(FotoPerfilHelper.opcionesRecorte())
-                    }
+                    val abrirGaleria = View.OnClickListener { selectorFoto.abrir() }
                     btnElegir.setOnClickListener(abrirGaleria)
                     cardFoto.setOnClickListener(abrirGaleria)
                 }

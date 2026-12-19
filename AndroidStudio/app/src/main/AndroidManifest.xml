@@ -110,10 +110,9 @@
         <activity
             android:name=".VincularDispositivoActivity"
             android:exported="false" />
-        <!-- Pantalla de recorte de la librería android-image-cropper, con nuestro tema -->
         <activity
-            android:name="com.canhub.cropper.CropImageActivity"
-            android:theme="@style/Theme.TrackifyAndroidStudio.Recorte" />
+            android:name=".RecorteFotoActivity"
+            android:exported="false" />
         <service
             android:name=".GrabacionService"
             android:exported="false"
