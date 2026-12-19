@@ -3,6 +3,8 @@ package com.example.trackifyandroidstudio
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -10,6 +12,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import kotlin.concurrent.thread
 
 /**
@@ -66,9 +69,23 @@ object SubidaFotos {
             bitmap
         }
 
+        // 3. La cámara guarda la foto tumbada y apunta el giro aparte; al comprimirla ese dato se pierde
+        val giro = resolver.openInputStream(uri)?.use { gradosDeGiro(it) } ?: 0
+        val derecha = if (giro == 0) final else Bitmap.createBitmap(
+            final, 0, 0, final.width, final.height, Matrix().apply { postRotate(giro.toFloat()) }, true
+        )
+
         return ByteArrayOutputStream().use { salida ->
-            final.compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, salida)
+            derecha.compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, salida)
             salida.toByteArray()
         }
     }
+
+    private fun gradosDeGiro(foto: InputStream): Int =
+        when (ExifInterface(foto).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270
+            else -> 0
+        }
 }

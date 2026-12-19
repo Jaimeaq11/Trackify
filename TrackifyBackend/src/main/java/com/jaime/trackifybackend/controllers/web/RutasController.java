@@ -66,16 +66,12 @@ public class RutasController {
     // ---------- Historial ----------
 
     @GetMapping("/rutas")
-    public String rutas(@RequestParam(required = false) Long moto, Authentication auth, Model model) {
+    public String rutas(Authentication auth, Model model) {
         Usuario usuario = usuarioObligatorio(auth);
         List<Ruta> rutas = rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario);
-        if (moto != null) {
-            rutas = rutas.stream().filter(r -> moto.equals(r.getMotoId())).toList();
-        }
         model.addAttribute("rutas", rutas);
         model.addAttribute("stats", Estadisticas.de(rutas));
         model.addAttribute("motos", motoService.deUsuario(usuario));
-        model.addAttribute("motoFiltro", moto);
         return "app/rutas";
     }
 

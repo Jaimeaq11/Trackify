@@ -5,7 +5,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 
 class RutaAdapter(
     private val rutas: List<RutaResponse>,
@@ -21,6 +23,10 @@ class RutaAdapter(
         val tvFecha: TextView = view.findViewById(R.id.tvItemFecha)
         val ivOrigen: ImageView = view.findViewById(R.id.ivItemOrigen)
         val tvResumen: TextView = view.findViewById(R.id.tvItemResumen)
+        val layoutFotos: View = view.findViewById(R.id.layoutItemFotos)
+        val ivFotos: List<ImageView> =
+            listOf(R.id.ivItemFoto1, R.id.ivItemFoto2, R.id.ivItemFoto3).map { view.findViewById(it) }
+        val tvFotosMas: TextView = view.findViewById(R.id.tvItemFotosMas)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RutaViewHolder {
@@ -46,6 +52,8 @@ class RutaAdapter(
             Formato.inclinacion(ruta.inclinacionMaxima)
         ).joinToString(" · ")
 
+        pintarFotos(holder, ruta.fotos.orEmpty())
+
         holder.itemView.setOnClickListener {
             onRutaClick(ruta)
         }
@@ -55,6 +63,24 @@ class RutaAdapter(
         } else {
             posicionesPorAnimar = 0
         }
+    }
+
+    private fun pintarFotos(holder: RutaViewHolder, fotos: List<FotoRutaResponse>) {
+        holder.layoutFotos.isVisible = fotos.isNotEmpty()
+        holder.layoutFotos.contentDescription = if (fotos.size == 1) "1 foto" else "${fotos.size} fotos"
+        holder.ivFotos.forEachIndexed { i, imagen ->
+            val foto = fotos.getOrNull(i)
+            imagen.isVisible = foto != null
+            // Las tarjetas se reutilizan: load(null) quita la foto de la ruta anterior
+            imagen.load(foto?.let { it.miniatura ?: it.url }) {
+                crossfade(true)
+                placeholder(R.drawable.bg_mini_mas)
+                error(R.drawable.bg_mini_mas)
+            }
+        }
+        val mas = fotos.size - holder.ivFotos.size
+        holder.tvFotosMas.isVisible = mas > 0
+        holder.tvFotosMas.text = "+$mas"
     }
 
     override fun getItemCount(): Int = rutas.size

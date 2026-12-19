@@ -75,36 +75,68 @@
         });
     });
 
-    // Historial: buscar por nombre y ordenar sin recargar
+    // Historial: buscar, filtrar y ordenar sin recargar
     const lista = document.getElementById("lista-rutas");
     const buscador = document.getElementById("buscar-ruta");
-    const orden = document.getElementById("ordenar-rutas");
-    if (lista && buscador && orden) {
+    if (lista && buscador) {
         const items = Array.from(lista.children);
-        const sinResultados = document.getElementById("sin-resultados");
+        const campo = (id) => document.getElementById(id);
+        const orden = campo("ordenar-rutas"), fechas = campo("filtro-fechas"), origen = campo("filtro-origen");
+        const moto = campo("filtro-moto"); // no está si solo hay una moto
+        const desde = campo("fecha-desde"), hasta = campo("fecha-hasta");
+        const limpiar = campo("limpiar-filtros"), cuantas = campo("cuantas-rutas");
+        const total = cuantas.textContent;
+        const controles = [buscador, orden, fechas, origen, moto, desde, hasta].filter(Boolean);
+        // "Cádiz" y "cadiz" cuentan como lo mismo
+        const sinTildes = (t) => t.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+
+        /** Primer y último día que entran, como "2026-12-19" (se comparan como texto). */
+        const rango = () => {
+            if (fechas.value === "elegir") return [desde.value, hasta.value];
+            if (!fechas.value) return ["", ""];
+            const [unidad, cuantos] = fechas.value.split("-"); // "dias-30", "meses-3"
+            const d = new Date(), dia = d.getDate();
+            if (unidad === "dias") {
+                d.setDate(dia - (cuantos - 1)); // hoy cuenta como uno
+            } else {
+                d.setMonth(d.getMonth() - cuantos);
+                if (d.getDate() !== dia) d.setDate(0); // ese mes no tiene ese día: el último que tenga
+            }
+            return [[d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"), ""];
+        };
 
         const filtrar = () => {
-            const texto = buscador.value.trim().toLowerCase();
+            campo("rango-fechas").classList.toggle("oculto", fechas.value !== "elegir");
+            const texto = sinTildes(buscador.value.trim()), idMoto = moto ? moto.value : "";
+            const [primero, ultimo] = rango();
+            const filtra = Boolean(texto || idMoto || origen.value || primero || ultimo);
             let visibles = 0;
             items.forEach((li) => {
-                const ok = li.dataset.nombre.includes(texto);
+                const d = li.dataset;
+                const ok = sinTildes(d.nombre).includes(texto)
+                    && (!idMoto || d.moto === idMoto)
+                    && (!origen.value || d.origen === origen.value)
+                    && (!primero || d.fecha >= primero)
+                    && (!ultimo || d.fecha <= ultimo);
                 li.classList.toggle("oculto", !ok);
                 if (ok) visibles++;
             });
-            sinResultados.classList.toggle("oculto", visibles > 0);
+            campo("sin-resultados").classList.toggle("oculto", visibles > 0);
+            cuantas.textContent = filtra ? visibles + " de " + total : total;
+            limpiar.classList.toggle("oculto", !filtra && !fechas.value && orden.value === "fecha");
+
+            const clave = orden.value;
+            const ordenados = clave === "fecha" ? items // ya vienen por fecha del servidor
+                : items.slice().sort((a, b) => parseFloat(b.dataset[clave]) - parseFloat(a.dataset[clave]));
+            ordenados.forEach((li) => lista.appendChild(li));
         };
 
-        const ordenar = () => {
-            const campo = orden.value;
-            const ordenados = items.slice().sort((a, b) => {
-                if (campo === "fecha") return 0; // ya vienen por fecha del servidor
-                return parseFloat(b.dataset[campo]) - parseFloat(a.dataset[campo]);
-            });
-            (campo === "fecha" ? items : ordenados).forEach((li) => lista.appendChild(li));
-        };
-
-        buscador.addEventListener("input", filtrar);
-        orden.addEventListener("change", ordenar);
+        controles.forEach((c) => c.addEventListener("input", filtrar));
+        limpiar.addEventListener("click", () => {
+            controles.forEach((c) => { if (c.tagName === "SELECT") c.selectedIndex = 0; else c.value = ""; });
+            filtrar();
+        });
+        filtrar(); // al volver atrás el navegador recuerda lo elegido
     }
 
     /* =====================================================

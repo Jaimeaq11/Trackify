@@ -275,150 +275,63 @@
                         android:textAppearance="@style/TextAppearance.Trackify.Seccion"
                         android:textColor="?attr/colorOnSurface" />
 
-                    <!-- Fila 1: Tumbada máxima y Velocidad máxima -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.05"
-                                android:text="TUMBADA MÁXIMA"
-                                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-
-                            <TextView
-                                android:id="@+id/tvDetalleInclinacion"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
-                                android:textColor="?attr/colorPrimary"
-                                android:textStyle="bold"
-                                tools:text="42.5°" />
-
-                            <TextView
-                                android:id="@+id/tvDetalleLados"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                tools:text="Izq. 41,0° · Der. 35,5°" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.05"
-                                android:text="VELOCIDAD MÁXIMA"
-                                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-
-                            <TextView
-                                android:id="@+id/tvDetalleVelocidad"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
-                                android:textColor="?attr/colorSecondary"
-                                android:textStyle="bold"
-                                tools:text="112 km/h" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <com.google.android.material.divider.MaterialDivider
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
-                        app:dividerColor="?attr/colorOutlineVariant" />
-
-                    <!-- Fila 2: Distancia y Duración -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
 
-                        <LinearLayout
+                        <include
+                            android:id="@+id/cifraIzquierda"
+                            layout="@layout/item_cifra"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:layout_weight="1" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.05"
-                                android:text="DISTANCIA"
-                                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-
-                            <TextView
-                                android:id="@+id/tvDetalleDistancia"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textStyle="bold"
-                                tools:text="32.5 km" />
-                        </LinearLayout>
-
-                        <LinearLayout
+                        <include
+                            android:id="@+id/cifraDerecha"
+                            layout="@layout/item_cifra"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.05"
-                                android:text="DURACIÓN"
-                                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-
-                            <TextView
-                                android:id="@+id/tvDetalleDuracion"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textStyle="bold"
-                                tools:text="40:00" />
-
-                            <TextView
-                                android:id="@+id/tvDetalleDuracionTotal"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:visibility="gone"
-                                tools:text="Total 3 h 10 min" />
-                        </LinearLayout>
+                            android:layout_weight="1" />
                     </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:orientation="horizontal">
+
+                        <include
+                            android:id="@+id/cifraVelocidad"
+                            layout="@layout/item_cifra"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+
+                        <include
+                            android:id="@+id/cifraDistancia"
+                            layout="@layout/item_cifra"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+
+                    <include
+                        android:id="@+id/cifraDuracion"
+                        layout="@layout/item_cifra"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp" />
+
+                    <TextView
+                        android:id="@+id/tvDetalleDuracionTotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:visibility="gone"
+                        tools:text="Total 3 h 10 min" />
 
                 </LinearLayout>
 

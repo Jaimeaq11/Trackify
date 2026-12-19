@@ -1,5 +1,6 @@
 package com.example.trackifyandroidstudio
 
+import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.abs
@@ -38,17 +39,17 @@ object Formato {
     fun totalConParadas(enMarcha: Long, total: Long?): String? =
         if (total == null || total <= enMarcha) null else "Total ${tiempoTotal(total)}"
 
-    /** 32.456 → "32,5 km" */
-    fun distancia(km: Double): String = String.format(localeEs, "%.1f km", km)
+    /** 32.456 → "32,5 km"; 1240.5 → "1.240,5 km" */
+    fun distancia(km: Double): String = String.format(localeEs, "%,.1f km", km)
 
     /** 112.3 → "112 km/h" */
     fun velocidad(kmh: Double): String = String.format(localeEs, "%.0f km/h", kmh)
 
-    /** 42.47 → "42,5°" */
     /** Número sin decimales si es entero ("120"), con uno si no ("98,5"). */
     fun numero(valor: Double): String =
         if (valor % 1.0 == 0.0) String.format(localeEs, "%.0f", valor) else String.format(localeEs, "%.1f", valor)
 
+    /** 42.47 → "42,5°" */
     fun inclinacion(grados: Double): String = String.format(localeEs, "%.1f°", grados)
 
     /**
@@ -58,9 +59,8 @@ object Formato {
     fun gradosEnDirecto(grados: Double, anterior: Int): Int =
         if (abs(grados - anterior) < 0.75) anterior else grados.roundToInt()
 
-    /** Máximo a cada lado de la curva: "Izq. 41,0° · Der. 35,5°" */
-    fun lados(izquierda: Double, derecha: Double): String =
-        "Izq. ${inclinacion(izquierda)} · Der. ${inclinacion(derecha)}"
+    /** 12 → "Diciembre" */
+    fun mes(mes: Int): String = DateFormatSymbols(localeEs).months[mes - 1].replaceFirstChar { it.titlecase(localeEs) }
 
     /** "2026-12-06" → "6 dic 2026" (si no se puede leer, se devuelve tal cual) */
     fun fecha(fechaApi: String): String = try {

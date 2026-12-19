@@ -63,10 +63,9 @@ public class Ruta {
     @EqualsAndHashCode.Exclude
     private Moto moto;
 
-    /** Fotos que el piloto ha añadido a la ruta (se piden aparte: GET /api/rutas/{id}/fotos). */
+    /** Fotos que el piloto ha añadido a la ruta (el listado las enseña en pequeño). */
     @OneToMany(mappedBy = "ruta", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")
-    @JsonIgnore
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<FotoRuta> fotos = new ArrayList<>();

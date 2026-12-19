@@ -4,7 +4,8 @@
 <!-- Fila de una ruta en un listado (panel e historial) -->
 <li th:fragment="item(r)" class="item-ruta"
     th:attr="data-nombre=${#strings.toLowerCase(r.nombre)}, data-fecha=${r.fecha}, data-distancia=${r.distanciaKm},
-             data-inclinacion=${@formato.abs(r.inclinacionMaxima)}, data-duracion=${r.duracionSegundos}">
+             data-inclinacion=${@formato.abs(r.inclinacionMaxima)}, data-duracion=${r.duracionSegundos},
+             data-origen=${r.origen}, data-moto=${r.motoId}">
     <a th:href="@{/rutas/{id}(id=${r.id})}">
         <span class="icono-ruta" th:with="movil=${r.origen.name() == 'MOVIL'}"
               th:title="${movil} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'">
@@ -15,6 +16,11 @@
             <span class="meta" style="display:block">
                 <span th:text="${@formato.fecha(r.fecha)}">fecha</span>
                 <th:block th:if="${r.horaInicio != null}"> · <span th:text="${@formato.hora(r.horaInicio)}"></span></th:block>
+            </span>
+            <!-- Hasta 3 fotos en pequeño y cuántas más hay -->
+            <span class="minis" th:if="${!r.fotos.isEmpty()}">
+                <img th:each="f, i : ${r.fotos}" th:if="${i.index < 3}" th:src="${f.miniatura}" alt="" loading="lazy" width="52" height="52">
+                <span class="mini-mas" th:if="${r.fotos.size() > 3}" th:text="'+' + ${r.fotos.size() - 3}">+2</span>
             </span>
         </span>
         <span class="metricas">

@@ -1,8 +1,10 @@
 package com.jaime.trackifybackend.controllers.web;
 
+import com.jaime.trackifybackend.models.FotoRuta;
 import com.jaime.trackifybackend.models.Origen;
 import com.jaime.trackifybackend.models.Ruta;
 import com.jaime.trackifybackend.models.Usuario;
+import com.jaime.trackifybackend.repositories.FotoRutaRepository;
 import com.jaime.trackifybackend.repositories.RutaRepository;
 import com.jaime.trackifybackend.repositories.UsuarioRepository;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
@@ -19,7 +21,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Detalle de ruta en la web (piloto y admin): tiempo en marcha y, si hubo paradas, el total. */
+/** Rutas en la web: detalle con el total si hubo paradas, miniaturas del listado y récords por lado. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class DetalleRutaWebTest {
@@ -28,9 +30,50 @@ class DetalleRutaWebTest {
     @Autowired private DetallesUsuarioService usuarioService;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private RutaRepository rutaRepository;
+    @Autowired private FotoRutaRepository fotoRutaRepository;
 
     @Test
     void elTotalSaleSoloSiHuboParadas() throws Exception {
+        Usuario admin = admin();
+        long conParadas = ruta(admin, 11400L), antigua = ruta(admin, null);
+        for (String base : new String[]{"/rutas/", "/admin/rutas/"}) {
+            assertThat(pagina(admin, base + conParadas)).contains("1:00:00").contains("Total 3 h 10 min");
+            assertThat(pagina(admin, base + antigua)).contains("1:00:00").doesNotContain("Total ");
+        }
+    }
+
+    @Test
+    void elListadoEnseniaTresMiniaturasYCuantasMasHay() throws Exception {
+        Usuario admin = admin();
+        Ruta ruta = rutaRepository.findById(ruta(admin, null)).orElseThrow();
+        for (int i = 1; i <= 5; i++) {
+            FotoRuta f = new FotoRuta();
+            f.setRuta(ruta);
+            f.setUrl("grande" + i + ".jpg");
+            f.setMiniUrl(i == 2 ? null : "mini" + i + ".jpg"); // la 2 es de antes de las miniaturas
+            fotoRutaRepository.save(f);
+        }
+
+        for (String url : new String[]{"/rutas", "/panel"}) {
+            assertThat(pagina(admin, url))
+                    .contains("mini1.jpg", "grande2.jpg", "mini3.jpg", "+2", "data-origen=\"MOVIL\"")
+                    .doesNotContain("mini4.jpg");
+        }
+    }
+
+    @Test
+    void cadaLadoTieneSuRecordConSuRuta() throws Exception {
+        Usuario admin = admin();
+        Ruta ruta = rutaRepository.findById(ruta(admin, null)).orElseThrow();
+        ruta.setInclinacionMaxIzquierda(41.5);
+        rutaRepository.save(ruta);
+
+        assertThat(pagina(admin, "/panel")).contains("Tumbada izquierda", "41,5°", "Tumbada derecha", "Sin datos todavía");
+        assertThat(pagina(admin, "/perfil")).contains("41,5°", "Tumbada derecha");
+        assertThat(pagina(admin, "/rutas/" + ruta.getId())).contains("41,5°", "Tumbada derecha");
+    }
+
+    private Usuario admin() {
         Usuario admin = new Usuario();
         admin.setEmail("detalle-" + UUID.randomUUID() + "@test.com");
         admin.setNombre("Admin");
@@ -38,13 +81,7 @@ class DetalleRutaWebTest {
         admin.setRol("admin");
         admin.setOnboardingCompletado(true);
         usuarioService.guardarUsuario(admin);
-        admin = usuarioRepository.findByEmail(admin.getEmail()).orElseThrow();
-
-        long conParadas = ruta(admin, 11400L), antigua = ruta(admin, null);
-        for (String base : new String[]{"/rutas/", "/admin/rutas/"}) {
-            assertThat(pagina(admin, base + conParadas)).contains("1:00:00").contains("Total 3 h 10 min");
-            assertThat(pagina(admin, base + antigua)).contains("1:00:00").doesNotContain("Total ");
-        }
+        return usuarioRepository.findByEmail(admin.getEmail()).orElseThrow();
     }
 
     private String pagina(Usuario u, String url) throws Exception {

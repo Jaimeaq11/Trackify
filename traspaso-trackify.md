@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 19/12/2026 (bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría fusionado (PR #6); bloque 2, paradas, hecho en `feature/paradas`, pendiente de fusionar; quedan los bloques 3 a 5, ver Pendientes; modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; el giróscopo del ESP32 espera en `feature/giroscopio-esp32` (PR #3) a probarse en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
+> Última actualización: 19/12/2026 (bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría fusionado (PR #6); bloque 2, paradas, fusionado y desplegado (PR #7); bloque 3, rutas y estadísticas, hecho en `feature/rutas-estadisticas`, pendiente de fusionar; quedan los bloques 4 y 5, ver Pendientes; modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; el giróscopo del ESP32 espera en `feature/giroscopio-esp32` (PR #3) a probarse en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -79,10 +79,10 @@
   * Controladores en `controllers/web/` (`PublicoController`, `RutasController`, `PerfilController`, `ModeloComun`).
 
 * **App Móvil Android (`com.example.trackifyandroidstudio`, carpeta `AndroidStudio`):**
-  * Kotlin + Material Design 3 con modo oscuro (por defecto) y claro, navegación inferior con `TelemetriaFragment`, `HistorialFragment` y `PerfilFragment`. Snackbars, iconos Material y formato común de fechas/km/duración/inclinación (`Formato.kt`).
+  * Kotlin + Material Design 3 con modo oscuro (por defecto) y claro, navegación inferior con `TelemetriaFragment`, `HistorialFragment`, `EstadisticasFragment` y `PerfilFragment`. Snackbars, iconos Material y formato común de fechas/km/duración/inclinación (`Formato.kt`).
   * Login y registro (correo o Google con Credential Manager, `GoogleAuthHelper`); tras registrarse con correo, diálogo "revisa tu correo" con botón "Abrir correo" (abre la app de correo del móvil) y en el login aviso con "Reenviar" si la cuenta no está verificada (`VerificacionCorreo`). El enlace del correo abre la app (`VerificarEnlaceActivity`, App Links) y entra sin contraseña. Sesión y JWT en `SessionManager`; si el token caduca se cierra sesión y vuelve al login (salvo al guardar una ruta, para no perderla).
   * Onboarding tras el registro (`OnboardingActivity`) y edición de perfil a pantalla completa (`EditarPerfilActivity`), con recorte de foto (zoom, mover, girar; `FotoPerfilHelper`) y foto de Google cargada con Coil.
-  * Perfil con tarjeta de estadísticas (rutas, distancia total, tiempo en moto, récord de inclinación y velocidad máxima) y Mis motos.
+  * Perfil con foto, datos, descripción y Mis motos (las estadísticas tienen su pestaña).
   * **Ajustes** (`AjustesActivity`, ⚙️ en Perfil; 18/12/2026, `commit 53`, PR #4 fusionado en `master`; para la `v1.4`, `commit 54`, versionCode 4, sin el giróscopo del ESP32, que espera en `feature/giroscopio-esp32` (PR #3) a probarse en moto): modo oscuro, pantalla encendida al grabar, permisos y batería (ajustes de Android de la app), calibrar sensor, cambiar contraseña (web), cerrar sesión, política de privacidad, versión y eliminar cuenta escribiendo `ELIMINAR`. Se guardan en el móvil (`Ajustes.kt`, aparte de la sesión). Los colores claros están en `values/colors.xml` y los oscuros en `values-night/colors.xml`; el mapa y el medidor también cambian. La barra de estado va del color del fondo (antes azul). Diseño en `docs/superpowers/specs/2026-12-18-ajustes-modo-claro-design.md`.
   * Calibración guiada en su propia pantalla (`CalibracionActivity`).
   * **BLE y grabación desacoplados de las pantallas:** `ConexionBle` (escaneo, permisos, MTU 128, reconexión automática si se pierde la señal o se apaga el Bluetooth) y `GrabacionRuta` (puntos, cronómetro con reloj del sistema, distancia Haversine sin sumar metros falsos parado o sin GPS).
@@ -101,13 +101,21 @@
 
 * **Selector Móvil / Dispositivo (19/12/2026, `commit 57`, PR #6 fusionado en `master`, aún sin release):** en Telemetría, encima de Iniciar, se elige con qué se graba (`EleccionFuente.elegida`) y se recuerda en el móvil (`Ajustes.origenElegido`). Sin dispositivo vinculado, el suyo sale deshabilitado; con él elegido y sin conectar, el botón principal es "Conectar dispositivo". Con la ruta en marcha no se puede cambiar, y al empezar con el móvil se desconecta el ESP32. Probado en el Xiaomi con el ESP32: conectar y grabar con él, y grabar con el móvil estando conectado.
 
-* **Paradas (bloque 2, 19/12/2026, `commit 59`, rama `feature/paradas`):** diseño en `docs/superpowers/specs/2026-12-19-paradas-design.md`.
+* **Paradas (bloque 2, 19/12/2026, `commit 59`, PR #7 fusionado en `master`, aún sin release):** diseño en `docs/superpowers/specs/2026-12-19-paradas-design.md`.
   * `DetectorParadas` (app, sin nada de Android): es parada tras 2 min sin llegar a 10 km/h, 2 min sin datos del ESP32 (sin corriente) o 10 min sin GPS (garaje; un túnel no cuenta). Sigue sola al mantener 10 km/h durante 2 s.
   * En la parada se guarda un punto por minuto y el cronómetro se queda quieto (se descuenta desde que empezó, así que baja 2 min al detectarla). Telemetría y la notificación dicen "Ruta en pausa" y qué no apagar. Cerrada la app en plena parada, la ruta se puede reanudar hasta 6 h después.
   * Con el ESP32 sin conexión se mantiene despierto el móvil para volver a buscarlo, con 30 s de descanso entre búsquedas durante la parada.
   * `ruta.duracionSegundos` es el tiempo en marcha y `ruta.duracionTotalSegundos` (opcional) el total, que sale en pequeño en el detalle (app, web y admin) y al guardar si hubo paradas.
   * El servidor guarda los puntos en lotes de 500 (`RutaService.guardar`, `JdbcTemplate`), todo o nada.
   * Probado en el Xiaomi contra un servidor local en memoria: la pausa con el móvil (GPS de pruebas) y con el ESP32 (sin Bluetooth 2 min, y quitándole la corriente en plena pausa: reconecta en unos 5 s), y recuperar la ruta tras matar la app en plena pausa. Falta ver en moto que sigue sola al arrancar y guardar una ruta contra Supabase (los lotes solo están probados con H2).
+
+* **Rutas y estadísticas (bloque 3, 19/12/2026, `commit 61`, rama `feature/rutas-estadisticas`):** diseño en `docs/superpowers/specs/2026-12-19-rutas-estadisticas-design.md`.
+  * Cuarta pestaña, Estadísticas: totales (rutas, distancia, en marcha, media por ruta) y cinco récords que abren su ruta (las dos tumbadas, una al lado de la otra), de siempre o de un año o mes, y una gráfica de barras con los km por mes, o por día si se elige un mes (`GraficaKm`). Se calculan en el móvil (`EstadisticasRutas`).
+  * Mis rutas con buscador sin tildes y filtros por fechas (7 días, 30 días, 3 meses, último año o elegirlas), moto y origen, más el orden (`FiltroRutas`). En la web, lo mismo en `trackify.js`; ya no recarga la página al elegir moto.
+  * Hasta 3 fotos en pequeño y "+2" en cada ruta (app y web). Al subir una foto el servidor guarda además una copia de 300 px (`Miniatura`, carpeta `rutas/mini/`, columna opcional `foto_ruta.mini_url`); las fotos antiguas y las WEBP usan la original.
+  * Tumbada izquierda y derecha en grande ("← 41,5°", "38,0° →") en el detalle de ruta, cada moto, el perfil web y los récords del Panel.
+  * La app se pone en español aunque el móvil esté en otro idioma (`TrackifyApp.ponerEnEspaniol`), para que el calendario y demás piezas de Android no salgan en inglés.
+  * Las fotos de la cámara subidas desde la app ya no salen giradas (`SubidaFotos` aplica el giro EXIF antes de comprimir).
 
 * **Identidad visual y repo:**
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
@@ -165,7 +173,6 @@
 ### Pendientes
 
 * **Mejoras de la app y la web por bloques** (acordado el 19/12/2026; cada uno en su rama y su PR, enseñando antes el diseño; la app va primero):
-  * **Bloque 3, rutas y estadísticas:** miniaturas de fotos (hasta 3 y "+2"), cuarta pestaña de estadísticas (totales, récords que abren su ruta, filtro por mes y año; salen de Perfil), todos los datos con el mismo peso, tumbada izquierda y derecha en grande, y filtros por nombre, moto, fechas, origen y orden (en la web, añadir fechas y origen).
   * **Bloque 4, recorte de foto:** círculo fijo y se mueve la foto, como en WhatsApp.
   * **Bloque 5, web:** primero el rendimiento (quitar `backdrop-filter` sobre la aurora animada), luego Ajustes y modo claro. Sin ajuste de "reducir animaciones".
 
@@ -208,7 +215,7 @@
 * **`datos` (`Datos`):** `id`, `latitud`, `longitud`, `velocidad`, `inclinacion`, `hora` (`LocalTime`), `@ManyToOne` con `Ruta`.
 * **`moto` (`Moto`):** `id`, `marca`, `modelo`, `apodo`, `anio`, `cilindrada`, `color`, `potencia`, `fotoURL`, `@ManyToOne` con `Usuario`, `@OneToOne` con `Dispositivo`.
 * **`dispositivo` (`Dispositivo`):** `id`, `serie` (única, 6 hex), `pinHash` (BCrypt), `notas`, `fechaAlta`, `fechaVinculacion`, `usuario` y `moto` (nulos si está libre).
-* **`foto_ruta` (`FotoRuta`):** `id`, `url`, `fecha`, `@ManyToOne` con `Ruta` (máx. 5 por ruta).
+* **`foto_ruta` (`FotoRuta`):** `id`, `url`, `miniUrl` (opcional), `fecha`, `@ManyToOne` con `Ruta` (máx. 5 por ruta).
 * **`token_recuperacion` (`TokenRecuperacion`) y `token_verificacion` (`TokenVerificacion`):** `tokenHash`, `caduca`, `usado`, `usuario`.
 * `usuarios` suma `bloqueado`, `verificado` (por defecto `true`) y `fechaRegistro`; `ruta` suma `moto` (opcional) y sus fotos.
 

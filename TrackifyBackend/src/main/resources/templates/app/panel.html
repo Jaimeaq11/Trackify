@@ -58,13 +58,22 @@
             <section class="tarjeta revelar" style="--i:3">
                 <div class="tarjeta-cabecera"><h2>Tus récords</h2></div>
                 <div class="record">
-                    <div class="lbl">Mayor tumbada</div>
-                    <div class="val" data-contar th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div>
-                    <a th:if="${stats.rutaMayorTumbada != null}" th:href="@{/rutas/{id}(id=${stats.rutaMayorTumbada.id})}">
-                        <span th:text="${stats.rutaMayorTumbada.nombre} + ' · ' + ${@formato.fecha(stats.rutaMayorTumbada.fecha)}"></span>
+                    <div class="lbl">Tumbada izquierda</div>
+                    <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(stats.inclinacionMaxIzquierda)}">0°</span></div>
+                    <a th:if="${stats.rutaMayorIzquierda != null}" th:href="@{/rutas/{id}(id=${stats.rutaMayorIzquierda.id})}">
+                        <span th:text="${stats.rutaMayorIzquierda.nombre} + ' · ' + ${@formato.fecha(stats.rutaMayorIzquierda.fecha)}"></span>
                         <svg class="i"><use href="#i-chevron-der"/></svg>
                     </a>
-                    <p class="suave" th:if="${stats.rutaMayorTumbada == null}" style="font-size:14px;margin-top:6px">Sin datos todavía</p>
+                    <p class="suave" th:if="${stats.rutaMayorIzquierda == null}" style="font-size:14px;margin-top:6px">Sin datos todavía</p>
+                </div>
+                <div class="record">
+                    <div class="lbl">Tumbada derecha</div>
+                    <div class="val"><span th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
+                    <a th:if="${stats.rutaMayorDerecha != null}" th:href="@{/rutas/{id}(id=${stats.rutaMayorDerecha.id})}">
+                        <span th:text="${stats.rutaMayorDerecha.nombre} + ' · ' + ${@formato.fecha(stats.rutaMayorDerecha.fecha)}"></span>
+                        <svg class="i"><use href="#i-chevron-der"/></svg>
+                    </a>
+                    <p class="suave" th:if="${stats.rutaMayorDerecha == null}" style="font-size:14px;margin-top:6px">Sin datos todavía</p>
                 </div>
                 <div class="record">
                     <div class="lbl">Ruta más larga</div>

@@ -26,11 +26,14 @@
             </div>
         </div>
 
-        <div class="stats">
+        <div class="stats stats-seis">
             <div class="stat destacada">
-                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada máxima</div>
-                <div class="val" th:text="${@formato.inclinacion(ruta.inclinacionMaxima)}">0°</div>
-                <div class="lbl" th:text="'Izquierda ' + ${@formato.inclinacion(ruta.inclinacionMaxIzquierda)} + ' · Derecha ' + ${@formato.inclinacion(ruta.inclinacionMaxDerecha)}">Izquierda 0° · Derecha 0°</div>
+                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada izquierda</div>
+                <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(ruta.inclinacionMaxIzquierda)}">0°</span></div>
+            </div>
+            <div class="stat destacada">
+                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada derecha</div>
+                <div class="val"><span th:text="${@formato.inclinacion(ruta.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
             </div>
             <div class="stat">
                 <div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad máxima</div>
