@@ -97,9 +97,9 @@
   * Un solo estilo para los títulos de sección (`TextAppearance.Trackify.Seccion`) y para los botones verdes (`Widget.Trackify.Button.Tonal`, con borde en modo claro). Botones de los diálogos con colores comunes (`Dialogos.kt`): rojo lo que hace perder algo y "Guardar" relleno. "Notas" pasa a "Descripción" (app y web).
   * Varias fotos de una vez en una ruta, con "Subiendo 2 de 4…" y reintento solo de las que fallen.
   * Las rutas del mismo día salen por hora, la más reciente primero (`RutaRepository`, app y web). La serie del dispositivo se guarda en disco con la ruta, así una ruta recuperada no se queda sin moto.
-  * Probado en el Xiaomi (claro y oscuro) contra un servidor local en memoria. Sin probar con el ESP32: recuperar una ruta del dispositivo y que conserve su moto (solo con test).
+  * Probado en el Xiaomi (claro y oscuro) contra un servidor local en memoria. Con el ESP32: una ruta recuperada tras matar la app, sin Bluetooth, se guarda con su moto.
 
-* **Selector Móvil / Dispositivo (19/12/2026, `commit 57`, rama `feature/selector-modo`):** en Telemetría, encima de Iniciar, se elige con qué se graba (`EleccionFuente.elegida`) y se recuerda en el móvil (`Ajustes.origenElegido`). Sin dispositivo vinculado, el suyo sale deshabilitado; con él elegido y sin conectar, el botón principal es "Conectar dispositivo". Con la ruta en marcha no se puede cambiar, y al empezar con el móvil se desconecta el ESP32. Probado en el Xiaomi con un dispositivo ficticio; falta con el ESP32 encendido.
+* **Selector Móvil / Dispositivo (19/12/2026, `commit 57`, rama `feature/selector-modo`):** en Telemetría, encima de Iniciar, se elige con qué se graba (`EleccionFuente.elegida`) y se recuerda en el móvil (`Ajustes.origenElegido`). Sin dispositivo vinculado, el suyo sale deshabilitado; con él elegido y sin conectar, el botón principal es "Conectar dispositivo". Con la ruta en marcha no se puede cambiar, y al empezar con el móvil se desconecta el ESP32. Probado en el Xiaomi con el ESP32: conectar y grabar con él, y grabar con el móvil estando conectado.
 
 * **Identidad visual y repo:**
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
