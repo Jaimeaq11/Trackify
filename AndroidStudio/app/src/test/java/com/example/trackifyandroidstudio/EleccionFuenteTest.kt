@@ -7,28 +7,47 @@ import org.junit.Test
 class EleccionFuenteTest {
 
     @Test
+    fun elSelectorRecuerdaLoUltimoElegido() {
+        assertEquals(Origen.MOVIL, EleccionFuente.elegida(Origen.MOVIL, tieneDispositivos = true))
+        assertEquals(Origen.DISPOSITIVO, EleccionFuente.elegida(Origen.DISPOSITIVO, tieneDispositivos = true))
+        // Recién vinculado, sin haber elegido nunca
+        assertEquals(Origen.DISPOSITIVO, EleccionFuente.elegida(null, tieneDispositivos = true))
+    }
+
+    @Test
+    fun sinDispositivoVinculadoSoloQuedaElMovil() {
+        assertEquals(Origen.MOVIL, EleccionFuente.elegida(null, tieneDispositivos = false))
+        assertEquals(Origen.MOVIL, EleccionFuente.elegida(Origen.DISPOSITIVO, tieneDispositivos = false))
+    }
+
+    @Test
+    fun conElMovilElegidoGrabaConElMovilAunqueElDispositivoEsteConectado() {
+        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(Origen.MOVIL, true, 1))
+    }
+
+    @Test
     fun sinDispositivoYConMotoGrabaConElMovil() {
-        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(false, false, 1))
+        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(Origen.MOVIL, false, 1))
     }
 
     @Test
     fun conDispositivoConectadoGrabaConElDispositivo() {
-        assertEquals(AccionIniciar.GRABAR_DISPOSITIVO, EleccionFuente.alPulsarIniciar(true, true, 0))
+        assertEquals(AccionIniciar.GRABAR_DISPOSITIVO, EleccionFuente.alPulsarIniciar(Origen.DISPOSITIVO, true, 0))
     }
 
     @Test
-    fun conDispositivoSinConectarPregunta() {
-        assertEquals(AccionIniciar.PREGUNTAR_CONECTAR, EleccionFuente.alPulsarIniciar(true, false, 1))
+    fun conDispositivoSinConectarPrimeroSeConecta() {
+        assertEquals(AccionIniciar.CONECTAR, EleccionFuente.alPulsarIniciar(Origen.DISPOSITIVO, false, 1))
     }
 
     @Test
     fun sinDispositivoYSinMotosPideMoto() {
-        assertEquals(AccionIniciar.PEDIR_MOTO, EleccionFuente.alPulsarIniciar(false, false, 0))
+        assertEquals(AccionIniciar.PEDIR_MOTO, EleccionFuente.alPulsarIniciar(Origen.MOVIL, false, 0))
     }
 
     @Test
     fun sinRedYSinCacheSeIniciaYSeResuelveAlGuardar() {
-        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(false, false, null))
+        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(Origen.MOVIL, false, null))
     }
 
     @Test
