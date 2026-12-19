@@ -11,7 +11,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
-import com.canhub.cropper.CropImageContract
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -54,22 +53,9 @@ class EditarPerfilActivity : AppCompatActivity() {
     private var fotoUri = ""
     private var guardando = false
 
-    // Abre la galería y después el panel para encuadrar la foto (zoom, mover, girar)
-    @Suppress("DEPRECATION")
-    private val elegirFotoLauncher = registerForActivityResult(CropImageContract()) { resultado ->
-        val recorte = resultado.uriContent
-        if (resultado.isSuccessful && recorte != null) {
-            val guardada = FotoPerfilHelper.guardarRecorte(this, recorte)
-            if (guardada != null) {
-                fotoUri = guardada
-                mostrarFoto()
-            } else {
-                Snackbar.make(rootView, "No se pudo guardar la foto", Snackbar.LENGTH_LONG).show()
-            }
-        } else if (resultado.error != null) {
-            Snackbar.make(rootView, "No se pudo recortar la foto", Snackbar.LENGTH_LONG).show()
-        }
-        // Si el usuario cancela, no hacemos nada y se queda la foto que había
+    private val selectorFoto = SelectorFotoPerfil(this) { foto ->
+        fotoUri = foto
+        mostrarFoto()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,7 +100,7 @@ class EditarPerfilActivity : AppCompatActivity() {
 
         etNombre.doAfterTextChanged { tilNombre.error = null }
 
-        val abrirGaleria = View.OnClickListener { elegirFotoLauncher.launch(FotoPerfilHelper.opcionesRecorte()) }
+        val abrirGaleria = View.OnClickListener { selectorFoto.abrir() }
         findViewById<MaterialCardView>(R.id.cardFotoEditar).setOnClickListener(abrirGaleria)
         findViewById<MaterialButton>(R.id.btnCambiarFoto).setOnClickListener(abrirGaleria)
 
