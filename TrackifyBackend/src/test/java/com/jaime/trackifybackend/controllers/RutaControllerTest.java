@@ -98,6 +98,24 @@ class RutaControllerTest extends ApiTestBase {
     }
 
     @Test
+    void laDuracionTotalEsOpcional() throws Exception {
+        String token = registrarNuevo();
+        guardarRuta(token, "De la v1.4"); // no la manda
+        mockMvc.perform(post("/api/rutas")
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(rutaJson("Con comida")
+                                .replace("\"horaInicio\": \"10:00:00\"", "\"horaInicio\": \"12:00:00\"")
+                                .replace("\"duracionSegundos\": 1800", "\"duracionSegundos\": 1800, \"duracionTotalSegundos\": 7200")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$[0].duracionSegundos").value(1800))
+                .andExpect(jsonPath("$[0].duracionTotalSegundos").value(7200))
+                .andExpect(jsonPath("$[1].duracionTotalSegundos").isEmpty());
+    }
+
+    @Test
     void editarNombreYDescripcion() throws Exception {
         String token = registrarNuevo();
         long id = guardarRuta(token, "Original");

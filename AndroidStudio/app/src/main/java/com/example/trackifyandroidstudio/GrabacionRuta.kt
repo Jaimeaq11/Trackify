@@ -1,6 +1,8 @@
 package com.example.trackifyandroidstudio
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import com.google.gson.Gson
 import java.io.File
 import java.text.SimpleDateFormat
@@ -17,9 +19,10 @@ import kotlin.math.sqrt
 /**
  * Ruta en curso, independiente de las pantallas.
  *
- * Recibe la telemetría de la fuente de la ruta (dispositivo o móvil), guarda 1 punto cada 2 s y lo escribe también en disco,
- * de forma que si la app se cierra o Android mata el proceso, la ruta se recupera al volver
- * (y si se estaba grabando, sigue grabando).
+ * Recibe la telemetría de la fuente de la ruta (dispositivo o móvil) y guarda 1 punto cada 2 s
+ * (1 por minuto si la moto está parada, ver DetectorParadas). Lo escribe también en disco, de forma
+ * que si la app se cierra o Android mata el proceso, la ruta se recupera al volver (y si se estaba
+ * grabando, sigue grabando).
  *
  * Estados: grabando → (Finalizar) pendiente → (Guardar / Descartar) sin ruta.
  */
@@ -28,9 +31,13 @@ object GrabacionRuta : ObservadorFuente {
     private const val PREFS = "ruta_en_curso"
     private const val FICHERO_PUNTOS = "ruta_en_curso.jsonl"
     private const val INTERVALO_PUNTO_MS = 2_000L
+    private const val INTERVALO_PUNTO_PARADO_MS = 60_000L
+    private const val REVISAR_PARADA_MS = 5_000L
     // Si la app se reabre mucho después del último punto (p. ej. al día siguiente),
     // la ruta no se reanuda sola: queda pendiente de guardar o descartar
     private const val MAX_HUECO_REANUDAR_MS = 30 * 60_000L
+    // En plena parada (una comida larga) sí es normal que pase más tiempo
+    private const val MAX_HUECO_REANUDAR_PARADO_MS = 6 * 60 * 60_000L
     private const val VELOCIDAD_MIN_KMH = 3.0
 
     private lateinit var appContext: Context
@@ -40,6 +47,9 @@ object GrabacionRuta : ObservadorFuente {
 
     /** Lo usa la pantalla de telemetría para repintarse cuando cambia el estado de la ruta. */
     var alCambiar: (() -> Unit)? = null
+
+    /** Lo usa el servicio para cambiar la notificación al empezar o terminar una parada. */
+    var alCambiarParada: (() -> Unit)? = null
 
     var grabando = false
         private set
@@ -86,11 +96,29 @@ object GrabacionRuta : ObservadorFuente {
     val maximos = MaximosLado()
     private val picoEntrePuntos = PicoEntrePuntos()
 
-    val segundos: Long
-        get() {
-            val tramoActual = if (grabando) max(0L, System.currentTimeMillis() - inicioTramoMs) else 0L
-            return (acumuladoMs + tramoActual) / 1000
+    private val paradas = DetectorParadas()
+    private val handler by lazy { Handler(Looper.getMainLooper()) }
+    /** Con el dispositivo sin corriente no llega ningún dato: hay que mirarlo cada poco. */
+    private val revisionParada = object : Runnable {
+        override fun run() {
+            if (!grabando) return
+            if (paradas.revisar(System.currentTimeMillis())) alCambiarDeParada()
+            handler.postDelayed(this, REVISAR_PARADA_MS)
         }
+    }
+
+    /** La moto está parada: la ruta sigue abierta, con el tiempo en marcha quieto, y continúa sola al arrancar. */
+    val enParada: Boolean get() = grabando && paradas.parado
+
+    /** Tiempo en marcha, sin las paradas. */
+    val segundos: Long get() = System.currentTimeMillis().let { (totalMs(it) - paradoMs(it)).coerceAtLeast(0L) / 1000 }
+
+    /** Tiempo con las paradas incluidas. */
+    val segundosTotales: Long get() = totalMs(System.currentTimeMillis()) / 1000
+
+    private fun totalMs(ahora: Long) = acumuladoMs + if (grabando) max(0L, ahora - inicioTramoMs) else 0L
+
+    private fun paradoMs(ahora: Long) = if (grabando) paradas.paradoMs(ahora) else paradas.estado().acumuladoMs
 
     fun inicializar(context: Context) {
         if (::appContext.isInitialized) return
@@ -99,8 +127,10 @@ object GrabacionRuta : ObservadorFuente {
         SensoresMovil.inicializar(appContext)
         // Solo se busca el dispositivo sin parar si la ruta se graba con él
         ConexionBle.mantenerConexion = { mantenerConexionPara(grabando, origen) }
+        ConexionBle.buscarConCalma = { enParada }
         cargarDeDisco()
         fuente?.añadirObservador(this)
+        vigilarParadas()
     }
 
     private fun fuentePara(origen: Origen): FuenteTelemetria = when (origen) {
@@ -128,9 +158,11 @@ object GrabacionRuta : ObservadorFuente {
         ultimoPuntoMs = 0L
         horaInicio = formatoSoloHora.format(Date())
         inicioTramoMs = System.currentTimeMillis()
+        paradas.iniciar(inicioTramoMs, origen)
         grabando = true
         pendiente = false
         guardarEstado()
+        vigilarParadas()
         fuente?.empezar()
         GrabacionService.arrancar(appContext)
         notificar()
@@ -139,7 +171,9 @@ object GrabacionRuta : ObservadorFuente {
     /** Al pulsar Finalizar: el tiempo se para mientras se decide qué hacer con la ruta. */
     fun pausar() {
         if (!grabando) return
-        acumuladoMs += max(0L, System.currentTimeMillis() - inicioTramoMs)
+        val ahora = System.currentTimeMillis()
+        acumuladoMs += max(0L, ahora - inicioTramoMs)
+        paradas.pausar(ahora)
         grabando = false
         pendiente = true
         guardarEstado()
@@ -151,9 +185,11 @@ object GrabacionRuta : ObservadorFuente {
     fun reanudar() {
         if (!pendiente) return
         inicioTramoMs = System.currentTimeMillis()
+        paradas.reanudar(inicioTramoMs)
         grabando = true
         pendiente = false
         guardarEstado()
+        vigilarParadas()
         GrabacionService.arrancar(appContext)
         reconectarSiHaceFalta()
         notificar()
@@ -166,6 +202,7 @@ object GrabacionRuta : ObservadorFuente {
         recuperadaPendiente = false
         puntos.clear()
         maximos.reiniciar()
+        paradas.iniciar(0L, Origen.MOVIL)
         acumuladoMs = 0L
         ultimoPuntoMs = 0L
         horaInicio = ""
@@ -190,6 +227,18 @@ object GrabacionRuta : ObservadorFuente {
         if (grabando) fuente?.empezar()
     }
 
+    private fun vigilarParadas() {
+        if (!grabando) return
+        handler.removeCallbacks(revisionParada)
+        handler.postDelayed(revisionParada, REVISAR_PARADA_MS)
+    }
+
+    private fun alCambiarDeParada() {
+        guardarEstado()
+        alCambiarParada?.invoke()
+        notificar()
+    }
+
     fun distanciaKm(): Double = calcularDistanciaKm(puntos)
 
     // ---------- Telemetría ----------
@@ -202,8 +251,10 @@ object GrabacionRuta : ObservadorFuente {
         maximos.registrar(telemetria.maxInclinacion2s)
         picoEntrePuntos.registrar(telemetria)
         val ahora = System.currentTimeMillis()
-        // Se registra 1 punto cada 2 s con el pico de inclinación desde el punto anterior
-        if (ultimoPuntoMs != 0L && ahora - ultimoPuntoMs < INTERVALO_PUNTO_MS) return
+        if (paradas.dato(ahora, telemetria.velocidad, telemetria.conGps)) alCambiarDeParada()
+        // Se registra 1 punto cada 2 s (1 por minuto en las paradas) con el pico de inclinación desde el anterior
+        val intervalo = if (enParada) INTERVALO_PUNTO_PARADO_MS else INTERVALO_PUNTO_MS
+        if (ultimoPuntoMs != 0L && ahora - ultimoPuntoMs < intervalo) return
         ultimoPuntoMs = ahora
 
         val punto = puntoDesde(telemetria, picoEntrePuntos.tomar(), formatoFechaHoraPunto.format(Date(ahora)))
@@ -231,6 +282,8 @@ object GrabacionRuta : ObservadorFuente {
             .putString("horaInicio", horaInicio)
             .putLong("acumuladoMs", acumuladoMs)
             .putLong("inicioTramoMs", inicioTramoMs)
+            .putLong("paradaDesdeMs", paradas.estado().desdeMs)
+            .putLong("paradoMs", paradas.estado().acumuladoMs)
             .putString("origen", origen?.name)
             .putString("serie", serie)
             .putFloat("maxIzquierda", maximos.izquierda.toFloat())
@@ -250,6 +303,11 @@ object GrabacionRuta : ObservadorFuente {
         // Rutas en curso de antes de existir el modo móvil: se grababan con el dispositivo
         origen = origenDesdeTexto(prefs.getString("origen", null)) ?: Origen.DISPOSITIVO
         serie = prefs.getString("serie", null)
+        paradas.restaurar(
+            DetectorParadas.Estado(prefs.getLong("paradaDesdeMs", 0L), prefs.getLong("paradoMs", 0L)),
+            System.currentTimeMillis(),
+            origen ?: Origen.DISPOSITIVO
+        )
         maximos.restaurar(
             prefs.getFloat("maxIzquierda", 0f).toDouble(),
             prefs.getFloat("maxDerecha", 0f).toDouble()
@@ -266,9 +324,11 @@ object GrabacionRuta : ObservadorFuente {
 
         if (grabando) {
             val ultimaActividad = max(prefs.getLong("ultimoPuntoMs", 0L), inicioTramoMs)
-            if (System.currentTimeMillis() - ultimaActividad > MAX_HUECO_REANUDAR_MS) {
+            val maxHueco = if (paradas.parado) MAX_HUECO_REANUDAR_PARADO_MS else MAX_HUECO_REANUDAR_MS
+            if (System.currentTimeMillis() - ultimaActividad > maxHueco) {
                 // El tiempo cuenta solo hasta el último punto, no las horas que estuvo cerrada
                 acumuladoMs += max(0L, ultimaActividad - inicioTramoMs)
+                paradas.pausar(ultimaActividad)
                 grabando = false
                 pendiente = true
                 guardarEstado()
@@ -333,6 +393,10 @@ class PicoEntrePuntos {
  */
 fun avisarParadaAlRelanzar(intentNulo: Boolean, grabando: Boolean, origen: Origen?): Boolean =
     intentNulo && grabando && origen == Origen.MOVIL
+
+/** Aviso durante una parada: qué no hay que apagar para que la ruta siga sola. */
+fun avisoEnParada(origen: Origen?): String =
+    "No cierres la app ni apagues " + if (origen == Origen.MOVIL) "la ubicación" else "el Bluetooth"
 
 /** Lee el origen guardado en disco; null si no hay o no se reconoce. */
 fun origenDesdeTexto(texto: String?): Origen? = Origen.entries.firstOrNull { it.name == texto }

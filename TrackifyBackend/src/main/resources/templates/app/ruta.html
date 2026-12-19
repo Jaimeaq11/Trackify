@@ -43,6 +43,7 @@
             <div class="stat">
                 <div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Duración</div>
                 <div class="val" th:text="${@formato.duracion(ruta.duracionSegundos)}">00:00</div>
+                <div class="lbl" th:if="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos) != null}" th:text="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)}">Total 0 min</div>
             </div>
             <div class="stat">
                 <div class="lbl"><svg class="i"><use href="#i-actividad"/></svg>Velocidad media</div>

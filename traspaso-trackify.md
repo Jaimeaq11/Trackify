@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 19/12/2026 (bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría hecho en `feature/selector-modo`, pendiente de fusionar; quedan los bloques 2 a 5, ver Pendientes; modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; el giróscopo del ESP32 espera en `feature/giroscopio-esp32` (PR #3) a probarse en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
+> Última actualización: 19/12/2026 (bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría fusionado (PR #6); bloque 2, paradas, hecho en `feature/paradas`, pendiente de fusionar; quedan los bloques 3 a 5, ver Pendientes; modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; el giróscopo del ESP32 espera en `feature/giroscopio-esp32` (PR #3) a probarse en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -99,7 +99,15 @@
   * Las rutas del mismo día salen por hora, la más reciente primero (`RutaRepository`, app y web). La serie del dispositivo se guarda en disco con la ruta, así una ruta recuperada no se queda sin moto.
   * Probado en el Xiaomi (claro y oscuro) contra un servidor local en memoria. Con el ESP32: una ruta recuperada tras matar la app, sin Bluetooth, se guarda con su moto.
 
-* **Selector Móvil / Dispositivo (19/12/2026, `commit 57`, rama `feature/selector-modo`):** en Telemetría, encima de Iniciar, se elige con qué se graba (`EleccionFuente.elegida`) y se recuerda en el móvil (`Ajustes.origenElegido`). Sin dispositivo vinculado, el suyo sale deshabilitado; con él elegido y sin conectar, el botón principal es "Conectar dispositivo". Con la ruta en marcha no se puede cambiar, y al empezar con el móvil se desconecta el ESP32. Probado en el Xiaomi con el ESP32: conectar y grabar con él, y grabar con el móvil estando conectado.
+* **Selector Móvil / Dispositivo (19/12/2026, `commit 57`, PR #6 fusionado en `master`, aún sin release):** en Telemetría, encima de Iniciar, se elige con qué se graba (`EleccionFuente.elegida`) y se recuerda en el móvil (`Ajustes.origenElegido`). Sin dispositivo vinculado, el suyo sale deshabilitado; con él elegido y sin conectar, el botón principal es "Conectar dispositivo". Con la ruta en marcha no se puede cambiar, y al empezar con el móvil se desconecta el ESP32. Probado en el Xiaomi con el ESP32: conectar y grabar con él, y grabar con el móvil estando conectado.
+
+* **Paradas (bloque 2, 19/12/2026, `commit 59`, rama `feature/paradas`):** diseño en `docs/superpowers/specs/2026-12-19-paradas-design.md`.
+  * `DetectorParadas` (app, sin nada de Android): es parada tras 2 min sin llegar a 10 km/h, 2 min sin datos del ESP32 (sin corriente) o 10 min sin GPS (garaje; un túnel no cuenta). Sigue sola al mantener 10 km/h durante 2 s.
+  * En la parada se guarda un punto por minuto y el cronómetro se queda quieto (se descuenta desde que empezó, así que baja 2 min al detectarla). Telemetría y la notificación dicen "Ruta en pausa" y qué no apagar. Cerrada la app en plena parada, la ruta se puede reanudar hasta 6 h después.
+  * Con el ESP32 sin conexión se mantiene despierto el móvil para volver a buscarlo, con 30 s de descanso entre búsquedas durante la parada.
+  * `ruta.duracionSegundos` es el tiempo en marcha y `ruta.duracionTotalSegundos` (opcional) el total, que sale en pequeño en el detalle (app, web y admin) y al guardar si hubo paradas.
+  * El servidor guarda los puntos en lotes de 500 (`RutaService.guardar`, `JdbcTemplate`), todo o nada.
+  * Probado en el Xiaomi contra un servidor local en memoria: la pausa con el móvil (GPS de pruebas) y con el ESP32 (sin Bluetooth 2 min y reconexión), y recuperar la ruta tras matar la app en plena pausa. Falta quitarle la corriente al ESP32, ver en moto que sigue sola al arrancar y guardar una ruta contra Supabase (los lotes solo están probados con H2).
 
 * **Identidad visual y repo:**
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
@@ -157,7 +165,6 @@
 ### Pendientes
 
 * **Mejoras de la app y la web por bloques** (acordado el 19/12/2026; cada uno en su rama y su PR, enseñando antes el diseño; la app va primero):
-  * **Bloque 2, paradas:** tras 2 min sin pasar de 10 km/h, un punto cada 60 s, y vuelve sola al ritmo normal al arrancar. Avisar en Telemetría y en la notificación de que siga con la app y la ubicación (y el Bluetooth con el ESP32). Si el ESP32 se apaga al quitar el contacto, cuenta como parada y reconecta solo. Duración principal = tiempo en marcha, con el total en pequeño. El servidor guardará los puntos por lotes (ahora los inserta de uno en uno). Antes de empezar, añadir su punto P en `docs/defensa/estudio-defensa.md`.
   * **Bloque 3, rutas y estadísticas:** miniaturas de fotos (hasta 3 y "+2"), cuarta pestaña de estadísticas (totales, récords que abren su ruta, filtro por mes y año; salen de Perfil), todos los datos con el mismo peso, tumbada izquierda y derecha en grande, y filtros por nombre, moto, fechas, origen y orden (en la web, añadir fechas y origen).
   * **Bloque 4, recorte de foto:** círculo fijo y se mueve la foto, como en WhatsApp.
   * **Bloque 5, web:** primero el rendimiento (quitar `backdrop-filter` sobre la aurora animada), luego Ajustes y modo claro. Sin ajuste de "reducir animaciones".
@@ -197,7 +204,7 @@
 ### Estructura de la Base de Datos (Entidades JPA)
 
 * **`usuarios` (`Usuario`):** `id`, `nombre`, `email` (único), `contrasenia` (BCrypt), `biografia`, `fotoURL`, `pais`, `onboardingCompletado`, `rol`; relaciones con `Ruta` y `Moto`.
-* **`ruta` (`Ruta`):** `id`, `nombre`, `fecha`, `horaInicio`, `horaFin`, `descripcion`, `distanciaKm`, `duracionSegundos`, `velocidadMaxima`, `inclinacionMaxima`, `@ManyToOne` con `Usuario` y `@OneToMany(cascade = ALL)` con los puntos (con `@JsonIgnore` en el listado).
+* **`ruta` (`Ruta`):** `id`, `nombre`, `fecha`, `horaInicio`, `horaFin`, `descripcion`, `distanciaKm`, `duracionSegundos` (en marcha), `duracionTotalSegundos` (con paradas, opcional), `velocidadMaxima`, `inclinacionMaxima`, `@ManyToOne` con `Usuario` y `@OneToMany(cascade = ALL)` con los puntos (con `@JsonIgnore` en el listado).
 * **`datos` (`Datos`):** `id`, `latitud`, `longitud`, `velocidad`, `inclinacion`, `hora` (`LocalTime`), `@ManyToOne` con `Ruta`.
 * **`moto` (`Moto`):** `id`, `marca`, `modelo`, `apodo`, `anio`, `cilindrada`, `color`, `potencia`, `fotoURL`, `@ManyToOne` con `Usuario`, `@OneToOne` con `Dispositivo`.
 * **`dispositivo` (`Dispositivo`):** `id`, `serie` (única, 6 hex), `pinHash` (BCrypt), `notas`, `fechaAlta`, `fechaVinculacion`, `usuario` y `moto` (nulos si está libre).

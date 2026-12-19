@@ -105,6 +105,8 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     override val lista: Boolean get() = midiendo && gpsVigente(SystemClock.elapsedRealtime())
     override val textoEstado: String get() = estado.texto
     override val esError: Boolean get() = estado.esError
+    override val apagada: Boolean
+        get() = estado == Estado.UBICACION_APAGADA || estado == Estado.SIN_PERMISO || estado == Estado.SOLO_APROXIMADA
     override val tipoServicio = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
 
     override fun añadirObservador(observador: ObservadorFuente) {
@@ -218,13 +220,15 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     private fun gpsVigente(ahora: Long) = ultimoFixMs != 0L && ahora - ultimoFixMs < GPS_CADUCADO_MS
 
     private fun emitir(tumbada: Double, ahora: Long) {
-        val velocidadKmh = if (gpsVigente(ahora)) velocidadMs * 3.6 else 0.0
+        val conGps = gpsVigente(ahora)
+        val velocidadKmh = if (conGps) velocidadMs * 3.6 else 0.0
         val telemetria = Telemetria(
             latitud = latitud,
             longitud = longitud,
             velocidad = velocidadKmh,
             inclinacion = tumbada,
-            maxInclinacion2s = pico.registrar(tumbada, ahora)
+            maxInclinacion2s = pico.registrar(tumbada, ahora),
+            conGps = conGps
         )
         observadores.toList().forEach { it.onTelemetria(telemetria) }
     }

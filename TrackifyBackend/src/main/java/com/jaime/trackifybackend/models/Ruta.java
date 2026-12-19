@@ -34,7 +34,10 @@ public class Ruta {
     private LocalTime horaFin;
     private String descripcion;
     private double distanciaKm;
+    /** Tiempo en marcha, sin las paradas. */
     private long duracionSegundos;
+    /** Tiempo con las paradas incluidas; vacío en las rutas de antes de detectarlas. */
+    private Long duracionTotalSegundos;
     private double velocidadMaxima;
     private double inclinacionMaxima;
     /** Mayor tumbada a cada lado (en positivo); 0 si no hubo curvas a ese lado. */

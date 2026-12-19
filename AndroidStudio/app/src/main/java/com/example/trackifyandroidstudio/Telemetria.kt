@@ -12,7 +12,9 @@ data class Telemetria(
     val longitud: Double,
     val velocidad: Double,
     val inclinacion: Double,
-    val maxInclinacion2s: Double
+    val maxInclinacion2s: Double,
+    /** false = sin señal GPS: la velocidad no se sabe (0 no significa parado). */
+    val conGps: Boolean = true
 ) {
     companion object {
         /**
@@ -24,9 +26,11 @@ data class Telemetria(
             if (partes.size < 4) return null
 
             val inclinacionActual = partes[3].toDoubleOrNull() ?: 0.0
+            val latitud = partes[0].toDoubleOrNull() ?: 0.0
+            val longitud = partes[1].toDoubleOrNull() ?: 0.0
             return Telemetria(
-                latitud = partes[0].toDoubleOrNull() ?: 0.0,
-                longitud = partes[1].toDoubleOrNull() ?: 0.0,
+                latitud = latitud,
+                longitud = longitud,
                 velocidad = partes[2].toDoubleOrNull() ?: 0.0,
                 inclinacion = inclinacionActual,
                 // maxInclinacion2s viene en el 5º campo; si no estuviera, se usa la inclinación actual
@@ -34,7 +38,9 @@ data class Telemetria(
                     partes[4].toDoubleOrNull() ?: inclinacionActual
                 } else {
                     inclinacionActual
-                }
+                },
+                // El ESP32 manda 0,0 mientras el GPS no tiene señal
+                conGps = latitud != 0.0 || longitud != 0.0
             )
         }
     }

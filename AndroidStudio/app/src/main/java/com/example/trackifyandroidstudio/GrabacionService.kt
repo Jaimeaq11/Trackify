@@ -89,15 +89,15 @@ class GrabacionService : Service(), ObservadorFuente {
             return START_NOT_STICKY
         }
 
+        GrabacionRuta.alCambiarParada = { GrabacionRuta.fuente?.let { onEstadoFuente(it) } }
         GrabacionRuta.fuente?.añadirObservador(this)
         GrabacionRuta.reconectarSiHaceFalta()
-        if (GrabacionRuta.origen == Origen.MOVIL) mantenerDespierto()
         return START_STICKY
     }
 
     override fun onDestroy() {
-        wakeLock?.takeIf { it.isHeld }?.release()
-        wakeLock = null
+        GrabacionRuta.alCambiarParada = null
+        dejarDormir()
         GrabacionRuta.fuente?.quitarObservador(this)
         // La fuente ya puede ser null al terminar la ruta: se quita de las dos por si acaso
         ConexionBle.quitarObservador(this)
@@ -107,13 +107,15 @@ class GrabacionService : Service(), ObservadorFuente {
 
     /** El texto de la notificación refleja el estado de la fuente (conectado, reconectando, esperando GPS…). */
     override fun onEstadoFuente(fuente: FuenteTelemetria) {
+        if (GrabacionRuta.grabando && (fuente.origen == Origen.MOVIL || !fuente.lista)) mantenerDespierto() else dejarDormir()
         getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION, crearNotificacion(fuente))
     }
 
     /**
      * Con el móvil el giróscopo no despierta al procesador: con la pantalla apagada muchos móviles
-     * se duermen entre dato y dato del GPS y se perderían tumbadas. Con el dispositivo no hace
-     * falta (cada dato que llega por Bluetooth ya lo despierta).
+     * se duermen entre dato y dato del GPS y se perderían tumbadas. Con el dispositivo solo hace falta
+     * mientras no está conectado (p. ej. sin corriente en una parada), para volver a buscarlo a tiempo:
+     * conectado, cada dato que llega por Bluetooth ya lo despierta.
      */
     private var wakeLock: PowerManager.WakeLock? = null
 
@@ -122,6 +124,11 @@ class GrabacionService : Service(), ObservadorFuente {
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Trackify:grabacionMovil")
             .apply { acquire(12 * 60 * 60 * 1000L) } // tope de 12 h por si algo falla
+    }
+
+    private fun dejarDormir() {
+        wakeLock?.takeIf { it.isHeld }?.release()
+        wakeLock = null
     }
 
     private fun avisarGrabacionParada() {
@@ -150,12 +157,18 @@ class GrabacionService : Service(), ObservadorFuente {
 
     private fun crearNotificacion(fuente: FuenteTelemetria): Notification {
         val pendingIntent = abrirAppIntent()
-        val texto = if (fuente.lista) "Registrando inclinación y velocidad" else fuente.textoEstado
+        val enParada = GrabacionRuta.enParada && !fuente.apagada
+        val texto = when {
+            enParada -> "Seguirá sola al arrancar. ${avisoEnParada(fuente.origen)}."
+            fuente.lista -> "Registrando inclinación y velocidad"
+            else -> fuente.textoEstado
+        }
 
         return NotificationCompat.Builder(this, CANAL)
             .setSmallIcon(R.drawable.ic_telemetry)
-            .setContentTitle("Grabando ruta")
+            .setContentTitle(if (enParada) "Ruta en pausa" else "Grabando ruta")
             .setContentText(texto)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -164,8 +177,9 @@ class GrabacionService : Service(), ObservadorFuente {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             // Cronómetro en vivo de la propia notificación, sin tener que actualizarla cada segundo
-            .setUsesChronometer(true)
-            .setShowWhen(true)
+            // (en una parada el tiempo en marcha está quieto, así que no se muestra)
+            .setUsesChronometer(!GrabacionRuta.enParada)
+            .setShowWhen(!GrabacionRuta.enParada)
             .setWhen(System.currentTimeMillis() - GrabacionRuta.segundos * 1000)
             .build()
     }

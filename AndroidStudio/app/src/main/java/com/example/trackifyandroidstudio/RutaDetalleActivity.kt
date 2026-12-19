@@ -58,6 +58,7 @@ class RutaDetalleActivity : AppCompatActivity() {
     private lateinit var tvVelocidad: TextView
     private lateinit var tvDistancia: TextView
     private lateinit var tvDuracion: TextView
+    private lateinit var tvDuracionTotal: TextView
     private lateinit var mapa: MapView
     private lateinit var progressMapa: CircularProgressIndicator
     private lateinit var layoutMapaVacio: View
@@ -139,6 +140,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvVelocidad = findViewById(R.id.tvDetalleVelocidad)
         tvDistancia = findViewById(R.id.tvDetalleDistancia)
         tvDuracion = findViewById(R.id.tvDetalleDuracion)
+        tvDuracionTotal = findViewById(R.id.tvDetalleDuracionTotal)
 
         mapa = findViewById(R.id.mapaRuta)
         progressMapa = findViewById(R.id.progressMapa)
@@ -258,6 +260,10 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvVelocidad.text = Formato.velocidad(ruta.velocidadMaxima)
         tvDistancia.text = Formato.distancia(ruta.distanciaKm)
         tvDuracion.text = Formato.duracion(ruta.duracionSegundos)
+        // Con paradas: arriba el tiempo en marcha y debajo el total
+        val total = Formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)
+        tvDuracionTotal.text = total
+        tvDuracionTotal.visibility = if (total == null) View.GONE else View.VISIBLE
     }
 
     private fun mostrarDialogoEditar() {

@@ -64,6 +64,7 @@ public class RutaController {
         ruta.setHoraFin(dto.getHoraFin());
         ruta.setDistanciaKm(dto.getDistanciaKm());
         ruta.setDuracionSegundos(dto.getDuracionSegundos());
+        ruta.setDuracionTotalSegundos(dto.getDuracionTotalSegundos());
         ruta.setVelocidadMaxima(dto.getVelocidadMaxima());
         ruta.setInclinacionMaxima(dto.getInclinacionMaxima());
         ruta.setInclinacionMaxIzquierda(dto.getInclinacionMaxIzquierda());
@@ -72,22 +73,7 @@ public class RutaController {
         ruta.setUsuario(usuario);
         ruta.setMoto(motoDeLaRuta(dto, usuario));
 
-        if (dto.getPuntos() != null) {
-            List<Datos> listaPuntos = new ArrayList<>();
-            for (var punto : dto.getPuntos()) {
-                Datos dato = new Datos();
-                dato.setLatitud(punto.getLatitud());
-                dato.setLongitud(punto.getLongitud());
-                dato.setVelocidad(punto.getVelocidad());
-                dato.setInclinacion(punto.getInclinacion());
-                dato.setHora(punto.getHora());
-                dato.setRuta(ruta);
-                listaPuntos.add(dato);
-            }
-            ruta.setPuntos(listaPuntos);
-        }
-
-        Ruta guardada = rutaRepository.save(ruta);
+        Ruta guardada = rutaService.guardar(ruta, dto.getPuntos() == null ? List.of() : dto.getPuntos());
         return ResponseEntity.ok(guardada.getId());
     }
 

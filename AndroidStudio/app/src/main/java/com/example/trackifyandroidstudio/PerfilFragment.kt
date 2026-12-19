@@ -114,7 +114,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         // Las cifras cuentan desde 0 (solo cuando cambian, no en cada visita a la pestaña)
         Animaciones.contar(tvStatRutas, rutas.size.toDouble()) { it.toInt().toString() }
         Animaciones.contar(tvStatDistancia, rutas.sumOf { it.distanciaKm }) { Formato.distancia(it) }
-        Animaciones.contar(tvStatTiempo, rutas.sumOf { it.duracionSegundos }.toDouble()) { formatoTiempoTotal(it.toLong()) }
+        Animaciones.contar(tvStatTiempo, rutas.sumOf { it.duracionSegundos }.toDouble()) { Formato.tiempoTotal(it.toLong()) }
         Animaciones.contar(tvStatInclinacion, rutas.maxOfOrNull { it.inclinacionMaxima } ?: 0.0) { Formato.inclinacion(it) }
         tvStatLados.text = Formato.lados(
             rutas.maxOfOrNull { it.inclinacionMaxIzquierda } ?: 0.0,
@@ -134,12 +134,6 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     }
 
     /** 34800 s → "9 h 40 min"; 1500 s → "25 min" */
-    private fun formatoTiempoTotal(segundos: Long): String {
-        val h = segundos / 3600
-        val m = (segundos % 3600) / 60
-        return if (h > 0) "$h h $m min" else "$m min"
-    }
-
     private fun refrescarDatosEnPantalla() {
         val ctx = context ?: return
         val nombre = sessionManager.obtenerNombre()

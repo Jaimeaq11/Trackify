@@ -74,7 +74,9 @@ data class NuevaRutaRequest(
     val horaInicio: String,
     val horaFin: String,
     val distanciaKm: Double,
+    /** Tiempo en marcha, sin las paradas. */
     val duracionSegundos: Long,
+    val duracionTotalSegundos: Long,
     val velocidadMaxima: Double,
     val inclinacionMaxima: Double,
     /** Mayor tumbada a cada lado, en positivo. */
@@ -112,7 +114,9 @@ data class RutaResponse(
     val motoNombre: String? = null,
     val origen: String = Origen.DISPOSITIVO.name,
     val inclinacionMaxIzquierda: Double = 0.0,
-    val inclinacionMaxDerecha: Double = 0.0
+    val inclinacionMaxDerecha: Double = 0.0,
+    /** Con las paradas incluidas; null en las rutas de antes de detectarlas. */
+    val duracionTotalSegundos: Long? = null
 ) : Serializable
 
 /** Punto GPS de una ruta ya guardada (para pintar la trazada en el mapa). */

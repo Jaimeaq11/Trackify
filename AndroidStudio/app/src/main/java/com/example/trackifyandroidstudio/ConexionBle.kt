@@ -68,6 +68,7 @@ object ConexionBle : FuenteTelemetria {
     private const val MAX_INTENTOS_CONEXION = 3
     private const val TIMEOUT_ESCANEO_MS = 30_000L
     private const val ESPERA_REINTENTO_MS = 3_000L
+    private const val ESPERA_REINTENTO_PARADA_MS = 30_000L
 
     private lateinit var appContext: Context
     private val handler = Handler(Looper.getMainLooper())
@@ -78,6 +79,9 @@ object ConexionBle : FuenteTelemetria {
 
     /** Mientras devuelva true (hay una ruta grabándose), si se pierde la conexión se vuelve a buscar el ESP32 sola. */
     var mantenerConexion: () -> Boolean = { false }
+
+    /** Con la moto parada (y el dispositivo quizá sin corriente) se busca con más descanso, para gastar menos batería. */
+    var buscarConCalma: () -> Boolean = { false }
 
     private var gatt: BluetoothGatt? = null
     private var rxCharacteristic: BluetoothGattCharacteristic? = null
@@ -138,6 +142,7 @@ object ConexionBle : FuenteTelemetria {
     override val lista: Boolean get() = estaConectado
     override val textoEstado: String get() = estado.texto
     override val esError: Boolean get() = estado.esError
+    override val apagada: Boolean get() = estado == Estado.BLUETOOTH_APAGADO
     override val tipoServicio = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
 
     override fun añadirObservador(observador: ObservadorFuente) {
@@ -284,7 +289,7 @@ object ConexionBle : FuenteTelemetria {
     private fun programarReintento() {
         if (!mantenerConexion()) return
         handler.removeCallbacks(reintento)
-        handler.postDelayed(reintento, ESPERA_REINTENTO_MS)
+        handler.postDelayed(reintento, if (buscarConCalma()) ESPERA_REINTENTO_PARADA_MS else ESPERA_REINTENTO_MS)
     }
 
     private fun detenerEscaneo() {
