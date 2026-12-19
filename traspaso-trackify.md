@@ -107,7 +107,7 @@
   * Con el ESP32 sin conexión se mantiene despierto el móvil para volver a buscarlo, con 30 s de descanso entre búsquedas durante la parada.
   * `ruta.duracionSegundos` es el tiempo en marcha y `ruta.duracionTotalSegundos` (opcional) el total, que sale en pequeño en el detalle (app, web y admin) y al guardar si hubo paradas.
   * El servidor guarda los puntos en lotes de 500 (`RutaService.guardar`, `JdbcTemplate`), todo o nada.
-  * Probado en el Xiaomi contra un servidor local en memoria: la pausa con el móvil (GPS de pruebas) y con el ESP32 (sin Bluetooth 2 min y reconexión), y recuperar la ruta tras matar la app en plena pausa. Falta quitarle la corriente al ESP32, ver en moto que sigue sola al arrancar y guardar una ruta contra Supabase (los lotes solo están probados con H2).
+  * Probado en el Xiaomi contra un servidor local en memoria: la pausa con el móvil (GPS de pruebas) y con el ESP32 (sin Bluetooth 2 min, y quitándole la corriente en plena pausa: reconecta en unos 5 s), y recuperar la ruta tras matar la app en plena pausa. Falta ver en moto que sigue sola al arrancar y guardar una ruta contra Supabase (los lotes solo están probados con H2).
 
 * **Identidad visual y repo:**
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
