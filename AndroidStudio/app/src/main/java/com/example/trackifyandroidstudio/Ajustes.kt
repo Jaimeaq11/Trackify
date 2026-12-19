@@ -15,6 +15,8 @@ object Ajustes {
     private const val MODO_OSCURO = "modo_oscuro"
     private const val PANTALLA_ENCENDIDA = "pantalla_encendida"
 
+    private const val ORIGEN_ELEGIDO = "origen_elegido"
+
     private fun prefs(context: Context) = context.getSharedPreferences("trackify_ajustes", Context.MODE_PRIVATE)
 
     fun modoOscuro(context: Context): Boolean = prefs(context).getBoolean(MODO_OSCURO, true)
@@ -30,6 +32,13 @@ object Ajustes {
 
     fun guardarPantallaEncendida(context: Context, encendida: Boolean) {
         prefs(context).edit().putBoolean(PANTALLA_ENCENDIDA, encendida).apply()
+    }
+
+    /** Lo último elegido en Telemetría (Móvil / Dispositivo); null si nunca ha elegido. */
+    fun origenElegido(context: Context): Origen? = origenDesdeTexto(prefs(context).getString(ORIGEN_ELEGIDO, null))
+
+    fun guardarOrigenElegido(context: Context, origen: Origen) {
+        prefs(context).edit().putString(ORIGEN_ELEGIDO, origen.name).apply()
     }
 
     fun aplicarTema(context: Context) {

@@ -1,7 +1,7 @@
 package com.example.trackifyandroidstudio
 
-/** Qué hace el botón Iniciar. */
-enum class AccionIniciar { GRABAR_DISPOSITIVO, GRABAR_MOVIL, PREGUNTAR_CONECTAR, PEDIR_MOTO }
+/** Qué hace el botón principal de Telemetría (Iniciar ruta o Conectar dispositivo). */
+enum class AccionIniciar { GRABAR_DISPOSITIVO, GRABAR_MOVIL, CONECTAR, PEDIR_MOTO }
 
 /** Qué moto lleva una ruta grabada con el móvil al guardarla. */
 sealed interface MotoAlGuardar {
@@ -16,20 +16,24 @@ sealed interface MotoAlGuardar {
 }
 
 /**
- * Reglas para elegir con qué se graba (sin preguntar en el caso normal) y la moto de la ruta.
+ * Reglas del selector Móvil / Dispositivo de Telemetría y la moto de la ruta.
  *
- * - Sin dispositivo vinculado: siempre el móvil (antes, si no tiene ninguna moto, se le pide una).
- * - Con dispositivo conectado: el dispositivo.
- * - Con dispositivo vinculado sin conectar: se pregunta (Conectar / Grabar con el móvil), para que
- *   nadie grabe con el móvil sin querer por olvidarse de conectarlo.
+ * - Sin dispositivo vinculado: siempre el móvil.
+ * - Con dispositivo: lo último que eligió el usuario; si aún no ha elegido, el dispositivo.
+ * - Con el dispositivo elegido pero sin conectar, primero hay que conectarlo: nunca se graba con el
+ *   móvil sin querer.
  */
 object EleccionFuente {
 
+    /** Con qué se va a grabar. [guardada] = lo último que eligió el usuario, o null si nunca ha elegido. */
+    fun elegida(guardada: Origen?, tieneDispositivos: Boolean): Origen =
+        if (tieneDispositivos) guardada ?: Origen.DISPOSITIVO else Origen.MOVIL
+
     /** [motosEnCache] = null si aún no se sabe cuántas motos tiene (sin red y sin caché): se deja grabar. */
-    fun alPulsarIniciar(tieneDispositivos: Boolean, dispositivoConectado: Boolean, motosEnCache: Int?): AccionIniciar =
+    fun alPulsarIniciar(elegida: Origen, dispositivoConectado: Boolean, motosEnCache: Int?): AccionIniciar =
         when {
-            dispositivoConectado -> AccionIniciar.GRABAR_DISPOSITIVO
-            tieneDispositivos -> AccionIniciar.PREGUNTAR_CONECTAR
+            elegida == Origen.DISPOSITIVO ->
+                if (dispositivoConectado) AccionIniciar.GRABAR_DISPOSITIVO else AccionIniciar.CONECTAR
             motosEnCache == 0 -> AccionIniciar.PEDIR_MOTO
             else -> AccionIniciar.GRABAR_MOVIL
         }

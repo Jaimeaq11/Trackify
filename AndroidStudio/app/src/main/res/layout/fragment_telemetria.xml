@@ -105,17 +105,6 @@
                             android:importantForAccessibility="no"
                             android:visibility="gone" />
                     </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnConectarBle"
-                        style="@style/Widget.Trackify.Button.Tonal"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="14dp"
-                        android:text="Conectar dispositivo"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_bluetooth"
-                        app:iconGravity="textStart" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -290,6 +279,37 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
+            <!-- Con qué se graba la ruta; sin dispositivo vinculado, el suyo sale deshabilitado -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/selectorFuente"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="Con qué se graba la ruta"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFuenteMovil"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="Móvil"
+                    app:icon="@drawable/ic_smartphone"
+                    app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFuenteDispositivo"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="Dispositivo"
+                    app:icon="@drawable/ic_chip"
+                    app:iconGravity="textStart" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnIniciar"
                 style="@style/Widget.Material3.Button"
@@ -317,17 +337,6 @@
                 app:icon="@drawable/ic_stop"
                 app:iconGravity="textStart"
                 app:iconTint="?attr/colorOnError" />
-
-            <!-- Con qué se mide (o se va a medir) la ruta: el móvil o el dispositivo -->
-            <TextView
-                android:id="@+id/tvFuente"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Se medirá con el móvil" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
