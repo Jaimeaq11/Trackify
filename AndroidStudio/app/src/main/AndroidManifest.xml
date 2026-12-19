@@ -84,6 +84,9 @@
             android:name=".MapaRutaActivity"
             android:exported="false" />
         <activity
+            android:name=".VisorFotosActivity"
+            android:exported="false" />
+        <activity
             android:name=".CalibracionActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

@@ -12,9 +12,6 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 
 class PerfilFragment : Fragment(R.layout.fragment_perfil) {
 
@@ -26,12 +23,6 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     private lateinit var tvEmail: TextView
     private lateinit var tvPais: TextView
     private lateinit var tvBio: TextView
-    private lateinit var tvStatRutas: TextView
-    private lateinit var tvStatDistancia: TextView
-    private lateinit var tvStatTiempo: TextView
-    private lateinit var tvStatInclinacion: TextView
-    private lateinit var tvStatLados: TextView
-    private lateinit var tvStatVelocidad: TextView
 
     private val editarPerfilLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -54,15 +45,8 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         tvEmail = view.findViewById(R.id.tvEmailPiloto)
         tvPais = view.findViewById(R.id.tvPaisPiloto)
         tvBio = view.findViewById(R.id.tvBioPiloto)
-        tvStatRutas = view.findViewById(R.id.tvStatRutas)
-        tvStatDistancia = view.findViewById(R.id.tvStatDistancia)
-        tvStatTiempo = view.findViewById(R.id.tvStatTiempo)
-        tvStatInclinacion = view.findViewById(R.id.tvStatInclinacion)
-        tvStatLados = view.findViewById(R.id.tvStatLados)
-        tvStatVelocidad = view.findViewById(R.id.tvStatVelocidad)
 
         refrescarDatosEnPantalla()
-        cargarEstadisticas()
 
         // En la toolbar: ✏️ (igual que tocar el avatar) → Editar perfil; ⚙️ → Ajustes
         view.findViewById<MaterialToolbar>(R.id.topAppBarPerfil).setOnMenuItemClickListener { item ->
@@ -84,7 +68,6 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         super.onHiddenChanged(hidden)
         if (!hidden && isAdded) {
             refrescarDatosEnPantalla()
-            cargarEstadisticas() // por si se ha guardado o borrado alguna ruta
         }
     }
 
@@ -92,48 +75,6 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         editarPerfilLauncher.launch(Intent(requireContext(), EditarPerfilActivity::class.java))
     }
 
-    // ---------- Estadísticas ----------
-
-    /** Se calculan en el móvil a partir del listado de rutas (no hace falta endpoint nuevo). */
-    private fun cargarEstadisticas() {
-        val token = sessionManager.obtenerToken() ?: return
-        RetrofitClient.api.obtenerMisRutas("Bearer $token").enqueue(object : Callback<List<RutaResponse>> {
-            override fun onResponse(call: Call<List<RutaResponse>>, response: Response<List<RutaResponse>>) {
-                if (!isAdded) return
-                val rutas = response.body()
-                if (response.isSuccessful && rutas != null) mostrarEstadisticas(rutas) else errorEstadisticas()
-            }
-
-            override fun onFailure(call: Call<List<RutaResponse>>, t: Throwable) {
-                if (isAdded) errorEstadisticas()
-            }
-        })
-    }
-
-    private fun mostrarEstadisticas(rutas: List<RutaResponse>) {
-        // Las cifras cuentan desde 0 (solo cuando cambian, no en cada visita a la pestaña)
-        Animaciones.contar(tvStatRutas, rutas.size.toDouble()) { it.toInt().toString() }
-        Animaciones.contar(tvStatDistancia, rutas.sumOf { it.distanciaKm }) { Formato.distancia(it) }
-        Animaciones.contar(tvStatTiempo, rutas.sumOf { it.duracionSegundos }.toDouble()) { Formato.tiempoTotal(it.toLong()) }
-        Animaciones.contar(tvStatInclinacion, rutas.maxOfOrNull { it.inclinacionMaxima } ?: 0.0) { Formato.inclinacion(it) }
-        tvStatLados.text = Formato.lados(
-            rutas.maxOfOrNull { it.inclinacionMaxIzquierda } ?: 0.0,
-            rutas.maxOfOrNull { it.inclinacionMaxDerecha } ?: 0.0
-        )
-
-        val velMax = rutas.maxOfOrNull { it.velocidadMaxima } ?: 0.0
-        tvStatVelocidad.visibility = if (velMax > 0) View.VISIBLE else View.GONE
-        tvStatVelocidad.text = "Velocidad máxima registrada: ${Formato.velocidad(velMax)}"
-    }
-
-    /** Si ya había datos se dejan; si no, se avisa debajo en vez de fallar en silencio. */
-    private fun errorEstadisticas() {
-        if (tvStatRutas.text != "—") return
-        tvStatVelocidad.visibility = View.VISIBLE
-        tvStatVelocidad.text = "No se pudieron cargar las estadísticas"
-    }
-
-    /** 34800 s → "9 h 40 min"; 1500 s → "25 min" */
     private fun refrescarDatosEnPantalla() {
         val ctx = context ?: return
         val nombre = sessionManager.obtenerNombre()

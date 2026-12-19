@@ -16,6 +16,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var telemetriaFragment: TelemetriaFragment
     private lateinit var historialFragment: HistorialFragment
+    private lateinit var estadisticasFragment: EstadisticasFragment
     private lateinit var perfilFragment: PerfilFragment
     private lateinit var fragmentActivo: Fragment
 
@@ -57,11 +58,13 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             telemetriaFragment = TelemetriaFragment()
             historialFragment = HistorialFragment()
+            estadisticasFragment = EstadisticasFragment()
             perfilFragment = PerfilFragment()
             fragmentActivo = telemetriaFragment
 
             supportFragmentManager.beginTransaction()
                 .add(R.id.fragmentContainer, perfilFragment, "PERFIL").hide(perfilFragment)
+                .add(R.id.fragmentContainer, estadisticasFragment, "ESTADISTICAS").hide(estadisticasFragment)
                 .add(R.id.fragmentContainer, historialFragment, "HISTORIAL").hide(historialFragment)
                 .add(R.id.fragmentContainer, telemetriaFragment, "TELEMETRIA")
                 .commit()
@@ -70,12 +73,15 @@ class MainActivity : AppCompatActivity() {
                 ?: TelemetriaFragment()
             historialFragment = (supportFragmentManager.findFragmentByTag("HISTORIAL") as? HistorialFragment)
                 ?: HistorialFragment()
+            estadisticasFragment =
+                (supportFragmentManager.findFragmentByTag("ESTADISTICAS") as? EstadisticasFragment)
+                    ?: EstadisticasFragment()
             perfilFragment = (supportFragmentManager.findFragmentByTag("PERFIL") as? PerfilFragment)
                 ?: PerfilFragment()
 
             // Al rehacerse la pantalla (cambio de tema, giro) la barra aún no ha recuperado su pestaña:
             // la activa es la que no estaba oculta
-            fragmentActivo = listOf(historialFragment, perfilFragment)
+            fragmentActivo = listOf(historialFragment, estadisticasFragment, perfilFragment)
                 .firstOrNull { it.isAdded && !it.isHidden } ?: telemetriaFragment
         }
 
@@ -86,6 +92,7 @@ class MainActivity : AppCompatActivity() {
                     historialFragment.recargarSiExiste()
                     historialFragment
                 }
+                R.id.nav_estadisticas -> estadisticasFragment
                 R.id.nav_perfil -> perfilFragment
                 else -> return@setOnItemSelectedListener false
             }

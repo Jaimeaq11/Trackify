@@ -13,6 +13,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.sql.Types;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /** Operaciones sobre rutas que comparten la API, la web y el panel de admin (borrar, fotos). */
 @Service
@@ -56,7 +58,7 @@ public class RutaService {
     /** Borra la ruta con sus puntos y sus fotos (también del almacén). */
     @Transactional
     public void borrar(Ruta ruta) {
-        List<String> urls = fotoRutaRepository.findByRutaOrderByIdAsc(ruta).stream().map(FotoRuta::getUrl).toList();
+        List<String> urls = urls(fotoRutaRepository.findByRutaOrderByIdAsc(ruta));
         rutaRepository.delete(ruta);
         rutaRepository.flush();
         urls.forEach(almacen::borrar);
@@ -77,7 +79,27 @@ public class RutaService {
         FotoRuta f = new FotoRuta();
         f.setRuta(ruta);
         f.setUrl(almacen.subir(foto, "rutas"));
+        f.setMiniUrl(subirMiniatura(foto.getBytes()));
         return fotoRutaRepository.save(f);
+    }
+
+    /** Sin miniatura se enseña la original, así que un fallo aquí no impide guardar la foto. */
+    private String subirMiniatura(byte[] foto) {
+        byte[] mini = Miniatura.crear(foto);
+        if (mini == null) return null;
+        try {
+            return almacen.subir(mini, "image/jpeg", "rutas/mini");
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** Todo lo que hay en el almacén de esas fotos: la original y, si tiene, su miniatura. */
+    static List<String> urls(List<FotoRuta> fotos) {
+        return fotos.stream()
+                .flatMap(f -> Stream.of(f.getUrl(), f.getMiniUrl()))
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     @Transactional
@@ -86,6 +108,6 @@ public class RutaService {
                 .filter(x -> x.getRuta().getId().equals(ruta.getId()))
                 .orElseThrow(() -> ErrorUsuario.noEncontrado("Foto no encontrada"));
         fotoRutaRepository.delete(f);
-        almacen.borrar(f.getUrl());
+        urls(List.of(f)).forEach(almacen::borrar);
     }
 }

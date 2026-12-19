@@ -15,7 +15,7 @@ public interface FotoRutaRepository extends JpaRepository<FotoRuta, Long> {
 
     long countByRuta(Ruta ruta);
 
-    /** URLs de todas las fotos de las rutas de un usuario (para borrarlas del almacén con su cuenta). */
-    @Query("select f.url from FotoRuta f where f.ruta.usuario = :usuario")
-    List<String> urlsDeUsuario(@Param("usuario") Usuario usuario);
+    /** Todas las fotos de las rutas de un usuario (para borrarlas del almacén con su cuenta). */
+    @Query("select f from FotoRuta f where f.ruta.usuario = :usuario")
+    List<FotoRuta> deUsuario(@Param("usuario") Usuario usuario);
 }

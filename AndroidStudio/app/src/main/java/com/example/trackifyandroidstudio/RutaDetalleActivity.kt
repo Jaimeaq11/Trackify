@@ -53,11 +53,6 @@ class RutaDetalleActivity : AppCompatActivity() {
     private lateinit var tvFecha: TextView
     private lateinit var tvHorario: TextView
     private lateinit var tvDescripcion: TextView
-    private lateinit var tvInclinacion: TextView
-    private lateinit var tvLados: TextView
-    private lateinit var tvVelocidad: TextView
-    private lateinit var tvDistancia: TextView
-    private lateinit var tvDuracion: TextView
     private lateinit var tvDuracionTotal: TextView
     private lateinit var mapa: MapView
     private lateinit var progressMapa: CircularProgressIndicator
@@ -80,6 +75,12 @@ class RutaDetalleActivity : AppCompatActivity() {
     /** "Subiendo 2 de 4…" mientras se suben fotos; null si no se está subiendo nada. */
     private var textoSubida: String? = null
 
+    private val visorFotos = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) { // se ha eliminado alguna
+            setResult(Activity.RESULT_OK)
+            cargarFotos()
+        }
+    }
     private val elegirUnaFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         alElegirFotos(listOfNotNull(uri))
     }
@@ -135,11 +136,6 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvFecha = findViewById(R.id.tvDetalleFecha)
         tvHorario = findViewById(R.id.tvDetalleHorario)
         tvDescripcion = findViewById(R.id.tvDetalleDescripcion)
-        tvInclinacion = findViewById(R.id.tvDetalleInclinacion)
-        tvLados = findViewById(R.id.tvDetalleLados)
-        tvVelocidad = findViewById(R.id.tvDetalleVelocidad)
-        tvDistancia = findViewById(R.id.tvDetalleDistancia)
-        tvDuracion = findViewById(R.id.tvDetalleDuracion)
         tvDuracionTotal = findViewById(R.id.tvDetalleDuracionTotal)
 
         mapa = findViewById(R.id.mapaRuta)
@@ -255,11 +251,13 @@ class RutaDetalleActivity : AppCompatActivity() {
             tvMoto.visibility = View.VISIBLE
         }
 
-        tvInclinacion.text = Formato.inclinacion(ruta.inclinacionMaxima)
-        tvLados.text = Formato.lados(ruta.inclinacionMaxIzquierda, ruta.inclinacionMaxDerecha)
-        tvVelocidad.text = Formato.velocidad(ruta.velocidadMaxima)
-        tvDistancia.text = Formato.distancia(ruta.distanciaKm)
-        tvDuracion.text = Formato.duracion(ruta.duracionSegundos)
+        pintarLados(
+            findViewById(R.id.cifraIzquierda), findViewById(R.id.cifraDerecha),
+            ruta.inclinacionMaxIzquierda, ruta.inclinacionMaxDerecha
+        )
+        findViewById<View>(R.id.cifraVelocidad).pintarCifra("Velocidad máxima", Formato.velocidad(ruta.velocidadMaxima))
+        findViewById<View>(R.id.cifraDistancia).pintarCifra("Distancia", Formato.distancia(ruta.distanciaKm))
+        findViewById<View>(R.id.cifraDuracion).pintarCifra("Duración", Formato.duracion(ruta.duracionSegundos))
         // Con paradas: arriba el tiempo en marcha y debajo el total
         val total = Formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)
         tvDuracionTotal.text = total
@@ -474,7 +472,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         val densidad = resources.displayMetrics.density
         val lado = (112 * densidad).toInt()
         contenedorFotos.removeAllViews()
-        fotos.forEach { foto ->
+        fotos.forEachIndexed { i, foto ->
             val tarjeta = MaterialCardView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(lado, lado).apply { marginEnd = (8 * densidad).toInt() }
                 radius = 16 * densidad
@@ -482,13 +480,15 @@ class RutaDetalleActivity : AppCompatActivity() {
                 strokeWidth = 0
                 isClickable = true
                 isFocusable = true
-                contentDescription = "Ver foto"
-                setOnClickListener { verFoto(foto) }
+                contentDescription = "Ver foto ${i + 1} de ${fotos.size}"
+                setOnClickListener {
+                    visorFotos.launch(VisorFotosActivity.intent(this@RutaDetalleActivity, ruta.id, fotos, i))
+                }
             }
             val imagen = ImageView(this).apply {
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 scaleType = ImageView.ScaleType.CENTER_CROP
-                load(foto.url) { crossfade(true) }
+                load(foto.miniatura ?: foto.url) { crossfade(true) }
             }
             tarjeta.addView(imagen)
             contenedorFotos.addView(tarjeta)
@@ -572,6 +572,7 @@ class RutaDetalleActivity : AppCompatActivity() {
                     val nueva = response.body()
                     if (response.isSuccessful && nueva != null) {
                         fotos = fotos + nueva
+                        setResult(Activity.RESULT_OK) // el listado enseña las miniaturas
                         alTerminar(null)
                     } else {
                         alTerminar(response.mensajeError() ?: "No se pudo subir la foto")
@@ -584,54 +585,6 @@ class RutaDetalleActivity : AppCompatActivity() {
                 }
             })
         }
-    }
-
-    /** Foto en grande con la opción de eliminarla. */
-    private fun verFoto(foto: FotoRutaResponse) {
-        val imagen = ImageView(this).apply {
-            adjustViewBounds = true
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            load(foto.url) { crossfade(true) }
-        }
-        MaterialAlertDialogBuilder(this)
-            .setView(imagen)
-            .setNegativeButton("Cerrar", null)
-            .setPositiveButton("Eliminar") { _, _ -> confirmarBorrarFoto(foto) }
-            .show()
-            .marcarDestructivo()
-    }
-
-    private fun confirmarBorrarFoto(foto: FotoRutaResponse) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("¿Eliminar esta foto?")
-            .setMessage("La foto se borrará de la ruta. Esta acción no se puede deshacer.")
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Eliminar") { _, _ -> borrarFoto(foto) }
-            .show()
-            .marcarDestructivo()
-    }
-
-    private fun borrarFoto(foto: FotoRutaResponse) {
-        progressFotos.visibility = View.VISIBLE
-        RetrofitClient.api.eliminarFotoRuta(token, ruta.id, foto.id).enqueue(object : Callback<Void> {
-            override fun onResponse(call: Call<Void>, response: Response<Void>) {
-                if (isFinishing || isDestroyed) return
-                progressFotos.visibility = View.GONE
-                if (response.isSuccessful) {
-                    fotos = fotos.filter { it.id != foto.id }
-                    pintarFotos()
-                    Snackbar.make(rootView, "Foto eliminada", Snackbar.LENGTH_SHORT).show()
-                } else {
-                    errorDeRed("No se pudo eliminar la foto") { borrarFoto(foto) }
-                }
-            }
-
-            override fun onFailure(call: Call<Void>, t: Throwable) {
-                if (isFinishing || isDestroyed) return
-                progressFotos.visibility = View.GONE
-                errorDeRed("No se pudo eliminar la foto. Revisa tu conexión.") { borrarFoto(foto) }
-            }
-        })
     }
 
     private fun errorDeRed(mensaje: String, reintentar: () -> Unit) {

@@ -116,7 +116,8 @@ data class RutaResponse(
     val inclinacionMaxIzquierda: Double = 0.0,
     val inclinacionMaxDerecha: Double = 0.0,
     /** Con las paradas incluidas; null en las rutas de antes de detectarlas. */
-    val duracionTotalSegundos: Long? = null
+    val duracionTotalSegundos: Long? = null,
+    val fotos: List<FotoRutaResponse>? = null
 ) : Serializable
 
 /** Punto GPS de una ruta ya guardada (para pintar la trazada en el mapa). */
@@ -136,8 +137,10 @@ data class ActualizarRutaRequest(
 
 data class FotoRutaResponse(
     val id: Long,
-    val url: String
-)
+    val url: String,
+    /** Copia pequeña para los listados (la original si no hay). */
+    val miniatura: String? = null
+) : Serializable
 
 data class FotoSubidaResponse(
     val fotoURL: String

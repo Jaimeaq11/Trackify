@@ -76,6 +76,55 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="32,5 km · 40:00 · 42,5°" />
+
+            <!-- Hasta 3 fotos en pequeño y cuántas más hay -->
+            <LinearLayout
+                android:id="@+id/layoutItemFotos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivItemFoto1"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="8dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Trackify.Miniatura" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivItemFoto2"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="8dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Trackify.Miniatura" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivItemFoto3"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="8dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Trackify.Miniatura" />
+
+                <TextView
+                    android:id="@+id/tvItemFotosMas"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_mini_mas"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="+2" />
+            </LinearLayout>
         </LinearLayout>
 
         <ImageView

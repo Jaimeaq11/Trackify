@@ -44,12 +44,6 @@ class MotoDetalleActivity : AppCompatActivity() {
     private lateinit var ivPlaceholder: ImageView
     private lateinit var tvNombre: TextView
     private lateinit var contenedorDatos: LinearLayout
-    private lateinit var tvRutas: TextView
-    private lateinit var tvDistancia: TextView
-    private lateinit var tvTiempo: TextView
-    private lateinit var tvInclinacion: TextView
-    private lateinit var tvLados: TextView
-    private lateinit var tvVelocidad: TextView
     private lateinit var ivDispositivo: ImageView
     private lateinit var tvDispositivoNombre: TextView
     private lateinit var tvDispositivoAyuda: TextView
@@ -104,12 +98,6 @@ class MotoDetalleActivity : AppCompatActivity() {
         ivPlaceholder = findViewById(R.id.ivMotoDetallePlaceholder)
         tvNombre = findViewById(R.id.tvMotoDetalleNombre)
         contenedorDatos = findViewById(R.id.contenedorMotoDatos)
-        tvRutas = findViewById(R.id.tvMotoStatRutas)
-        tvDistancia = findViewById(R.id.tvMotoStatDistancia)
-        tvTiempo = findViewById(R.id.tvMotoStatTiempo)
-        tvInclinacion = findViewById(R.id.tvMotoStatInclinacion)
-        tvLados = findViewById(R.id.tvMotoStatLados)
-        tvVelocidad = findViewById(R.id.tvMotoStatVelocidad)
         ivDispositivo = findViewById(R.id.ivMotoDispositivo)
         tvDispositivoNombre = findViewById(R.id.tvMotoDispositivoNombre)
         tvDispositivoAyuda = findViewById(R.id.tvMotoDispositivoAyuda)
@@ -159,16 +147,14 @@ class MotoDetalleActivity : AppCompatActivity() {
         MotoFormato.cargarFoto(ivFoto, ivPlaceholder, m.fotoURL)
 
         val e = detalle.estadisticas
-        tvRutas.text = e.rutas.toString()
-        tvDistancia.text = Formato.distancia(e.distanciaKm)
-        tvTiempo.text = Formato.duracion(e.segundos)
-        tvInclinacion.text = Formato.inclinacion(e.inclinacionMaxima)
-        tvLados.text = Formato.lados(e.inclinacionMaxIzquierda, e.inclinacionMaxDerecha)
-        tvVelocidad.text = if (e.rutas > 0) {
-            "Velocidad máxima registrada: ${Formato.velocidad(e.velocidadMaxima)}"
-        } else {
-            "Aún no hay rutas con esta moto"
-        }
+        findViewById<View>(R.id.cifraRutas).pintarCifra("Rutas", e.rutas.toString())
+        findViewById<View>(R.id.cifraDistancia).pintarCifra("Distancia", Formato.distancia(e.distanciaKm))
+        findViewById<View>(R.id.cifraTiempo).pintarCifra("En marcha", Formato.tiempoTotal(e.segundos))
+        findViewById<View>(R.id.cifraVelocidad).pintarCifra("Velocidad máxima", Formato.velocidad(e.velocidadMaxima))
+        pintarLados(
+            findViewById(R.id.cifraIzquierda), findViewById(R.id.cifraDerecha),
+            e.inclinacionMaxIzquierda, e.inclinacionMaxDerecha
+        )
 
         val serie = m.dispositivoSerie
         val vinculado = serie != null

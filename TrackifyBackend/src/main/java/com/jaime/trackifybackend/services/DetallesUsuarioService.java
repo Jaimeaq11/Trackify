@@ -79,7 +79,7 @@ public class DetallesUsuarioService implements UserDetailsService {
      */
     @Transactional
     public void eliminar(Usuario usuario) {
-        List<String> fotos = new ArrayList<>(fotoRutaRepository.urlsDeUsuario(usuario));
+        List<String> fotos = new ArrayList<>(RutaService.urls(fotoRutaRepository.deUsuario(usuario)));
         fotos.add(usuario.getFotoURL());
         motoRepository.findByUsuarioOrderByIdAsc(usuario).forEach(m -> fotos.add(m.getFotoURL()));
 

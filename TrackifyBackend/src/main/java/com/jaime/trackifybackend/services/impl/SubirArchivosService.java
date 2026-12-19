@@ -36,7 +36,11 @@ public class SubirArchivosService implements ISubirArchivosService {
 
     @Override
     public String subir(MultipartFile file, String carpeta) throws IOException {
-        String tipo = String.valueOf(file.getContentType());
+        return subir(file.getBytes(), String.valueOf(file.getContentType()), carpeta);
+    }
+
+    @Override
+    public String subir(byte[] datos, String tipo, String carpeta) throws IOException {
         String extension = switch (tipo) {
             case "image/png" -> ".png";
             case "image/webp" -> ".webp";
@@ -50,7 +54,7 @@ public class SubirArchivosService implements ISubirArchivosService {
                 .header("apikey", clave)
                 .header("Content-Type", tipo.startsWith("image/") ? tipo : "image/jpeg")
                 .header("Cache-Control", "max-age=31536000")
-                .POST(HttpRequest.BodyPublishers.ofByteArray(file.getBytes()))
+                .POST(HttpRequest.BodyPublishers.ofByteArray(datos))
                 .build();
         try {
             HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
