@@ -8,7 +8,7 @@
     <a th:href="@{/rutas/{id}(id=${r.id})}">
         <span class="icono-ruta" th:with="movil=${r.origen.name() == 'MOVIL'}"
               th:title="${movil} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'">
-            <svg class="i"><use th:href="${movil} ? '#i-movil' : '#i-moto'" href="#i-moto"/></svg>
+            <svg class="i"><use th:href="${movil} ? '#i-movil' : '#i-chip'" href="#i-chip"/></svg>
         </span>
         <span class="ruta-texto">
             <span class="nombre" th:text="${r.nombre}">Ruta</span>

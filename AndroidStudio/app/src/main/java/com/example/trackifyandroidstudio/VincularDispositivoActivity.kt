@@ -161,7 +161,7 @@ class VincularDispositivoActivity : AppCompatActivity() {
         encontrados.clear()
         pintarLista()
         progress.visibility = View.VISIBLE
-        tvEstadoBusqueda.text = "BUSCANDO DISPOSITIVOS CERCA…"
+        tvEstadoBusqueda.text = "Buscando dispositivos cerca…"
         tvSinDispositivos.text = "Buscando dispositivos Trackify…"
         tvSinDispositivos.visibility = View.VISIBLE
         btnBuscarDeNuevo.visibility = View.GONE
@@ -207,7 +207,7 @@ class VincularDispositivoActivity : AppCompatActivity() {
             // Bluetooth apagándose: el escaneo ya está parado
         }
         progress.visibility = if (vinculando) View.VISIBLE else View.GONE
-        tvEstadoBusqueda.text = "DISPOSITIVOS CERCA"
+        tvEstadoBusqueda.text = "Dispositivos cerca"
         btnBuscarDeNuevo.visibility = View.VISIBLE
         if (encontrados.isEmpty()) {
             mostrarSinResultados("No se ha encontrado ningún dispositivo Trackify. Comprueba que está encendido y cerca del móvil.")
@@ -250,7 +250,7 @@ class VincularDispositivoActivity : AppCompatActivity() {
         }
         val icono = ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams((24 * d).toInt(), (24 * d).toInt())
-            setImageResource(R.drawable.ic_bluetooth)
+            setImageResource(R.drawable.ic_chip)
             imageTintList = ContextCompat.getColorStateList(context, R.color.md_theme_primary)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }

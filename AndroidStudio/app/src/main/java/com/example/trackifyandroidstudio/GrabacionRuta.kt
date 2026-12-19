@@ -72,6 +72,13 @@ object GrabacionRuta : ObservadorFuente {
     var origen: Origen? = null
         private set
 
+    /**
+     * Dispositivo con el que se graba: el servidor saca de él la moto. Se guarda en disco con la ruta,
+     * porque al recuperarla (app cerrada) puede que ya no se esté conectado a él.
+     */
+    var serie: String? = null
+        private set
+
     /** La fuente de la ruta en curso. */
     val fuente: FuenteTelemetria? get() = origen?.let { fuentePara(it) }
 
@@ -112,6 +119,7 @@ object GrabacionRuta : ObservadorFuente {
 
     fun iniciar(origen: Origen) {
         cambiarOrigen(origen)
+        serie = serieDeLaRuta(origen, guardada = null, conectada = ConexionBle.serieConectada)
         puntos.clear()
         maximos.reiniciar()
         picoEntrePuntos.tomar()
@@ -165,6 +173,7 @@ object GrabacionRuta : ObservadorFuente {
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit()
         fuente?.parar()
         cambiarOrigen(null)
+        serie = null
         GrabacionService.parar(appContext)
         notificar()
     }
@@ -223,6 +232,7 @@ object GrabacionRuta : ObservadorFuente {
             .putLong("acumuladoMs", acumuladoMs)
             .putLong("inicioTramoMs", inicioTramoMs)
             .putString("origen", origen?.name)
+            .putString("serie", serie)
             .putFloat("maxIzquierda", maximos.izquierda.toFloat())
             .putFloat("maxDerecha", maximos.derecha.toFloat())
             .commit()
@@ -239,6 +249,7 @@ object GrabacionRuta : ObservadorFuente {
         inicioTramoMs = prefs.getLong("inicioTramoMs", System.currentTimeMillis())
         // Rutas en curso de antes de existir el modo móvil: se grababan con el dispositivo
         origen = origenDesdeTexto(prefs.getString("origen", null)) ?: Origen.DISPOSITIVO
+        serie = prefs.getString("serie", null)
         maximos.restaurar(
             prefs.getFloat("maxIzquierda", 0f).toDouble(),
             prefs.getFloat("maxDerecha", 0f).toDouble()
@@ -325,6 +336,13 @@ fun avisarParadaAlRelanzar(intentNulo: Boolean, grabando: Boolean, origen: Orige
 
 /** Lee el origen guardado en disco; null si no hay o no se reconoce. */
 fun origenDesdeTexto(texto: String?): Origen? = Origen.entries.firstOrNull { it.name == texto }
+
+/**
+ * Serie con la que se guarda una ruta: la que tenía al empezar. Las grabadas con el móvil no llevan;
+ * las de antes de guardarla en disco usan la del dispositivo conectado, si lo hay.
+ */
+fun serieDeLaRuta(origen: Origen?, guardada: String?, conectada: String?): String? =
+    if (origen == Origen.DISPOSITIVO) guardada ?: conectada else null
 
 /** El dispositivo solo se busca y reconecta solo durante una ruta que se graba con él. */
 fun mantenerConexionPara(grabando: Boolean, origen: Origen?): Boolean = grabando && origen == Origen.DISPOSITIVO

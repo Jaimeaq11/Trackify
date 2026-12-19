@@ -52,7 +52,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReintentarMapaCompleto"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.Trackify.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"

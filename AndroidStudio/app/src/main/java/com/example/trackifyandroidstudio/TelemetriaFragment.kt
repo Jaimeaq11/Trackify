@@ -5,6 +5,7 @@ import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -352,7 +353,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         // Tarjeta de arriba: la fuente de la ruta en curso, o el dispositivo si no hay ruta con el móvil
         val iconoMovil = conMovil || (!tieneDispositivos && !GrabacionRuta.grabando)
         tvTituloFuente.text = if (iconoMovil) "MÓVIL" else "DISPOSITIVO TRACKIFY"
-        ivEstadoDispositivo.setImageResource(if (iconoMovil) R.drawable.ic_smartphone else R.drawable.ic_bluetooth)
+        ivEstadoDispositivo.setImageResource(if (iconoMovil) R.drawable.ic_smartphone else R.drawable.ic_chip)
         if (conMovil) {
             val movil = SensoresMovil
             when {
@@ -375,11 +376,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
         // Con qué se mide (o se va a medir)
         tvFuente.text = when {
-            hayRuta && conMovil -> "📱 Se mide con el móvil"
-            hayRuta -> "🏍 Se mide con tu dispositivo"
-            conectado -> "🏍 Se medirá con tu dispositivo"
+            hayRuta && conMovil -> "Se mide con el móvil"
+            hayRuta -> "Se mide con tu dispositivo"
+            conectado -> "Se medirá con tu dispositivo"
             tieneDispositivos -> "Tu dispositivo no está conectado"
-            else -> "📱 Se medirá con el móvil"
+            else -> "Se medirá con el móvil"
         }
         // El aviso de los 10 km/h lo refresca cada dato del móvil; sin ruta con el móvil, fuera
         if (!(grabando && conMovil)) tvAvisoVelocidad.visibility = View.GONE
@@ -616,6 +617,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             .setNegativeButton("Seguir grabando") { _, _ -> GrabacionRuta.reanudar() }
             .setNeutralButton("Descartar") { _, _ -> confirmarDescartarRuta() }
             .show()
+            .marcarPrincipal()
+            .marcarDestructivo(DialogInterface.BUTTON_NEUTRAL)
     }
 
     /** [motos] = lista del servidor (con nombres) o null si no se pudo pedir (se usa la caché, sin campo). */
@@ -652,7 +655,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         tilNombre.addView(etNombre)
 
         val tilDescripcion = TextInputLayout(ctx).apply {
-            hint = "Notas (opcional)"
+            hint = "Descripción (opcional)"
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
             setBoxCornerRadii(12 * dp, 12 * dp, 12 * dp, 12 * dp)
             layoutParams = LinearLayout.LayoutParams(
@@ -697,6 +700,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 confirmarDescartarRuta()
             }
             .show()
+            .marcarPrincipal()
+            .marcarDestructivo(DialogInterface.BUTTON_NEUTRAL)
     }
 
     private fun confirmarDescartarRuta() {
@@ -712,6 +717,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 mostrarDialogoGuardarRuta()
             }
             .show()
+            .marcarDestructivo()
     }
 
     private fun cerrarTeclado(view: View) {
@@ -773,7 +779,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             origen = (GrabacionRuta.origen ?: Origen.DISPOSITIVO).name,
             puntos = puntos,
             // El servidor asocia la ruta a la moto que lleva este dispositivo
-            dispositivoSerie = if (GrabacionRuta.origen == Origen.DISPOSITIVO) ConexionBle.serieConectada else null,
+            dispositivoSerie = serieDeLaRuta(GrabacionRuta.origen, GrabacionRuta.serie, ConexionBle.serieConectada),
             motoId = if (GrabacionRuta.origen == Origen.MOVIL) motoId else null
         )
 

@@ -12,7 +12,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -114,7 +113,7 @@ class AjustesActivity : AppCompatActivity() {
     }
 
     private fun confirmarCerrarSesion() {
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("¿Cerrar sesión?")
             .setMessage("Tendrás que volver a iniciar sesión para registrar y ver tus rutas.")
             .setNegativeButton("Cancelar", null)
@@ -126,12 +125,8 @@ class AjustesActivity : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             }
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
-        }
-        dialog.show()
+            .show()
+            .marcarDestructivo()
     }
 
     /**
@@ -179,7 +174,7 @@ class AjustesActivity : AppCompatActivity() {
         dialog.setOnShowListener {
             val btnEliminar = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
             val btnCancelar = dialog.getButton(DialogInterface.BUTTON_NEGATIVE)
-            btnEliminar.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_error))
+            dialog.marcarDestructivo()
             btnEliminar.isEnabled = false
 
             etConfirmacion.doAfterTextChanged {

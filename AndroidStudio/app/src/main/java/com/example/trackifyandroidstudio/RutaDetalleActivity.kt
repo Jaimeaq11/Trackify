@@ -3,6 +3,7 @@ package com.example.trackifyandroidstudio
 import android.app.Activity
 import android.content.DialogInterface
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -75,9 +76,14 @@ class RutaDetalleActivity : AppCompatActivity() {
     private var motos: List<MotoResponse> = emptyList()
     private val token by lazy { "Bearer " + (SessionManager(this).obtenerToken() ?: "") }
 
-    private val elegirFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) subirFoto(uri)
+    /** "Subiendo 2 de 4…" mientras se suben fotos; null si no se está subiendo nada. */
+    private var textoSubida: String? = null
+
+    private val elegirUnaFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        alElegirFotos(listOfNotNull(uri))
     }
+    private val elegirVariasFotos =
+        registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_FOTOS)) { alElegirFotos(it) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -156,9 +162,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         contenedorFotos = findViewById(R.id.contenedorFotos)
         tvFotosVacio = findViewById(R.id.tvFotosVacio)
         btnAnadirFoto = findViewById(R.id.btnAnadirFoto)
-        btnAnadirFoto.setOnClickListener {
-            elegirFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        }
+        btnAnadirFoto.setOnClickListener { elegirFotos() }
 
         mostrarDatosRuta()
         cargarTrazada()
@@ -280,7 +284,7 @@ class RutaDetalleActivity : AppCompatActivity() {
             null,
             com.google.android.material.R.attr.textInputOutlinedStyle
         ).apply {
-            hint = "Notas (opcional)"
+            hint = "Descripción (opcional)"
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -388,20 +392,15 @@ class RutaDetalleActivity : AppCompatActivity() {
     }
 
     private fun mostrarDialogoBorrar() {
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("¿Eliminar esta ruta?")
             .setMessage("Se borrará «${ruta.nombre}» con todos sus datos. Esta acción no se puede deshacer.")
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Eliminar") { _, _ ->
                 borrarRutaEnServidor()
             }
-            .create()
-        dialog.setOnShowListener {
-            // Acción destructiva en color de error
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
-        }
-        dialog.show()
+            .show()
+            .marcarDestructivo()
     }
 
     private fun borrarRutaEnServidor() {
@@ -491,44 +490,91 @@ class RutaDetalleActivity : AppCompatActivity() {
         scrollFotos.visibility = if (fotos.isEmpty()) View.GONE else View.VISIBLE
         tvFotosVacio.visibility = if (fotos.isEmpty()) View.VISIBLE else View.GONE
         tvFotosVacio.text = "Añade hasta $MAX_FOTOS fotos para recordar la ruta."
-        tvTituloFotos.text = if (fotos.isEmpty()) "FOTOS" else "FOTOS · ${fotos.size}/$MAX_FOTOS"
+        tvTituloFotos.text = if (fotos.isEmpty()) "Fotos" else "Fotos (${fotos.size} de $MAX_FOTOS)"
         // El botón se queda visible pero deshabilitado con el motivo
-        btnAnadirFoto.isEnabled = fotos.size < MAX_FOTOS
-        btnAnadirFoto.text = if (fotos.size < MAX_FOTOS) "Añadir foto" else "Máximo de $MAX_FOTOS fotos"
+        btnAnadirFoto.isEnabled = fotos.size < MAX_FOTOS && textoSubida == null
+        btnAnadirFoto.text = textoSubida ?: if (fotos.size < MAX_FOTOS) "Añadir fotos" else "Máximo de $MAX_FOTOS fotos"
     }
 
-    private fun subirFoto(uri: android.net.Uri) {
+    /** Abre la galería para elegir todas las que quepan (hasta completar MAX_FOTOS). */
+    private fun elegirFotos() {
+        val huecos = MAX_FOTOS - fotos.size
+        val soloImagenes = ActivityResultContracts.PickVisualMedia.ImageOnly
+        // El selector múltiple de Android exige un máximo de 2 o más
+        if (huecos > 1) elegirVariasFotos.launch(PickVisualMediaRequest(soloImagenes, maxItems = huecos))
+        else if (huecos == 1) elegirUnaFoto.launch(PickVisualMediaRequest(soloImagenes))
+    }
+
+    /** En algunos móviles la galería deja elegir más de las que caben: las que sobran no se suben. */
+    private fun alElegirFotos(uris: List<Uri>) {
+        if (textoSubida != null) return // "Reintentar" pulsado con otra tanda subiéndose
+        val caben = uris.take(MAX_FOTOS - fotos.size)
+        if (caben.isEmpty()) return
+        subirFotos(caben, sobran = uris.size - caben.size)
+    }
+
+    /** Sube las fotos de una en una; si alguna falla sigue con las demás y al final ofrece reintentarla. */
+    private fun subirFotos(
+        uris: List<Uri>,
+        posicion: Int = 0,
+        fallidas: List<Uri> = emptyList(),
+        error: String? = null,
+        sobran: Int = 0
+    ) {
+        if (posicion == uris.size) {
+            textoSubida = null
+            progressFotos.visibility = View.GONE
+            pintarFotos()
+            avisarSubida(uris.size - fallidas.size, fallidas, error, sobran)
+            return
+        }
+        textoSubida = if (uris.size == 1) "Subiendo foto…" else "Subiendo ${posicion + 1} de ${uris.size}…"
         progressFotos.visibility = View.VISIBLE
-        btnAnadirFoto.isEnabled = false
+        pintarFotos()
+        subirFoto(uris[posicion]) { mensajeError ->
+            if (mensajeError == null) subirFotos(uris, posicion + 1, fallidas, error, sobran)
+            else subirFotos(uris, posicion + 1, fallidas + uris[posicion], mensajeError, sobran)
+        }
+    }
+
+    private fun avisarSubida(subidas: Int, fallidas: List<Uri>, error: String?, sobran: Int) {
+        when {
+            fallidas.size == 1 && subidas == 0 -> errorDeRed(error.orEmpty()) { alElegirFotos(fallidas) }
+            fallidas.isNotEmpty() -> errorDeRed(
+                if (fallidas.size == 1) "No se pudo subir 1 foto" else "No se pudieron subir ${fallidas.size} fotos"
+            ) { alElegirFotos(fallidas) }
+            sobran > 0 -> Snackbar.make(
+                rootView, "Solo caben $MAX_FOTOS fotos por ruta: se han añadido las primeras", Snackbar.LENGTH_LONG
+            ).show()
+            else -> Snackbar.make(
+                rootView, if (subidas == 1) "Foto añadida" else "$subidas fotos añadidas", Snackbar.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    /** [alTerminar] recibe null si se subió, o el motivo si falló. */
+    private fun subirFoto(uri: Uri, alTerminar: (String?) -> Unit) {
         SubidaFotos.preparar(this, uri) { parte ->
             if (isFinishing || isDestroyed) return@preparar
             if (parte == null) {
-                progressFotos.visibility = View.GONE
-                pintarFotos()
-                Snackbar.make(rootView, "No se pudo leer esa imagen", Snackbar.LENGTH_LONG).show()
+                alTerminar("No se pudo leer esa imagen")
                 return@preparar
             }
             RetrofitClient.api.subirFotoRuta(token, ruta.id, parte).enqueue(object : Callback<FotoRutaResponse> {
                 override fun onResponse(call: Call<FotoRutaResponse>, response: Response<FotoRutaResponse>) {
                     if (isFinishing || isDestroyed) return
-                    progressFotos.visibility = View.GONE
                     val nueva = response.body()
                     if (response.isSuccessful && nueva != null) {
                         fotos = fotos + nueva
-                        pintarFotos()
-                        Snackbar.make(rootView, "Foto añadida", Snackbar.LENGTH_SHORT).show()
+                        alTerminar(null)
                     } else {
-                        pintarFotos()
-                        val mensaje = response.mensajeError() ?: "No se pudo subir la foto"
-                        errorDeRed(mensaje) { subirFoto(uri) }
+                        alTerminar(response.mensajeError() ?: "No se pudo subir la foto")
                     }
                 }
 
                 override fun onFailure(call: Call<FotoRutaResponse>, t: Throwable) {
                     if (isFinishing || isDestroyed) return
-                    progressFotos.visibility = View.GONE
-                    pintarFotos()
-                    errorDeRed("No se pudo subir la foto. Revisa tu conexión.") { subirFoto(uri) }
+                    alTerminar("No se pudo subir la foto. Revisa tu conexión.")
                 }
             })
         }
@@ -541,30 +587,22 @@ class RutaDetalleActivity : AppCompatActivity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             load(foto.url) { crossfade(true) }
         }
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(imagen)
             .setNegativeButton("Cerrar", null)
             .setPositiveButton("Eliminar") { _, _ -> confirmarBorrarFoto(foto) }
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
-        }
-        dialog.show()
+            .show()
+            .marcarDestructivo()
     }
 
     private fun confirmarBorrarFoto(foto: FotoRutaResponse) {
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("¿Eliminar esta foto?")
             .setMessage("La foto se borrará de la ruta. Esta acción no se puede deshacer.")
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Eliminar") { _, _ -> borrarFoto(foto) }
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
-        }
-        dialog.show()
+            .show()
+            .marcarDestructivo()
     }
 
     private fun borrarFoto(foto: FotoRutaResponse) {

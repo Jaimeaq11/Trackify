@@ -26,6 +26,18 @@
         <item name="fontFamily">@font/space_grotesk</item>
     </style>
 
+    <!-- Título de cada sección o tarjeta ("Métricas", "Fotos", "Apariencia"…) -->
+    <style name="TextAppearance.Trackify.Seccion" parent="TextAppearance.Trackify.TitleMedium">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Botón secundario verde de toda la app -->
+    <style name="Widget.Trackify.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="backgroundTint">@color/boton_tonal_fondo</item>
+        <item name="strokeColor">@color/boton_tonal_contorno</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
     <!-- La barra del título no se tiñe al bajar: queda igual que la barra de estado -->
     <style name="Widget.Trackify.AppBarLayout" parent="Widget.Material3.AppBarLayout">
         <item name="liftOnScroll">false</item>

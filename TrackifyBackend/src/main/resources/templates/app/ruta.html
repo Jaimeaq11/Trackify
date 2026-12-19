@@ -116,12 +116,12 @@
                 </section>
                 <section class="tarjeta" style="margin-top:20px">
                     <div class="tarjeta-cabecera">
-                        <h2>Notas</h2>
+                        <h2>Descripción</h2>
                         <button class="btn btn-fantasma btn-peq" type="button" data-abrir="dialogo-editar">Editar</button>
                     </div>
                     <div class="tarjeta-cuerpo">
                         <p class="notas" th:if="${!#strings.isEmpty(ruta.descripcion)}" th:text="${ruta.descripcion}"></p>
-                        <p class="notas vacia" th:if="${#strings.isEmpty(ruta.descripcion)}">Sin notas para esta ruta.</p>
+                        <p class="notas vacia" th:if="${#strings.isEmpty(ruta.descripcion)}">Sin descripción.</p>
                     </div>
                 </section>
             </aside>
@@ -129,21 +129,21 @@
     </div>
 </main>
 
-<!-- Diálogo: editar nombre y notas -->
+<!-- Diálogo: editar nombre y descripción -->
 <dialog class="dialogo" id="dialogo-editar">
     <form th:action="@{/rutas/{id}/editar(id=${ruta.id})}" method="post">
         <div class="dialogo-cuerpo">
             <h2>Editar ruta</h2>
-            <p class="texto">Cambia el nombre o añade notas sobre la salida.</p>
+            <p class="texto">Cambia el nombre o añade una descripción de la salida.</p>
             <div class="campo">
                 <label for="ed-nombre">Nombre de la ruta</label>
                 <input class="entrada" id="ed-nombre" name="nombre" th:value="${ruta.nombre}" required maxlength="100">
             </div>
             <div class="campo">
-                <label for="ed-notas">Notas <span class="tenue">(opcional)</span></label>
-                <textarea class="entrada" id="ed-notas" name="descripcion" maxlength="255" data-contador="cont-notas"
+                <label for="ed-descripcion">Descripción <span class="tenue">(opcional)</span></label>
+                <textarea class="entrada" id="ed-descripcion" name="descripcion" maxlength="255" data-contador="cont-descripcion"
                           th:text="${ruta.descripcion}"></textarea>
-                <span class="ayuda"><span></span><span id="cont-notas">0 / 255</span></span>
+                <span class="ayuda"><span></span><span id="cont-descripcion">0 / 255</span></span>
             </div>
             <div class="campo" th:if="${!motos.isEmpty()}">
                 <label for="ed-moto">Moto</label>

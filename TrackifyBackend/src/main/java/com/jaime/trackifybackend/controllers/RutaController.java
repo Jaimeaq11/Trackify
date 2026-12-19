@@ -114,7 +114,7 @@ public class RutaController {
     public ResponseEntity<?> obtenerMisRutas(Authentication authentication) {
         String email = authentication.getName();
         Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
-        return ResponseEntity.ok(rutaRepository.findByUsuarioOrderByFechaDesc(usuario));
+        return ResponseEntity.ok(rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario));
     }
 
     // 2b. Puntos GPS de una ruta (para pintar la trazada en el mapa del detalle)

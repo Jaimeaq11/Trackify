@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 18/12/2026 (modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; el giróscopo del ESP32 espera en `feature/giroscopio-esp32` (PR #3) a probarse en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
+> Última actualización: 19/12/2026 (bloque 1 de mejoras de la app hecho en `feature/arreglos-app`, probado en el Xiaomi y pendiente de fusionar; quedan los bloques 2 a 5, ver Pendientes; modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; el giróscopo del ESP32 espera en `feature/giroscopio-esp32` (PR #3) a probarse en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -92,6 +92,13 @@
   * Dirección del backend según la versión (`BuildConfig.URL_SERVIDOR` en `build.gradle.kts`): **release** → Render por **https**; **debug** (el ▶ de Android Studio) → servidor local del sobremesa `http://192.168.1.45:8080/`. El `http` solo se permite en debug y solo a esa IP (`src/debug/res/xml/network_security_config.xml`); release exige `https`. Timeouts de 60 s.
   * Tests unitarios: lectura de tramas (`ConexionBle.Telemetria.desdeTrama()`), distancia Haversine y formatos.
 
+* **Arreglos de la app, bloque 1 (19/12/2026, `commit 56`, rama `feature/arreglos-app`):** diseño en `docs/superpowers/specs/2026-12-19-arreglos-app-design.md`.
+  * Icono de chip para el dispositivo (app y web); la moto solo sale para hablar de motos. Ficha de la moto con una línea por dato.
+  * Un solo estilo para los títulos de sección (`TextAppearance.Trackify.Seccion`) y para los botones verdes (`Widget.Trackify.Button.Tonal`, con borde en modo claro). Botones de los diálogos con colores comunes (`Dialogos.kt`): rojo lo que hace perder algo y "Guardar" relleno. "Notas" pasa a "Descripción" (app y web).
+  * Varias fotos de una vez en una ruta, con "Subiendo 2 de 4…" y reintento solo de las que fallen.
+  * Las rutas del mismo día salen por hora, la más reciente primero (`RutaRepository`, app y web). La serie del dispositivo se guarda en disco con la ruta, así una ruta recuperada no se queda sin moto.
+  * Probado en el Xiaomi (claro y oscuro) contra un servidor local en memoria. Sin probar con el ESP32: recuperar una ruta del dispositivo y que conserve su moto (solo con test).
+
 * **Identidad visual y repo:**
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
   * `CLAUDE.md`, este traspaso y skills en `.claude/skills/` (incluida `android-material3` y una guía de patrones UX).
@@ -147,6 +154,13 @@
 9. Distribución: APK firmada en GitHub Releases con botón y QR en la landing y página `/privacidad` (Play Store se descartó el 11/12/2026 y se recupera el 14/12/2026 junto con el modo móvil).
 
 ### Pendientes
+
+* **Mejoras de la app y la web por bloques** (acordado el 19/12/2026; cada uno en su rama y su PR, enseñando antes el diseño; la app va primero):
+  * **Elegir con qué se graba (idea de Jaime, por diseñar):** dos botones en Telemetría, Móvil y Dispositivo, antes de Iniciar; el del dispositivo deshabilitado si no hay ninguno vinculado. Sustituye a la pregunta "tu dispositivo no está conectado".
+  * **Bloque 2, paradas:** tras 2 min sin pasar de 10 km/h, un punto cada 60 s, y vuelve sola al ritmo normal al arrancar. Avisar en Telemetría y en la notificación de que siga con la app y la ubicación (y el Bluetooth con el ESP32). Si el ESP32 se apaga al quitar el contacto, cuenta como parada y reconecta solo. Duración principal = tiempo en marcha, con el total en pequeño. El servidor guardará los puntos por lotes (ahora los inserta de uno en uno). Antes de empezar, añadir su punto P en `docs/defensa/estudio-defensa.md`.
+  * **Bloque 3, rutas y estadísticas:** miniaturas de fotos (hasta 3 y "+2"), cuarta pestaña de estadísticas (totales, récords que abren su ruta, filtro por mes y año; salen de Perfil), todos los datos con el mismo peso, tumbada izquierda y derecha en grande, y filtros por nombre, moto, fechas, origen y orden (en la web, añadir fechas y origen).
+  * **Bloque 4, recorte de foto:** círculo fijo y se mueve la foto, como en WhatsApp.
+  * **Bloque 5, web:** primero el rendimiento (quitar `backdrop-filter` sobre la aurora animada), luego Ajustes y modo claro. Sin ajuste de "reducir animaciones".
 
 * **Modo móvil de captura: lo que queda** (está hecho, ver la sección de Hechas):
   * Probarlo **en moto con los dos modos a la vez**, con el móvil en el manillar y en el bolsillo, y ajustar con lo que salga el filtro del giróscopo (`ALFA_GIRO`), el del acelerómetro y `VELOCIDAD_MIN_MS` (2,8 m/s). Comprobar también que con la pantalla apagada no se pierden datos.

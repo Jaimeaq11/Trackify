@@ -34,7 +34,7 @@
                 <form class="tarjeta-cuerpo" th:action="@{/admin/rutas/{id}/editar(id=${ruta.id})}" method="post">
                     <div class="campo"><label for="nombre">Nombre</label>
                         <input class="entrada" id="nombre" name="nombre" maxlength="100" required th:value="${ruta.nombre}"></div>
-                    <div class="campo"><label for="descripcion">Notas</label>
+                    <div class="campo"><label for="descripcion">Descripción</label>
                         <textarea class="entrada" id="descripcion" name="descripcion" maxlength="255" th:text="${ruta.descripcion}"></textarea></div>
                     <div class="form-acciones"><button class="btn btn-primario" type="submit">Guardar</button></div>
                 </form>
