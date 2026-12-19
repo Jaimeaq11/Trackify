@@ -18,7 +18,11 @@ public class NuevaRutaDTO {
     private LocalTime horaInicio;
     private LocalTime horaFin;
     private double distanciaKm;
+    /** Tiempo en marcha, sin las paradas. */
     private long duracionSegundos;
+    /** Con las paradas incluidas (opcional: las versiones antiguas de la app no lo mandan). */
+    @PositiveOrZero
+    private Long duracionTotalSegundos;
     private double velocidadMaxima;
     /** Las tumbadas se guardan sin signo (el lado va en Izquierda/Derecha). */
     @PositiveOrZero

@@ -93,6 +93,17 @@
                                 android:text="Desconectado"
                                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                                 android:textColor="?attr/colorOnSurface" />
+
+                            <!-- Solo en las paradas: qué no hay que apagar -->
+                            <TextView
+                                android:id="@+id/tvAvisoParada"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:visibility="gone"
+                                tools:text="No cierres la app ni apagues la ubicación" />
                         </LinearLayout>
 
                         <!-- Late mientras se graba (lo controla TelemetriaFragment) -->

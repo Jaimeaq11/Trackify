@@ -25,7 +25,7 @@
             <div class="stat destacada"><div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada máxima</div><div class="val" th:text="${@formato.inclinacion(ruta.inclinacionMaxima)}">0°</div></div>
             <div class="stat"><div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad máxima</div><div class="val"><span th:text="${@formato.numero(ruta.velocidadMaxima, 0)}">0</span><small>km/h</small></div></div>
             <div class="stat"><div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Distancia</div><div class="val"><span th:text="${@formato.numero(ruta.distanciaKm, 1)}">0</span><small>km</small></div></div>
-            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Duración</div><div class="val" th:text="${@formato.duracion(ruta.duracionSegundos)}">00:00</div></div>
+            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Duración</div><div class="val" th:text="${@formato.duracion(ruta.duracionSegundos)}">00:00</div><div class="lbl" th:if="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos) != null}" th:text="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)}">Total 0 min</div></div>
         </div>
 
         <div class="detalle-rejilla">

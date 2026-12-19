@@ -51,6 +51,11 @@ public class Formato {
         return h > 0 ? h + " h " + m + " min" : m + " min";
     }
 
+    /** "Total 3 h 10 min", o null si no hubo paradas (o la ruta es de antes de detectarlas). */
+    public String totalConParadas(long enMarcha, Long total) {
+        return total == null || total <= enMarcha ? null : "Total " + tiempoTotal(total);
+    }
+
     /** Velocidad media de la ruta a partir de distancia y duración. */
     public String velocidadMedia(double km, long segundos) {
         return segundos > 0 ? velocidad(km / (segundos / 3600.0)) : "—";

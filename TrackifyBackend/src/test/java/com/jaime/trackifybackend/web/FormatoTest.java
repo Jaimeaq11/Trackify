@@ -26,6 +26,13 @@ class FormatoTest {
     }
 
     @Test
+    void elTotalSoloSaleSiHuboParadas() {
+        assertThat(formato.totalConParadas(3600, 11400L)).isEqualTo("Total 3 h 10 min");
+        assertThat(formato.totalConParadas(3600, 3600L)).isNull();
+        assertThat(formato.totalConParadas(3600, null)).isNull();
+    }
+
+    @Test
     void numerosConComaDecimal() {
         assertThat(formato.distancia(32.456)).isEqualTo("32,5 km");
         assertThat(formato.velocidad(112.3)).isEqualTo("112 km/h");

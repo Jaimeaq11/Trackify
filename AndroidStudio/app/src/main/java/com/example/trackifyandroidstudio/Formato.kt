@@ -27,6 +27,17 @@ object Formato {
         }
     }
 
+    /** 11400 s → "3 h 10 min"; 1500 s → "25 min" */
+    fun tiempoTotal(segundos: Long): String {
+        val h = segundos / 3600
+        val m = (segundos % 3600) / 60
+        return if (h > 0) "$h h $m min" else "$m min"
+    }
+
+    /** "Total 3 h 10 min", o null si no hubo paradas (o la ruta es de antes de detectarlas). */
+    fun totalConParadas(enMarcha: Long, total: Long?): String? =
+        if (total == null || total <= enMarcha) null else "Total ${tiempoTotal(total)}"
+
     /** 32.456 → "32,5 km" */
     fun distancia(km: Double): String = String.format(localeEs, "%.1f km", km)
 

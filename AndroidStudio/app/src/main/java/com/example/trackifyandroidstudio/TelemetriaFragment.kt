@@ -53,6 +53,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var ivEstadoDispositivo: ImageView
     private lateinit var tvEstado: TextView
     private lateinit var tvTituloFuente: TextView
+    private lateinit var tvAvisoParada: TextView
     private lateinit var tvInclinacion: TextView
     private lateinit var tvLadoInclinacion: TextView
     private lateinit var tvAvisoVelocidad: TextView
@@ -152,6 +153,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         ivEstadoDispositivo = view.findViewById(R.id.ivEstadoDispositivo)
         tvEstado = view.findViewById(R.id.tvEstado)
         tvTituloFuente = view.findViewById(R.id.tvTituloFuente)
+        tvAvisoParada = view.findViewById(R.id.tvAvisoParada)
         tvInclinacion = view.findViewById(R.id.tvInclinacion)
         tvLadoInclinacion = view.findViewById(R.id.tvLadoInclinacion)
         tvAvisoVelocidad = view.findViewById(R.id.tvAvisoVelocidad)
@@ -381,7 +383,13 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         // Tarjeta de arriba: estado de la fuente de la ruta en curso o de la elegida
         tvTituloFuente.text = if (conMovil) "MÓVIL" else "DISPOSITIVO TRACKIFY"
         ivEstadoDispositivo.setImageResource(if (conMovil) R.drawable.ic_smartphone else R.drawable.ic_chip)
-        if (conMovil) {
+        // En una parada manda el aviso de la pausa, salvo que haya algo apagado que el usuario tenga que activar
+        val enPausa = GrabacionRuta.enParada && GrabacionRuta.fuente?.apagada == false
+        tvAvisoParada.visibility = if (enPausa) View.VISIBLE else View.GONE
+        if (enPausa) {
+            mostrarEstadoDispositivo("Ruta en pausa: estás parado. Seguirá sola al arrancar.", R.color.md_theme_primary)
+            tvAvisoParada.text = avisoEnParada(GrabacionRuta.origen)
+        } else if (conMovil) {
             val movil = SensoresMovil
             when {
                 grabando && movil.lista -> mostrarEstadoDispositivo("Grabando ruta…", R.color.md_theme_primary)
@@ -438,7 +446,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         }
 
         // Punto que late mientras se graba (solo con la pestaña visible)
-        val latir = grabando && isResumed && !isHidden
+        val latir = grabando && !enPausa && isResumed && !isHidden
         vPuntoGrabando.visibility = if (grabando) View.VISIBLE else View.GONE
         Animaciones.latido(vPuntoGrabando, latir)
 
@@ -697,7 +705,12 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         }
         container.addView(tilDescripcion)
 
-        val resumen = "Duración ${Formato.duracion(GrabacionRuta.segundos)} · ${Formato.distancia(GrabacionRuta.distanciaKm())}"
+        val total = Formato.totalConParadas(GrabacionRuta.segundos, GrabacionRuta.segundosTotales)
+        val resumen = listOfNotNull(
+            "${if (total == null) "Duración" else "En marcha"} ${Formato.duracion(GrabacionRuta.segundos)}",
+            total,
+            Formato.distancia(GrabacionRuta.distanciaKm())
+        ).joinToString(" · ")
 
         MaterialAlertDialogBuilder(ctx)
             .setTitle("Guardar ruta")
@@ -787,6 +800,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             horaFin = formatoSoloHora.format(ahora),
             distanciaKm = GrabacionRuta.calcularDistanciaKm(puntos),
             duracionSegundos = GrabacionRuta.segundos,
+            duracionTotalSegundos = GrabacionRuta.segundosTotales,
             velocidadMaxima = puntos.maxOfOrNull { it.velocidad } ?: 0.0,
             // Que la máxima nunca salga menor que la de un lado (los lados ven todos los datos)
             inclinacionMaxima = maxOf(
@@ -846,6 +860,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             horaFin = ruta.horaFin,
             distanciaKm = ruta.distanciaKm,
             duracionSegundos = ruta.duracionSegundos,
+            duracionTotalSegundos = ruta.duracionTotalSegundos,
             velocidadMaxima = ruta.velocidadMaxima,
             inclinacionMaxima = ruta.inclinacionMaxima,
             inclinacionMaxIzquierda = ruta.inclinacionMaxIzquierda,
