@@ -49,7 +49,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnElegirFotoOnb"
-        style="@style/Widget.Material3.Button.TonalButton"
+        style="@style/Widget.Trackify.Button.Tonal"
         android:layout_width="wrap_content"
         android:layout_height="48dp"
         android:layout_gravity="center_horizontal"

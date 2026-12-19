@@ -89,7 +89,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnAmpliarMapa"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/Widget.Trackify.Button.Tonal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="top|end"
@@ -234,10 +234,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.08"
-                        android:text="DESCRIPCIÓN"
-                        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:text="Descripción"
+                        android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                        android:textColor="?attr/colorOnSurface" />
 
                     <TextView
                         android:id="@+id/tvDetalleDescripcion"
@@ -272,10 +271,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
-                        android:letterSpacing="0.08"
-                        android:text="MÉTRICAS DE TELEMETRÍA"
-                        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:text="Métricas"
+                        android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                        android:textColor="?attr/colorOnSurface" />
 
                     <!-- Fila 1: Tumbada máxima y Velocidad máxima -->
                     <LinearLayout
@@ -444,10 +442,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:letterSpacing="0.08"
-                            android:text="FOTOS"
-                            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                            android:text="Fotos"
+                            android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                            android:textColor="?attr/colorOnSurface" />
 
                         <com.google.android.material.progressindicator.CircularProgressIndicator
                             android:id="@+id/progressFotos"
@@ -485,12 +482,12 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAnadirFoto"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/Widget.Trackify.Button.Tonal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:minHeight="48dp"
-                        android:text="Añadir foto"
+                        android:text="Añadir fotos"
                         app:cornerRadius="12dp"
                         app:icon="@drawable/ic_add_photo" />
 

@@ -35,7 +35,7 @@ class RutaAdapter(
 
         holder.tvNombre.text = ruta.nombre
         val conMovil = ruta.origen == Origen.MOVIL.name
-        holder.ivOrigen.setImageResource(if (conMovil) R.drawable.ic_smartphone else R.drawable.ic_moto)
+        holder.ivOrigen.setImageResource(if (conMovil) R.drawable.ic_smartphone else R.drawable.ic_chip)
         holder.ivOrigen.contentDescription = if (conMovil) "Grabada con el móvil" else "Grabada con el dispositivo Trackify"
         // Fecha y, si la tiene, la moto: "6 dic 2026 · La Roja"
         holder.tvFecha.text = listOfNotNull(Formato.fecha(ruta.fecha), ruta.motoNombre?.takeIf { it.isNotBlank() })

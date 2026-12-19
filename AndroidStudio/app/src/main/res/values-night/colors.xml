@@ -13,6 +13,10 @@
     <color name="md_theme_secondaryContainer">#064E3B</color>
     <color name="md_theme_onSecondaryContainer">#D1FAE5</color>
 
+    <!-- Botones secundarios: en oscuro se distinguen sin borde -->
+    <color name="boton_tonal">#064E3B</color>
+    <color name="boton_tonal_borde">@android:color/transparent</color>
+
     <!-- Error / Alerta -->
     <color name="md_theme_error">#F87171</color>
     <color name="md_theme_onError">#450A0A</color>

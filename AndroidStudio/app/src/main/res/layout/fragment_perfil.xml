@@ -137,10 +137,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.08"
-                        android:text="SOBRE MÍ"
-                        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:text="Sobre mí"
+                        android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                        android:textColor="?attr/colorOnSurface" />
 
                     <TextView
                         android:id="@+id/tvBioPiloto"
@@ -161,10 +160,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="ESTADÍSTICAS"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:text="Estadísticas"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -324,10 +322,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="MOTOS"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:text="Motos"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/rowMisMotos"

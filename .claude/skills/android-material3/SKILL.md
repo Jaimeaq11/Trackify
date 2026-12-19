@@ -46,8 +46,8 @@ Consulta [trackify-ux-patterns.md](./references/trackify-ux-patterns.md) para sa
 #### Tipografía (`TextAppearance.Material3.*`)
 - Especifica siempre `android:textAppearance="@style/TextAppearance.Material3.<Rol>"` en lugar de tamaños arbitrarios sueltos, ajustando solo si un display numérico lo requiere:
   - Títulos de `MaterialToolbar`: `TitleLarge`
-  - Títulos de sección / tarjeta: `TitleMedium`
-  - Etiquetas de bloque en mayúsculas (`letterSpacing="0.08"`): `LabelSmall`
+  - Títulos de sección / tarjeta ("Métricas", "Fotos"…): `@style/TextAppearance.Trackify.Seccion` con `?attr/colorOnSurface`, sin mayúsculas
+  - Etiquetas pequeñas de un dato en mayúsculas (`letterSpacing="0.08"`, p. ej. "DISTANCIA"): `LabelSmall`
   - Cuerpo principal: `BodyMedium`; descripciones secundarias: `BodySmall`
   - Valores numéricos en tiempo real (velocidad, inclinación, tiempo, fechas): añade `android:fontFeatureSettings="tnum"` para evitar saltos horizontales al actualizarse.
 
@@ -56,14 +56,14 @@ Usa siempre las variantes M3 en lugar de widgets legacy de `android.widget.*` o 
 - **Tarjetas**: `com.google.android.material.card.MaterialCardView` con `app:cardElevation="0dp"`, `app:strokeWidth="1dp"`, `app:strokeColor="?attr/colorOutlineVariant"` y `app:cardCornerRadius="20dp"` (o `16dp` en elementos compactos).
 - **Botones**: `com.google.android.material.button.MaterialButton` con estilos explícitos según jerarquía de acción:
   - Acción principal: estilo por defecto (Filled) con `app:cornerRadius="12dp"` o `"16dp"`
-  - Acción media / conexión BLE: `@style/Widget.Material3.Button.TonalButton`
+  - Acción media / conexión BLE: `@style/Widget.Trackify.Button.Tonal` (verde, con borde en modo claro)
   - Acción secundaria / calibración: `@style/Widget.Material3.Button.OutlinedButton`
   - Acción terciaria / cancelar / saltar: `@style/Widget.Material3.Button.TextButton`
 - **Campos de texto**: `TextInputLayout` (`@style/Widget.Material3.TextInputLayout.OutlinedBox` o `OutlinedBox.ExposedDropdownMenu` para selectores) + `TextInputEditText` / `MaterialAutoCompleteTextView`.
 - **Barras superiores**: `AppBarLayout` (`app:elevation="0dp"`) + `MaterialToolbar`.
 - **Navegación inferior**: `BottomNavigationView` con `app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"`.
 - **Indicadores de carga y divisores**: `LinearProgressIndicator` / `CircularProgressIndicator` y `com.google.android.material.divider.MaterialDivider`.
-- **Diálogos**: `MaterialAlertDialogBuilder(requireContext())` en lugar de `AlertDialog.Builder`.
+- **Diálogos**: `MaterialAlertDialogBuilder(requireContext())` en lugar de `AlertDialog.Builder`. Tras `.show()`, `.marcarDestructivo()` (rojo) para lo que hace perder algo y `.marcarPrincipal()` (relleno) si hay tres botones (`Dialogos.kt`).
 - **Accesibilidad táctil**: altura mínima de `48dp` en botones, inputs y filas clicables.
 
 ### 3. Validación tras los cambios

@@ -47,10 +47,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="APARIENCIA"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:text="Apariencia"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/rowModoOscuro"
@@ -122,10 +121,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="GRABACIÓN"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:text="Grabación"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/rowPantallaEncendida"
@@ -168,7 +166,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Pantalla encendida al grabar"
+                            android:text="No apagar la pantalla durante la ruta"
                             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
                             android:textColor="?attr/colorOnSurface" />
 
@@ -176,7 +174,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Si la apagas, la ruta se sigue grabando"
+                            android:text="Para ver el medidor en marcha. Gasta más batería. Si se apaga, la ruta se sigue grabando."
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
@@ -261,10 +259,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="DISPOSITIVO"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:text="Dispositivo"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/rowCalibrarSensor"
@@ -337,10 +334,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="CUENTA"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:text="Cuenta"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/rowCambiarContrasenia"
@@ -459,10 +455,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="ACERCA DE"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:text="Acerca de"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/rowPrivacidad"
@@ -578,9 +573,8 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="ZONA PELIGROSA"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                android:text="Zona peligrosa"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
                 android:textColor="?attr/colorError" />
 
             <com.google.android.material.card.MaterialCardView

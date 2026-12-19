@@ -162,6 +162,7 @@ class MotosActivity : AppCompatActivity() {
             val moto = motos[position]
             holder.tvNombre.text = moto.nombre.ifBlank { "${moto.marca} ${moto.modelo}" }
             holder.tvDetalle.text = MotoFormato.resumen(moto)
+            holder.tvDetalle.visibility = if (holder.tvDetalle.text.isEmpty()) View.GONE else View.VISIBLE
             if (moto.dispositivoSerie != null) {
                 holder.tvDispositivo.text = ConexionBle.nombreBle(moto.dispositivoSerie)
                 holder.tvDispositivo.alpha = 1f
@@ -178,17 +179,24 @@ class MotosActivity : AppCompatActivity() {
 /** Textos y foto de una moto, compartidos entre la lista y el detalle. */
 object MotoFormato {
 
-    /** "Honda CBR600RR · 2019 · 600 cc" (sin repetir marca/modelo si ya son el nombre). */
-    fun resumen(moto: MotoResponse, completo: Boolean = false): String {
-        val partes = mutableListOf<String>()
-        val marcaModelo = "${moto.marca} ${moto.modelo}".trim()
-        if (!moto.apodo.isNullOrBlank() || completo) partes += marcaModelo
-        moto.anio?.let { partes += it.toString() }
-        if (moto.cilindrada > 0) partes += "${moto.cilindrada} cc"
-        if (completo && moto.potencia > 0) partes += "${Formato.numero(moto.potencia)} CV"
-        if (completo && !moto.color.isNullOrBlank()) partes += moto.color
-        return partes.joinToString(" · ").ifBlank { "Sin datos" }
-    }
+    /** Para la lista: "Honda CBR600RR" y debajo "2019, 600 cc" (sin repetir marca y modelo si ya son el nombre). */
+    fun resumen(moto: MotoResponse): String = listOf(
+        if (moto.apodo.isNullOrBlank()) "" else marcaModelo(moto),
+        listOfNotNull(moto.anio?.toString(), cilindrada(moto)).joinToString(", ")
+    ).filter { it.isNotBlank() }.joinToString("\n")
+
+    /** Para la ficha del detalle: (etiqueta, valor) de los datos que tiene la moto. */
+    fun datos(moto: MotoResponse): List<Pair<String, String>> = listOf(
+        "Marca y modelo" to marcaModelo(moto),
+        "Año" to moto.anio?.toString(),
+        "Cilindrada" to cilindrada(moto),
+        "Potencia" to moto.potencia.takeIf { it > 0 }?.let { "${Formato.numero(it)} CV" },
+        "Color" to moto.color
+    ).mapNotNull { (etiqueta, valor) -> valor?.takeIf { it.isNotBlank() }?.let { etiqueta to it } }
+
+    private fun marcaModelo(moto: MotoResponse) = "${moto.marca} ${moto.modelo}".trim()
+
+    private fun cilindrada(moto: MotoResponse) = moto.cilindrada.takeIf { it > 0 }?.let { "$it cc" }
 
     fun cargarFoto(foto: ImageView, placeholder: ImageView, url: String?) {
         if (url.isNullOrBlank()) {

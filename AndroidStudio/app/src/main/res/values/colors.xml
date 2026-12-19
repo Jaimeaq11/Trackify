@@ -13,6 +13,10 @@
     <color name="md_theme_secondaryContainer">#D1FAE5</color>
     <color name="md_theme_onSecondaryContainer">#064E3B</color>
 
+    <!-- Botones secundarios: con borde para que no se pierdan sobre el fondo claro -->
+    <color name="boton_tonal">#A7F3D0</color>
+    <color name="boton_tonal_borde">#047857</color>
+
     <!-- Error / Alerta -->
     <color name="md_theme_error">#B91C1C</color>
     <color name="md_theme_onError">#FFFFFF</color>

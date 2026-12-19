@@ -172,6 +172,7 @@ class EditarPerfilActivity : AppCompatActivity() {
             .setNegativeButton("Seguir editando", null)
             .setPositiveButton("Descartar") { _, _ -> finish() }
             .show()
+            .marcarDestructivo()
     }
 
     private fun guardar() {

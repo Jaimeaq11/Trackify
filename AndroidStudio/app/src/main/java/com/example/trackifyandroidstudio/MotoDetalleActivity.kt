@@ -2,12 +2,12 @@ package com.example.trackifyandroidstudio
 
 import android.app.Activity
 import android.content.Context
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -43,7 +43,7 @@ class MotoDetalleActivity : AppCompatActivity() {
     private lateinit var ivFoto: ImageView
     private lateinit var ivPlaceholder: ImageView
     private lateinit var tvNombre: TextView
-    private lateinit var tvInfo: TextView
+    private lateinit var contenedorDatos: LinearLayout
     private lateinit var tvRutas: TextView
     private lateinit var tvDistancia: TextView
     private lateinit var tvTiempo: TextView
@@ -103,7 +103,7 @@ class MotoDetalleActivity : AppCompatActivity() {
         ivFoto = findViewById(R.id.ivMotoDetalleFoto)
         ivPlaceholder = findViewById(R.id.ivMotoDetallePlaceholder)
         tvNombre = findViewById(R.id.tvMotoDetalleNombre)
-        tvInfo = findViewById(R.id.tvMotoDetalleInfo)
+        contenedorDatos = findViewById(R.id.contenedorMotoDatos)
         tvRutas = findViewById(R.id.tvMotoStatRutas)
         tvDistancia = findViewById(R.id.tvMotoStatDistancia)
         tvTiempo = findViewById(R.id.tvMotoStatTiempo)
@@ -155,7 +155,7 @@ class MotoDetalleActivity : AppCompatActivity() {
         setMenuHabilitado(true)
         topAppBar.title = m.nombre
         tvNombre.text = m.nombre
-        tvInfo.text = MotoFormato.resumen(m, completo = true)
+        pintarDatos(m)
         MotoFormato.cargarFoto(ivFoto, ivPlaceholder, m.fotoURL)
 
         val e = detalle.estadisticas
@@ -187,21 +187,28 @@ class MotoDetalleActivity : AppCompatActivity() {
         btnDesvincular.visibility = if (vinculado) View.VISIBLE else View.GONE
     }
 
+    /** Ficha de la moto: una fila por dato; los que no ha rellenado no salen. */
+    private fun pintarDatos(m: MotoResponse) {
+        contenedorDatos.removeAllViews()
+        MotoFormato.datos(m).forEach { (etiqueta, valor) ->
+            val fila = layoutInflater.inflate(R.layout.item_moto_dato, contenedorDatos, false)
+            fila.findViewById<TextView>(R.id.tvDatoEtiqueta).text = etiqueta
+            fila.findViewById<TextView>(R.id.tvDatoValor).text = valor
+            contenedorDatos.addView(fila)
+        }
+    }
+
     // ---------- Dispositivo ----------
 
     private fun confirmarDesvincular() {
         val serie = moto?.dispositivoSerie ?: return
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("¿Desvincular ${ConexionBle.nombreBle(serie)}?")
             .setMessage("El dispositivo dejará de estar asociado a tu cuenta y podrá vincularse a otra moto o a otra persona. Tus rutas no se borran.")
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Desvincular") { _, _ -> desvincular(serie) }
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
-        }
-        dialog.show()
+            .show()
+            .marcarDestructivo()
     }
 
     private fun desvincular(serie: String) {
@@ -234,17 +241,13 @@ class MotoDetalleActivity : AppCompatActivity() {
 
     private fun confirmarEliminar() {
         val m = moto ?: return
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("¿Eliminar «${m.nombre}»?")
             .setMessage("Se borrará la moto y se liberará su dispositivo. Tus rutas se conservan, pero sin moto asignada.")
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Eliminar") { _, _ -> eliminar(m) }
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
-        }
-        dialog.show()
+            .show()
+            .marcarDestructivo()
     }
 
     private fun eliminar(m: MotoResponse) {

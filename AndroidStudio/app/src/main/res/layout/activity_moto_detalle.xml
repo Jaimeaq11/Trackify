@@ -91,14 +91,13 @@
                 android:textStyle="bold"
                 tools:text="La Roja" />
 
-            <TextView
-                android:id="@+id/tvMotoDetalleInfo"
+            <!-- Ficha: una línea por dato (item_moto_dato.xml, se rellena desde código) -->
+            <LinearLayout
+                android:id="@+id/contenedorMotoDatos"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Honda CBR600RR · 2019 · 600 cc · 120 CV · Rojo" />
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
 
             <!-- Estadísticas de la moto -->
             <TextView
@@ -107,10 +106,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="ESTADÍSTICAS"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:text="Estadísticas"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -266,10 +264,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp"
-                android:letterSpacing="0.08"
-                android:text="DISPOSITIVO TRACKIFY"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:text="Dispositivo Trackify"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -297,7 +294,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/ic_bluetooth"
+                            android:src="@drawable/ic_chip"
                             app:tint="?attr/colorOnSurfaceVariant" />
 
                         <LinearLayout
@@ -328,7 +325,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnVincularDispositivo"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/Widget.Trackify.Button.Tonal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"

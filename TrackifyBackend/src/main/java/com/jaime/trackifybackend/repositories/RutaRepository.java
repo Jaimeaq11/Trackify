@@ -14,9 +14,7 @@ import java.util.Optional;
 
 public interface RutaRepository extends JpaRepository<Ruta, Long> {
 
-    List<Ruta> findByUsuarioOrderByFechaDesc(Usuario usuario);
-
-    /** Para la web: más recientes primero (fecha y hora de inicio). */
+    /** Más recientes primero: por fecha y, en el mismo día, por hora de inicio. */
     List<Ruta> findByUsuarioOrderByFechaDescHoraInicioDesc(Usuario usuario);
 
     /** Una ruta solo si pertenece al usuario (así nadie ve rutas ajenas cambiando el id de la URL). */
