@@ -23,7 +23,11 @@ public class Datos {
     private double latitud;
     private double longitud;
     private double velocidad;
+    /** Sin signo: hacia dónde va en {@link #lado}. */
     private double inclinacion;
+    /** Vacío en las rutas de antes de guardarlo. */
+    @Enumerated(EnumType.STRING)
+    private Lado lado;
     private LocalTime hora;
 
     @ManyToOne(fetch = FetchType.LAZY)

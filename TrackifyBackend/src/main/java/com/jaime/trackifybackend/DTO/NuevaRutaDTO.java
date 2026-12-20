@@ -1,5 +1,6 @@
 package com.jaime.trackifybackend.DTO;
 
+import com.jaime.trackifybackend.models.Lado;
 import com.jaime.trackifybackend.models.Origen;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -52,6 +53,8 @@ public class NuevaRutaDTO {
         private double longitud;
         private double velocidad;
         private double inclinacion;
+        /** Opcional: las versiones antiguas de la app no lo mandan. */
+        private Lado lado;
         private LocalTime hora;
     }
 }

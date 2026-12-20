@@ -2,6 +2,7 @@ package com.jaime.trackifybackend.services;
 
 import com.jaime.trackifybackend.DTO.NuevaRutaDTO.PuntoDTO;
 import com.jaime.trackifybackend.models.Datos;
+import com.jaime.trackifybackend.models.Lado;
 import com.jaime.trackifybackend.models.Origen;
 import com.jaime.trackifybackend.models.Ruta;
 import com.jaime.trackifybackend.models.Usuario;
@@ -55,6 +56,31 @@ class RutaServiceTest {
 
         assertThat(rutaRepository.count()).isEqualTo(rutasAntes);
         assertThat(datosRepository.count()).isEqualTo(puntosAntes);
+    }
+
+    @Test
+    void guardaElLadoDeCadaPuntoYLaTrazada() {
+        List<PuntoDTO> puntos = puntos(3);
+        puntos.get(0).setLado(Lado.IZQUIERDA);
+        puntos.get(1).setLado(Lado.DERECHA); // el tercero, sin lado: versiones antiguas de la app
+
+        Ruta guardada = rutaService.guardar(ruta(), puntos);
+
+        assertThat(datosRepository.findByRutaOrderByIdAsc(guardada)).extracting(Datos::getLado)
+                .containsExactly(Lado.IZQUIERDA, Lado.DERECHA, null);
+        assertThat(rutaRepository.findById(guardada.getId()).orElseThrow().getTrazada().split(";")).hasSize(3);
+    }
+
+    @Test
+    void lasRutasAntiguasRecibenSuTrazadaAlArrancar() {
+        Ruta guardada = rutaService.guardar(ruta(), puntos(3));
+        String trazada = guardada.getTrazada();
+        guardada.setTrazada(null);
+        rutaRepository.saveAndFlush(guardada);
+
+        rutaService.completarTrazadas();
+
+        assertThat(rutaRepository.findById(guardada.getId()).orElseThrow().getTrazada()).isEqualTo(trazada);
     }
 
     private Ruta ruta() {

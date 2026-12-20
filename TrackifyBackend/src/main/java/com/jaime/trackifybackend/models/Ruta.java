@@ -43,6 +43,9 @@ public class Ruta {
     /** Mayor tumbada a cada lado (en positivo); 0 si no hubo curvas a ese lado. */
     private double inclinacionMaxIzquierda;
     private double inclinacionMaxDerecha;
+    /** El recorrido reducido para dibujarlo en el listado (ver Trazada); vacío si no hubo GPS. */
+    @Column(columnDefinition = "text")
+    private String trazada;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
