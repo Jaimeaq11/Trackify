@@ -27,8 +27,8 @@ Inclinación (los `tumbada_*`; los tramos no cambian): menos de 15°, 15–30°,
 
 ## Letra
 
-**Figtree** (Google Fonts, licencia OFL), en lugar de Space Grotesk y Roboto. Una sola familia. **Pendiente:** la app
-sigue con Space Grotesk y Roboto hasta añadir el archivo de la fuente.
+**Figtree** (Google Fonts, licencia OFL), en lugar de Space Grotesk y Roboto. Una sola familia. En la app,
+`@font/figtree` para todo y `@font/figtree_grande` (800) para títulos y números grandes; nunca poner otra fuente.
 
 | Uso | Tamaño | Peso |
 |---|---|---|

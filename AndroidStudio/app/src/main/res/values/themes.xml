@@ -68,6 +68,8 @@
         <item name="textInputOutlinedExposedDropdownMenuStyle">@style/Widget.Trackify.Campo.Desplegable</item>
         <item name="popupMenuStyle">@style/Widget.Trackify.Menu</item>
         <item name="snackbarStyle">@style/Widget.Trackify.Aviso</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
 
     <style name="Theme.TrackifyAndroidStudio" parent="Base.Theme.TrackifyAndroidStudio" />

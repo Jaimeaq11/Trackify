@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -96,14 +97,14 @@ class GraficaRuta @JvmOverloads constructor(context: Context, attrs: AttributeSe
     }
     private val textoEje = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 12 * sp
+        typeface = ResourcesCompat.getFont(context, R.font.figtree)
         color = MaterialColors.getColor(this@GraficaRuta, M.attr.colorOnSurfaceVariant)
     }
     private val textoValor = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 15 * sp
         color = colorAcento
-        isFakeBoldText = true
         textAlign = Paint.Align.CENTER
-        typeface = ResourcesCompat.getFont(context, R.font.space_grotesk)
+        typeface = Typeface.create(ResourcesCompat.getFont(context, R.font.figtree), Typeface.BOLD)
     }
 
     fun pintar(nuevo: List<PuntoKm>) {

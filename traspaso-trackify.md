@@ -122,7 +122,7 @@
   * Círculo fijo y se mueve la foto (`RecorteFotoActivity`, `RecorteFotoView`; las cuentas, con tests, en `EncuadreFoto`). `SelectorFotoPerfil` une el selector de Android y el recorte para Editar perfil y la bienvenida. Se quitó la librería `android-image-cropper`.
   * Probado en el Xiaomi (claro y oscuro, girar el móvil a mitad, foto rota, cancelar) y guardando contra un servidor local en memoria. El zoom con dos dedos, aquí y en el visor de fotos, probado el 20/12/2026 con gestos simulados: amplía y vuelve a su tamaño (Android no empieza a contar hasta que los dedos están a unos 2,7 cm).
 
-* **Rediseño de la app (20/12/2026, rama `feature/rediseno`, sin fusionar ni release):** estilo "A + B" (blanco y negro, números grandes, trazadas coloreadas). Cómo se ve y dónde va cada cosa, en la skill `diseno-trackify`; maquetas en <https://claude.ai/artifact/23UVz7FDimLeEmQqRmGPva>.
+* **Rediseño de la app (20/12/2026, rama `feature/rediseno`, sin fusionar ni release):** estilo "A + B" (blanco y negro, letra Figtree, números grandes, trazadas coloreadas). Cómo se ve y dónde va cada cosa, en la skill `diseno-trackify`; maquetas en <https://claude.ai/artifact/23UVz7FDimLeEmQqRmGPva>.
   * Pestañas Grabar, Rutas, Datos y Perfil. Mis motos está dentro de Perfil; calibrar, en la ficha de la moto; Ajustes se reparte en Ajustes, Cuenta y Acerca de. Guardar ruta y Editar ruta son pantallas completas.
   * La moto se pide en la bienvenida (se puede dejar en blanco) y ya no al iniciar la ruta. Marca y modelo se autocompletan con una lista que va en la app (`assets/motos.txt`, `CatalogoMotos`, `CamposMoto`); lo que no esté se escribe a mano.
   * Rutas con minimapa: el listado manda una trazada reducida (`Trazada`) y cada punto guarda su lado (`Lado`, columna opcional en `datos`).
@@ -184,7 +184,7 @@
 
 ### Pendientes
 
-* **Rediseño de la app, lo que queda** (está hecho en `feature/rediseno`, ver Hechas): cambiar la letra a Figtree (hay que descargarla) y ver en el móvil Calibrar, Vincular con un dispositivo delante y Recortar foto con el aspecto nuevo.
+* **Rediseño de la app, lo que queda** (está hecho en `feature/rediseno`, ver Hechas): ver en el móvil Calibrar, Vincular con un dispositivo delante y Recortar foto con el aspecto nuevo.
 * **Rediseño de la web**, en aspecto y en distribución, con el estilo de la app; después de terminar la app. Absorbe el bloque 5.
 * **Aviso «¿no tienes moto?»** (idea para más adelante): una notificación a quien se saltó la moto en la bienvenida.
 * **Mejoras de la app y la web por bloques** (acordado el 19/12/2026; cada uno en su rama y su PR, enseñando antes el diseño; la app va primero):

@@ -162,7 +162,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
             conUnidadPequena(Formato.distancia(it))
         }
         cifra(R.id.cifraRutas, "Rutas", e.rutas.toString())
-        cifra(R.id.cifraTiempo, "En marcha", Formato.tiempoTotal(e.segundos))
+        cifra(R.id.cifraTiempo, "En marcha", Formato.duracionCorta(e.segundos))
         cifra(R.id.cifraMedia, "Media por ruta", Formato.distancia(e.mediaKm))
 
         val barras = barrasKm(rutas.orEmpty(), periodo)

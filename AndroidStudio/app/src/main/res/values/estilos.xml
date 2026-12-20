@@ -4,76 +4,88 @@
     <style name="TextAppearance.Trackify.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="android:textSize">32sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:fontFamily">@font/figtree_grande</item>
+        <item name="fontFamily">@font/figtree_grande</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="TextAppearance.Trackify.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:textSize">28sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:fontFamily">@font/figtree_grande</item>
+        <item name="fontFamily">@font/figtree_grande</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="TextAppearance.Trackify.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="android:textSize">24sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="TextAppearance.Trackify.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">20sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="TextAppearance.Trackify.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textSize">17sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="TextAppearance.Trackify.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
         <item name="android:textSize">15sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="TextAppearance.Trackify.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:textSize">16sp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
     <style name="TextAppearance.Trackify.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">15sp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
     <style name="TextAppearance.Trackify.BodySmall" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textSize">13sp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
     <style name="TextAppearance.Trackify.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textSize">15sp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
     <style name="TextAppearance.Trackify.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textSize">13sp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
     <style name="TextAppearance.Trackify.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
 
     <!-- Título de pestaña y de pantalla -->
     <style name="TextAppearance.Trackify.Pantalla" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="android:textSize">32sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:fontFamily">@font/figtree_grande</item>
+        <item name="fontFamily">@font/figtree_grande</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
@@ -82,8 +94,8 @@
     <style name="TextAppearance.Trackify.Seccion" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textSize">17sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
@@ -92,13 +104,15 @@
     <style name="TextAppearance.Trackify.Etiqueta" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textSize">13sp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
     <style name="TextAppearance.Trackify.Dato" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="android:textSize">24sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:fontFeatureSettings">tnum</item>

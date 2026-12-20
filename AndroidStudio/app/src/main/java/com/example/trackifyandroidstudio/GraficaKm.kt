@@ -8,6 +8,7 @@ import android.graphics.Path
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.color.MaterialColors
 import kotlin.math.min
 import com.google.android.material.R as M
@@ -29,6 +30,7 @@ class GraficaKm @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private val pintaBarra = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pintaTexto = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 12 * sp
+        typeface = ResourcesCompat.getFont(context, R.font.figtree)
         color = MaterialColors.getColor(this@GraficaKm, M.attr.colorOnSurfaceVariant)
     }
     private val forma = Path()
