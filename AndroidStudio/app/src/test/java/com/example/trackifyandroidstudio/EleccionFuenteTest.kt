@@ -22,32 +22,22 @@ class EleccionFuenteTest {
 
     @Test
     fun conElMovilElegidoGrabaConElMovilAunqueElDispositivoEsteConectado() {
-        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(Origen.MOVIL, true, 1))
+        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(Origen.MOVIL, true))
     }
 
     @Test
-    fun sinDispositivoYConMotoGrabaConElMovil() {
-        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(Origen.MOVIL, false, 1))
+    fun sinDispositivoGrabaConElMovilSinPedirNada() {
+        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(Origen.MOVIL, false))
     }
 
     @Test
     fun conDispositivoConectadoGrabaConElDispositivo() {
-        assertEquals(AccionIniciar.GRABAR_DISPOSITIVO, EleccionFuente.alPulsarIniciar(Origen.DISPOSITIVO, true, 0))
+        assertEquals(AccionIniciar.GRABAR_DISPOSITIVO, EleccionFuente.alPulsarIniciar(Origen.DISPOSITIVO, true))
     }
 
     @Test
     fun conDispositivoSinConectarPrimeroSeConecta() {
-        assertEquals(AccionIniciar.CONECTAR, EleccionFuente.alPulsarIniciar(Origen.DISPOSITIVO, false, 1))
-    }
-
-    @Test
-    fun sinDispositivoYSinMotosPideMoto() {
-        assertEquals(AccionIniciar.PEDIR_MOTO, EleccionFuente.alPulsarIniciar(Origen.MOVIL, false, 0))
-    }
-
-    @Test
-    fun sinRedYSinCacheSeIniciaYSeResuelveAlGuardar() {
-        assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(Origen.MOVIL, false, null))
+        assertEquals(AccionIniciar.CONECTAR, EleccionFuente.alPulsarIniciar(Origen.DISPOSITIVO, false))
     }
 
     @Test

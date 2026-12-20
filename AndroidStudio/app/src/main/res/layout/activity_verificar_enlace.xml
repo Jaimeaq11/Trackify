@@ -30,7 +30,7 @@
         android:layout_marginTop="24dp"
         android:gravity="center"
         android:text="Verificando tu cuenta…"
-        android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
+        android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
         android:textColor="?attr/colorOnSurface" />
 
     <TextView
@@ -40,17 +40,16 @@
         android:layout_marginTop="8dp"
         android:gravity="center"
         android:text="Un momento, enseguida entras."
-        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
         android:textColor="?attr/colorOnSurfaceVariant" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnIrALogin"
-        android:layout_width="wrap_content"
+        style="@style/Widget.Trackify.Button.Principal"
+        android:layout_marginTop="32dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:minHeight="48dp"
-        android:text="Ir a iniciar sesión"
         android:visibility="gone"
-        app:cornerRadius="16dp" />
+        android:text="Ir a iniciar sesión" />
 
 </LinearLayout>

@@ -5,6 +5,8 @@ import com.jaime.trackifybackend.models.FotoRuta;
 import com.jaime.trackifybackend.models.Ruta;
 import com.jaime.trackifybackend.repositories.FotoRutaRepository;
 import com.jaime.trackifybackend.repositories.RutaRepository;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +24,7 @@ public class RutaService {
 
     private static final int PUNTOS_POR_LOTE = 500;
     private static final String INSERTAR_PUNTO =
-            "insert into datos (ruta_id, latitud, longitud, velocidad, inclinacion, hora) values (?, ?, ?, ?, ?, ?)";
+            "insert into datos (ruta_id, latitud, longitud, velocidad, inclinacion, lado, hora) values (?, ?, ?, ?, ?, ?, ?)";
 
     private final RutaRepository rutaRepository;
     private final FotoRutaRepository fotoRutaRepository;
@@ -50,9 +52,25 @@ public class RutaService {
             ps.setDouble(3, punto.getLongitud());
             ps.setDouble(4, punto.getVelocidad());
             ps.setDouble(5, punto.getInclinacion());
-            ps.setObject(6, punto.getHora(), Types.TIME);
+            ps.setString(6, punto.getLado() == null ? null : punto.getLado().name());
+            ps.setObject(7, punto.getHora(), Types.TIME);
         });
+        guardada.setTrazada(Trazada.de(puntos.stream()
+                .map(p -> new Trazada.Punto(p.getLatitud(), p.getLongitud(), p.getInclinacion()))
+                .toList()));
         return guardada;
+    }
+
+    /** Al arrancar, las rutas de antes de existir la trazada se quedan con la suya (solo la primera vez). */
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void completarTrazadas() {
+        for (Long id : jdbc.queryForList("select id from ruta where trazada is null", Long.class)) {
+            List<Trazada.Punto> puntos = jdbc.query(
+                    "select latitud, longitud, inclinacion from datos where ruta_id = ? order by id",
+                    (rs, i) -> new Trazada.Punto(rs.getDouble(1), rs.getDouble(2), rs.getDouble(3)), id);
+            jdbc.update("update ruta set trazada = ? where id = ?", Trazada.de(puntos), id);
+        }
     }
 
     /** Borra la ruta con sus puntos y sus fotos (también del almacén). */

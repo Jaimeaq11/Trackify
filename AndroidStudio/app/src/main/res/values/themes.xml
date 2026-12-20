@@ -44,6 +44,32 @@
         <item name="textAppearanceTitleLarge">@style/TextAppearance.Trackify.TitleLarge</item>
         <item name="textAppearanceTitleMedium">@style/TextAppearance.Trackify.TitleMedium</item>
         <item name="textAppearanceTitleSmall">@style/TextAppearance.Trackify.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Trackify.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Trackify.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Trackify.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Trackify.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Trackify.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Trackify.LabelSmall</item>
+
+        <!-- Sin terciario propio ni superficies teñidas: si no, Material mete su morado -->
+        <item name="colorTertiary">@color/md_theme_primary</item>
+        <item name="colorOnTertiary">@color/md_theme_onPrimary</item>
+        <item name="colorTertiaryContainer">@color/md_theme_secondaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/md_theme_onSecondaryContainer</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <!-- Snackbars: tinta con el texto del color del fondo -->
+        <item name="colorSurfaceInverse">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceInverse">@color/md_theme_surface</item>
+        <item name="colorPrimaryInverse">@color/md_theme_surface</item>
+
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Trackify.Dialogo</item>
+        <item name="textInputStyle">@style/Widget.Trackify.Campo</item>
+        <item name="textInputOutlinedStyle">@style/Widget.Trackify.Campo</item>
+        <item name="textInputOutlinedExposedDropdownMenuStyle">@style/Widget.Trackify.Campo.Desplegable</item>
+        <item name="popupMenuStyle">@style/Widget.Trackify.Menu</item>
+        <item name="snackbarStyle">@style/Widget.Trackify.Aviso</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
 
     <style name="Theme.TrackifyAndroidStudio" parent="Base.Theme.TrackifyAndroidStudio" />

@@ -4,13 +4,11 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 import retrofit2.Call
@@ -27,6 +25,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
     private lateinit var progress: View
     private lateinit var contenido: View
     private lateinit var estado: View
+    private lateinit var periodos: View
     private lateinit var chipTodo: Chip
     private lateinit var chipAnio: Chip
     private lateinit var chipMes: Chip
@@ -38,7 +37,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         if (resultado.resultCode == Activity.RESULT_OK) {
             cargar()
             resultado.data?.getStringExtra(RutaDetalleActivity.EXTRA_MENSAJE)?.let {
-                Snackbar.make(rootView, it, Snackbar.LENGTH_SHORT).show()
+                Snackbar.make(rootView, it, Snackbar.LENGTH_SHORT).encimaDeLaBarra(activity).show()
             }
         }
     }
@@ -52,6 +51,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         progress = view.findViewById(R.id.progressEstadisticas)
         contenido = view.findViewById(R.id.scrollEstadisticas)
         estado = view.findViewById(R.id.layoutEstadoEstadisticas)
+        periodos = view.findViewById(R.id.layoutPeriodo)
         chipTodo = view.findViewById(R.id.chipTodo)
         chipAnio = view.findViewById(R.id.chipAnio)
         chipMes = view.findViewById(R.id.chipMes)
@@ -114,12 +114,13 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         if (lista.none { periodo.contiene(it.fecha) }) periodo = Periodo()
         if (lista.isEmpty()) {
             mostrarEstado(
-                R.drawable.ic_stats, "Aún no hay estadísticas",
+                R.drawable.ic_stats, "Aún no hay datos",
                 "Cuando guardes tu primera ruta, aquí verás tus totales y récords.", "Iniciar mi primera ruta"
-            ) { (activity as? MainActivity)?.irATelemetria() }
+            ) { (activity as? MainActivity)?.irAGrabar() }
             return
         }
         estado.isVisible = false
+        periodos.isVisible = true
         Animaciones.mostrar(contenido, true)
         pintar()
     }
@@ -127,26 +128,20 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
     /** Con datos ya en pantalla se dejan y solo se avisa. */
     private fun mostrarError() {
         if (!rutas.isNullOrEmpty()) {
-            Snackbar.make(rootView, "No se pudieron actualizar las estadísticas", Snackbar.LENGTH_LONG)
-                .setAction("Reintentar") { cargar() }.show()
+            Snackbar.make(rootView, "No se pudieron actualizar tus datos", Snackbar.LENGTH_LONG)
+                .setAction("Reintentar") { cargar() }.encimaDeLaBarra(activity).show()
             return
         }
         mostrarEstado(
-            R.drawable.ic_cloud_off, "No se pudieron cargar las estadísticas",
+            R.drawable.ic_cloud_off, "No se pudieron cargar tus datos",
             "Comprueba tu conexión a internet e inténtalo de nuevo.", "Reintentar"
         ) { cargar() }
     }
 
     private fun mostrarEstado(icono: Int, titulo: String, texto: String, boton: String, alPulsar: () -> Unit) {
         contenido.isVisible = false
-        estado.findViewById<ImageView>(R.id.ivEstadoEstadisticas).setImageResource(icono)
-        estado.findViewById<TextView>(R.id.tvTituloEstadoEstadisticas).text = titulo
-        estado.findViewById<TextView>(R.id.tvEstadoEstadisticas).text = texto
-        estado.findViewById<MaterialButton>(R.id.btnEstadoEstadisticas).apply {
-            text = boton
-            setOnClickListener { alPulsar() }
-        }
-        Animaciones.mostrar(estado, true)
+        periodos.isVisible = false
+        estado.pintarEstado(icono, titulo, texto, boton, alPulsar)
     }
 
     private fun elegir(nuevo: Periodo) {
@@ -163,18 +158,15 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         chipMes.text = periodo.mes?.let { Formato.mes(it) } ?: "Mes"
 
         val e = EstadisticasRutas(rutas.orEmpty().filter { periodo.contiene(it.fecha) })
-        contar(R.id.cifraRutas, "Rutas", e.rutas.toDouble()) { it.toInt().toString() }
-        contar(R.id.cifraDistancia, "Distancia", e.distanciaKm) { Formato.distancia(it) }
-        contar(R.id.cifraTiempo, "En marcha", e.segundos.toDouble()) { Formato.tiempoTotal(it.toLong()) }
-        contar(R.id.cifraMedia, "Media por ruta", e.mediaKm) { Formato.distancia(it) }
+        Animaciones.contar(requireView().findViewById(R.id.tvKmTotal), e.distanciaKm) {
+            conUnidadPequena(Formato.distancia(it))
+        }
+        cifra(R.id.cifraRutas, "Rutas", e.rutas.toString())
+        cifra(R.id.cifraTiempo, "En marcha", Formato.duracionCorta(e.segundos))
+        cifra(R.id.cifraMedia, "Media por ruta", Formato.distancia(e.mediaKm))
 
         val barras = barrasKm(rutas.orEmpty(), periodo)
-        requireView().findViewById<View>(R.id.cardGrafica).isVisible = barras.any { it.km > 0 }
-        requireView().findViewById<TextView>(R.id.tvGraficaTitulo).text = when {
-            periodo.mes != null -> "Km por día"
-            periodo.anio != null -> "Km por mes"
-            else -> "Km por mes, último año"
-        }
+        requireView().findViewById<View>(R.id.seccionGrafica).isVisible = barras.any { it.km > 0 }
         requireView().findViewById<GraficaKm>(R.id.graficaKm).pintar(barras)
 
         val izquierda = requireView().findViewById<View>(R.id.recordIzquierda)
@@ -187,20 +179,19 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         rutaDelLado(derecha, e.derecha)
 
         records.removeAllViews()
-        record(R.drawable.ic_telemetry, "Velocidad máxima", e.velocidad) { Formato.velocidad(it.velocidadMaxima) }
-        record(R.drawable.ic_routes, "Ruta más larga", e.masLarga) { Formato.distancia(it.distanciaKm) }
-        record(R.drawable.ic_schedule, "Más tiempo en marcha", e.masTiempo) { Formato.tiempoTotal(it.duracionSegundos) }
+        record("Velocidad máxima", e.velocidad) { Formato.velocidad(it.velocidadMaxima) }
+        record("Ruta más larga", e.masLarga) { Formato.distancia(it.distanciaKm) }
+        record("Más tiempo en marcha", e.masTiempo) { Formato.tiempoTotal(it.duracionSegundos) }
     }
 
-    private fun contar(id: Int, nombre: String, valor: Double, formato: (Double) -> String) {
-        val cifra = requireView().findViewById<View>(id)
-        cifra.findViewById<TextView>(R.id.tvCifraNombre).text = nombre
-        Animaciones.contar(cifra.findViewById(R.id.tvCifraValor), valor, formato)
-    }
+    private fun cifra(id: Int, nombre: String, valor: String) =
+        requireView().findViewById<View>(id).pintarCifra(nombre, valor)
 
     private fun rutaDelLado(lado: View, ruta: RutaResponse?) {
-        lado.findViewById<TextView>(R.id.tvLadoRuta).text =
-            ruta?.let { "${Formato.fecha(it.fecha)}\n${it.nombre}" } ?: "Todavía sin datos"
+        lado.findViewById<TextView>(R.id.tvLadoRuta).apply {
+            text = ruta?.nombre ?: "Todavía sin datos"
+            textAlignment = lado.findViewById<View>(R.id.tvCifraValor).textAlignment // pegada a su lado
+        }
         if (ruta == null) lado.findViewById<TextView>(R.id.tvCifraValor).text = "—"
         lado.setOnClickListener { ruta?.let(::abrir) }
         lado.isClickable = ruta != null
@@ -212,13 +203,11 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         )
     }
 
-    private fun record(icono: Int, nombre: String, ruta: RutaResponse?, valor: (RutaResponse) -> String) {
+    private fun record(nombre: String, ruta: RutaResponse?, valor: (RutaResponse) -> String) {
         val fila = layoutInflater.inflate(R.layout.item_record, records, false)
-        fila.findViewById<ImageView>(R.id.ivRecord).setImageResource(icono)
-        fila.findViewById<TextView>(R.id.tvRecordNombre).text = nombre
-        fila.findViewById<TextView>(R.id.tvRecordValor).text = ruta?.let(valor) ?: "—"
+        fila.pintarCifra(nombre, ruta?.let(valor) ?: "—")
         fila.findViewById<TextView>(R.id.tvRecordRuta).text =
-            ruta?.let { "${Formato.fecha(it.fecha)} · ${it.nombre}" } ?: "Todavía sin datos"
+            ruta?.let { "${it.nombre}, ${Formato.fecha(it.fecha)}" } ?: "Todavía sin datos"
         fila.findViewById<View>(R.id.ivRecordAbrir).visibility = if (ruta == null) View.INVISIBLE else View.VISIBLE
         if (ruta != null) fila.setOnClickListener { abrir(ruta) }
         records.addView(fila)

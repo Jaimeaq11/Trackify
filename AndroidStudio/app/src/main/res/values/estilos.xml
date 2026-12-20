@@ -1,58 +1,267 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Titulares y títulos con Space Grotesk; el texto normal sigue con la fuente del sistema -->
+    <!-- Letra de la app. Cada tamaño, en las guías de .claude/skills/diseno-trackify -->
     <style name="TextAppearance.Trackify.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
-    </style>
-    <style name="TextAppearance.Trackify.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
-    </style>
-    <style name="TextAppearance.Trackify.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
-    </style>
-    <style name="TextAppearance.Trackify.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
-    </style>
-    <style name="TextAppearance.Trackify.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
-    </style>
-    <style name="TextAppearance.Trackify.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:fontFamily">@font/space_grotesk</item>
-        <item name="fontFamily">@font/space_grotesk</item>
-    </style>
-
-    <!-- Título de cada sección o tarjeta ("Métricas", "Fotos", "Apariencia"…) -->
-    <style name="TextAppearance.Trackify.Seccion" parent="TextAppearance.Trackify.TitleMedium">
+        <item name="android:textSize">32sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree_grande</item>
+        <item name="fontFamily">@font/figtree_grande</item>
         <item name="android:textStyle">bold</item>
     </style>
-
-    <!-- Botón secundario verde de toda la app -->
-    <style name="Widget.Trackify.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
-        <item name="backgroundTint">@color/boton_tonal_fondo</item>
-        <item name="strokeColor">@color/boton_tonal_contorno</item>
-        <item name="strokeWidth">1dp</item>
+    <style name="TextAppearance.Trackify.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree_grande</item>
+        <item name="fontFamily">@font/figtree_grande</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Trackify.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Trackify.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Trackify.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Trackify.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Trackify.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.Trackify.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.Trackify.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.Trackify.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.Trackify.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.Trackify.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
 
-    <!-- Fotos en pequeño del listado de rutas -->
+    <!-- Título de pestaña y de pantalla -->
+    <style name="TextAppearance.Trackify.Pantalla" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textSize">32sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree_grande</item>
+        <item name="fontFamily">@font/figtree_grande</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Título de cada sección ("Fotos", "Récords"…) -->
+    <style name="TextAppearance.Trackify.Seccion" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Un dato: su nombre, pequeño y gris, encima; el valor, grande -->
+    <style name="TextAppearance.Trackify.Etiqueta" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="TextAppearance.Trackify.Dato" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <!-- Botón principal: uno por pantalla, abajo y a lo ancho -->
+    <style name="Widget.Trackify.Button.Principal" parent="Widget.Material3.Button">
+        <item name="android:textAppearance">@style/TextAppearance.Trackify.TitleMedium</item>
+        <item name="android:minHeight">60dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">30dp</item>
+    </style>
+
+    <!-- Botón secundario de toda la app: relleno suave, sin borde -->
+    <style name="Widget.Trackify.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:textAppearance">@style/TextAppearance.Trackify.TitleSmall</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">26dp</item>
+        <item name="backgroundTint">@color/boton_tonal_fondo</item>
+        <item name="android:textColor">@color/boton_suave_texto</item>
+        <item name="iconTint">@color/boton_suave_texto</item>
+    </style>
+
+    <!-- Solo texto; el destructivo, en rojo -->
+    <style name="Widget.Trackify.Button.Texto" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textAppearance">@style/TextAppearance.Trackify.TitleSmall</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="iconTint">?attr/colorOnSurface</item>
+    </style>
+    <style name="Widget.Trackify.Button.Texto.Peligro">
+        <item name="android:textColor">?attr/colorError</item>
+    </style>
+
+    <!-- Botón redondo de 48dp que flota sobre un mapa o una foto -->
+    <style name="Widget.Trackify.Button.Redondo" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">?attr/colorSurface</item>
+        <item name="iconTint">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Opciones de un selector (Móvil / Dispositivo, Todo / Año / Mes): van dentro de bg_relleno_28 con 4dp -->
+    <style name="Widget.Trackify.Button.Segmento" parent="Widget.Material3.Button.TextButton">
+        <item name="android:checkable">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.Trackify.TitleSmall</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="backgroundTint">@color/segmento_fondo</item>
+        <item name="android:textColor">@color/segmento_texto</item>
+        <item name="iconTint">@color/segmento_texto</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <!-- Campos: relleno suave con el nombre dentro, sin borde -->
+    <style name="Widget.Trackify.Campo" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="hintTextColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="Widget.Trackify.Campo.Buscador">
+        <item name="boxCornerRadiusTopStart">26dp</item>
+        <item name="boxCornerRadiusTopEnd">26dp</item>
+        <item name="boxCornerRadiusBottomStart">26dp</item>
+        <item name="boxCornerRadiusBottomEnd">26dp</item>
+    </style>
+    <style name="Widget.Trackify.Campo.Desplegable" parent="Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="hintTextColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- Esquinas de fotos y mapas -->
     <style name="ShapeAppearance.Trackify.Miniatura" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">10dp</item>
+        <item name="cornerSize">12dp</item>
     </style>
 
     <!-- Chips para filtrar; el desplegable lleva una flecha y abre un menú -->
     <style name="Widget.Trackify.Chip" parent="Widget.Material3.Chip.Filter">
         <item name="checkedIconVisible">false</item>
-        <item name="chipMinHeight">36dp</item>
+        <item name="chipMinHeight">44dp</item>
+        <item name="chipCornerRadius">22dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipBackgroundColor">@color/chip_fondo</item>
+        <item name="android:textColor">@color/chip_texto</item>
+        <item name="closeIconTint">@color/chip_texto</item>
     </style>
     <style name="Widget.Trackify.Chip.Desplegable">
         <item name="closeIcon">@drawable/ic_arrow_drop_down</item>
         <item name="closeIconVisible">true</item>
         <item name="closeIconSize">20dp</item>
+    </style>
+
+    <!-- Campo que sugiere mientras se escribe; va dentro de un Widget.Trackify.Campo -->
+    <style name="Widget.Trackify.Autocompletar" parent="Widget.Material3.AutoCompleteTextView.FilledBox">
+        <item name="android:popupBackground">@drawable/bg_menu</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+    </style>
+
+    <!-- Avisos de abajo -->
+    <style name="Widget.Trackify.Aviso" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearance">@style/ShapeAppearance.Trackify.Aviso</item>
+        <item name="android:layout_margin">16dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Trackify.Aviso" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <!-- Menú del ⋯ -->
+    <style name="Widget.Trackify.Menu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_menu</item>
+        <item name="android:dropDownHorizontalOffset">-8dp</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+        <item name="overlapAnchor">false</item>
+    </style>
+
+    <!-- Diálogos y hojas inferiores: fondo liso, sin teñir -->
+    <style name="ThemeOverlay.Trackify.Dialogo" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/Widget.Trackify.Dialogo</item>
+    </style>
+    <style name="Widget.Trackify.Dialogo" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">@color/md_theme_surfaceContainerLow</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Trackify.Dialogo</item>
+    </style>
+    <style name="ShapeAppearance.Trackify.Dialogo" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
     </style>
 
     <!-- La barra del título no se tiñe al bajar: queda igual que la barra de estado -->

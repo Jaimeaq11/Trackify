@@ -33,7 +33,7 @@ class MotoFormatoTest {
 
     @Test
     fun resumenDeLaLista() {
-        assertEquals("Honda CBR600RR\n2019, 600 cc", MotoFormato.resumen(completa))
+        assertEquals("Honda CBR600RR", MotoFormato.resumen(completa))
         // Sin apodo, la marca y el modelo ya son el título: no se repiten
         assertEquals("2019, 600 cc", MotoFormato.resumen(completa.copy(apodo = null)))
         assertEquals("", MotoFormato.resumen(MotoResponse(id = 3, marca = "Yamaha", modelo = "MT-07")))

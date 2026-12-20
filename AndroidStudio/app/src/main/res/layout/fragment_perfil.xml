@@ -1,233 +1,178 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootPerfil"
-    android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:layout_width="match_parent"
     android:background="?attr/colorSurface">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        app:elevation="0dp">
-
-        <!-- ✏️ Editar perfil y ⚙️ Ajustes como acciones de la toolbar -->
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/topAppBarPerfil"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:menu="@menu/menu_perfil"
-            app:title="Perfil"
-            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
-            app:titleTextColor="?attr/colorOnSurface" />
-
-    </com.google.android.material.appbar.AppBarLayout>
-
     <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:layout_width="match_parent"
+        android:scrollbars="none"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/hueco_barra">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="24dp">
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/margen"
+            android:paddingTop="12dp">
 
-            <!-- CABECERA DEL PILOTO -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingVertical="8dp">
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Trackify.Pantalla"
+                    android:text="Perfil" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEditarPerfil"
+                    style="@style/Widget.Material3.Button.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:icon="@drawable/ic_edit"
+                    app:iconTint="?attr/colorOnSurface"
+                    android:contentDescription="Editar perfil" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAjustes"
+                    style="@style/Widget.Material3.Button.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="-12dp"
+                    app:icon="@drawable/ic_settings"
+                    app:iconTint="?attr/colorOnSurface"
+                    android:contentDescription="Ajustes" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_marginTop="16dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardAvatarPerfil"
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
                     android:contentDescription="Editar perfil"
-                    app:cardBackgroundColor="?attr/colorPrimaryContainer"
-                    app:cardCornerRadius="48dp"
+                    app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                    app:cardCornerRadius="44dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="?attr/colorPrimary"
-                    app:strokeWidth="2dp">
+                    app:strokeWidth="0dp">
 
                     <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
+                        android:layout_height="match_parent"
+                        android:layout_width="match_parent">
 
                         <TextView
                             android:id="@+id/tvInicialesPiloto"
-                            android:layout_width="match_parent"
                             android:layout_height="match_parent"
+                            android:layout_width="match_parent"
+                            android:textAppearance="@style/TextAppearance.Trackify.HeadlineLarge"
                             android:gravity="center"
                             android:text="P"
-                            android:textAppearance="@style/TextAppearance.Trackify.HeadlineLarge"
-                            android:textColor="?attr/colorOnPrimaryContainer"
-                            android:textStyle="bold" />
+                            android:textColor="?attr/colorOnSurface" />
 
                         <ImageView
                             android:id="@+id/ivAvatarPerfil"
-                            android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:contentDescription="Foto de perfil"
+                            android:layout_width="match_parent"
+                            android:importantForAccessibility="no"
                             android:scaleType="centerCrop"
                             android:visibility="gone" />
-
                     </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:id="@+id/tvNombrePiloto"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:gravity="center"
-                    android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textStyle="bold"
-                    tools:text="Jaime" />
-
-                <TextView
-                    android:id="@+id/tvEmailPiloto"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    tools:text="piloto@trackify.com" />
-
-                <TextView
-                    android:id="@+id/tvPaisPiloto"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_badge_fecha"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                    android:textColor="?attr/colorPrimary"
-                    tools:text="España" />
-
-            </LinearLayout>
-
-            <!-- SOBRE MÍ -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
-
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="16dp"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="18dp">
+                    android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/tvNombrePiloto"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Sobre mí"
-                        android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                        android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
+                        tools:text="Jaime"
                         android:textColor="?attr/colorOnSurface" />
 
                     <TextView
-                        android:id="@+id/tvBioPiloto"
+                        android:id="@+id/tvPaisPiloto"
+                        android:layout_marginTop="2dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnSurface"
-                        tools:text="Amante de las rutas de montaña y la telemetría." />
-
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                        tools:text="España"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
-            <!-- MOTOS -->
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp"
-                android:text="Motos"
-                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
-                android:textColor="?attr/colorOnSurface" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/rowMisMotos"
+                android:id="@+id/tvBioPiloto"
+                android:layout_marginTop="20dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                tools:text="Curvas los domingos"
+                android:textColor="?attr/colorOnSurface" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="64dp"
-                    android:orientation="horizontal"
-                    android:paddingVertical="12dp"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="8dp">
+            <TextView
+                android:layout_marginTop="36dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:accessibilityHeading="true"
+                android:text="Mis motos" />
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_moto"
-                        app:tint="?attr/colorOnSurfaceVariant" />
+            <TextView
+                android:id="@+id/tvMotosVacio"
+                android:layout_marginTop="4dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                android:visibility="gone"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReintentarMotos"
+                style="@style/Widget.Trackify.Button.Texto"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="-12dp"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:text="Reintentar" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Mis motos"
-                            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-                            android:textColor="?attr/colorOnSurface" />
+            <LinearLayout
+                android:id="@+id/contenedorMotos"
+                android:layout_marginTop="4dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Tus motos y sus dispositivos Trackify"
-                            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-                    </LinearLayout>
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_marginStart="8dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_chevron_right"
-                        app:tint="?attr/colorOnSurfaceVariant" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAnadirMoto"
+                style="@style/Widget.Trackify.Button.Tonal"
+                android:layout_marginTop="12dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/ic_add"
+                app:iconGravity="textStart"
+                android:text="Añadir moto" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

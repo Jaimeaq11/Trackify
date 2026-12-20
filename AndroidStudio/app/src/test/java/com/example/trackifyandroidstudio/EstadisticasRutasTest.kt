@@ -70,14 +70,6 @@ class EstadisticasRutasTest {
     }
 
     @Test
-    fun elEjeAcabaEnUnNumeroRedondo() {
-        assertEquals(800.0, topeEje(640.2), 0.001)
-        assertEquals(200.0, topeEje(180.0), 0.001)
-        assertEquals(100.0, topeEje(100.0), 0.001)
-        assertEquals(1.0, topeEje(0.0), 0.001)
-    }
-
-    @Test
     fun soloSeOfrecenLosAniosYMesesConRutas() {
         assertEquals(listOf(2026, 2025), Periodo.anios(rutas))
         assertEquals(listOf(3, 12), Periodo.meses(rutas, 2026))

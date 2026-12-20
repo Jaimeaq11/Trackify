@@ -1,111 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vincular un dispositivo Trackify a una moto: buscar cerca → elegir → PIN -->
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootVincular"
-    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:layout_width="match_parent"
+    android:background="?attr/colorSurface"
+    tools:context=".VincularDispositivoActivity">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appBarVincular"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        app:elevation="0dp">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/topAppBarVincular"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:navigationContentDescription="Volver"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="?attr/colorOnSurface"
-            app:title="Vincular dispositivo"
-            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
-            app:titleTextColor="?attr/colorOnSurface" />
-
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/progressVincular"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:indeterminate="true"
-            android:visibility="gone"
-            app:indicatorColor="?attr/colorPrimary"
-            app:trackColor="?attr/colorSurfaceContainerHighest" />
-
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scrollVincular"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:id="@+id/contenidoPantalla"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:layout_width="match_parent"
+        android:orientation="vertical">
 
-        <LinearLayout
+        <include
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="24dp">
+            layout="@layout/barra_titulo" />
 
-            <TextView
-                android:id="@+id/tvVincularMoto"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
-                android:textColor="?attr/colorOnSurface" />
+        <androidx.core.widget.NestedScrollView
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_width="match_parent"
+            android:scrollbars="none">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="1. Enciende el dispositivo Trackify de la moto y deja el móvil cerca.\n2. Elígelo en la lista.\n3. Escribe su PIN de 6 cifras (viene con el dispositivo)."
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-
-            <TextView
-                android:id="@+id/tvEstadoBusqueda"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp"
-                android:text="Dispositivos cerca"
-                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
-                android:textColor="?attr/colorOnSurface" />
-
-            <!-- Filas de dispositivos encontrados (se rellenan desde código) -->
             <LinearLayout
-                android:id="@+id/contenedorDispositivos"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/margen"
+                android:paddingBottom="24dp">
 
-            <TextView
-                android:id="@+id/tvSinDispositivos"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Buscando dispositivos Trackify…"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                <TextView
+                    android:layout_marginTop="8dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Trackify.Pantalla"
+                    android:text="Vincular dispositivo" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBuscarDeNuevo"
-                style="@style/Widget.Trackify.Button.Tonal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:minHeight="48dp"
-                android:text="Buscar de nuevo"
-                android:visibility="gone"
-                app:cornerRadius="12dp"
-                app:icon="@drawable/ic_refresh" />
+                <TextView
+                    android:id="@+id/tvVincularMoto"
+                    android:layout_marginTop="4dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                    tools:text="Para La Negra."
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+                <TextView
+                    android:id="@+id/tvEstadoBusqueda"
+                    android:layout_marginTop="32dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                    tools:text="Dispositivos cerca" />
 
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progressVincular"
+                    android:layout_marginTop="12dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/contenedorDispositivos"
+                    android:layout_marginTop="4dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/tvSinDispositivos"
+                    android:layout_marginTop="8dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBuscarDeNuevo"
+            style="@style/Widget.Trackify.Button.Principal"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="Buscar de nuevo" />
+    </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

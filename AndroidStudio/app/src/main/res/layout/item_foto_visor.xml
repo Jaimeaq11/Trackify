@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="No se pudo cargar la foto. Revisa tu conexión."
-            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+            android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
             android:textColor="@android:color/white" />
 
         <com.google.android.material.button.MaterialButton

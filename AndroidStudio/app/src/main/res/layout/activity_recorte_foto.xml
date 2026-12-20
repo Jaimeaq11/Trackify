@@ -30,7 +30,7 @@
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:text="Encuadra tu foto"
-            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textAppearance="@style/TextAppearance.Trackify.Seccion"
             android:textColor="@android:color/white" />
 
         <com.google.android.material.button.MaterialButton
@@ -64,31 +64,16 @@
             app:indicatorColor="@android:color/white" />
     </FrameLayout>
 
-    <LinearLayout
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnUsarFoto"
+        style="@style/Widget.Trackify.Button.Principal"
+        android:layout_marginHorizontal="@dimen/margen"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="16dp">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCancelarRecorte"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:text="Cancelar"
-            android:textColor="@android:color/white"
-            app:cornerRadius="12dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnUsarFoto"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:enabled="false"
-            android:text="Usar foto"
-            app:cornerRadius="12dp" />
-    </LinearLayout>
+        android:enabled="false"
+        android:backgroundTint="@color/boton_sobre_negro"
+        android:textColor="@android:color/black"
+        android:text="Usar foto" />
 </LinearLayout>

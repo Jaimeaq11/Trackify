@@ -100,7 +100,7 @@ object Animaciones {
      * El número cuenta desde 0 (o desde el valor anterior) hasta el nuevo.
      * Si el valor no ha cambiado no hace nada, para no repetir la animación cada vez.
      */
-    fun contar(texto: TextView, objetivo: Double, formato: (Double) -> String) {
+    fun contar(texto: TextView, objetivo: Double, formato: (Double) -> CharSequence) {
         val anterior = texto.getTag(R.id.anim_valor_contador) as? Double
         if (anterior == objetivo) {
             texto.text = formato(objetivo)
@@ -138,12 +138,5 @@ object Animaciones {
             vista.setTag(R.id.anim_latido, null)
             vista.alpha = 1f
         }
-    }
-
-    /** Paso entre páginas del onboarding: la página se desplaza a medias y se funde. */
-    val transicionPaginas = androidx.viewpager2.widget.ViewPager2.PageTransformer { pagina, posicion ->
-        val distancia = kotlin.math.abs(posicion).coerceAtMost(1f)
-        pagina.alpha = 1f - distancia
-        pagina.translationX = -posicion * pagina.width * 0.5f
     }
 }

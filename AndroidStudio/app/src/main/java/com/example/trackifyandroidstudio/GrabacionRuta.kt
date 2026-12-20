@@ -364,13 +364,14 @@ object GrabacionRuta : ObservadorFuente {
     }
 }
 
-/** Punto que se guarda cada 2 s: el pico de inclinación desde el punto anterior, sin signo. */
+/** Punto que se guarda cada 2 s: el pico de inclinación desde el punto anterior, sin signo, y su lado. */
 fun puntoDesde(telemetria: Telemetria, pico: Double, hora: String) = PuntoRequest(
     latitud = telemetria.latitud,
     longitud = telemetria.longitud,
     velocidad = telemetria.velocidad,
     inclinacion = abs(pico),
-    hora = hora
+    hora = hora,
+    lado = if (pico > 0) "DERECHA" else if (pico < 0) "IZQUIERDA" else null
 )
 
 /** La tumbada de más magnitud (con signo) desde que se tomó el último punto. */

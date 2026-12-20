@@ -5,14 +5,17 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
+/** El piloto y sus motos. */
 class PerfilFragment : Fragment(R.layout.fragment_perfil) {
 
     private lateinit var sessionManager: SessionManager
@@ -20,16 +23,30 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     private lateinit var tvIniciales: TextView
     private lateinit var ivAvatar: ImageView
     private lateinit var tvNombre: TextView
-    private lateinit var tvEmail: TextView
     private lateinit var tvPais: TextView
     private lateinit var tvBio: TextView
+
+    private lateinit var contenedorMotos: LinearLayout
+    private lateinit var tvMotosVacio: TextView
+    private lateinit var btnReintentar: View
+
+    // Al volver de una moto o de añadirla se recarga la lista
+    private val motoLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { resultado ->
+        if (view == null) return@registerForActivityResult
+        resultado.data?.getStringExtra(MotoDetalleActivity.EXTRA_MENSAJE)?.let {
+            Snackbar.make(rootView, it, Snackbar.LENGTH_SHORT).encimaDeLaBarra(activity).show()
+        }
+        cargarMotos()
+    }
 
     private val editarPerfilLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { resultado ->
         if (resultado.resultCode == Activity.RESULT_OK && isAdded) {
             refrescarDatosEnPantalla()
-            Snackbar.make(rootView, "Perfil actualizado", Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(rootView, "Perfil actualizado", Snackbar.LENGTH_SHORT).encimaDeLaBarra(activity).show()
         }
     }
 
@@ -42,41 +59,100 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         tvIniciales = view.findViewById(R.id.tvInicialesPiloto)
         ivAvatar = view.findViewById(R.id.ivAvatarPerfil)
         tvNombre = view.findViewById(R.id.tvNombrePiloto)
-        tvEmail = view.findViewById(R.id.tvEmailPiloto)
         tvPais = view.findViewById(R.id.tvPaisPiloto)
         tvBio = view.findViewById(R.id.tvBioPiloto)
 
         refrescarDatosEnPantalla()
 
-        // En la toolbar: ✏️ (igual que tocar el avatar) → Editar perfil; ⚙️ → Ajustes
-        view.findViewById<MaterialToolbar>(R.id.topAppBarPerfil).setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.accion_editar_perfil -> abrirEditarPerfil()
-                R.id.accion_ajustes -> startActivity(Intent(requireContext(), AjustesActivity::class.java))
-                else -> return@setOnMenuItemClickListener false
-            }
-            true
+        view.findViewById<View>(R.id.btnEditarPerfil).setOnClickListener { abrirEditarPerfil() }
+        view.findViewById<View>(R.id.cardAvatarPerfil).setOnClickListener { abrirEditarPerfil() }
+        view.findViewById<View>(R.id.btnAjustes).setOnClickListener {
+            startActivity(Intent(requireContext(), AjustesActivity::class.java))
         }
-        view.findViewById<MaterialCardView>(R.id.cardAvatarPerfil).setOnClickListener { abrirEditarPerfil() }
 
-        view.findViewById<MaterialCardView>(R.id.rowMisMotos).setOnClickListener {
-            startActivity(Intent(requireContext(), MotosActivity::class.java))
+        contenedorMotos = view.findViewById(R.id.contenedorMotos)
+        tvMotosVacio = view.findViewById(R.id.tvMotosVacio)
+        btnReintentar = view.findViewById(R.id.btnReintentarMotos)
+        btnReintentar.setOnClickListener { cargarMotos() }
+        view.findViewById<View>(R.id.btnAnadirMoto).setOnClickListener {
+            motoLauncher.launch(Intent(requireContext(), MotoFormActivity::class.java))
         }
+        if (!isHidden) cargarMotos()
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
-        if (!hidden && isAdded) {
+        if (!hidden && view != null) {
             refrescarDatosEnPantalla()
+            cargarMotos()
         }
     }
+
+    // ---------- Mis motos ----------
+
+    private fun cargarMotos() {
+        val sesion = sessionManager
+        val token = sesion.obtenerToken() ?: return
+        RetrofitClient.api.obtenerMotos("Bearer $token").enqueue(object : Callback<List<MotoResponse>> {
+            override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
+                if (view == null) return
+                val lista = response.body()
+                if (!response.isSuccessful || lista == null) {
+                    errorMotos()
+                    return
+                }
+                // De paso se refrescan los dispositivos propios (para conectar solo a ellos)
+                sesion.guardarDispositivos(lista.mapNotNull { it.dispositivoSerie }.toSet())
+                sesion.guardarMotos(lista.map { it.id })
+                pintarMotos(lista)
+            }
+
+            override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) {
+                if (view != null) errorMotos()
+            }
+        })
+    }
+
+    private fun pintarMotos(lista: List<MotoResponse>) {
+        btnReintentar.isVisible = false
+        tvMotosVacio.isVisible = lista.isEmpty()
+        tvMotosVacio.text = "Añade tu moto para saber cuánto haces con ella y vincularle un dispositivo Trackify."
+        contenedorMotos.removeAllViews()
+        lista.forEach { moto ->
+            val fila = layoutInflater.inflate(R.layout.item_moto, contenedorMotos, false)
+            fila.findViewById<TextView>(R.id.tvMotoNombre).text = moto.nombre
+            fila.findViewById<TextView>(R.id.tvMotoDetalle).apply {
+                text = MotoFormato.resumen(moto)
+                isVisible = text.isNotEmpty()
+            }
+            fila.findViewById<TextView>(R.id.tvMotoDispositivo).apply {
+                isVisible = moto.dispositivoSerie != null
+                text = moto.dispositivoSerie?.let(ConexionBle::nombreBle)
+            }
+            MotoFormato.cargarFoto(
+                fila.findViewById(R.id.ivMotoFoto), fila.findViewById(R.id.ivMotoPlaceholder), moto.fotoURL
+            )
+            fila.setOnClickListener { motoLauncher.launch(MotoDetalleActivity.intent(requireContext(), moto.id)) }
+            contenedorMotos.addView(fila)
+        }
+    }
+
+    /** Si ya hay motos en pantalla se dejan como están. */
+    private fun errorMotos() {
+        if (contenedorMotos.childCount > 0) return
+        tvMotosVacio.text = "No se pudieron cargar tus motos. Revisa tu conexión."
+        tvMotosVacio.isVisible = true
+        btnReintentar.isVisible = true
+    }
+
+    // ---------- Piloto ----------
 
     private fun abrirEditarPerfil() {
         editarPerfilLauncher.launch(Intent(requireContext(), EditarPerfilActivity::class.java))
     }
 
     private fun refrescarDatosEnPantalla() {
-        val ctx = context ?: return
+        if (view == null) return
         val nombre = sessionManager.obtenerNombre()
         val email = sessionManager.obtenerEmail()
         val pais = sessionManager.obtenerPais()
@@ -84,18 +160,12 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         val fotoUri = sessionManager.obtenerFotoUri()
 
         tvNombre.text = nombre.ifBlank { "Piloto sin nombre" }
-        tvEmail.text = email
 
         tvPais.text = pais
-        tvPais.visibility = if (pais.isBlank()) View.GONE else View.VISIBLE
+        tvPais.isVisible = pais.isNotBlank()
 
-        if (bio.isBlank()) {
-            tvBio.text = "Aún no has añadido una descripción."
-            tvBio.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurfaceVariant))
-        } else {
-            tvBio.text = bio
-            tvBio.setTextColor(ContextCompat.getColor(ctx, R.color.md_theme_onSurface))
-        }
+        tvBio.text = bio
+        tvBio.isVisible = bio.isNotBlank()
 
         if (fotoUri.isNotEmpty()) {
             ivAvatar.visibility = View.VISIBLE

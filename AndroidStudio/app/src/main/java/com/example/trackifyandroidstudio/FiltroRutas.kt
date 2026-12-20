@@ -6,12 +6,12 @@ import java.text.Normalizer
 enum class OrdenRutas(val texto: String) {
     RECIENTES("Más recientes"),
     LARGAS("Más largas"),
-    TUMBADA("Mayor tumbada"),
+    TUMBADA("Más inclinación"),
     TIEMPO("Más tiempo en marcha")
 }
 
 /**
- * Lo que se ha elegido en Mis rutas para encontrar una ruta. Se aplica en el móvil, sobre la lista
+ * Lo que se ha elegido en Rutas para encontrar una ruta. Se aplica en el móvil, sobre la lista
  * que ya se ha bajado. Las fechas van como en la API ("2026-12-19"), que se comparan como texto.
  */
 data class FiltroRutas(
@@ -26,6 +26,11 @@ data class FiltroRutas(
     /** true si puede dejar rutas fuera (el orden no quita ninguna). */
     val filtra: Boolean
         get() = texto.isNotBlank() || motoId != null || desde != null || hasta != null || origen != null
+
+    /** Cuántos hay puestos en la hoja de filtros, contando el orden. */
+    val puestos: Int
+        get() = listOf(motoId != null, desde != null || hasta != null, origen != null, orden != OrdenRutas.RECIENTES)
+            .count { it }
 
     fun aplicar(rutas: List<RutaResponse>): List<RutaResponse> {
         val buscado = sinTildes(texto.trim())

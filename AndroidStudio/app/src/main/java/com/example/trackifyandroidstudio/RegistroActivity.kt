@@ -7,7 +7,6 @@ import android.util.Patterns
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -24,9 +23,7 @@ class RegistroActivity : AppCompatActivity() {
         setContentView(R.layout.activity_registro)
         Animaciones.entradaContenido(this)
 
-        findViewById<MaterialToolbar>(R.id.topAppBarRegistro).setNavigationOnClickListener {
-            finish()
-        }
+        prepararPantalla(findViewById(R.id.contenidoPantalla))
 
         val tilEmail = findViewById<TextInputLayout>(R.id.tilRegEmail)
         val tilPassword = findViewById<TextInputLayout>(R.id.tilRegPassword)

@@ -3,9 +3,6 @@ package com.example.trackifyandroidstudio
 import java.io.Serializable
 import java.time.LocalDate
 import java.time.YearMonth
-import kotlin.math.ceil
-import kotlin.math.log10
-import kotlin.math.pow
 
 /** Todo, un año o un mes de un año. */
 data class Periodo(val anio: Int? = null, val mes: Int? = null) : Serializable {
@@ -49,13 +46,6 @@ fun barrasKm(rutas: List<RutaResponse>, periodo: Periodo, hoy: LocalDate = Local
         val nombre = Formato.mes(mes.monthValue)
         BarraKm(nombre.take(1), "$nombre ${mes.year}", km(mes.toString()))
     }
-}
-
-/** Tope redondo del eje: 1, 2, 4, 5, 8 o 10 por la potencia de 10 que toque (640 → 800, 180 → 200). */
-fun topeEje(maximo: Double): Double {
-    if (maximo <= 0) return 1.0
-    val base = 10.0.pow(ceil(log10(maximo)) - 1)
-    return listOf(1, 2, 4, 5, 8, 10).map { it * base }.first { it >= maximo * 0.9999 }
 }
 
 /** Totales y récords de un grupo de rutas. Cada récord es la ruta donde se hizo, o null si nadie pasa de 0. */

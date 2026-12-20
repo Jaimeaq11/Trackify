@@ -8,17 +8,12 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
-import androidx.activity.OnBackPressedCallback
+import android.widget.TextView
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import coil.load
-import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -27,7 +22,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.util.Calendar
 
-/** Crear o editar una moto a pantalla completa (✕ cerrar, "Guardar" en la toolbar). */
+/** Crear o editar una moto a pantalla completa (✕ arriba, Guardar abajo). */
 class MotoFormActivity : AppCompatActivity() {
 
     companion object {
@@ -42,8 +37,7 @@ class MotoFormActivity : AppCompatActivity() {
     private var guardando = false
 
     private lateinit var rootView: View
-    private lateinit var topAppBar: MaterialToolbar
-    private lateinit var progress: LinearProgressIndicator
+    private lateinit var btnGuardar: MaterialButton
     private lateinit var ivFoto: ImageView
     private lateinit var layoutFotoVacia: View
     private lateinit var tilMarca: TextInputLayout
@@ -51,8 +45,7 @@ class MotoFormActivity : AppCompatActivity() {
     private lateinit var tilAnio: TextInputLayout
     private lateinit var tilCilindrada: TextInputLayout
     private lateinit var tilPotencia: TextInputLayout
-    private lateinit var etMarca: TextInputEditText
-    private lateinit var etModelo: TextInputEditText
+    private lateinit var camposMoto: CamposMoto
     private lateinit var etApodo: TextInputEditText
     private lateinit var etAnio: TextInputEditText
     private lateinit var etCilindrada: TextInputEditText
@@ -81,27 +74,11 @@ class MotoFormActivity : AppCompatActivity() {
         }
 
         rootView = findViewById(R.id.rootMotoForm)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.appBarMotoForm)) { view, insets ->
-            view.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top)
-            insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.scrollMotoForm)) { view, insets ->
-            val barras = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-            view.updatePadding(bottom = barras.bottom)
-            insets
-        }
+        prepararFormulario(::cerrar)
+        findViewById<TextView>(R.id.tvTituloMotoForm).text = if (motoOriginal == null) "Añadir moto" else "Editar moto"
+        btnGuardar = findViewById(R.id.btnGuardar)
+        btnGuardar.setOnClickListener { guardar() }
 
-        topAppBar = findViewById(R.id.topAppBarMotoForm)
-        topAppBar.title = if (motoOriginal == null) "Nueva moto" else "Editar moto"
-        topAppBar.setNavigationOnClickListener { cerrar() }
-        topAppBar.setOnMenuItemClickListener { item ->
-            if (item.itemId == R.id.accion_guardar_moto) { guardar(); true } else false
-        }
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = cerrar()
-        })
-
-        progress = findViewById(R.id.progressMotoForm)
         ivFoto = findViewById(R.id.ivFotoMotoForm)
         layoutFotoVacia = findViewById(R.id.layoutFotoMotoVacia)
         tilMarca = findViewById(R.id.tilMarca)
@@ -109,8 +86,7 @@ class MotoFormActivity : AppCompatActivity() {
         tilAnio = findViewById(R.id.tilAnio)
         tilCilindrada = findViewById(R.id.tilCilindrada)
         tilPotencia = findViewById(R.id.tilPotencia)
-        etMarca = findViewById(R.id.etMarca)
-        etModelo = findViewById(R.id.etModelo)
+        camposMoto = CamposMoto(findViewById(R.id.etMarca), findViewById(R.id.etModelo))
         etApodo = findViewById(R.id.etApodo)
         etAnio = findViewById(R.id.etAnio)
         etCilindrada = findViewById(R.id.etCilindrada)
@@ -125,8 +101,7 @@ class MotoFormActivity : AppCompatActivity() {
     }
 
     private fun rellenar(m: MotoResponse) {
-        etMarca.setText(m.marca)
-        etModelo.setText(m.modelo)
+        camposMoto.poner(m.marca, m.modelo)
         etApodo.setText(m.apodo.orEmpty())
         etAnio.setText(m.anio?.toString().orEmpty())
         etCilindrada.setText(if (m.cilindrada > 0) m.cilindrada.toString() else "")
@@ -145,8 +120,8 @@ class MotoFormActivity : AppCompatActivity() {
     private fun leerFormulario(): MotoRequest? {
         listOf(tilMarca, tilModelo, tilAnio, tilCilindrada, tilPotencia).forEach { it.error = null }
         var ok = true
-        if (texto(etMarca).isEmpty()) { tilMarca.error = "Escribe la marca"; ok = false }
-        if (texto(etModelo).isEmpty()) { tilModelo.error = "Escribe el modelo"; ok = false }
+        if (camposMoto.marca.isEmpty()) { tilMarca.error = "Escribe la marca"; ok = false }
+        if (camposMoto.modelo.isEmpty()) { tilModelo.error = "Escribe el modelo"; ok = false }
 
         val anio = texto(etAnio).takeIf { it.isNotEmpty() }?.toIntOrNull()
         val anioMax = Calendar.getInstance().get(Calendar.YEAR) + 1
@@ -164,8 +139,8 @@ class MotoFormActivity : AppCompatActivity() {
         if (!ok) return null
 
         return MotoRequest(
-            marca = texto(etMarca),
-            modelo = texto(etModelo),
+            marca = camposMoto.marca,
+            modelo = camposMoto.modelo,
             apodo = texto(etApodo).ifEmpty { null },
             anio = anio,
             cilindrada = cilindrada,
@@ -177,8 +152,9 @@ class MotoFormActivity : AppCompatActivity() {
     private fun hayCambios(): Boolean {
         if (fotoNueva != null) return true
         val m = motoOriginal
-            ?: return listOf(etMarca, etModelo, etApodo, etAnio, etCilindrada, etPotencia, etColor).any { texto(it).isNotEmpty() }
-        return texto(etMarca) != m.marca || texto(etModelo) != m.modelo || texto(etApodo) != m.apodo.orEmpty() ||
+            ?: return camposMoto.marca.isNotEmpty() || camposMoto.modelo.isNotEmpty() ||
+                listOf(etApodo, etAnio, etCilindrada, etPotencia, etColor).any { texto(it).isNotEmpty() }
+        return camposMoto.marca != m.marca || camposMoto.modelo != m.modelo || texto(etApodo) != m.apodo.orEmpty() ||
             texto(etAnio) != m.anio?.toString().orEmpty() || texto(etColor) != m.color.orEmpty() ||
             texto(etCilindrada) != (if (m.cilindrada > 0) m.cilindrada.toString() else "") ||
             texto(etPotencia).replace(',', '.') != (if (m.potencia > 0) Formato.numero(m.potencia).replace(',', '.') else "")
@@ -186,17 +162,7 @@ class MotoFormActivity : AppCompatActivity() {
 
     private fun cerrar() {
         if (guardando) return
-        if (!hayCambios()) {
-            finish()
-            return
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle("¿Descartar cambios?")
-            .setMessage("Los datos que has escrito no se guardarán.")
-            .setNegativeButton("Seguir editando", null)
-            .setPositiveButton("Descartar") { _, _ -> finish() }
-            .show()
-            .marcarDestructivo()
+        if (hayCambios()) preguntarDescartarCambios() else finish()
     }
 
     private fun guardar() {
@@ -270,13 +236,14 @@ class MotoFormActivity : AppCompatActivity() {
 
     private fun errorAlGuardar(mensaje: String) {
         Snackbar.make(rootView, mensaje, Snackbar.LENGTH_LONG)
+            .setAnchorView(btnGuardar)
             .setAction("Reintentar") { guardar() }
             .show()
     }
 
     private fun setGuardando(activo: Boolean) {
         guardando = activo
-        progress.visibility = if (activo) View.VISIBLE else View.GONE
-        topAppBar.menu.findItem(R.id.accion_guardar_moto)?.isEnabled = !activo
+        btnGuardar.isEnabled = !activo
+        btnGuardar.text = if (activo) "Guardando…" else "Guardar moto"
     }
 }

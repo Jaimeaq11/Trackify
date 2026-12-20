@@ -40,7 +40,7 @@ object ConexionBle : FuenteTelemetria {
 
     enum class Estado(val texto: String, val esError: Boolean = false) {
         DESCONECTADO("Desconectado"),
-        SIN_DISPOSITIVO("Aún no has vinculado ningún dispositivo. Hazlo en Perfil › Mis motos.", true),
+        SIN_DISPOSITIVO("Aún no has vinculado ningún dispositivo. Hazlo en Perfil, en tu moto.", true),
         BUSCANDO("Buscando tu dispositivo…"),
         CONECTANDO("Conectando…"),
         CONECTADO("Conectado · Listo para rodar"),

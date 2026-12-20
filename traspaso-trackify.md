@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 20/12/2026 (bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría fusionado (PR #6); bloque 2, paradas, fusionado y desplegado (PR #7); bloque 3, rutas y estadísticas, fusionado y desplegado (PR #8); bloque 4, recorte de foto, fusionado (PR #9); queda el bloque 5, la web, ver Pendientes; modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; el giróscopo del ESP32 espera en `feature/giroscopio-esp32` (PR #3) a probarse en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
+> Última actualización: 20/12/2026 (rediseño de la app hecho en `feature/rediseno`, pendiente de fusionar; bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría fusionado (PR #6); bloque 2, paradas, fusionado y desplegado (PR #7); bloque 3, rutas y estadísticas, fusionado y desplegado (PR #8); bloque 4, recorte de foto, fusionado (PR #9); queda el bloque 5, la web, ver Pendientes; modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; el giróscopo del ESP32 espera en `feature/giroscopio-esp32` (PR #3) a probarse en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -122,9 +122,16 @@
   * Círculo fijo y se mueve la foto (`RecorteFotoActivity`, `RecorteFotoView`; las cuentas, con tests, en `EncuadreFoto`). `SelectorFotoPerfil` une el selector de Android y el recorte para Editar perfil y la bienvenida. Se quitó la librería `android-image-cropper`.
   * Probado en el Xiaomi (claro y oscuro, girar el móvil a mitad, foto rota, cancelar) y guardando contra un servidor local en memoria. El zoom con dos dedos, aquí y en el visor de fotos, probado el 20/12/2026 con gestos simulados: amplía y vuelve a su tamaño (Android no empieza a contar hasta que los dedos están a unos 2,7 cm).
 
+* **Rediseño de la app (20/12/2026, rama `feature/rediseno`, sin fusionar ni release):** estilo "A + B" (blanco y negro, letra Figtree, números grandes, trazadas coloreadas). Cómo se ve y dónde va cada cosa, en la skill `diseno-trackify`; maquetas en <https://claude.ai/artifact/23UVz7FDimLeEmQqRmGPva>.
+  * Pestañas Grabar, Rutas, Datos y Perfil. Mis motos está dentro de Perfil; calibrar, en la ficha de la moto; Ajustes se reparte en Ajustes, Cuenta y Acerca de. Guardar ruta y Editar ruta son pantallas completas.
+  * La moto se pide en la bienvenida (se puede dejar en blanco) y ya no al iniciar la ruta. Marca y modelo se autocompletan con una lista que va en la app (`assets/motos.txt`, `CatalogoMotos`, `CamposMoto`); lo que no esté se escribe a mano.
+  * Rutas con minimapa: el listado manda una trazada reducida (`Trazada`) y cada punto guarda su lado (`Lado`, columna opcional en `datos`).
+  * Gráfica de la ruta en unas 40 barras con el máximo de cada tramo, que se amplía con dos dedos o doble toque (`GraficaRuta`).
+  * Probado en el Xiaomi contra un servidor local en memoria, en claro y oscuro y con la letra al 130 %: bienvenida, login, grabar con el móvil (parado), guardar, rutas, detalle, datos, perfil, motos y ajustes.
+
 * **Identidad visual y repo:**
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
-  * `CLAUDE.md`, este traspaso y skills en `.claude/skills/` (incluida `android-material3` y una guía de patrones UX).
+  * `CLAUDE.md`, este traspaso y skills en `.claude/skills/` (`diseno-trackify`: aspecto y distribución de la app).
 
 * **Producto real (implementado el 09/12/2026, en el `commit 24`):**
   * Fotos (perfil, motos y rutas) en **Supabase Storage**, bucket público `fotos` (carpetas `perfiles/`, `motos/`, `rutas/`), subidas desde web y app.
@@ -177,6 +184,9 @@
 
 ### Pendientes
 
+* **Rediseño de la app, lo que queda** (está hecho en `feature/rediseno`, ver Hechas): ver en el móvil Calibrar, Vincular con un dispositivo delante y Recortar foto con el aspecto nuevo.
+* **Rediseño de la web**, en aspecto y en distribución, con el estilo de la app; después de terminar la app. Absorbe el bloque 5.
+* **Aviso «¿no tienes moto?»** (idea para más adelante): una notificación a quien se saltó la moto en la bienvenida.
 * **Mejoras de la app y la web por bloques** (acordado el 19/12/2026; cada uno en su rama y su PR, enseñando antes el diseño; la app va primero):
   * **Bloque 5, web:** primero el rendimiento (quitar `backdrop-filter` sobre la aurora animada), luego Ajustes y modo claro. Sin ajuste de "reducir animaciones".
 
