@@ -9,7 +9,8 @@ Contexto completo del proyecto (idea, arquitectura, pendientes): @traspaso-track
 - **Antes de editar archivos**: explicar qué archivos se van a tocar y por qué, esperar mi confirmación y avanzar archivo por archivo.
 - Leer siempre el archivo real antes de editarlo (el documento de traspaso puede estar desfasado respecto al código).
 - Al terminar una tarea que cambie funcionalidades o el estado del proyecto, actualizar `traspaso-trackify.md` sin preguntar: reflejar el estado actual (hecho, pendiente, siguientes pasos), sin añadir historial ni detalles que ya estén en los commits.
-- Al tocar UI Android (layouts, fragments, activities, temas en `AndroidStudio/`) seguir la skill `android-material3` (`.claude/skills/android-material3/`).
+- Al tocar UI Android (layouts, fragments, activities, temas en `AndroidStudio/`) seguir la skill `diseno-trackify` (`.claude/skills/diseno-trackify/`).
+- Ningún botón, ajuste o dato nuevo en la app sin mirar antes su sitio en `.claude/skills/diseno-trackify/references/mapa.md` y decirme dónde va y por qué. Al terminar, actualizar ese mapa en el mismo commit.
 
 ## Convención de commits
 
