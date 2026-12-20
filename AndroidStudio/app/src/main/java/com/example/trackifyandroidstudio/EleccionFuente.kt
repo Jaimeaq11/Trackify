@@ -1,7 +1,7 @@
 package com.example.trackifyandroidstudio
 
-/** Qué hace el botón principal de Telemetría (Iniciar ruta o Conectar dispositivo). */
-enum class AccionIniciar { GRABAR_DISPOSITIVO, GRABAR_MOVIL, CONECTAR, PEDIR_MOTO }
+/** Qué hace el botón principal de Grabar (Iniciar ruta o Conectar dispositivo). */
+enum class AccionIniciar { GRABAR_DISPOSITIVO, GRABAR_MOVIL, CONECTAR }
 
 /** Qué moto lleva una ruta grabada con el móvil al guardarla. */
 sealed interface MotoAlGuardar {
@@ -11,12 +11,12 @@ sealed interface MotoAlGuardar {
     /** Varias: se enseña el campo Moto con esta ya elegida. */
     data class Elegir(val preseleccion: Long) : MotoAlGuardar
 
-    /** Sin motos (p. ej. se borró la única a mitad de ruta): se guarda sin moto. */
+    /** Sin motos: la ruta se guarda sin ella y se le puede poner después, al editarla. */
     data object Ninguna : MotoAlGuardar
 }
 
 /**
- * Reglas del selector Móvil / Dispositivo de Telemetría y la moto de la ruta.
+ * Reglas del selector Móvil / Dispositivo de Grabar y la moto de la ruta.
  *
  * - Sin dispositivo vinculado: siempre el móvil.
  * - Con dispositivo: lo último que eligió el usuario; si aún no ha elegido, el dispositivo.
@@ -29,14 +29,12 @@ object EleccionFuente {
     fun elegida(guardada: Origen?, tieneDispositivos: Boolean): Origen =
         if (tieneDispositivos) guardada ?: Origen.DISPOSITIVO else Origen.MOVIL
 
-    /** [motosEnCache] = null si aún no se sabe cuántas motos tiene (sin red y sin caché): se deja grabar. */
-    fun alPulsarIniciar(elegida: Origen, dispositivoConectado: Boolean, motosEnCache: Int?): AccionIniciar =
-        when {
-            elegida == Origen.DISPOSITIVO ->
-                if (dispositivoConectado) AccionIniciar.GRABAR_DISPOSITIVO else AccionIniciar.CONECTAR
-            motosEnCache == 0 -> AccionIniciar.PEDIR_MOTO
-            else -> AccionIniciar.GRABAR_MOVIL
-        }
+    /** Iniciar es para salir ya: no se pide la moto. Sin ella, la ruta se guarda sin moto y se le pone después. */
+    fun alPulsarIniciar(elegida: Origen, dispositivoConectado: Boolean): AccionIniciar = when {
+        elegida == Origen.MOVIL -> AccionIniciar.GRABAR_MOVIL
+        dispositivoConectado -> AccionIniciar.GRABAR_DISPOSITIVO
+        else -> AccionIniciar.CONECTAR
+    }
 
     fun motoAlGuardar(motos: List<Long>, ultimaMovil: Long?): MotoAlGuardar = when {
         motos.isEmpty() -> MotoAlGuardar.Ninguna

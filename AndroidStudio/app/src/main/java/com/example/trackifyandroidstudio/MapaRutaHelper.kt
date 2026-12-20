@@ -18,6 +18,7 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import kotlin.math.abs
+import kotlin.math.min
 
 /**
  * Todo lo del mapa de la trazada (osmdroid / OpenStreetMap):
@@ -67,7 +68,7 @@ object MapaRutaHelper {
     }
 
     /**
-     * Mapa OSM (oscurecido si la app va en modo oscuro) y sin botones de zoom.
+     * Mapa OSM apagado (y oscurecido si la app va en modo oscuro) y sin botones de zoom.
      * - interactivo = true: se arrastra y se hace zoom con los dedos (pantalla completa).
      * - interactivo = false: vista previa fija (detalle de ruta); los toques los
      *   recoge una capa encima para abrir el mapa grande.
@@ -80,7 +81,7 @@ object MapaRutaHelper {
         mapView.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
         mapView.isTilesScaledToDpi = true
         mapView.overlayManager.tilesOverlay.setColorFilter(
-            if (Ajustes.temaOscuro(mapView.context)) filtroModoOscuro() else null
+            if (Ajustes.temaOscuro(mapView.context)) filtroOscuro() else filtroClaro()
         )
         mapView.minZoomLevel = 3.0
         mapView.maxZoomLevel = 19.0
@@ -100,37 +101,28 @@ object MapaRutaHelper {
         encuadrar(mapView, puntos.map { GeoPoint(it.latitud, it.longitud) }, density)
     }
 
-    /**
-     * Modo oscuro para el mapa claro de OSM: invierte el brillo (fondo oscuro,
-     * textos claros) y gira el tono 180° para recuperar los colores originales
-     * (el agua sigue azul, los parques verdes). Al final lo atenúa un poco para
-     * que la trazada de colores destaque.
-     */
-    private fun filtroModoOscuro(): ColorMatrixColorFilter {
-        val invertir = ColorMatrix(floatArrayOf(
-            -1f, 0f, 0f, 0f, 255f,
-            0f, -1f, 0f, 0f, 255f,
-            0f, 0f, -1f, 0f, 255f,
-            0f, 0f, 0f, 1f, 0f
-        ))
+    /** Casi sin color y con los grises más claros, para que mande la trazada. El blanco se queda blanco. */
+    private fun filtroClaro() = ColorMatrixColorFilter(
+        ColorMatrix().apply {
+            setSaturation(0.15f)
+            postConcat(escalar(0.6f, 102f))
+        }
+    )
 
-        // Rotación de tono de 180° (cos = -1, sin = 0) con los pesos de luminancia estándar
-        val lr = 0.213f; val lg = 0.715f; val lb = 0.072f
-        val c = -1f
-        val girarTono = ColorMatrix(floatArrayOf(
-            lr + c * (1 - lr), lg + c * (-lg), lb + c * (-lb), 0f, 0f,
-            lr + c * (-lr), lg + c * (1 - lg), lb + c * (-lb), 0f, 0f,
-            lr + c * (-lr), lg + c * (-lg), lb + c * (1 - lb), 0f, 0f,
-            0f, 0f, 0f, 1f, 0f
-        ))
+    /** Lo mismo con el brillo del revés: fondo casi negro y calles y nombres en gris. */
+    private fun filtroOscuro() = ColorMatrixColorFilter(
+        ColorMatrix().apply {
+            setSaturation(0f)
+            postConcat(escalar(-0.75f, 208f))
+        }
+    )
 
-        val atenuar = ColorMatrix().apply { setScale(0.85f, 0.85f, 0.85f, 1f) }
-
-        return ColorMatrixColorFilter(invertir.apply {
-            postConcat(girarTono)
-            postConcat(atenuar)
-        })
-    }
+    private fun escalar(factor: Float, suma: Float) = ColorMatrix(floatArrayOf(
+        factor, 0f, 0f, 0f, suma,
+        0f, factor, 0f, 0f, suma,
+        0f, 0f, factor, 0f, suma,
+        0f, 0f, 0f, 1f, 0f
+    ))
 
     /** Quita los puntos sin señal GPS (el ESP32 manda 0,0 mientras no tiene fix). */
     fun puntosValidos(puntos: List<PuntoResponse>): List<PuntoResponse> =
@@ -157,49 +149,66 @@ object MapaRutaHelper {
 
         val geo = puntos.map { GeoPoint(it.latitud, it.longitud) }
 
+        // Debajo de todo, la misma línea más ancha y del color del fondo: la separa del mapa
+        mapView.overlays.add(crearLinea(mapView, geo, R.color.md_theme_surface, 9 * density))
+
         var tramoActual = mutableListOf(geo[0])
         var colorActual = -1
         for (i in 1 until puntos.size) {
             val color = colorPorTumbada(maxOf(puntos[i - 1].inclinacion, puntos[i].inclinacion))
             if (colorActual != -1 && color != colorActual) {
-                mapView.overlays.add(crearLinea(mapView, tramoActual, colorActual, density))
+                mapView.overlays.add(crearLinea(mapView, tramoActual, colorActual, 6 * density))
                 tramoActual = mutableListOf(geo[i - 1])
             }
             colorActual = color
             tramoActual.add(geo[i])
         }
         if (colorActual != -1) {
-            mapView.overlays.add(crearLinea(mapView, tramoActual, colorActual, density))
+            mapView.overlays.add(crearLinea(mapView, tramoActual, colorActual, 6 * density))
         }
 
-        // Marcas de inicio (verde de marca) y fin (color del texto)
-        mapView.overlays.add(crearMarca(mapView, geo.first(), R.color.md_theme_secondary, density))
+        // Salida hueca y llegada rellena
+        mapView.overlays.add(crearMarca(mapView, geo.first(), R.color.md_theme_surface, R.color.md_theme_onSurface, density))
         if (geo.size > 1) {
-            mapView.overlays.add(crearMarca(mapView, geo.last(), R.color.md_theme_onSurface, density))
+            mapView.overlays.add(crearMarca(mapView, geo.last(), R.color.md_theme_onSurface, R.color.md_theme_surface, density))
         }
 
         encuadrar(mapView, geo, density)
         mapView.invalidate()
     }
 
-    private fun crearLinea(mapView: MapView, puntos: List<GeoPoint>, @ColorRes color: Int, density: Float) =
+    /** Señala en el mapa el momento elegido en la gráfica (solo uno a la vez). */
+    fun marcarPunto(mapView: MapView, punto: PuntoResponse) {
+        mapView.overlays.removeAll { it is Marker && it.id == PUNTO_ELEGIDO }
+        val marca = crearMarca(
+            mapView, GeoPoint(punto.latitud, punto.longitud), R.color.acento_mapa, R.color.md_theme_surface,
+            mapView.context.resources.displayMetrics.density
+        )
+        marca.id = PUNTO_ELEGIDO
+        mapView.overlays.add(marca)
+        mapView.invalidate()
+    }
+
+    private const val PUNTO_ELEGIDO = "elegido"
+
+    private fun crearLinea(mapView: MapView, puntos: List<GeoPoint>, @ColorRes color: Int, ancho: Float) =
         Polyline(mapView).apply {
             setPoints(puntos)
             outlinePaint.color = ContextCompat.getColor(mapView.context, color)
-            outlinePaint.strokeWidth = 5 * density
+            outlinePaint.strokeWidth = ancho
             outlinePaint.strokeCap = Paint.Cap.ROUND
             outlinePaint.strokeJoin = Paint.Join.ROUND
             outlinePaint.isAntiAlias = true
             infoWindow = null
         }
 
-    private fun crearMarca(mapView: MapView, punto: GeoPoint, @ColorRes color: Int, density: Float): Marker {
+    private fun crearMarca(mapView: MapView, punto: GeoPoint, @ColorRes relleno: Int, @ColorRes borde: Int, density: Float): Marker {
         val ctx = mapView.context
-        val tam = (14 * density).toInt()
+        val tam = (16 * density).toInt()
         val circulo = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(ContextCompat.getColor(ctx, color))
-            setStroke((2 * density).toInt(), ContextCompat.getColor(ctx, R.color.md_theme_surface))
+            setColor(ContextCompat.getColor(ctx, relleno))
+            setStroke((3 * density).toInt(), ContextCompat.getColor(ctx, borde))
             setSize(tam, tam)
         }
         return Marker(mapView).apply {
@@ -219,7 +228,7 @@ object MapaRutaHelper {
                 mapView.controller.setCenter(geo[0])
             } else {
                 val caja = BoundingBox.fromGeoPointsSafe(geo)
-                mapView.zoomToBoundingBox(caja, false, (32 * density).toInt())
+                mapView.zoomToBoundingBox(caja, false, (min(mapView.width, mapView.height) * 0.16f).toInt())
             }
         }
         if (mapView.isLayoutOccurred) accion() else mapView.addOnFirstLayoutListener { _, _, _, _, _ -> accion() }

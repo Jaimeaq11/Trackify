@@ -76,8 +76,18 @@
             android:name=".OnboardingActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- No se rehace al girar o cambiar de tema: puede estar a mitad de subir la ruta -->
+        <activity
+            android:name=".GuardarRutaActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".RutaDetalleActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".EditarRutaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -98,7 +108,10 @@
             android:name=".AjustesActivity"
             android:exported="false" />
         <activity
-            android:name=".MotosActivity"
+            android:name=".CuentaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AcercaDeActivity"
             android:exported="false" />
         <activity
             android:name=".MotoDetalleActivity"

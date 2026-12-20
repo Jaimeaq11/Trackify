@@ -29,6 +29,8 @@ class LoginActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_login)
+        findViewById<View>(R.id.contenidoLogin).dejarSitioBarras()
+        findViewById<TrazadaView>(R.id.trazadaLogin).pintar(leerTrazada(getString(R.string.trazada_login)))
         Animaciones.entradaContenido(this)
 
         findViewById<MaterialButton>(R.id.tvIrARegistro).setOnClickListener {
@@ -49,13 +51,7 @@ class LoginActivity : AppCompatActivity() {
         val btnEntrar = findViewById<MaterialButton>(R.id.btnEntrar)
 
         // Recuperar la contraseña se hace en la web (llega un enlace por correo)
-        findViewById<MaterialButton>(R.id.btnOlvidoContrasenia).setOnClickListener {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(RetrofitClient.BASE_URL + "recuperar")))
-            } catch (_: android.content.ActivityNotFoundException) {
-                Snackbar.make(it, "No hay ningún navegador para abrir la recuperación", Snackbar.LENGTH_LONG).show()
-            }
-        }
+        findViewById<MaterialButton>(R.id.btnOlvidoContrasenia).setOnClickListener { abrirWeb("recuperar") }
 
         etEmail.doAfterTextChanged {
             tilEmail.error = null

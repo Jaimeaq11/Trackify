@@ -7,25 +7,43 @@
     android:background="?attr/colorSurface"
     tools:context=".MainActivity">
 
+    <!-- Ocupa toda la pantalla: el contenido pasa por debajo de la barra, que flota -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainer"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/bottomNavigation"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavigation"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/barraPestanas"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorSurfaceContainer"
-        app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
-        app:labelVisibilityMode="labeled"
+        android:layout_height="@dimen/barra_alto"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="@dimen/barra_margen"
+        app:cardBackgroundColor="@color/barra_fondo"
+        app:cardCornerRadius="34dp"
+        app:cardElevation="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:menu="@menu/bottom_nav_menu" />
+        app:strokeWidth="0dp">
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNavigation"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            app:elevation="0dp"
+            app:itemActiveIndicatorStyle="@null"
+            app:itemBackground="@drawable/bg_pestana"
+            app:itemPaddingBottom="10dp"
+            app:itemPaddingTop="8dp"
+            app:itemIconTint="@color/pestana"
+            app:itemRippleColor="@android:color/transparent"
+            app:itemTextAppearanceActive="@style/TextAppearance.Trackify.LabelSmall"
+            app:itemTextAppearanceInactive="@style/TextAppearance.Trackify.LabelSmall"
+            app:itemTextColor="@color/pestana"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/bottom_nav_menu" />
+    </com.google.android.material.card.MaterialCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

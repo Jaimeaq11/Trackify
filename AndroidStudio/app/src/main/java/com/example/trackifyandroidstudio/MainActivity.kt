@@ -3,9 +3,12 @@ package com.example.trackifyandroidstudio
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -45,13 +48,16 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(fragmentContainer) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.updatePadding(top = systemBars.top)
+            view.updatePadding(top = systemBars.top, bottom = systemBars.bottom)
             insets
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(bottomNav) { view, insets ->
+        // La barra flota encima de los botones de Android; sin esto Material le sumaría su hueco por dentro
+        ViewCompat.setOnApplyWindowInsetsListener(bottomNav) { _, insets -> insets }
+        val margenBarra = resources.getDimensionPixelSize(R.dimen.barra_margen)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.barraPestanas)) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.updatePadding(bottom = systemBars.bottom)
+            view.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = margenBarra + systemBars.bottom }
             insets
         }
 
@@ -102,8 +108,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Usado por estados vacíos (p. ej. "Iniciar mi primera ruta" en el historial). */
-    fun irATelemetria() {
+    fun irAGrabar() {
         findViewById<BottomNavigationView>(R.id.bottomNavigation).selectedItemId = R.id.nav_telemetria
+    }
+
+    /** Para vincular un dispositivo desde Grabar: las motos están en Perfil. */
+    fun irAPerfil() {
+        findViewById<BottomNavigationView>(R.id.bottomNavigation).selectedItemId = R.id.nav_perfil
+    }
+
+    /** Con la ruta en marcha solo se ve Grabar, sin pestañas. */
+    fun modoEnMarcha(enMarcha: Boolean) {
+        findViewById<View>(R.id.barraPestanas).isVisible = !enMarcha
+        if (enMarcha && fragmentActivo !== telemetriaFragment) irAGrabar()
     }
 
     private fun cambiarFragment(destino: Fragment) {

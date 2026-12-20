@@ -62,7 +62,6 @@ class RecorteFotoActivity : AppCompatActivity() {
         encuadrePrevio = savedInstanceState?.getFloatArray(ESTADO_ENCUADRE)
 
         findViewById<View>(R.id.btnVolverRecorte).setOnClickListener { finish() }
-        findViewById<View>(R.id.btnCancelarRecorte).setOnClickListener { finish() }
         btnGirar.setOnClickListener {
             giros = (giros + 1) % 4
             recorte.girar()

@@ -11,7 +11,7 @@
         android:id="@+id/tvDatoEtiqueta"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
         tools:text="Cilindrada" />
 
@@ -22,7 +22,7 @@
         android:layout_marginStart="16dp"
         android:layout_weight="1"
         android:gravity="end"
-        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
         android:textColor="?attr/colorOnSurface"
         android:textStyle="bold"
         tools:text="600 cc" />

@@ -17,20 +17,12 @@ import android.os.Looper
 import android.provider.Settings
 import android.text.InputFilter
 import android.text.InputType
-import android.view.Gravity
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
-import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
@@ -99,17 +91,9 @@ class VincularDispositivoActivity : AppCompatActivity() {
         }
 
         rootView = findViewById(R.id.rootVincular)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.appBarVincular)) { view, insets ->
-            view.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top)
-            insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.scrollVincular)) { view, insets ->
-            view.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
-            insets
-        }
-        findViewById<MaterialToolbar>(R.id.topAppBarVincular).setNavigationOnClickListener { finish() }
+        prepararPantalla(findViewById(R.id.contenidoPantalla))
         findViewById<TextView>(R.id.tvVincularMoto).text =
-            "Para: ${intent.getStringExtra(EXTRA_MOTO_NOMBRE).orEmpty()}"
+            "Para ${intent.getStringExtra(EXTRA_MOTO_NOMBRE).orEmpty()}. Enciende el Trackify y deja el móvil cerca."
 
         progress = findViewById(R.id.progressVincular)
         tvEstadoBusqueda = findViewById(R.id.tvEstadoBusqueda)
@@ -161,8 +145,8 @@ class VincularDispositivoActivity : AppCompatActivity() {
         encontrados.clear()
         pintarLista()
         progress.visibility = View.VISIBLE
-        tvEstadoBusqueda.text = "Buscando dispositivos cerca…"
-        tvSinDispositivos.text = "Buscando dispositivos Trackify…"
+        tvEstadoBusqueda.text = "Buscando cerca…"
+        tvSinDispositivos.text = "Puede tardar unos segundos."
         tvSinDispositivos.visibility = View.VISIBLE
         btnBuscarDeNuevo.visibility = View.GONE
 
@@ -229,63 +213,18 @@ class VincularDispositivoActivity : AppCompatActivity() {
     }
 
     private fun filaDispositivo(e: Encontrado, yaEsMio: Boolean): View {
-        val d = resources.displayMetrics.density
-        val tarjeta = MaterialCardView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                .apply { bottomMargin = (8 * d).toInt() }
-            radius = 16 * d
-            cardElevation = 0f
-            strokeWidth = (1 * d).toInt()
-            strokeColor = ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
-            setCardBackgroundColor(ContextCompat.getColor(context, R.color.md_theme_surfaceContainer))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { pedirPin(e) }
-        }
-        val fila = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = (64 * d).toInt()
-            setPadding((16 * d).toInt(), (12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt())
-        }
-        val icono = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams((24 * d).toInt(), (24 * d).toInt())
-            setImageResource(R.drawable.ic_chip)
-            imageTintList = ContextCompat.getColorStateList(context, R.color.md_theme_primary)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        val textos = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { marginStart = (16 * d).toInt() }
-        }
-        textos.addView(TextView(this).apply {
-            text = ConexionBle.nombreBle(e.serie)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurface))
-        })
-        textos.addView(TextView(this).apply {
-            text = if (yaEsMio) "Ya está en tu cuenta · toca para moverlo a esta moto" else senal(e.rssi)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
-            setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
-        })
-        val chevron = ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams((24 * d).toInt(), (24 * d).toInt())
-            setImageResource(R.drawable.ic_chevron_right)
-            imageTintList = ContextCompat.getColorStateList(context, R.color.md_theme_onSurfaceVariant)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        fila.addView(icono)
-        fila.addView(textos)
-        fila.addView(chevron)
-        tarjeta.addView(fila)
-        return tarjeta
+        val fila = layoutInflater.inflate(R.layout.item_dispositivo, contenedor, false)
+        fila.findViewById<TextView>(R.id.tvDispositivoNombre).text = ConexionBle.nombreBle(e.serie)
+        fila.findViewById<TextView>(R.id.tvDispositivoDetalle).text =
+            if (yaEsMio) "Ya está en tu cuenta. Toca para pasarlo a esta moto" else senal(e.rssi)
+        fila.setOnClickListener { pedirPin(e) }
+        return fila
     }
 
     private fun senal(rssi: Int) = when {
         rssi >= -60 -> "Muy cerca"
         rssi >= -80 -> "Cerca"
-        else -> "Señal débil · acércate al dispositivo"
+        else -> "Señal débil, acércate al dispositivo"
     }
 
     // ---------- PIN y vinculación ----------
@@ -301,7 +240,7 @@ class VincularDispositivoActivity : AppCompatActivity() {
         }
         val tilPin = TextInputLayout(this, null, com.google.android.material.R.attr.textInputOutlinedStyle).apply {
             hint = "PIN de 6 cifras"
-            helperText = "Viene con el dispositivo (o en el monitor serie con el comando INFO)"
+            helperText = "Viene con el dispositivo"
         }
         val etPin = TextInputEditText(tilPin.context).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
@@ -375,7 +314,7 @@ class VincularDispositivoActivity : AppCompatActivity() {
 
     private fun terminar(e: Encontrado, pin: String) {
         SessionManager(this).añadirDispositivo(e.serie)
-        // Emparejar ahora con el PIN: así la conexión desde Telemetría ya va cifrada y sin preguntar
+        // Emparejar ahora con el PIN: así la conexión desde Grabar ya va cifrada y sin preguntar
         try {
             DispositivosBle.emparejar(this, e.device, pin)
         } catch (_: Exception) {

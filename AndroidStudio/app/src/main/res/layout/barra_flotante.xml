@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Volver y ⋯ sobre un mapa o una foto. Al bajar se vuelve barra normal con el título (BarraFlotante.kt) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/barraFlotante"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVolver"
+        style="@style/Widget.Trackify.Button.Redondo"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="Volver"
+        app:icon="@drawable/ic_arrow_back" />
+
+    <TextView
+        android:id="@+id/tvTituloBarra"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_weight="1"
+        android:alpha="0"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+        tools:text="Vuelta por la sierra" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnMas"
+        style="@style/Widget.Trackify.Button.Redondo"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="Más opciones"
+        app:icon="@drawable/ic_more" />
+</LinearLayout>

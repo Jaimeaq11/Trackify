@@ -96,7 +96,9 @@ data class PuntoRequest(
     val longitud: Double,
     val velocidad: Double,
     val inclinacion: Double,
-    val hora: String
+    val hora: String,
+    /** Hacia dónde: IZQUIERDA o DERECHA; null si iba recto. */
+    val lado: String? = null
 )
 
 data class RutaResponse(
@@ -117,7 +119,9 @@ data class RutaResponse(
     val inclinacionMaxDerecha: Double = 0.0,
     /** Con las paradas incluidas; null en las rutas de antes de detectarlas. */
     val duracionTotalSegundos: Long? = null,
-    val fotos: List<FotoRutaResponse>? = null
+    val fotos: List<FotoRutaResponse>? = null,
+    /** El recorrido reducido, para dibujarlo en la lista (ver leerTrazada). */
+    val trazada: String? = null
 ) : Serializable
 
 /** Punto GPS de una ruta ya guardada (para pintar la trazada en el mapa). */
@@ -125,7 +129,9 @@ data class PuntoResponse(
     val latitud: Double,
     val longitud: Double,
     val velocidad: Double,
-    val inclinacion: Double
+    val inclinacion: Double,
+    /** IZQUIERDA o DERECHA; null si iba recto o en las rutas de antes de guardarlo. */
+    val lado: String? = null
 )
 
 data class ActualizarRutaRequest(

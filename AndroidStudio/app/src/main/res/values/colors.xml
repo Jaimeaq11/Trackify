@@ -1,49 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Modo claro. Los del modo oscuro, con los mismos nombres, en values-night/colors.xml -->
-    <!-- Marca Trackify -->
-    <color name="md_theme_primary">#0369A1</color>
+
+    <!-- Tinta: texto, iconos activos y botón principal -->
+    <color name="md_theme_primary">#111111</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
-    <color name="md_theme_primaryContainer">#E0F2FE</color>
-    <color name="md_theme_onPrimaryContainer">#0C4A6E</color>
-
-    <!-- Secundario / Acento técnico -->
-    <color name="md_theme_secondary">#047857</color>
+    <color name="md_theme_primaryContainer">#F3F3F3</color>
+    <color name="md_theme_onPrimaryContainer">#111111</color>
+    <color name="md_theme_secondary">#111111</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>
-    <color name="md_theme_secondaryContainer">#D1FAE5</color>
-    <color name="md_theme_onSecondaryContainer">#064E3B</color>
+    <color name="md_theme_secondaryContainer">#F3F3F3</color>
+    <color name="md_theme_onSecondaryContainer">#111111</color>
 
-    <!-- Botones secundarios: con borde para que no se pierdan sobre el fondo claro -->
-    <color name="boton_tonal">#A7F3D0</color>
-    <color name="boton_tonal_borde">#047857</color>
+    <!-- Botón secundario -->
+    <color name="boton_tonal">#F3F3F3</color>
 
-    <!-- Error / Alerta -->
-    <color name="md_theme_error">#B91C1C</color>
+    <!-- Grabando, errores y borrar -->
+    <color name="md_theme_error">#DC2626</color>
     <color name="md_theme_onError">#FFFFFF</color>
 
-    <!-- Superficies escalonadas (jerarquía M3) -->
-    <color name="md_theme_surface">#F8FAFC</color>
-    <color name="md_theme_onSurface">#0F172A</color>
-    <color name="md_theme_surfaceVariant">#E2E8F0</color>
-    <color name="md_theme_onSurfaceVariant">#475569</color>
-
+    <!-- Fondo, rellenos suaves y líneas -->
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_onSurface">#111111</color>
+    <color name="md_theme_surfaceVariant">#F3F3F3</color>
+    <color name="md_theme_onSurfaceVariant">#666666</color>
     <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
-    <color name="md_theme_surfaceContainerLow">#F3F6FA</color>
-    <color name="md_theme_surfaceContainer">#EEF2F7</color>
-    <color name="md_theme_surfaceContainerHigh">#E2E8F0</color>
-    <color name="md_theme_surfaceContainerHighest">#D5DDE8</color>
+    <color name="md_theme_surfaceContainerLow">#FFFFFF</color>
+    <color name="md_theme_surfaceContainer">#F3F3F3</color>
+    <color name="md_theme_surfaceContainerHigh">#F3F3F3</color>
+    <color name="md_theme_surfaceContainerHighest">#EDEDED</color>
+    <color name="md_theme_outline">#767676</color>
+    <color name="md_theme_outlineVariant">#EBEBEB</color>
 
-    <color name="md_theme_outline">#64748B</color>
-    <color name="md_theme_outlineVariant">#CBD5E1</color>
+    <!-- Lo que flota sobre el contenido: barra de pestañas y su pestaña activa -->
+    <color name="barra_fondo">#FFFFFF</color>
+    <color name="barra_activa">#F3F3F3</color>
+
+    <!-- Punto elegido en el mapa y la gráfica -->
+    <color name="acento_mapa">#0057E0</color>
+
+    <!-- Debajo de "© OpenStreetMap", sobre el mapa -->
+    <color name="fondo_atribucion">#CCFFFFFF</color>
+
+    <!-- Todo listo para grabar -->
+    <color name="estado_listo">#15803D</color>
+
+    <!-- Solo para la inclinación: trazada, medidor y gráfica -->
+    <color name="tumbada_baja">#15803D</color>
+    <color name="tumbada_media">#B7791F</color>
+    <color name="tumbada_alta">#EA580C</color>
+    <color name="tumbada_extrema">#DC2626</color>
 
     <!-- Colores del logo (icono del launcher) -->
     <color name="trackify_fondo">#0B1229</color>
     <color name="trackify_cian">#00CFFF</color>
     <color name="trackify_blanco">#FFFFFF</color>
-
-    <!-- Escala de tumbada para la trazada del mapa -->
-    <color name="tumbada_baja">#15803D</color>     <!-- < 15° -->
-    <color name="tumbada_media">#B7791F</color>    <!-- 15–30° -->
-    <color name="tumbada_alta">#EA580C</color>     <!-- 30–40° -->
-    <color name="tumbada_extrema">#DC2626</color>  <!-- > 40° -->
 </resources>

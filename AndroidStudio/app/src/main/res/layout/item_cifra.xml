@@ -10,20 +10,17 @@
         android:id="@+id/tvCifraNombre"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
         tools:text="Distancia" />
 
     <TextView
         android:id="@+id/tvCifraValor"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:fontFeatureSettings="tnum"
         android:maxLines="1"
         android:text="—"
-        android:textAppearance="@style/TextAppearance.Trackify.HeadlineSmall"
-        android:textColor="?attr/colorOnSurface"
-        android:textStyle="bold"
+        android:textAppearance="@style/TextAppearance.Trackify.Dato"
         tools:text="1.240,5 km" />
 </LinearLayout>

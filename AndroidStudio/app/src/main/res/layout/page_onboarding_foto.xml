@@ -1,62 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center_vertical"
-    android:orientation="vertical"
-    android:paddingHorizontal="24dp">
+    android:scrollbars="none">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Tu foto de perfil"
-        android:textAppearance="@style/TextAppearance.Trackify.HeadlineMedium"
-        android:textColor="?attr/colorOnSurface"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/margen"
+        android:paddingTop="32dp"
+        android:paddingBottom="16dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Elige una imagen de tu galería para personalizar tu cuenta."
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        android:textColor="?attr/colorOnSurfaceVariant" />
-
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardSeleccionarFotoOnb"
-        android:layout_width="148dp"
-        android:layout_height="148dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="32dp"
-        app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-        app:cardCornerRadius="74dp"
-        app:cardElevation="0dp"
-        app:strokeColor="?attr/colorPrimary"
-        app:strokeWidth="2dp">
-
-        <ImageView
-            android:id="@+id/ivOnbFotoPreview"
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="Vista previa de foto"
-            android:padding="36dp"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_profile"
-            app:tint="?attr/colorPrimary" />
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="Tu foto"
+            android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
 
-    </com.google.android.material.card.MaterialCardView>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="24dp"
+            android:text="Sale en tu perfil."
+            android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnElegirFotoOnb"
-        style="@style/Widget.Trackify.Button.Tonal"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="20dp"
-        android:text="Seleccionar de la galería"
-        app:cornerRadius="14dp"
-        app:icon="@drawable/ic_photo"
-        app:iconGravity="textStart" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSeleccionarFotoOnb"
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:contentDescription="Elegir foto"
+            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:cardCornerRadius="80dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
-</LinearLayout>
+            <ImageView
+                android:id="@+id/ivOnbFotoPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:padding="56dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_add_photo"
+                app:tint="?attr/colorOnSurface" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnElegirFotoOnb"
+            style="@style/Widget.Trackify.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp"
+            android:paddingHorizontal="24dp"
+            android:text="Elegir foto" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

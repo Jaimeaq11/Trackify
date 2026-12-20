@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vacío o error: icono, qué pasa, qué hacer y un botón. Se rellena con pintarEstado() -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingHorizontal="32dp"
+    android:paddingBottom="@dimen/hueco_barra"
+    android:visibility="gone">
+
+    <ImageView
+        android:id="@+id/ivEstadoVacio"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:importantForAccessibility="no"
+        app:tint="?attr/colorOnSurface"
+        tools:src="@drawable/ic_routes" />
+
+    <TextView
+        android:id="@+id/tvTituloEstadoVacio"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Aún no tienes rutas" />
+
+    <TextView
+        android:id="@+id/tvTextoEstadoVacio"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Cuando grabes y guardes una salida, aparecerá aquí." />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnEstadoVacio"
+        style="@style/Widget.Trackify.Button.Tonal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:paddingHorizontal="24dp"
+        tools:text="Iniciar mi primera ruta" />
+</LinearLayout>

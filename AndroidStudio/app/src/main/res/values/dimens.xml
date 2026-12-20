@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Barra de pestañas flotante -->
+    <dimen name="barra_alto">68dp</dimen>
+    <dimen name="barra_margen">16dp</dimen>
+    <!-- Lo que hay que dejar libre abajo en cada pestaña para que la barra no tape nada -->
+    <dimen name="hueco_barra">104dp</dimen>
+
+    <dimen name="margen">24dp</dimen>
+    <dimen name="mapa_detalle">360dp</dimen>
+    <dimen name="moto_con_foto">280dp</dimen>
+    <dimen name="moto_sin_foto">200dp</dimen>
+</resources>

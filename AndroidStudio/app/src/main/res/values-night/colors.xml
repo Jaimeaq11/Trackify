@@ -1,44 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Modo oscuro: mismos nombres que values/colors.xml (modo claro); Android elige según el tema -->
-    <!-- Marca Trackify -->
-    <color name="md_theme_primary">#38BDF8</color>
-    <color name="md_theme_onPrimary">#062638</color>
-    <color name="md_theme_primaryContainer">#0C4A6E</color>
-    <color name="md_theme_onPrimaryContainer">#E0F2FE</color>
 
-    <!-- Secundario / Acento técnico -->
-    <color name="md_theme_secondary">#34D399</color>
-    <color name="md_theme_onSecondary">#032E20</color>
-    <color name="md_theme_secondaryContainer">#064E3B</color>
-    <color name="md_theme_onSecondaryContainer">#D1FAE5</color>
+    <!-- Tinta: texto, iconos activos y botón principal -->
+    <color name="md_theme_primary">#F5F5F3</color>
+    <color name="md_theme_onPrimary">#0C0D0E</color>
+    <color name="md_theme_primaryContainer">#1D2022</color>
+    <color name="md_theme_onPrimaryContainer">#F5F5F3</color>
+    <color name="md_theme_secondary">#F5F5F3</color>
+    <color name="md_theme_onSecondary">#0C0D0E</color>
+    <color name="md_theme_secondaryContainer">#34383B</color>
+    <color name="md_theme_onSecondaryContainer">#F5F5F3</color>
 
-    <!-- Botones secundarios: en oscuro se distinguen sin borde -->
-    <color name="boton_tonal">#064E3B</color>
-    <color name="boton_tonal_borde">@android:color/transparent</color>
+    <!-- Botón secundario -->
+    <color name="boton_tonal">#1D2022</color>
 
-    <!-- Error / Alerta -->
+    <!-- Grabando, errores y borrar -->
     <color name="md_theme_error">#F87171</color>
     <color name="md_theme_onError">#450A0A</color>
 
-    <!-- Superficies oscuras escalonadas (jerarquía M3) -->
-    <color name="md_theme_surface">#0B1120</color>
-    <color name="md_theme_onSurface">#F1F5F9</color>
-    <color name="md_theme_surfaceVariant">#1E293B</color>
-    <color name="md_theme_onSurfaceVariant">#94A3B8</color>
+    <!-- Fondo, rellenos suaves y líneas -->
+    <color name="md_theme_surface">#0C0D0E</color>
+    <color name="md_theme_onSurface">#F5F5F3</color>
+    <color name="md_theme_surfaceVariant">#1D2022</color>
+    <color name="md_theme_onSurfaceVariant">#A5A8AB</color>
+    <color name="md_theme_surfaceContainerLowest">#0C0D0E</color>
+    <color name="md_theme_surfaceContainerLow">#151719</color>
+    <color name="md_theme_surfaceContainer">#1D2022</color>
+    <color name="md_theme_surfaceContainerHigh">#1D2022</color>
+    <color name="md_theme_surfaceContainerHighest">#2A2D30</color>
+    <color name="md_theme_outline">#8A8E92</color>
+    <color name="md_theme_outlineVariant">#33373A</color>
 
-    <color name="md_theme_surfaceContainerLowest">#070B14</color>
-    <color name="md_theme_surfaceContainerLow">#0F172A</color>
-    <color name="md_theme_surfaceContainer">#162032</color>
-    <color name="md_theme_surfaceContainerHigh">#1E293B</color>
-    <color name="md_theme_surfaceContainerHighest">#283548</color>
+    <!-- Lo que flota sobre el contenido: barra de pestañas y su pestaña activa -->
+    <color name="barra_fondo">#1D2022</color>
+    <color name="barra_activa">#34383B</color>
 
-    <color name="md_theme_outline">#475569</color>
-    <color name="md_theme_outlineVariant">#334155</color>
+    <!-- Punto elegido en el mapa y la gráfica -->
+    <color name="acento_mapa">#6EA8FF</color>
 
-    <!-- Escala de tumbada para la trazada del mapa -->
-    <color name="tumbada_baja">#4ADE80</color>     <!-- < 15° -->
-    <color name="tumbada_media">#FACC15</color>    <!-- 15–30° -->
-    <color name="tumbada_alta">#FB923C</color>     <!-- 30–40° -->
-    <color name="tumbada_extrema">#F87171</color>  <!-- > 40° -->
+    <!-- Debajo de "© OpenStreetMap", sobre el mapa -->
+    <color name="fondo_atribucion">#CC0C0D0E</color>
+
+    <!-- Todo listo para grabar -->
+    <color name="estado_listo">#4ADE80</color>
+
+    <!-- Solo para la inclinación: trazada, medidor y gráfica -->
+    <color name="tumbada_baja">#4ADE80</color>
+    <color name="tumbada_media">#FACC15</color>
+    <color name="tumbada_alta">#FB923C</color>
+    <color name="tumbada_extrema">#F87171</color>
 </resources>
