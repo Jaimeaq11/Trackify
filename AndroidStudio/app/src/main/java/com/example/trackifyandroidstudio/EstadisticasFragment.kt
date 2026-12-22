@@ -1,9 +1,12 @@
 package com.example.trackifyandroidstudio
 
+import android.widget.ImageView
+import com.google.android.material.button.MaterialButtonToggleGroup
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,13 +22,23 @@ import retrofit2.Response
 class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
 
     private var rutas: List<RutaResponse>? = null
-    private var periodo = Periodo()
+    private var periodoResumen = Periodo()
+    private var periodoRecords = Periodo()
+    /** El de la pestaña que se ve: cada una recuerda el suyo. */
+    private var periodo
+        get() = if (verRecords) periodoRecords else periodoResumen
+        set(nuevo) {
+            if (verRecords) periodoRecords = nuevo else periodoResumen = nuevo
+        }
+    /** Qué se ve: el resumen o los récords. */
+    private var verRecords = false
 
     private lateinit var rootView: View
     private lateinit var progress: View
     private lateinit var contenido: View
     private lateinit var estado: View
     private lateinit var periodos: View
+    private lateinit var selector: MaterialButtonToggleGroup
     private lateinit var chipTodo: Chip
     private lateinit var chipAnio: Chip
     private lateinit var chipMes: Chip
@@ -45,8 +58,26 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         @Suppress("DEPRECATION")
-        (savedInstanceState?.getSerializable(CLAVE_PERIODO) as? Periodo)?.let { periodo = it }
+        (savedInstanceState?.getSerializable(CLAVE_PERIODO) as? Periodo)?.let { periodoResumen = it }
+        @Suppress("DEPRECATION")
+        (savedInstanceState?.getSerializable(CLAVE_PERIODO_RECORDS) as? Periodo)?.let { periodoRecords = it }
 
+        verRecords = savedInstanceState?.getBoolean(CLAVE_RECORDS) ?: false
+        selector = view.findViewById(R.id.selectorDatos)
+        selector.check(if (verRecords) R.id.btnDatosRecords else R.id.btnDatosResumen)
+        selector.addOnButtonCheckedListener { _, boton, marcado ->
+            if (marcado) {
+                verRecords = boton == R.id.btnDatosRecords
+                pintarPagina()
+                if (rutas != null) {
+                    pintar()
+                    animarPagina()
+                }
+            }
+        }
+        view.findViewById<View>(R.id.cifraRutas).icono(R.drawable.ic_routes)
+        view.findViewById<View>(R.id.cifraTiempo).icono(R.drawable.ic_reloj)
+        view.findViewById<View>(R.id.cifraMedia).icono(R.drawable.ic_media)
         rootView = view.findViewById(R.id.rootEstadisticas)
         progress = view.findViewById(R.id.progressEstadisticas)
         contenido = view.findViewById(R.id.scrollEstadisticas)
@@ -81,12 +112,17 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
-        if (!hidden && view != null) cargar() // por si se ha guardado o borrado alguna ruta
+        if (!hidden && view != null) {
+            if (rutas?.isNotEmpty() == true) animarPagina()
+            cargar() // por si se ha guardado o borrado alguna ruta
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putSerializable(CLAVE_PERIODO, periodo)
+        outState.putSerializable(CLAVE_PERIODO, periodoResumen)
+        outState.putSerializable(CLAVE_PERIODO_RECORDS, periodoRecords)
+        outState.putBoolean(CLAVE_RECORDS, verRecords)
     }
 
     private fun cargar() {
@@ -109,9 +145,13 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
     }
 
     private fun mostrar(lista: List<RutaResponse>) {
+        // Sin cambios no se repinta: cortaría la animación de entrada
+        if (lista == rutas && contenido.isVisible) return
+        val primera = rutas == null
         rutas = lista
         // Si se borró la última ruta del periodo elegido, se vuelve a todo
-        if (lista.none { periodo.contiene(it.fecha) }) periodo = Periodo()
+        if (lista.none { periodoResumen.contiene(it.fecha) }) periodoResumen = Periodo()
+        if (lista.none { periodoRecords.contiene(it.fecha) }) periodoRecords = Periodo()
         if (lista.isEmpty()) {
             mostrarEstado(
                 R.drawable.ic_stats, "Aún no hay datos",
@@ -121,8 +161,11 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         }
         estado.isVisible = false
         periodos.isVisible = true
+        selector.isVisible = true
+        pintarPagina()
         Animaciones.mostrar(contenido, true)
         pintar()
+        if (primera) animarPagina()
     }
 
     /** Con datos ya en pantalla se dejan y solo se avisa. */
@@ -141,8 +184,26 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
     private fun mostrarEstado(icono: Int, titulo: String, texto: String, boton: String, alPulsar: () -> Unit) {
         contenido.isVisible = false
         periodos.isVisible = false
+        selector.isVisible = false
         estado.pintarEstado(icono, titulo, texto, boton, alPulsar)
     }
+
+    private fun pintarPagina() {
+        requireView().findViewById<View>(R.id.paginaResumen).isVisible = !verRecords
+        requireView().findViewById<View>(R.id.paginaRecords).isVisible = verRecords
+    }
+
+    /** Las tarjetas de la pestaña en cascada; en el resumen, además, las barras crecen. */
+    private fun animarPagina() {
+        val vista = view ?: return
+        val pagina = vista.findViewById<ViewGroup>(if (verRecords) R.id.paginaRecords else R.id.paginaResumen)
+        Animaciones.cascada((0 until pagina.childCount).map { pagina.getChildAt(it) }.flatMap {
+            if (it === records) (0 until records.childCount).map(records::getChildAt) else listOf(it)
+        })
+        if (!verRecords) vista.findViewById<GraficaKm>(R.id.graficaKm).crecer()
+    }
+
+    private fun View.icono(icono: Int) = findViewById<ImageView>(R.id.ivTotalIcono).setImageResource(icono)
 
     private fun elegir(nuevo: Periodo) {
         periodo = nuevo
@@ -171,10 +232,11 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
 
         val izquierda = requireView().findViewById<View>(R.id.recordIzquierda)
         val derecha = requireView().findViewById<View>(R.id.recordDerecha)
-        pintarLados(
-            izquierda, derecha,
-            e.izquierda?.inclinacionMaxIzquierda ?: 0.0, e.derecha?.inclinacionMaxDerecha ?: 0.0
-        )
+        val gradosIzquierda = e.izquierda?.inclinacionMaxIzquierda ?: 0.0
+        val gradosDerecha = e.derecha?.inclinacionMaxDerecha ?: 0.0
+        requireView().findViewById<ArcoRecords>(R.id.arcoRecords).pintar(gradosIzquierda, gradosDerecha)
+        izquierda.pintarCifra("Izquierda", Formato.inclinacion(gradosIzquierda))
+        derecha.pintarCifra("Derecha", Formato.inclinacion(gradosDerecha), View.TEXT_ALIGNMENT_VIEW_END)
         rutaDelLado(izquierda, e.izquierda)
         rutaDelLado(derecha, e.derecha)
 
@@ -208,6 +270,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         fila.pintarCifra(nombre, ruta?.let(valor) ?: "—")
         fila.findViewById<TextView>(R.id.tvRecordRuta).text =
             ruta?.let { "${it.nombre}, ${Formato.fecha(it.fecha)}" } ?: "Todavía sin datos"
+        fila.findViewById<TrazadaView>(R.id.trazadaRecord).pintar(leerTrazada(ruta?.trazada))
         fila.findViewById<View>(R.id.ivRecordAbrir).visibility = if (ruta == null) View.INVISIBLE else View.VISIBLE
         if (ruta != null) fila.setOnClickListener { abrir(ruta) }
         records.addView(fila)
@@ -215,5 +278,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
 
     private companion object {
         const val CLAVE_PERIODO = "periodo"
+        const val CLAVE_RECORDS = "records"
+        const val CLAVE_PERIODO_RECORDS = "periodoRecords"
     }
 }

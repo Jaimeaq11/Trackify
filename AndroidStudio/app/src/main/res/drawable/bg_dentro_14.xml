@@ -1,0 +1,6 @@
+<!-- Lo que lleva fondo dentro de una tarjeta (minimapa, foto) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/colorSurfaceContainerHighest" />
+    <corners android:radius="14dp" />
+</shape>

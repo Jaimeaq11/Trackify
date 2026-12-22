@@ -55,6 +55,14 @@ class MedidorInclinacion @JvmOverloads constructor(
         postInvalidateOnAnimation()
     }
 
+    /** Sin medida (antes de salir, o demasiado despacio con el móvil): solo el arco y las marcas. */
+    var apagado = false
+        set(valor) {
+            if (field == valor) return
+            field = valor
+            postInvalidateOnAnimation()
+        }
+
     /** Se llama en cada frame con los grados (con signo) que marca. */
     var alMoverse: ((Double) -> Unit)? = null
 
@@ -105,7 +113,8 @@ class MedidorInclinacion @JvmOverloads constructor(
         pintaValor.color = ColorTumbada.argb(mostrado, oscuro)
         val barrido = (mostrado.coerceIn(-ESCALA, ESCALA) * GRADOS_ARCO).toFloat()
         // Recto: un punto arriba (un arco de 0° no se pinta en todos los móviles)
-        if (abs(barrido) < 0.5f) canvas.drawPoint(centroX, centroY - radio, pintaValor)
+        if (apagado) { /* sin relleno ni punto */ }
+        else if (abs(barrido) < 0.5f) canvas.drawPoint(centroX, centroY - radio, pintaValor)
         else canvas.drawArc(ovalo, -90f, barrido, false, pintaValor)
 
         if (maxIzquierda >= 1) marca(canvas, -maxIzquierda)

@@ -61,6 +61,15 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/tvSubestado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Se graba con el GPS del móvil" />
+
+            <TextView
                 android:id="@+id/tvAvisoParada"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -85,8 +94,39 @@
                     android:layout_height="wrap_content"
                     android:importantForAccessibility="no" />
 
+                <!-- Sin medida: en vez del número, qué es y cuándo se mide -->
+                <LinearLayout
+                    android:id="@+id/layoutSinMedida"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="40dp"
+                    android:paddingBottom="8dp">
+
+                    <TextView
+                        android:id="@+id/tvSinMedidaTitulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Inclinación"
+                        android:textAppearance="@style/TextAppearance.Trackify.TitleLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/tvSinMedidaTexto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_horizontal"
+                        android:text="Se mide en marcha, a partir de 10 km/h"
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
                 <!-- En dp y no en sp: ya son enormes y no deben salirse del arco -->
                 <LinearLayout
+                    android:id="@+id/layoutNumero"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom"
@@ -117,17 +157,6 @@
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
             </FrameLayout>
-
-            <TextView
-                android:id="@+id/tvAvisoVelocidad"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center_horizontal"
-                android:text="La inclinación se mide a partir de 10 km/h"
-                android:textAppearance="@style/TextAppearance.Trackify.BodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:visibility="gone" />
 
             <Space
                 android:layout_width="1dp"
@@ -247,17 +276,15 @@
                 </com.example.trackifyandroidstudio.Segmentos>
             </LinearLayout>
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/tvAyudaIniciar"
-                android:layout_width="match_parent"
+                style="@style/Widget.Trackify.Button.Texto"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:minHeight="48dp"
-                android:textAppearance="@style/TextAppearance.Trackify.BodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:visibility="gone"
-                tools:text="¿Tienes un dispositivo Trackify? Vincúlalo en la ficha de tu moto"
-                tools:visibility="visible" />
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:text="Vincular dispositivo"
+                android:visibility="gone" />
 
             <Space
                 android:layout_width="1dp"

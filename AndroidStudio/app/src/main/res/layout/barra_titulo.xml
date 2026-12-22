@@ -11,7 +11,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnVolver"
-        style="@style/Widget.Material3.Button.IconButton"
+        style="@style/Widget.Trackify.Button.Icono"
         android:layout_width="48dp"
         android:layout_height="48dp"
         app:icon="@drawable/ic_arrow_back"

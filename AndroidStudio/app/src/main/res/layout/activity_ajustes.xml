@@ -42,14 +42,21 @@
                     android:text="Ajustes" />
 
                 <TextView
-                    android:layout_marginTop="28dp"
-                    android:layout_marginBottom="4dp"
-                    android:layout_marginHorizontal="@dimen/margen"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                    android:layout_marginHorizontal="@dimen/margen"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="8dp"
                     android:accessibilityHeading="true"
-                    android:text="Apariencia" />
+                    android:text="Apariencia"
+                    android:textAppearance="@style/TextAppearance.Trackify.Grupo" />
+
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margen_tarjeta"
+                    android:layout_marginTop="0dp"
+                    android:orientation="vertical">
 
                 <LinearLayout
                     android:id="@+id/rowModoOscuro"
@@ -59,7 +66,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -81,7 +88,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
-                            android:text="Desactívalo para leer mejor la pantalla al sol"
+                            android:text="Al sol se lee mejor sin él"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
@@ -92,16 +99,24 @@
                         android:clickable="false"
                         android:focusable="false" />
                 </LinearLayout>
+                </com.example.trackifyandroidstudio.Tarjeta>
 
                 <TextView
-                    android:layout_marginTop="28dp"
-                    android:layout_marginBottom="4dp"
-                    android:layout_marginHorizontal="@dimen/margen"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                    android:layout_marginHorizontal="@dimen/margen"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="8dp"
                     android:accessibilityHeading="true"
-                    android:text="Grabación" />
+                    android:text="Grabación"
+                    android:textAppearance="@style/TextAppearance.Trackify.Grupo" />
+
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margen_tarjeta"
+                    android:layout_marginTop="0dp"
+                    android:orientation="vertical">
 
                 <LinearLayout
                     android:id="@+id/rowPantallaEncendida"
@@ -111,7 +126,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -125,7 +140,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
-                            android:text="No apagar la pantalla durante la ruta"
+                            android:text="Mantener la pantalla encendida"
                             android:textColor="?attr/colorOnSurface" />
 
                         <TextView
@@ -133,7 +148,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
-                            android:text="Gasta más batería. Si se apaga, la ruta se sigue grabando."
+                            android:text="Gasta más batería. Apagada, la ruta se graba igual"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
@@ -153,7 +168,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -174,8 +189,8 @@
                             android:layout_marginTop="2dp"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:id="@+id/tvEstadoBateria"
                             android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
-                            android:text="Si la grabación se corta, quita la restricción de batería"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
@@ -186,16 +201,24 @@
                         android:src="@drawable/ic_chevron_right"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
+                </com.example.trackifyandroidstudio.Tarjeta>
 
                 <TextView
-                    android:layout_marginTop="28dp"
-                    android:layout_marginBottom="4dp"
-                    android:layout_marginHorizontal="@dimen/margen"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                    android:layout_marginHorizontal="@dimen/margen"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="8dp"
                     android:accessibilityHeading="true"
-                    android:text="Trackify" />
+                    android:text="Cuenta y aplicación"
+                    android:textAppearance="@style/TextAppearance.Trackify.Grupo" />
+
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margen_tarjeta"
+                    android:layout_marginTop="0dp"
+                    android:orientation="vertical">
 
                 <LinearLayout
                     android:id="@+id/rowCuenta"
@@ -205,7 +228,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -221,6 +244,14 @@
                             android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                             android:text="Cuenta"
                             android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Correo, contraseña y cerrar sesión"
+                            android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
                     <ImageView
@@ -239,7 +270,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -255,6 +286,14 @@
                             android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                             android:text="Acerca de"
                             android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:id="@+id/tvResumenAcercaDe"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
                     <ImageView
@@ -264,6 +303,7 @@
                         android:src="@drawable/ic_chevron_right"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
+                </com.example.trackifyandroidstudio.Tarjeta>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>

@@ -11,14 +11,11 @@ import coil.load
 
 class RutaAdapter(
     private val rutas: List<RutaResponse>,
-    animarEntrada: Boolean = false,
     private val onRutaClick: (RutaResponse) -> Unit
 ) : RecyclerView.Adapter<RutaAdapter.RutaViewHolder>() {
 
-    // Solo las filas que se ven al abrir entran escalonadas; al hacer scroll aparecen normal
-    private var posicionesPorAnimar = if (animarEntrada) 8 else 0
-
     class RutaViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val tarjeta: View = view.findViewById(R.id.tarjetaRuta)
         val trazada: TrazadaView = view.findViewById(R.id.trazadaItem)
         val tvNombre: TextView = view.findViewById(R.id.tvItemNombre)
         val tvFecha: TextView = view.findViewById(R.id.tvItemFecha)
@@ -39,18 +36,11 @@ class RutaAdapter(
         holder.tvFecha.text = Formato.fechaCercana(ruta.fecha, ruta.horaInicio)
         holder.tvResumen.text = listOf(
             Formato.distancia(ruta.distanciaKm),
-            Formato.duracionCorta(ruta.duracionSegundos),
-            Formato.gradosEnteros(ruta.inclinacionMaxima)
+            Formato.duracionCorta(ruta.duracionSegundos)
         ).joinToString("   ")
         pintarFotos(holder, ruta.fotos.orEmpty())
 
-        holder.itemView.setOnClickListener { onRutaClick(ruta) }
-
-        if (position < posicionesPorAnimar) {
-            Animaciones.entradaEscalonada(listOf(holder.itemView), retrasoInicial = position * 50L)
-        } else {
-            posicionesPorAnimar = 0
-        }
+        holder.tarjeta.setOnClickListener { onRutaClick(ruta) }
     }
 
     private fun pintarFotos(holder: RutaViewHolder, fotos: List<FotoRutaResponse>) {
@@ -59,8 +49,8 @@ class RutaAdapter(
         // Las filas se reutilizan: load(null) quita la foto de la ruta anterior
         holder.ivFoto.load(fotos.firstOrNull()?.let { it.miniatura ?: it.url }) {
             crossfade(true)
-            placeholder(R.drawable.bg_relleno_16)
-            error(R.drawable.bg_relleno_16)
+            placeholder(R.drawable.bg_dentro_14)
+            error(R.drawable.bg_dentro_14)
         }
         holder.tvFotosMas.isVisible = fotos.size > 1
         holder.tvFotosMas.text = "+${fotos.size - 1}"

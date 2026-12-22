@@ -16,7 +16,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAnteriorOnboarding"
-            style="@style/Widget.Material3.Button.IconButton"
+            style="@style/Widget.Trackify.Button.Icono"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_gravity="start|center_vertical"

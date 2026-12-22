@@ -129,7 +129,7 @@ class MapaRutaActivity : AppCompatActivity() {
                     }
                     cardLeyenda.visibility = View.VISIBLE
                     btnCentrar.isVisible = true
-                    MapaRutaHelper.pintarTrazada(mapa, puntos)
+                    MapaRutaHelper.pintarTrazada(mapa, recibidos)
                 }
 
                 override fun onFailure(call: Call<List<PuntoResponse>>, t: Throwable) {

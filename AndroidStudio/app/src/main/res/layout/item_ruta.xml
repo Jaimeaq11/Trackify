@@ -1,84 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Una tarjeta por ruta, todas del mismo alto: las fotos van a un lado, no debajo -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/margen"
-    android:paddingVertical="10dp">
-
-    <!-- Solo la trazada, sin mapa debajo: en pequeño se reconoce mejor -->
-    <com.example.trackifyandroidstudio.TrazadaView
-        android:id="@+id/trazadaItem"
-        android:layout_width="88dp"
-        android:layout_height="88dp"
-        android:background="@drawable/bg_relleno_16"
-        android:importantForAccessibility="no"
-        android:padding="12dp" />
+    android:paddingHorizontal="@dimen/margen_tarjeta"
+    android:paddingBottom="10dp">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:id="@+id/tarjetaRuta"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:background="@drawable/bg_tarjeta_pulsable"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp">
 
-        <TextView
-            android:id="@+id/tvItemNombre"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
-            android:textColor="?attr/colorOnSurface"
-            tools:text="Vuelta por la sierra" />
-
-        <TextView
-            android:id="@+id/tvItemFecha"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
-            tools:text="Hoy, 10:24" />
-
-        <TextView
-            android:id="@+id/tvItemResumen"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:fontFeatureSettings="tnum"
-            android:textAppearance="@style/TextAppearance.Trackify.TitleSmall"
-            android:textColor="?attr/colorOnSurface"
-            tools:text="84,6 km   1 h 32   41°" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/layoutItemFotos"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivItemFoto"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+        <!-- Solo la trazada, sin mapa debajo: en pequeño se reconoce mejor -->
+        <com.example.trackifyandroidstudio.TrazadaView
+            android:id="@+id/trazadaItem"
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            android:background="@drawable/bg_dentro_14"
             android:importantForAccessibility="no"
-            android:scaleType="centerCrop"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Trackify.Miniatura" />
+            android:padding="10dp" />
 
-        <TextView
-            android:id="@+id/tvItemFotosMas"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:importantForAccessibility="no"
-            android:textAppearance="@style/TextAppearance.Trackify.LabelSmall"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="+2" />
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvItemNombre"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Vuelta por la sierra" />
+
+            <TextView
+                android:id="@+id/tvItemFecha"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+                tools:text="Hoy, 10:24" />
+
+            <TextView
+                android:id="@+id/tvItemResumen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleSmall"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="84,6 km   1 h 32" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/layoutItemFotos"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginStart="10dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivItemFoto"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Trackify.Miniatura" />
+
+            <TextView
+                android:id="@+id/tvItemFotosMas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_contador"
+                android:importantForAccessibility="no"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="1dp"
+                android:textAppearance="@style/TextAppearance.Trackify.LabelSmall"
+                android:textColor="?attr/colorSurface"
+                tools:text="+2" />
+        </FrameLayout>
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

@@ -100,6 +100,20 @@
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
+    <!-- Sección suelta, fuera de una tarjeta ("Mis motos") -->
+    <style name="TextAppearance.Trackify.Seccion.Suelta">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <!-- Título de grupo, encima de su tarjeta (Ajustes) -->
+    <style name="TextAppearance.Trackify.Grupo" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
     <!-- Un dato: su nombre, pequeño y gris, encima; el valor, grande -->
     <style name="TextAppearance.Trackify.Etiqueta" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textSize">13sp</item>
@@ -127,6 +141,29 @@
         <item name="cornerRadius">30dp</item>
     </style>
 
+    <!-- Finalizar ruta: en marcha el único color es el de la inclinación -->
+    <style name="Widget.Trackify.Button.Principal.Neutro">
+        <item name="backgroundTint">?attr/colorOnSurface</item>
+        <item name="android:textColor">?attr/colorSurface</item>
+    </style>
+
+    <!-- Botón de solo icono. El de Material deja el icono descentrado: aquí, 12dp a cada lado -->
+    <style name="Widget.Trackify.Button.Icono" parent="Widget.Material3.Button.IconButton">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
+    </style>
+
     <!-- Botón secundario de toda la app: relleno suave, sin borde -->
     <style name="Widget.Trackify.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
         <item name="android:textAppearance">@style/TextAppearance.Trackify.TitleSmall</item>
@@ -139,15 +176,21 @@
         <item name="iconTint">@color/boton_suave_texto</item>
     </style>
 
+    <!-- Secundario dentro de una tarjeta: un gris más marcado -->
+    <style name="Widget.Trackify.Button.Tonal.EnTarjeta">
+        <item name="backgroundTint">?attr/colorSurfaceContainerHighest</item>
+    </style>
+
     <!-- Solo texto; el destructivo, en rojo -->
     <style name="Widget.Trackify.Button.Texto" parent="Widget.Material3.Button.TextButton">
         <item name="android:textAppearance">@style/TextAppearance.Trackify.TitleSmall</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="iconTint">?attr/colorOnSurface</item>
+        <item name="android:textColor">@color/azul_texto</item>
+        <item name="iconTint">@color/azul_texto</item>
     </style>
     <style name="Widget.Trackify.Button.Texto.Peligro">
         <item name="android:textColor">?attr/colorError</item>
+        <item name="iconTint">?attr/colorError</item>
     </style>
 
     <!-- Botón redondo de 48dp que flota sobre un mapa o una foto -->
@@ -158,6 +201,13 @@
         <item name="android:insetTop">0dp</item>
         <item name="android:insetRight">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
         <item name="backgroundTint">?attr/colorSurface</item>
         <item name="iconTint">?attr/colorOnSurface</item>
     </style>
@@ -174,6 +224,13 @@
         <item name="android:textColor">@color/segmento_texto</item>
         <item name="iconTint">@color/segmento_texto</item>
         <item name="iconSize">20dp</item>
+    </style>
+
+    <!-- Apagado, solo el contorno: así no parece bloqueado -->
+    <style name="Widget.Trackify.Interruptor" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/interruptor_bola</item>
+        <item name="trackTint">@color/interruptor_via</item>
+        <item name="trackDecorationTint">@color/interruptor_borde</item>
     </style>
 
     <!-- Campos: relleno suave con el nombre dentro, sin borde -->

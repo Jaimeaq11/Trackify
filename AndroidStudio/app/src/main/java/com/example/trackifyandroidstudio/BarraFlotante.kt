@@ -15,7 +15,7 @@ import com.google.android.material.R as M
  * Pantallas con el mapa o la foto arriba a sangre: los botones flotan encima y, al pasar de largo la imagen,
  * la barra coge fondo y enseña el título, para que el texto no se cruce con ellos.
  */
-fun Activity.prepararBarraFlotante(raiz: View, scroll: NestedScrollView, imagen: View, alVolver: () -> Unit) {
+fun Activity.prepararBarraFlotante(raiz: View, scroll: NestedScrollView, imagen: View?, alVolver: () -> Unit) {
     val barra = findViewById<View>(R.id.barraFlotante)
     val titulo = findViewById<TextView>(R.id.tvTituloBarra)
     val fondo = MaterialColors.getColor(barra, M.attr.colorSurface)
@@ -28,6 +28,8 @@ fun Activity.prepararBarraFlotante(raiz: View, scroll: NestedScrollView, imagen:
         scroll.updatePadding(bottom = barras.bottom)
         insets
     }
+
+    if (imagen == null) return // la imagen no se desplaza: la barra se queda transparente
 
     fun ajustar() {
         val pasada = scroll.scrollY > 0 && scroll.scrollY >= imagen.height - barra.height

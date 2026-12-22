@@ -41,6 +41,23 @@
                     android:textAppearance="@style/TextAppearance.Trackify.Pantalla"
                     android:text="Cuenta" />
 
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margen"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="8dp"
+                    android:accessibilityHeading="true"
+                    android:text="Sesión"
+                    android:textAppearance="@style/TextAppearance.Trackify.Grupo" />
+
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margen_tarjeta"
+                    android:layout_marginTop="0dp"
+                    android:orientation="vertical">
+
                 <LinearLayout
                     android:id="@+id/rowCorreo"
                     android:layout_width="match_parent"
@@ -49,7 +66,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -84,7 +101,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -126,7 +143,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -144,17 +161,34 @@
                             android:textColor="?attr/colorOnSurface" />
                     </LinearLayout>
                 </LinearLayout>
+                </com.example.trackifyandroidstudio.Tarjeta>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margen"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="8dp"
+                    android:accessibilityHeading="true"
+                    android:text="Borrar"
+                    android:textAppearance="@style/TextAppearance.Trackify.Grupo" />
+
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margen_tarjeta"
+                    android:layout_marginTop="0dp"
+                    android:orientation="vertical">
 
                 <LinearLayout
                     android:id="@+id/rowEliminarCuenta"
-                    android:layout_marginTop="24dp"
-                    android:layout_width="match_parent"
+                                        android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -180,6 +214,7 @@
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
                 </LinearLayout>
+                </com.example.trackifyandroidstudio.Tarjeta>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>

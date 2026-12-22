@@ -17,5 +17,6 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+        android:textColor="@color/azul_texto"
         tools:text="Curvas de Aracena" />
 </LinearLayout>

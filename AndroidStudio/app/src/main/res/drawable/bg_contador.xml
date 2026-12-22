@@ -1,0 +1,5 @@
+<!-- Cuántas fotos más hay, sobre la miniatura -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?attr/colorOnSurface" />
+    <corners android:radius="10dp" />
+</shape>

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.OvershootInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -91,6 +92,11 @@ class MainActivity : AppCompatActivity() {
                 .firstOrNull { it.isAdded && !it.isHidden } ?: telemetriaFragment
         }
 
+        // Al colocarse la barra (primera vez, giro, volver de en marcha) el fondo va a su pestaña sin animar
+        bottomNav.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            bottomNav.post { moverIndicador(bottomNav, bottomNav.selectedItemId, animar = false) }
+        }
+
         bottomNav.setOnItemSelectedListener { item ->
             val destino = when (item.itemId) {
                 R.id.nav_telemetria -> telemetriaFragment
@@ -102,6 +108,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_perfil -> perfilFragment
                 else -> return@setOnItemSelectedListener false
             }
+            moverIndicador(bottomNav, item.itemId, animar = true)
             cambiarFragment(destino)
             true
         }
@@ -123,10 +130,30 @@ class MainActivity : AppCompatActivity() {
         if (enMarcha && fragmentActivo !== telemetriaFragment) irAGrabar()
     }
 
+    private fun moverIndicador(barra: BottomNavigationView, id: Int, animar: Boolean) {
+        val pestana = barra.findViewById<View>(id) ?: return
+        val menu = pestana.parent as View
+        if (pestana.width == 0) return
+        val indicador = findViewById<View>(R.id.indicadorPestana)
+        val margen = (6 * resources.displayMetrics.density).toInt()
+        val ancho = pestana.width - 2 * margen
+        if (indicador.layoutParams.width != ancho) indicador.updateLayoutParams { width = ancho }
+        val x = (menu.left + pestana.left + margen).toFloat()
+        indicador.animate().cancel()
+        if (animar) {
+            indicador.animate().translationX(x).setDuration(280L).setInterpolator(OvershootInterpolator(0.8f)).start()
+        } else {
+            indicador.translationX = x
+        }
+    }
+
     private fun cambiarFragment(destino: Fragment) {
         if (destino === fragmentActivo) return
+        val orden = listOf(telemetriaFragment, historialFragment, estadisticasFragment, perfilFragment)
+        val entrada = if (orden.indexOf(destino) > orden.indexOf(fragmentActivo)) R.anim.pestana_entrar_derecha
+        else R.anim.pestana_entrar_izquierda
         supportFragmentManager.beginTransaction()
-            .setCustomAnimations(R.anim.pestana_entrar, 0)
+            .setCustomAnimations(entrada, 0)
             .hide(fragmentActivo)
             .show(destino)
             .commit()

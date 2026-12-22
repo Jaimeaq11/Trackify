@@ -103,7 +103,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         ruta = rutaRecibida
 
         rootView = findViewById(R.id.rootRutaDetalle)
-        prepararBarraFlotante(rootView, findViewById(R.id.scrollDetalle), findViewById(R.id.zonaMapa)) { finish() }
+        prepararBarraFlotante(rootView, findViewById(R.id.scrollDetalle), imagen = null) { finish() }
         btnMas = findViewById(R.id.btnMas)
         btnMas.setOnClickListener { abrirMenu() }
 
@@ -179,8 +179,9 @@ class RutaDetalleActivity : AppCompatActivity() {
                         mostrarMapaVacio("Esta ruta no tiene datos GPS", reintentar = false)
                         return
                     }
-                    MapaRutaHelper.pintarTrazada(mapa, validos)
-                    val recorrido = recorridoDe(validos)
+                    // Todos los puntos (los sin GPS marcan los cortes) y con margen de sobra: al encoger, el mapa recorta
+                    MapaRutaHelper.pintarTrazada(mapa, puntos, margenDp = 80)
+                    val recorrido = recorridoDe(puntos)
                     findViewById<View>(R.id.seccionGrafica).isVisible = recorrido.size > 1
                     grafica.pintar(recorrido)
                 }
@@ -297,12 +298,13 @@ class RutaDetalleActivity : AppCompatActivity() {
 
     private fun pintarFotos() {
         val densidad = resources.displayMetrics.density
-        val lado = (112 * densidad).toInt()
+        // Caben tres en la tarjeta: el ancho de la pantalla menos sus márgenes y los dos huecos
+        val lado = ((resources.configuration.screenWidthDp - 80) / 3 * densidad).toInt()
         contenedorFotos.removeAllViews()
         fotos.forEachIndexed { i, foto ->
             val tarjeta = MaterialCardView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(lado, lado).apply { marginEnd = (8 * densidad).toInt() }
-                radius = 20 * densidad
+                radius = 14 * densidad
                 cardElevation = 0f
                 strokeWidth = 0
                 isClickable = true

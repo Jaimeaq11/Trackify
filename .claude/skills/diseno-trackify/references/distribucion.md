@@ -49,7 +49,7 @@ app real, se le propone al usuario un sitio con el motivo y, cuando lo apruebe, 
 | Inclinación y velocidad del momento | Sí | | | | |
 | Distancia | Sí | Sí | Sí | Total, media por ruta y récord | Total |
 | Tiempo en marcha | Sí | Sí | Sí, y el total si hubo paradas | Total y récord | Total |
-| Máxima de inclinación | Cada lado | La mayor | Cada lado | Récord de cada lado | Récord de cada lado |
+| Máxima de inclinación | Cada lado | | Cada lado | Récord de cada lado | Récord de cada lado |
 | Velocidad máxima | | | Sí | Récord | Récord |
 | Velocidad media | | | Sí | | |
 | Gráfica de la ruta, fotos, descripción | | Una foto | Sí | | |
@@ -65,7 +65,8 @@ mucho, resumido en el otro.
 - Editar, eliminar y compartir algo: menú ⋯ arriba a la derecha de ese algo. Como mucho un icono suelto a su lado.
 - Añadir: junto a lo que se añade ("Añadir fotos" en la sección Fotos).
 - Una acción sobre un dato va pegada a ese dato. Nunca un botón suelto entre dos bloques.
-- Lo que no se puede usar se ve desactivado y dice por qué al lado ("Vincula un dispositivo en Mis motos").
+- Lo que no se puede usar dice por qué. Si es una opción, se deja elegir y lo explican el estado y el botón principal,
+  desactivado ("Necesitas un dispositivo Trackify"), con el enlace que lo arregla.
 - Lo que pierde datos pide confirmación, en rojo y con el verbo exacto ("Descartar ruta"). Con tres opciones: la
   principal rellena, la neutra sin relleno y la destructiva en rojo.
 - Finalizar no borra nada: lleva a guardar, y desde ahí se puede seguir grabando.
@@ -98,18 +99,23 @@ mucho, resumido en el otro.
 ## 4. Pantallas
 
 ### Grabar, antes de salir
-1. Estado en una línea: listo, buscando GPS o dispositivo sin conectar.
-2. Medidor a cero (enseña lo que va a medir).
-3. Selector Móvil / Dispositivo, con lo último usado.
-4. Botón: "Iniciar ruta", o "Conectar dispositivo" si hace falta.
+1. Estado como título, con una línea debajo: "Listo para salir", "Falta conectar", "Falta el dispositivo".
+   La línea de debajo solo dice lo que la app sabe: antes de grabar el GPS del móvil no está encendido, así que no
+   pone "GPS con señal" sino "Se graba con el GPS del móvil".
+2. Medidor apagado, sin número ni punto: "Se mide en marcha, a partir de 10 km/h". Un 0° enorme parecía una medida.
+3. Selector Móvil / Dispositivo, con lo último usado. Dispositivo se puede elegir aunque no haya ninguno vinculado; esa
+   elección no se recuerda, para que la app siga abriendo en Móvil. Al cambiar de opción **nada se mueve**: el hueco del
+   texto y del enlace está reservado y solo aparecen o desaparecen.
+4. Botón: "Iniciar ruta", "Conectar dispositivo", o "Necesitas un dispositivo Trackify" desactivado, con "Vincular
+   dispositivo" encima.
 
 No va aquí: calibrar, motos, ajustes ni estadísticas. Iniciar ruta nunca pide añadir una moto: eso va en la bienvenida.
 
 ### Grabar, en marcha
 1. Arriba: punto rojo "Grabando" y tiempo.
-2. Centro: inclinación enorme, con arco y lado.
+2. Centro: inclinación enorme, con arco y lado. Por debajo de 10 km/h, "Mide desde 10 km/h" en vez de un número.
 3. Debajo: velocidad (el segundo dato más grande), distancia y máximas de cada lado.
-4. Abajo: "Finalizar ruta", solo.
+4. Abajo: "Finalizar ruta", solo, y sin azul.
 
 En una parada, la línea de estado pasa a "Ruta en pausa" y dice qué no hay que apagar. El mapa en directo queda
 fuera por ahora: gasta batería y compite con la inclinación.
@@ -121,45 +127,59 @@ fuera por ahora: gasta batería y compite con la inclinación.
 
 ### Rutas
 1. Buscador y un botón de filtros con el número de filtros puestos (hoja inferior: fechas, moto, grabada con, orden).
-2. Lista en filas, la más reciente primero. A la izquierda, el minimapa: la trazada coloreada sobre un cuadrado liso. En
-   medio, nombre, fecha y una línea con distancia, tiempo y máxima. A la derecha, si hay fotos, una pequeña y cuántas más.
+2. Una tarjeta por ruta, la más reciente primero, **todas del mismo alto** tengan fotos o no. A la izquierda, el minimapa: la
+   trazada coloreada sobre un cuadrado liso. En medio, nombre (en una línea, cortado si no cabe), fecha y distancia y tiempo.
+   A la derecha, si hay fotos, una pequeña con un contador de las demás. La inclinación no sale en la lista.
 3. Tocar en cualquier parte abre el detalle.
 
 Caben unas cinco por pantalla. Elegido por Jaime frente al mapa a lo ancho.
 
 ### Detalle de ruta
-1. Mapa a sangre con la trazada coloreada; flecha atrás y ⋯ encima. Tocar el mapa lo amplía.
+1. Mapa a sangre con la trazada coloreada; flecha atrás y ⋯ encima. Tocar el mapa lo amplía. **Al bajar, el mapa encoge**
+   hasta tres cuartos de su alto y ahí se queda, para que al tocar la gráfica se vea a la vez el punto en el mapa.
 2. Nombre, fecha y moto.
-3. Seis datos en 3 × 2: distancia, en marcha, velocidad máxima / máxima izquierda, máxima derecha, media.
-4. Gráfica de inclinación o velocidad, en barras; al arrastrar, el punto se mueve en el mapa y con dos dedos se amplía.
-5. Fotos. 6. Descripción, si la hay.
+3. Tarjeta con seis datos en 3 × 2: distancia, en marcha, velocidad máxima / máxima izquierda, máxima derecha, media.
+4. Tarjeta con el selector y la gráfica de línea; al arrastrar, el punto se mueve en el mapa, y los tiradores de abajo amplían.
+5. Tarjeta de fotos. 6. Tarjeta de descripción, si la hay.
 
 ### Datos
-1. Periodo: Todo, Año, Mes.
-2. Kilómetros en grande y su gráfica.
-3. Totales en rejilla.
-4. Récords, con las dos inclinaciones una a cada lado; cada récord abre su ruta.
+Dos apartados, con un selector **Resumen / Récords** arriba del todo y debajo el periodo (Todo, Año, Mes). **Cada apartado recuerda su propio periodo** y los dos empiezan en Todo.
+Maquetas "Datos B" del lienzo del 22/12/2026.
+
+**Resumen**
+1. Tarjeta de kilómetros: la cifra en grande y su gráfica de barras con escala; la barra elegida en azul y su valor escrito.
+2. Tres tarjetas en fila: rutas, en marcha y media por ruta, cada una con su icono.
+
+**Récords**
+1. Tarjeta de máxima inclinación: un arco con los colores de inclinación hasta el récord de cada lado, izquierda y derecha, y el
+   nombre de su ruta, que se toca para abrirla.
+2. Una tarjeta por récord (velocidad máxima, ruta más larga, más tiempo en marcha) con la trazada de su ruta, el valor, el nombre
+   y la fecha, y una flecha.
 
 ### Perfil
 1. Foto, nombre, país y descripción, si la hay. Lápiz para editar y rueda de Ajustes, arriba a la derecha.
-2. Mis motos, en filas con su foto y si llevan dispositivo. "Añadir moto" al final de la lista.
+2. Mis motos, una tarjeta por moto con su foto y si lleva dispositivo. "Añadir moto" al final de la lista.
 
 ### Moto
-1. Foto, nombre y ficha con un dato por línea.
-2. Sus números: rutas, distancia, en marcha, velocidad máxima y récord de cada lado.
-3. Dispositivo: estado, **calibrar** y desvincular, o "Vincular dispositivo" si no tiene. Calibrar va aquí, y no en
+1. Foto, nombre y tarjeta con la ficha, un dato por línea.
+2. Tarjeta con sus números: rutas, distancia, en marcha, velocidad máxima y récord de cada lado.
+3. Tarjeta del dispositivo: su nombre, estado, **calibrar** y desvincular; si no tiene, la explicación y "Vincular dispositivo"
+   (sin línea de "Sin dispositivo"). Calibrar va aquí, y no en
    Ajustes, porque es de ese aparato y de esa moto.
 
 ⋯ para editar y eliminar la moto.
 
 ### Ajustes
-Una lista sin cajas, con su estado a la vista:
+Una tarjeta por grupo, con el título del grupo encima en pequeño y gris, y el estado de cada cosa a la vista. Cuenta y Acerca
+de, igual:
 1. Apariencia: modo oscuro.
-2. Grabación: no apagar la pantalla durante la ruta; permisos y batería.
-3. Trackify: Cuenta y Acerca de, cada una en su pantalla. Cuenta: correo, cambiar contraseña, cerrar sesión y, al final y en rojo,
+2. Grabación: mantener la pantalla encendida; permisos y batería, que avisa en rojo si Android restringe la batería. Solo se
+   afirma lo que la app puede leer.
+3. Cuenta y aplicación: Cuenta y Acerca de, cada una en su pantalla. Cuenta: correo, cambiar contraseña, cerrar sesión y, al final y en rojo,
    eliminar cuenta. Acerca de: versión y privacidad.
 
-Interruptor en lo de sí o no; flecha en lo que abre otra pantalla.
+Interruptor en lo de sí o no; flecha en lo que abre otra pantalla. Las opciones se llaman en positivo ("Mantener", no "No
+apagar"), con una ayuda corta y sin punto final.
 
 ### Login, registro y bienvenida
 Una cosa por pantalla en la bienvenida (nombre, moto, foto, país y descripción; se puede dejar en blanco), con progreso

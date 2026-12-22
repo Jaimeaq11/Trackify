@@ -1,7 +1,7 @@
 # Mapa de la app: el sitio de cada botón
 
 Cada acción tiene **un solo sitio**. Antes de añadir, mover o quitar un botón, un ajuste o un dato, búscalo aquí; al
-terminar, actualiza la fila en el mismo commit. La app sigue este mapa; la web, todavía no.
+terminar, actualiza la fila en el mismo commit. La app sigue este mapa; la web tiene el suyo en `diseno-web-trackify/references/mapa-web.md` (diseño aprobado, todavía sin implementar).
 
 Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (menú arriba a la derecha), **en su sección**
 (pegado a lo que afecta).
@@ -11,15 +11,17 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Pantalla | Acción | Zona |
 |---|---|---|
 | Grabar, antes de salir | Elegir Móvil o Dispositivo | En su sección, encima del botón |
+| | Vincular dispositivo, si se elige y no hay ninguno | Entre el selector y el botón; lleva a Perfil |
 | | Iniciar ruta, o Conectar dispositivo | Abajo |
 | Grabar, en marcha | Finalizar ruta | Abajo |
 | Rutas | Buscar; filtrar y ordenar | Arriba (el filtro abre una hoja) |
-| | Abrir una ruta | Tocar la fila |
+| | Abrir una ruta | Tocar la tarjeta |
 | | Recargar | Deslizar hacia abajo |
-| Datos | Elegir periodo | Arriba |
+| Datos | Cambiar entre Resumen y Récords | Arriba del todo |
+| | Elegir periodo (cada apartado, el suyo) | Arriba, bajo el selector |
 | | Abrir la ruta de un récord | Tocar el récord |
 | Perfil | Editar perfil; Ajustes | Arriba, iconos |
-| | Abrir una moto | Tocar la fila |
+| | Abrir una moto | Tocar la tarjeta |
 | | Añadir moto | Al final de Mis motos |
 
 ## Pantallas que se abren desde otra
@@ -32,7 +34,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Descartar ruta | Debajo de Guardar, en rojo |
 | Detalle de ruta | Ampliar el mapa; abrir una foto | Tocarlos |
 | | Cambiar la gráfica | Encima de la gráfica |
-| | Elegir un tramo; ampliar | Un dedo en la gráfica; dos dedos o doble toque |
+| | Ver un punto; ampliar un tramo | Un dedo en la gráfica; tiradores debajo (o dos dedos y doble toque) |
 | | Añadir fotos | En Fotos |
 | | Editar; eliminar | ⋯ |
 | Mapa ampliado | Centrar la ruta | Botón redondo, abajo a la derecha |
@@ -55,9 +57,9 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Grupo | Dentro |
 |---|---|
 | Apariencia | Modo oscuro |
-| Grabación | No apagar la pantalla durante la ruta · Permisos y batería |
-| Trackify › Cuenta (pantalla) | Correo · Cambiar contraseña · Cerrar sesión · Eliminar cuenta |
-| Trackify › Acerca de (pantalla) | Versión · Política de privacidad |
+| Grabación | Mantener la pantalla encendida · Permisos y batería, con su estado |
+| Cuenta y aplicación › Cuenta (pantalla) | Correo · Cambiar contraseña · Cerrar sesión · Eliminar cuenta |
+| Cuenta y aplicación › Acerca de (pantalla) | Versión, que también se ve en la fila · Política de privacidad |
 
 ## Entrada
 
