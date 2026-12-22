@@ -70,11 +70,12 @@ completos; en la lista, resumidos; el mismo dato no sale dos veces en la misma p
 2. Hero: titular, una frase, **"Descargar la app"** como único botón principal y "Crear cuenta" como enlace; medidor con la
    moto a la derecha, con las máximas izquierda y derecha debajo. "Tus rutas son privadas" en pequeño.
 3. Marquesina de datos.
-4. "La carretera, en cuatro colores": mapa con la trazada que se dibuja y las franjas con su rango.
+4. "La carretera, en cuatro colores": un trozo de la ruta real dibujándose sobre el mapa, con avisos de las curvas más fuertes, y las franjas con su rango.
 5. "La misma app, en el móvil y en el ordenador": capturas reales (Grabar, Rutas, detalle en la web).
 6. Dos formas de grabar: con el móvil o con el dispositivo.
-7. Cierre: "Tu próxima ruta empieza aquí", crear cuenta y QR de descarga (en móvil, botón en lugar del QR).
-8. Pie: marca, créditos del TFG, OpenStreetMap, Privacidad, App Android.
+7. Hardware pensado para la moto: esquema del dispositivo con cuatro piezas numeradas y su lista, más tres notas (uno por moto, PIN propio, se vincula desde la app).
+8. Cierre: "Tu próxima ruta empieza aquí", crear cuenta y QR de descarga (en móvil, botón en lugar del QR).
+9. Pie: marca, créditos del TFG, OpenStreetMap, Privacidad, App Android.
 
 ### Login, registro, recuperar y verificar
 Una columna centrada y estrecha (420px): logo, campos, botón principal, "Continuar con Google" debajo, enlaces de texto al
@@ -87,30 +88,35 @@ Un paso por pantalla, como en la app (nombre, moto, foto, país, descripción; t
 
 ### Panel (`/panel`)
 1. Saludo y una línea de resumen. A la derecha, "Mis rutas" como botón principal y "Ver mapa" como secundario.
-2. Totales en rejilla sin cajas: rutas, distancia, tiempo en marcha, tumbada máxima a cada lado, velocidad máxima.
+2. Seis totales en 3 × 2 dentro de **una sola tarjeta**, igual que en el detalle de ruta: rutas, distancia, en marcha / tumbada izquierda, tumbada derecha, velocidad máxima (cada lado en su casilla).
 3. Gráfica de kilómetros por mes (o por día al elegir un mes), con el periodo arriba (Todo, Año, Mes), como en Datos de la app.
-4. Récords con las dos inclinaciones a cada lado; cada récord abre su ruta.
+4. Récords: una tarjeta por récord (tumbada izquierda, derecha, ruta más larga); cada uno abre su ruta.
 5. Rutas recientes: las cinco últimas, como en la lista.
+
+> Pendiente: la app ahora separa Datos en **Resumen / Récords**, con arco de inclinación y trazada en cada récord. Falta decidir
+> si el Panel se parte igual (necesita la gráfica de km por mes, que pide backend).
 
 ### Rutas (`/rutas`)
 1. Título, buscador y filtros en una fila (fechas, moto, grabada con, orden), con el número de filtros puestos. Sin recarga.
-2. Lista en filas, la más reciente primero: minimapa con la trazada, nombre y fecha, una línea con distancia, tiempo y
-   máxima, y hasta tres fotos pequeñas con "+N". Toda la fila abre el detalle.
-3. En escritorio caben 2 columnas de filas si hay ancho; si no, una.
+2. Una tarjeta por ruta, la más reciente primero, **todas del mismo alto**: minimapa con la trazada a la izquierda; nombre,
+   fecha y distancia y tiempo en medio; si hay fotos, una pequeña con "+N" en un hueco a la derecha. La inclinación no sale en
+   la lista. Toda la tarjeta abre el detalle.
+3. Una columna de tarjetas.
 
 ### Detalle de ruta (`/rutas/{id}`)
 1. Flecha "‹ Rutas", nombre grande, fecha · moto · grabada con. A la derecha, ⋯ (editar, eliminar).
-2. **Dos columnas:** mapa a la izquierda con la trazada coloreada y la leyenda; a la derecha, los seis datos en 3 × 2, fotos
-   y descripción.
-3. **Gráfica a todo el ancho** debajo, con el selector Inclinación / Velocidad y el punto sincronizado con el mapa.
+2. **Dos columnas:** mapa a la izquierda con la trazada coloreada y la leyenda; a la derecha, una tarjeta con los seis datos
+   en 3 × 2, otra de fotos y otra de descripción.
+3. **Tarjeta de la gráfica a todo el ancho** debajo: selector Inclinación / Velocidad, gráfica de línea con ejes, el punto
+   sincronizado con el mapa y los tiradores para ampliar un tramo.
 4. Las fotos se abren en un visor a pantalla completa con flechas, cerrar y eliminar (no en otra pestaña).
 
 ### Mapa (`/mapa`)
-Todas las rutas sobre un mapa a pantalla casi completa, coloreadas; al pasar por una, su nombre; al hacer clic, abre el detalle.
+Las rutas de **un periodo** sobre un mapa a pantalla casi completa, coloreadas; **nunca todas a la vez** (sería una maraña). Selector de periodo arriba a la izquierda: último día con rutas (por defecto), 7 días, 30 días, 3 meses, último año o elegir fechas. La lista lateral enseña solo las de ese periodo. Al pasar por una, su nombre; al hacer clic, abre el detalle.
 
 ### Motos y Moto
-Lista de motos en filas con foto y dispositivo. Ficha de moto: foto y nombre, ficha con **un dato por línea**, sus números
-(rutas, distancia, tiempo, velocidad máxima, récord de cada lado) y el dispositivo (estado y desvincular, o vincular). ⋯ para
+Una tarjeta por moto con foto y dispositivo. Ficha de moto: nombre, tarjeta con la ficha (**un dato por línea**), tarjeta con sus
+números (rutas, distancia, tiempo, velocidad máxima, récord de cada lado) y tarjeta del dispositivo (estado y desvincular, o vincular). ⋯ para
 editar y eliminar la moto. El formulario de moto, en una columna con "Guardar" abajo.
 
 ### Perfil y Editar perfil
@@ -118,7 +124,7 @@ Foto, nombre, país y descripción; lápiz para editar. Sin estadísticas (viven
 campos y foto; la foto se recorta eligiendo el encuadre, no solo por el centro.
 
 ### Ajustes
-Una lista sin cajas: **Apariencia** (tema: sistema, claro u oscuro), **Cuenta** (correo, cambiar contraseña, cerrar sesión,
+Una tarjeta por grupo, con el título del grupo encima en pequeño y gris: **Apariencia** (tema: sistema, claro u oscuro), **Cuenta** (correo, cambiar contraseña, cerrar sesión,
 eliminar cuenta al final y en rojo) y **Acerca de** (versión, privacidad, descargar la app). Interruptor en lo de sí o no.
 
 ## 6. Administración (`/admin`)

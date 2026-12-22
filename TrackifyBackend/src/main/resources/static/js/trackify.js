@@ -324,4 +324,48 @@
         }
         pedir();
     }
+
+    // Minimapas de las listas de rutas: la trazada reducida ("lat,lon,inclinación;…"), coloreada por inclinación
+    document.querySelectorAll(".minimapa[data-trazada]").forEach((caja) => {
+        const puntos = (caja.dataset.trazada || "").split(";").filter(Boolean).map((t) => t.split(",").map(Number));
+        if (puntos.length < 2) return; // sin GPS se queda el icono
+        const lat0 = puntos.reduce((a, p) => a + p[0], 0) / puntos.length;
+        const kx = Math.cos(lat0 * Math.PI / 180);
+        const xy = puntos.map((p) => [p[1] * kx, -p[0], p[2]]);
+        const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
+        const x0 = Math.min(...xs), y0 = Math.min(...ys);
+        const ancho = Math.max(Math.max(...xs) - x0, 1e-6), alto = Math.max(Math.max(...ys) - y0, 1e-6);
+        const e = 80 / Math.max(ancho, alto), m = 10;
+        const dx = m + (80 - ancho * e) / 2, dy = m + (80 - alto * e) / 2;
+        const px = (p) => ((p[0] - x0) * e + dx).toFixed(1), py = (p) => ((p[1] - y0) * e + dy).toFixed(1);
+        const franja = (g) => { g = Math.abs(g); return g < 15 ? "baja" : g < 30 ? "media" : g < 40 ? "alta" : "extrema"; };
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("aria-hidden", "true");
+        // Cada tramo toma el color de la inclinación del punto al que llega; los vecinos del mismo color se juntan
+        let d = "M" + px(xy[0]) + " " + py(xy[0]), color = franja(xy[1][2]);
+        const trazo = (c, dd) => {
+            const path = document.createElementNS(ns, "path");
+            path.setAttribute("d", dd);
+            path.setAttribute("fill", "none");
+            path.setAttribute("stroke", "var(--t-" + c + ")");
+            path.setAttribute("stroke-width", "4");
+            path.setAttribute("stroke-linecap", "round");
+            path.setAttribute("stroke-linejoin", "round");
+            svg.appendChild(path);
+        };
+        for (let i = 1; i < xy.length; i++) {
+            const c = franja(xy[i][2]);
+            if (c !== color) { trazo(color, d); d = "M" + px(xy[i - 1]) + " " + py(xy[i - 1]); color = c; }
+            d += "L" + px(xy[i]) + " " + py(xy[i]);
+        }
+        trazo(color, d);
+        caja.replaceChildren(svg);
+    });
+
+    // Selectores de archivo ocultos: al elegir el archivo se envía su formulario
+    document.querySelectorAll("input[type=file][data-autoenviar]").forEach((input) => {
+        input.addEventListener("change", () => { if (input.files.length && input.form) input.form.submit(); });
+    });
 })();

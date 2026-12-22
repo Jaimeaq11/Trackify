@@ -19,8 +19,9 @@ No graba ni inventa funciones que la app no tenga.
 **App, web y landing son el mismo diseño.** Si un color, una letra o una forma cambia en una, cambia en las tres. Quien
 viene de la app no debe marearse al pasar a la web. Decidido con Jaime el 21/12/2026:
 
-- Estilo "A + B" blanco y negro con la trazada coloreada, tanto en claro como en oscuro. **No hay azul de marca**: el azul
-  solo existe en mapas y gráficas. El azul marino con brillos, cristal y aurora de la web antigua se retira.
+- Estilo "A + B" con la trazada coloreada, en claro y en oscuro. **Desde el 22/12/2026 vuelven el azul del logo y las
+  tarjetas** (decidido en la app, rama `feature/rediseno-app-2`): el azul dice qué se toca o está elegido, y la inclinación
+  tiene sus cuatro colores. El azul marino con brillos, cristal y aurora de la web antigua sigue retirado.
 - La landing no es otro estilo: es **el mismo estilo a lo grande** (letra enorme, más aire, medidor animado, trazada que
   se dibuja). Cambia la composición, no la paleta.
 - Que la web se parezca a la app no es un fallo, es la intención. No se "mejora" separándola.
@@ -88,7 +89,8 @@ Mira la página y responde. Un "no" se arregla antes de enseñarla.
 - [ ] ¿Se parece a la app al verla al lado? ¿Mismos colores, letra, esquinas y nombres?
 - [ ] ¿Se sabe en un segundo cuál es el dato o la acción importante?
 - [ ] ¿Cada caja con borde o fondo hace falta, o bastaba con espacio?
-- [ ] ¿Cada color significa algo? ¿El azul solo está en mapas y gráficas?
+- [ ] ¿Cada color significa algo? ¿El azul solo está en lo que se toca o está elegido, y nunca en títulos ni números?
+- [ ] ¿Cada tarjeta es una cosa entera, sin borde y sin otra tarjeta dentro?
 - [ ] ¿Está hecho cargando, vacío, error y sin conexión?
 - [ ] ¿Se ve bien en claro, en oscuro, a 1440, a 1024 y en ancho de móvil?
 - [ ] ¿Va fluida en el portátil (sin efectos pesados)? ¿Respeta "reducir movimiento"?

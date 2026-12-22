@@ -7,13 +7,14 @@ actualiza la fila en el mismo commit. Lo que existe también en la app va en el 
 Zonas: **cabecera** (barra fija de arriba), **⋯** (menú arriba a la derecha de lo que afecta), **sobre la lista** (buscador
 y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un formulario o de la página).
 
-> Estado (22/12/2026): la web ya cumple este mapa (rama `feature/rediseno-web`). Pendiente: el recorte de la foto de perfil eligiendo encuadre y la gráfica de km por mes del Panel (necesita backend).
+> Estado (22/12/2026): la web ya cumple este mapa (rama `feature/rediseno-web`), con el azul y las tarjetas de la app. La foto de perfil se encuadra en un diálogo (círculo fijo, se arrastra y amplía). El Panel enseña resumen, rutas recientes y récords en una sola página (hay sitio), sin pestañas Resumen / Récords; la gráfica de km por mes necesitaría backend y queda como mejora.
 
 ## Parte pública
 
 | Página | Acción | Zona |
 |---|---|---|
 | Landing | Descargar la app | Hero, botón principal (y de nuevo en el cierre) |
+| Landing | Datos del hero (inclinación y distancia) | Hero, abajo a la derecha, solo lectura (simulados sobre el mapa) |
 | | Crear cuenta | Enlace junto al botón del hero, y botón principal en el cierre |
 | | Entrar / Ir a mi panel | Cabecera, a la derecha |
 | | Cómo funciona, Dispositivo, Descargar | Cabecera, enlaces |
@@ -37,21 +38,24 @@ y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un
 | Panel | Mis rutas | Arriba a la derecha, botón principal |
 | | Ver mapa | Arriba a la derecha, secundario |
 | | Elegir periodo | Encima de la gráfica |
-| | Abrir la ruta de un récord o una reciente | Clic en la fila |
+| | Abrir la ruta de un récord o una reciente | Clic en la tarjeta |
 | Rutas | Buscar; filtrar (fechas, moto, grabada con); ordenar | Sobre la lista |
-| | Abrir una ruta | Clic en la fila |
+| | Abrir una ruta | Clic en la tarjeta |
 | Detalle de ruta | Volver a Rutas | Arriba a la izquierda, "‹ Rutas" |
 | | Editar; eliminar | ⋯ |
 | | Ampliar el mapa; centrar la ruta | Botones redondos sobre el mapa |
 | | Cambiar la gráfica (Inclinación / Velocidad) | Encima de la gráfica |
+| | Ver un punto; ampliar un tramo | Pasar el ratón por la gráfica; tiradores debajo (y "Ver la ruta entera") |
 | | Añadir fotos | En Fotos |
 | | Abrir una foto; eliminarla | Clic en la foto; en el visor, arriba a la derecha |
 | Editar ruta | Nombre, moto, descripción | En su sección |
 | | Guardar cambios; Cancelar | Pie, a la derecha; Cancelar como enlace a su izquierda |
-| Mapa | Abrir una ruta | Clic en la trazada |
+| Mapa | Elegir el periodo que se ve (día, 7 días, 30 días, 3 meses, año o fechas) | Arriba del lateral, bajo el título |
+| | Abrir una ruta | Clic en la trazada |
 | Motos | Añadir moto | Al final de la lista (y arriba a la derecha si está vacía) |
-| | Abrir una moto | Clic en la fila |
-| Moto | Vincular, calibrar o desvincular el dispositivo | En su sección Dispositivo |
+| | Abrir una moto | Clic en la tarjeta |
+| Moto | Añadir o cambiar la foto (se sube al elegirla); quitarla | Bajo la foto, botón "Añadir/Cambiar foto" |
+| | Vincular, calibrar o desvincular el dispositivo | En su sección Dispositivo |
 | | Editar; eliminar | ⋯ |
 | Formulario de moto | Marca y modelo con sugerencias; cambiar foto | En su campo; en la foto |
 | | Guardar; Cancelar | Pie |

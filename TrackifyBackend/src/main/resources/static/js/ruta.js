@@ -88,119 +88,198 @@
     }
 
     // ---------- Gráfica ----------
-    // Unas 40 barras, cada una con el máximo de su tramo. Inclinación: derecha arriba e izquierda abajo
-    // (las rutas antiguas no guardan el lado y salen solo hacia arriba). Velocidad en negro.
+    // Línea con ejes (como la de la app): kilómetros abajo; grados o km/h a la izquierda. Una cosa cada vez.
+    // Inclinación: "Derecha" arriba e "Izquierda" abajo con línea de cero y los colores de inclinación (las rutas
+    // antiguas no guardan el lado y salen solo hacia arriba). Velocidad: línea del color del texto con relleno suave.
+    // Cada punto de la línea guarda el máximo de su tramo para no perder curvas. Se amplía con dos tiradores.
 
-    const BARRAS = 40;
-    let grafica = null, modo = "inclinacion", tramos = [];
+    const PUNTOS_MAX = 700;
+    let grafica = null, modo = "inclinacion", todos = [], serie = [], activo = -1;
+    let kmTotal = 0, desde = 0, hasta = 1;     // ventana visible, en proporción 0..1 de la ruta
+    const fmt = (v, d) => v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-    function agrupar(puntos) {
-        const n = Math.min(BARRAS, puntos.length);
-        const salida = [];
-        for (let i = 0; i < n; i++) {
-            const desde = Math.floor(i * puntos.length / n), hasta = Math.floor((i + 1) * puntos.length / n);
-            let mejorInc = puntos[desde], mejorVel = puntos[desde];
-            for (let j = desde; j < Math.max(hasta, desde + 1); j++) {
-                if (Math.abs(puntos[j][INC]) > Math.abs(mejorInc[INC])) mejorInc = puntos[j];
-                if (puntos[j][VEL] > mejorVel[VEL]) mejorVel = puntos[j];
+    /** Kilómetros acumulados de cada punto; un salto de más de 1 km entre dos puntos seguidos corta la línea (sin GPS). */
+    function conKilometros(puntos) {
+        const R = 6371, rad = Math.PI / 180;
+        let km = 0;
+        return puntos.map((p, i) => {
+            let corte = false;
+            if (i > 0) {
+                const q = puntos[i - 1];
+                const a = Math.sin((p[LAT] - q[LAT]) * rad / 2) ** 2 +
+                          Math.cos(q[LAT] * rad) * Math.cos(p[LAT] * rad) * Math.sin((p[LON] - q[LON]) * rad / 2) ** 2;
+                const d = 2 * R * Math.asin(Math.sqrt(a));
+                if (d > 1) corte = true; else km += d;
             }
-            salida.push({ inc: mejorInc, vel: mejorVel });
-        }
-        return salida;
-    }
-
-    function valores() {
-        return tramos.map((t) => (modo === "inclinacion" ? t.inc[INC] : t.vel[VEL]));
-    }
-
-    function colores(activa) {
-        const base = M.css("--texto");
-        return tramos.map((t, i) => {
-            const c = modo === "inclinacion" ? M.colorTumbada(t.inc[INC]) : base;
-            return activa == null || activa === i ? c : atenuar(c);
+            return { km, corte, p };
         });
     }
 
-    function atenuar(color) {
-        return "color-mix(in srgb, " + color + " 28%, transparent)";
+    function valorDe(t) { return modo === "inclinacion" ? t.p[INC] : t.p[VEL]; }
+
+    /** Los puntos de la ventana, repartidos en como mucho PUNTOS_MAX tramos con el máximo de cada uno. */
+    function construirSerie() {
+        const k0 = desde * kmTotal, k1 = hasta * kmTotal;
+        const visibles = todos.filter((t) => t.km >= k0 && t.km <= k1);
+        const n = Math.min(PUNTOS_MAX, visibles.length);
+        serie = [];
+        for (let i = 0; i < n; i++) {
+            const a = Math.floor(i * visibles.length / n), b = Math.max(Math.floor((i + 1) * visibles.length / n), a + 1);
+            let mejor = visibles[a], corte = false;
+            for (let j = a; j < b; j++) {
+                if (visibles[j].corte) corte = true;
+                if (Math.abs(valorDe(visibles[j])) > Math.abs(valorDe(mejor))) mejor = visibles[j];
+            }
+            serie.push({ x: mejor.km, y: valorDe(mejor), t: mejor, corte });
+        }
     }
 
-    function pintarGrafica(todos) {
+    function datos() {
+        // Un hueco sin GPS se deja como hueco en la línea
+        const salida = [];
+        serie.forEach((s, i) => {
+            if (i > 0 && s.corte) salida.push({ x: s.x, y: null });
+            salida.push({ x: s.x, y: s.y });
+        });
+        return salida;
+    }
+
+    function pintarGrafica(puntos) {
         if (typeof Chart === "undefined") { sinGrafica("No se pudo cargar la gráfica."); return; }
-        tramos = agrupar(todos);
+        todos = conKilometros(puntos);
+        kmTotal = todos[todos.length - 1].km || 1;
+        const hayIzquierda = todos.some((t) => t.p[INC] < 0);
+        construirSerie();
+
         const css = getComputedStyle(document.documentElement);
         Chart.defaults.font.family = css.getPropertyValue("--fuente");
         Chart.defaults.color = css.getPropertyValue("--texto-2").trim();
+        const color = (n) => css.getPropertyValue(n).trim();
 
         grafica = new Chart(document.getElementById("grafica"), {
-            type: "bar",
-            data: {
-                labels: tramos.map((t) => (t.inc[HORA] ? t.inc[HORA].substring(0, 5) : "")),
-                datasets: [{ data: valores(), backgroundColor: colores(null), borderRadius: 4, borderSkipped: false, categoryPercentage: 1, barPercentage: .72 }]
-            },
+            type: "line",
+            data: { datasets: [{
+                data: datos(), parsing: false, normalized: true, spanGaps: false,
+                borderWidth: 2.5, pointRadius: 0, pointHitRadius: 0, tension: 0, fill: false,
+                borderColor: color("--texto"),
+                segment: { borderColor: (c) => modo === "inclinacion"
+                    ? M.colorTumbada(Math.max(Math.abs(c.p0.parsed.y), Math.abs(c.p1.parsed.y))) : color("--texto") }
+            }] },
             options: {
                 responsive: true, maintainAspectRatio: false, animation: false,
-                interaction: { mode: "index", intersect: false },
+                interaction: { mode: "nearest", axis: "x", intersect: false },
+                layout: { padding: { top: 6, right: 6 } },
                 plugins: { legend: { display: false }, tooltip: { enabled: false } },
                 scales: {
-                    x: { grid: { display: false }, border: { display: false },
-                         ticks: { maxRotation: 0, autoSkip: false, callback: (v, i) => (i === 0 || i === Math.floor(tramos.length / 2) || i === tramos.length - 1 ? tramos[i].inc[HORA].substring(0, 5) : "") } },
-                    y: { grid: { display: false }, border: { display: false }, ticks: { display: false },
-                         grace: "5%", beginAtZero: true }
+                    x: { type: "linear", min: desde * kmTotal, max: hasta * kmTotal, grid: { display: false }, border: { color: color("--linea") },
+                         ticks: { maxTicksLimit: 7, callback: (v) => fmt(v, v < 10 ? 1 : 0) + " km" } },
+                    y: { grid: { color: color("--linea") }, border: { display: false }, grace: "8%", min: hayIzquierda ? undefined : 0,
+                         ticks: { maxTicksLimit: 5, callback: (v) => fmt(v, 0) + (modo === "inclinacion" ? "°" : " km/h") } }
                 },
                 onHover: (evento, elementos) => {
                     if (!elementos.length) return;
-                    const i = elementos[0].index;
-                    const t = tramos[i];
-                    const p = modo === "inclinacion" ? t.inc : t.vel;
-                    moverCursor(p);
-                    mostrarLectura(p);
-                    grafica.data.datasets[0].backgroundColor = colores(i);
-                    grafica.update("none");
+                    const idx = elementos[0].index;
+                    const s = grafica.data.datasets[0].data[idx];
+                    const real = serie.find((q) => q.x === s.x && q.y === s.y);
+                    if (!real) return;
+                    activo = real.x;
+                    moverCursor(real.t.p);
+                    mostrarLectura(real.t);
+                    grafica.draw();
                 }
             },
             plugins: [{
-                // Línea de cero (inclinación a cada lado)
-                id: "cero",
-                afterDraw(chart) {
-                    const y = chart.scales.y.getPixelForValue(0), { ctx, chartArea } = chart;
-                    ctx.save(); ctx.strokeStyle = css.getPropertyValue("--linea").trim(); ctx.lineWidth = 1;
-                    ctx.beginPath(); ctx.moveTo(chartArea.left, y); ctx.lineTo(chartArea.right, y); ctx.stroke(); ctx.restore();
+                id: "guias",
+                beforeDatasetsDraw(chart) {
+                    const { ctx, chartArea: a, scales: { y } } = chart;
+                    ctx.save();
+                    if (modo === "velocidad") {
+                        // Relleno gris suave bajo la línea
+                        const pts = chart.getDatasetMeta(0).data.filter((p) => !isNaN(p.y));
+                        if (pts.length > 1) {
+                            ctx.beginPath(); ctx.moveTo(pts[0].x, y.getPixelForValue(0));
+                            pts.forEach((p) => ctx.lineTo(p.x, p.y));
+                            ctx.lineTo(pts[pts.length - 1].x, y.getPixelForValue(0)); ctx.closePath();
+                            ctx.fillStyle = "color-mix(in srgb, " + color("--texto") + " 10%, transparent)"; ctx.fill();
+                        }
+                    } else {
+                        // Línea de cero y etiquetas escritas de cada lado
+                        const y0 = y.getPixelForValue(0);
+                        ctx.strokeStyle = color("--texto-2"); ctx.globalAlpha = .6; ctx.lineWidth = 1;
+                        ctx.beginPath(); ctx.moveTo(a.left, y0); ctx.lineTo(a.right, y0); ctx.stroke();
+                        ctx.globalAlpha = 1; ctx.fillStyle = color("--texto-2"); ctx.font = "600 12px " + color("--fuente");
+                        ctx.textAlign = "left";
+                        ctx.fillText("Derecha →", a.left + 8, a.top + 14);
+                        if (y.min < 0) ctx.fillText("← Izquierda", a.left + 8, a.bottom - 8);
+                    }
+                    ctx.restore();
+                },
+                afterDatasetsDraw(chart) {
+                    // Línea y punto azules donde está el cursor
+                    if (activo < 0) return;
+                    const { ctx, chartArea: a, scales: { x, y } } = chart;
+                    const s = serie.find((q) => q.x === activo);
+                    if (!s || x.getPixelForValue(activo) < a.left - 1 || x.getPixelForValue(activo) > a.right + 1) return;
+                    const px = x.getPixelForValue(s.x), py = y.getPixelForValue(s.y);
+                    ctx.save();
+                    ctx.strokeStyle = color("--azul"); ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+                    ctx.fillStyle = color("--azul"); ctx.strokeStyle = color("--suave"); ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.restore();
                 }
             }]
         });
 
         grafica.canvas.addEventListener("mouseleave", () => {
-            ocultarCursor();
-            grafica.data.datasets[0].backgroundColor = colores(null);
-            grafica.update("none");
+            activo = -1; ocultarCursor(); grafica.draw();
             lectura.innerHTML = "<span>Pasa el ratón por la gráfica</span>";
         });
+
+        function redibujar() {
+            construirSerie();
+            const eje = grafica.options.scales.x;
+            eje.min = desde * kmTotal; eje.max = hasta * kmTotal;
+            grafica.data.datasets[0].data = datos();
+            grafica.update("none");
+        }
 
         document.querySelectorAll("[data-grafica]").forEach((b) => b.addEventListener("click", () => {
             modo = b.dataset.grafica;
             document.querySelectorAll("[data-grafica]").forEach((o) => o.classList.toggle("activa", o === b));
-            grafica.data.datasets[0].data = valores();
-            grafica.data.datasets[0].backgroundColor = colores(null);
-            grafica.update("none");
+            activo = -1; ocultarCursor();
+            redibujar();
         }));
+
+        // Dos tiradores para elegir el tramo; botón para volver a la ruta entera
+        const t0 = document.getElementById("tirador-ini"), t1 = document.getElementById("tirador-fin");
+        const rango = document.getElementById("rango-visible"), reset = document.getElementById("ver-entera");
+        const pintarRango = () => {
+            const a = +t0.value / 1000, b = +t1.value / 1000;
+            rango.style.setProperty("--a", (a * 100) + "%"); rango.style.setProperty("--b", (b * 100) + "%");
+            reset.classList.toggle("oculto", a === 0 && b === 1);
+        };
+        const mover = (quien) => () => {
+            let a = +t0.value, b = +t1.value;
+            if (b - a < 20) { if (quien === 0) { a = b - 20; t0.value = a; } else { b = a + 20; t1.value = b; } }
+            desde = a / 1000; hasta = b / 1000;
+            pintarRango(); redibujar();
+        };
+        t0.addEventListener("input", mover(0)); t1.addEventListener("input", mover(1));
+        reset.addEventListener("click", () => { t0.value = 0; t1.value = 1000; desde = 0; hasta = 1; pintarRango(); redibujar(); });
+        pintarRango();
     }
 
-    function mostrarLectura(p) {
-        const fmt = (v, d) => v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+    function mostrarLectura(t) {
+        const p = t.p;
         lectura.innerHTML = "";
-        const partes = [];
-        if (p[HORA]) partes.push(["", p[HORA].substring(0, 8)]);
-        partes.push(["Incl. ", fmt(Math.abs(p[INC]), 1) + "°"]);
-        partes.push(["Vel. ", fmt(p[VEL], 0) + " km/h"]);
-        partes.forEach(([etq, val]) => {
-            const span = document.createElement("span");
-            span.textContent = etq;
-            const fuerte = document.createElement("strong");
-            fuerte.textContent = val;
-            span.appendChild(fuerte);
-            lectura.appendChild(span);
-        });
+        const grande = document.createElement("strong");
+        grande.className = "valor-grande";
+        grande.textContent = modo === "inclinacion" ? fmt(Math.abs(p[INC]), 1) + "°" : fmt(p[VEL], 0) + " km/h";
+        lectura.appendChild(grande);
+        const resto = document.createElement("span");
+        resto.textContent = "km " + fmt(t.km, 1) + (p[HORA] ? " · " + p[HORA].substring(0, 8) : "");
+        lectura.appendChild(resto);
     }
 
     function sinGrafica(mensaje) {

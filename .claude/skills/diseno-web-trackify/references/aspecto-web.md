@@ -1,8 +1,36 @@
 # Aspecto de la web
 
 **Se parte de [`aspecto.md` de la app](../../diseno-trackify/references/aspecto.md)**: paleta clara y oscura, Figtree, colores
-de inclinación, espacio sin cajas, botones, esquinas, mapas y gráficas. Aquí solo va lo que cambia por ser web o por ser la
+de inclinación, tarjetas, botones, esquinas, mapas y gráficas. Aquí solo va lo que cambia por ser web o por ser la
 landing. Si algo no está aquí, vale lo de la app. Maquetas: <https://claude.ai/artifact/WGMaPsJcnJZCj7ZvmTmtL9>.
+
+> **22/12/2026: la app cambió de paleta y la web la sigue.** La rama `feature/rediseno-app-2` de la app añade el azul del logo
+> y las tarjetas; su `aspecto.md` aún no está en esta rama, así que los valores se copian aquí. Si la app cambia otra vez,
+> se cambian las variables de `trackify.css` y esta tabla.
+
+## Color y tarjetas (iguales que en la app)
+
+| Variable | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `--fondo` | `#FFFFFF` | `#0C0D0E` | Fondo |
+| `--suave` | `#F3F3F3` | `#1D2022` | Tarjetas, buscador, chips |
+| `--suave-2` | `#E4E4E4` | `#2D3134` | Lo que lleva fondo **dentro** de una tarjeta (campo de formulario, selector, minimapa, botón, avatar) |
+| `--texto` / `--texto-2` | `#111111` / `#555555` | `#F5F5F3` / `#A5A8AB` | Texto e iconos / secundario |
+| `--linea` | `#D4D4D4` | `#33373A` | Líneas finas |
+| `--azul` | `#007896` | `#00CFFF` | Botón principal, foco, línea y punto elegidos, barras de km |
+| `--sobre-azul` | `#FFFFFF` | `#0B1229` | Texto sobre el azul |
+| `--elegido` | `#D5F4FD` | `#18404A` | Fondo de la pestaña, opción o selector elegidos |
+| `--azul-texto` | `#006C87` | `#00CFFF` | Texto, enlaces e iconos en azul |
+| `--rojo` | `#C81E1E` | `#F87171` | Errores y borrar |
+
+- **El azul es solo para lo que se toca o está elegido** (botón principal, pestaña activa de la cabecera, opción elegida de un
+  selector, enlaces, foco, campo con el cursor, punto y tramo elegidos). Nunca en títulos ni números. Los botones secundarios
+  y los redondos sobre el mapa siguen grises.
+- **Una tarjeta por cosa**: relleno suave, esquinas de 20px, sin borde ni sombra (`.tarjeta`). **Nunca una tarjeta dentro de
+  otra**: lo que contiene tarjetas (lista de rutas, récords) va en un `.grupo` sin caja, y lo que lleva fondo dentro de una
+  tarjeta usa `--suave-2`. Entre tarjetas, 12px. Los seis datos del Panel, de una ruta o de una moto, van en una sola tarjeta (3 × 2).
+- Sin tarjetas: la cabecera de cada página, formularios de login y bienvenida, el mapa (es una imagen) y la landing.
+- La landing, siempre oscura, usa el mismo azul oscuro (`#00CFFF`) en su botón principal.
 
 ## Lo que se retira de la web antigua
 
@@ -29,7 +57,7 @@ no conviven.
 - Contenedor de **1240px** como máximo, margen lateral de 40px (56px en la landing). Por debajo de 900px, una columna.
 - Rejilla de 12 columnas solo para lo que lo pida; lo normal es flex con `flex-wrap` y `min-width: 0`.
 - Cabecera de 72px, con línea fina abajo. La pestaña activa, con relleno suave y redonda; sin subrayados.
-- Los datos de una ruta, en rejilla de 3 columnas sin cajas, como en la app. El mapa a la izquierda y los datos a la
+- Los datos de una ruta, en rejilla de 3 columnas dentro de una sola tarjeta, como en la app. El mapa a la izquierda y los datos a la
   derecha cuando hay sitio.
 - En escritorio se puede usar el ancho, pero no se rellena por rellenar: más aire antes que más tarjetas.
 
@@ -37,14 +65,20 @@ no conviven.
 
 - Mapa Leaflet con el mismo tratamiento que OSMDroid: apagado y claro (oscuro en modo oscuro), trazada de 5–7px con borde
   del color del fondo, salida con círculo hueco y llegada con círculo relleno. Botón redondo para ampliar y centrar.
-- Gráfica de la ruta (`ruta.js`) en **barras** (unas 40), con la inclinación a cada lado de una línea de cero, y velocidad en
-  negro (blanco en oscuro). Al pasar el ratón por una barra, las demás se apagan, el valor sale encima en azul y el mismo
-  punto se marca en el mapa. Sin rejilla; solo inicio, mitad y final.
+- Gráfica de la ruta (`ruta.js`) en **línea con ejes**, como la de la app: kilómetros abajo y grados o km/h a la izquierda,
+  con unidad en cada número. Una cosa cada vez (selector Inclinación / Velocidad). Inclinación: "Derecha →" arriba e
+  "← Izquierda" abajo, escritas, con línea de cero y la línea coloreada por tramos con los cuatro colores; las rutas antiguas
+  no guardan el lado y salen solo hacia arriba (sin "Izquierda"). Velocidad: línea del color del texto con relleno suave.
+  Al pasar el ratón: línea y punto azules, el valor en grande con su kilómetro, y el mismo punto en el mapa. **Ampliar:** dos
+  tiradores azules bajo la gráfica (la barra es la ruta entera) y "Ver la ruta entera". Cada punto guarda el máximo de su
+  tramo; un salto de más de 1 km corta la línea.
+- Minimapa de la lista de rutas: la trazada reducida (`ruta.trazada`, 60 puntos) coloreada por inclinación en un cuadrado de
+  78px con `--suave-2` (lo dibuja `trackify.js`); sin GPS, el icono de cómo se grabó.
 - Leyenda de los cuatro colores bajo el mapa, siempre con el rango en número (no depender solo del color).
 
 ## Tablas (admin y listas largas)
 
-Sin cajas: cabecera de columna pequeña y gris, filas separadas por una línea fina, 56px de alto, sin cebra. Acciones al
+Dentro de una tarjeta: cabecera de columna pequeña y gris, filas separadas por una línea fina, 56px de alto, sin cebra. Acciones al
 final de la fila, en `⋯` (o un solo icono de borrar en rojo). Buscador y orden arriba, sobre la tabla. En estrecho, la tabla
 se desplaza dentro de su caja, no rompe la página.
 
@@ -52,11 +86,19 @@ se desplaza dentro de su caja, no rompe la página.
 
 La landing es el escaparate para el tribunal y las descargas. Misma paleta y misma letra, **otra escala**:
 
+- **La landing es siempre oscura** (clase `noche` en el `<body>`, paleta del modo oscuro), sin seguir el tema del sistema ni
+  tener botón de tema: es lo que la distingue. El resto de la web sigue siendo claro u oscuro según el tema.
+- **Hero:** mapa de carreteras reales de OpenStreetMap en perspectiva (`landing-mapa.js` + `carreteras.js`, un solo lienzo,
+  sin librerías) con la ruta dibujándose con degradado según la curva, la moto como punto blanco, a velocidad constante, y se
+  funde a negro al reiniciar. El mapa solo sale dos veces (hero y la carretera en cuatro colores): no repetirlo más. Si el equipo va por debajo de 24 fps, en móvil o con "reducir movimiento",
+  se queda quieto con la ruta ya dibujada.
 - Titular de 88–112px, peso 800, con interlineado ajustado; títulos de sección de 56px. Espacio de 100–120px entre bloques.
 - Una sola idea por bloque, con mucho aire. Nada de tarjetas iguales en fila.
-- Bloques: hero con titular y medidor; marquesina; "la carretera en cuatro colores" (mapa con la trazada y las franjas);
+- Bloques: hero con titular y mapa; marquesina; medidor con la moto; "la carretera en cuatro colores" (un trozo de la ruta
+  real sobre el mapa de carreteras, con avisos de las curvas más fuertes, y las franjas);
   "la misma app en el móvil y en el ordenador" (**capturas reales**, no ilustraciones); dos formas de grabar (móvil o
-  dispositivo), separadas por una línea; cierre con botón y QR.
+  dispositivo), separadas por una línea y con iconos flotantes; hardware con el esquema del dispositivo (cuatro piezas
+  numeradas que se iluminan al pasar por su texto; es un esquema, no una foto); cierre con ondas suaves, línea de los cuatro colores, botón y QR (sin mapa).
 - Elementos firma, en este orden de importancia: **la trazada coloreada**, el **medidor con la moto vista desde atrás**
   (blanco y negro, el arco con los cuatro tramos y la moto que se tumba a cada lado) y la marquesina de datos.
 - El subrayado de cuatro colores bajo el titular sustituye al degradado de texto.

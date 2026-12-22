@@ -23,7 +23,7 @@
             </details>
         </div>
 
-        <div class="stats stats-seis">
+        <section class="tarjeta"><div class="stats stats-seis">
             <div class="stat"><div class="lbl">Rutas</div><div class="val" th:text="${stats.rutas}">0</div></div>
             <div class="stat"><div class="lbl">Kilómetros</div><div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div></div>
             <div class="stat"><div class="lbl">Tiempo</div><div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div></div>
@@ -36,22 +36,22 @@
                 <div class="val"><span th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
             </div>
             <div class="stat"><div class="lbl">Velocidad punta</div><div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div></div>
-        </div>
+        </div></section>
 
         <div class="detalle-rejilla">
             <section class="tarjeta">
-                <div class="moto-foto" style="border-radius:var(--radio) var(--radio) 0 0">
+                <div class="moto-foto">
                     <img th:if="${moto.fotoURL != null}" th:src="${moto.fotoURL}" alt="Foto de la moto">
                     <svg class="i" th:if="${moto.fotoURL == null}"><use href="#i-moto"/></svg>
                 </div>
                 <div class="tarjeta-cuerpo">
                     <form th:action="@{/motos/{id}/foto(id=${moto.id})}" method="post" enctype="multipart/form-data" class="subir-foto">
-                        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto de la moto">
-                        <button class="btn btn-secundario btn-peq" type="submit"><svg class="i"><use href="#i-camara"/></svg>Subir foto</button>
+                        <!-- El selector del navegador va oculto: el botón lo abre y la foto se sube al elegirla -->
+                        <label class="btn btn-secundario btn-peq" for="foto-moto"><svg class="i"><use href="#i-camara"/></svg><span th:text="${moto.fotoURL != null} ? 'Cambiar foto' : 'Añadir foto'">Añadir foto</span></label>
+                        <input class="sr-only" type="file" id="foto-moto" name="foto" accept="image/jpeg,image/png,image/webp" required data-autoenviar>
+                        <button class="btn btn-fantasma btn-peq" type="submit" form="form-quitar-foto" th:if="${moto.fotoURL != null}">Quitar foto</button>
                     </form>
-                    <form th:if="${moto.fotoURL != null}" th:action="@{/motos/{id}/foto/quitar(id=${moto.id})}" method="post" style="margin-top:8px">
-                        <button class="btn btn-fantasma btn-peq" type="submit">Quitar foto</button>
-                    </form>
+                    <form th:if="${moto.fotoURL != null}" id="form-quitar-foto" th:action="@{/motos/{id}/foto/quitar(id=${moto.id})}" method="post"></form>
                     <dl class="lista-datos" style="margin-top:16px">
                         <div th:if="${moto.cilindrada > 0}"><dt>Cilindrada</dt><dd th:text="${moto.cilindrada} + ' cc'"></dd></div>
                         <div th:if="${moto.potencia > 0}"><dt>Potencia</dt><dd th:text="${@formato.numero(moto.potencia, 1)} + ' CV'"></dd></div>
@@ -80,7 +80,7 @@
             </aside>
         </div>
 
-        <section class="tarjeta" style="margin-top:20px">
+        <section class="grupo" style="margin-top:32px">
             <div class="tarjeta-cabecera"><h2>Rutas con esta moto</h2></div>
             <ul class="lista-rutas" th:if="${!rutas.isEmpty()}">
                 <th:block th:each="r : ${rutas}"><li th:replace="~{fragments/rutas :: item(${r})}"></li></th:block>

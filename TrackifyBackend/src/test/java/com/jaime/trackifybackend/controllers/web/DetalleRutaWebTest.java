@@ -43,21 +43,21 @@ class DetalleRutaWebTest {
     }
 
     @Test
-    void elListadoEnseniaTresMiniaturasYCuantasMasHay() throws Exception {
+    void elListadoEnseniaUnaMiniaturaYCuantasMasHay() throws Exception {
         Usuario admin = admin();
         Ruta ruta = rutaRepository.findById(ruta(admin, null)).orElseThrow();
         for (int i = 1; i <= 5; i++) {
             FotoRuta f = new FotoRuta();
             f.setRuta(ruta);
             f.setUrl("grande" + i + ".jpg");
-            f.setMiniUrl(i == 2 ? null : "mini" + i + ".jpg"); // la 2 es de antes de las miniaturas
+            f.setMiniUrl(i == 1 ? null : "mini" + i + ".jpg"); // la 1 es de antes de las miniaturas
             fotoRutaRepository.save(f);
         }
 
         for (String url : new String[]{"/rutas", "/panel"}) {
             assertThat(pagina(admin, url))
-                    .contains("mini1.jpg", "grande2.jpg", "mini3.jpg", "+2", "data-origen=\"MOVIL\"")
-                    .doesNotContain("mini4.jpg");
+                    .contains("grande1.jpg", "+4", "data-origen=\"MOVIL\"")
+                    .doesNotContain("mini2.jpg", "mini3.jpg");
         }
     }
 

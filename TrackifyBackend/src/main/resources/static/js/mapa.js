@@ -1,4 +1,4 @@
-/* Mapa general: todas las rutas del piloto a la vez, con lista lateral para centrarlas */
+/* Mapa general: las rutas del periodo elegido (nunca todas a la vez), con lista lateral para centrarlas */
 (function () {
     "use strict";
 
@@ -32,19 +32,66 @@
             });
     }
 
-    function pintar(rutas) {
-        lista.innerHTML = "";
-        const conGps = rutas.filter((r) => r.puntos.length > 0);
+    // Nunca se pintan todas a la vez (sería una maraña de líneas): se elige un periodo y solo salen las de esas fechas.
+    // Por defecto, el último día con rutas.
+    const selPeriodo = document.getElementById("mapa-periodo");
+    const rango = document.getElementById("mapa-rango");
+    const desde = document.getElementById("mapa-desde");
+    const hasta = document.getElementById("mapa-hasta");
+    let rutas = [];
 
+    const iso = (f) => f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0") + "-" + String(f.getDate()).padStart(2, "0");
+    function haceDias(n) { const f = new Date(); f.setDate(f.getDate() - n); return iso(f); }
+    function haceMeses(n) { const f = new Date(); f.setMonth(f.getMonth() - n); return iso(f); }
+
+    /** [desde, hasta] del periodo elegido, en "aaaa-mm-dd"; null en un extremo = sin límite. */
+    function periodo() {
+        const v = selPeriodo.value;
+        if (v === "dia") {
+            const dias = rutas.map((r) => r.fecha).filter(Boolean).sort();
+            const ultimo = dias.length ? dias[dias.length - 1] : null;
+            return [ultimo, ultimo];
+        }
+        if (v === "dias-7") return [haceDias(7), null];
+        if (v === "dias-30") return [haceDias(30), null];
+        if (v === "meses-3") return [haceMeses(3), null];
+        if (v === "meses-12") return [haceMeses(12), null];
+        return [desde.value || null, hasta.value || null];
+    }
+
+    function pintar(todasLasRutas) {
+        rutas = todasLasRutas;
         if (rutas.length === 0) {
             resumen.textContent = "Todavía no tienes rutas.";
-            M.estado(elEstado, "Cuando grabes rutas con la app, las verás todas aquí.");
+            document.querySelector(".mapa-filtro").classList.add("oculto");
+            M.estado(elEstado, "Cuando grabes rutas con la app, las verás aquí.");
             return;
         }
-        resumen.textContent = rutas.length + (rutas.length === 1 ? " ruta" : " rutas") +
-            " · " + fmt(rutas.reduce((s, r) => s + r.distanciaKm, 0), 1) + " km en total";
+        aplicar();
+    }
 
-        rutas.forEach((ruta) => {
+    function aplicar() {
+        // Se limpia lo anterior
+        capas.forEach((c) => c.linea.remove());
+        capas.clear();
+        lista.innerHTML = "";
+        todas = null;
+        seleccionada = null;
+        mapa.closePopup();
+
+        const [d0, d1] = periodo();
+        const visibles = rutas.filter((r) => r.fecha && (!d0 || r.fecha >= d0) && (!d1 || r.fecha <= d1));
+        const conGps = visibles.filter((r) => r.puntos.length > 0);
+
+        if (visibles.length === 0) {
+            resumen.textContent = "Ninguna ruta en esas fechas.";
+            M.estado(elEstado, "No hay rutas en ese periodo. Prueba con otras fechas.");
+            return;
+        }
+        resumen.textContent = visibles.length + (visibles.length === 1 ? " ruta" : " rutas") +
+            " · " + fmt(visibles.reduce((s, r) => s + r.distanciaKm, 0), 1) + " km en este periodo";
+
+        visibles.forEach((ruta) => {
             const color = M.colorTumbada(ruta.inclinacionMaxima);
             const boton = crearBoton(ruta, color);
             lista.appendChild(boton);
@@ -60,13 +107,20 @@
         });
 
         if (conGps.length === 0) {
-            M.estado(elEstado, "Tus rutas aún no tienen datos GPS.");
+            M.estado(elEstado, "Las rutas de ese periodo no tienen datos GPS.");
             return;
         }
         M.estado(elEstado, null);
         todas = L.latLngBounds(conGps.flatMap((r) => r.puntos));
         verTodas(false);
     }
+
+    selPeriodo.addEventListener("change", () => {
+        rango.classList.toggle("oculto", selPeriodo.value !== "elegir");
+        aplicar();
+    });
+    desde.addEventListener("change", aplicar);
+    hasta.addEventListener("change", aplicar);
 
     function crearBoton(ruta, color) {
         const boton = document.createElement("button");

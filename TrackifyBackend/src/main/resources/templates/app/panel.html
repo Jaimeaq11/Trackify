@@ -20,7 +20,8 @@
             </div>
         </div>
 
-        <div class="stats">
+        <!-- Seis datos en 3 × 2 en una sola tarjeta, igual que en cada ruta -->
+        <div class="tarjeta"><div class="stats stats-seis">
             <div class="stat">
                 <div class="lbl">Rutas</div>
                 <div class="val" th:text="${stats.rutas}">0</div>
@@ -34,17 +35,21 @@
                 <div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div>
             </div>
             <div class="stat">
-                <div class="lbl">Tumbada máxima</div>
-                <div class="val lados"><span><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(stats.inclinacionMaxIzquierda)}">0°</span></span><span><span th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></span></div>
+                <div class="lbl">Tumbada izquierda</div>
+                <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(stats.inclinacionMaxIzquierda)}">0°</span></div>
+            </div>
+            <div class="stat">
+                <div class="lbl">Tumbada derecha</div>
+                <div class="val"><span th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
             </div>
             <div class="stat">
                 <div class="lbl">Velocidad máxima</div>
                 <div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
             </div>
-        </div>
+        </div></div>
 
         <div class="panel-rejilla">
-            <section class="tarjeta">
+            <section class="grupo">
                 <div class="tarjeta-cabecera">
                     <h2>Rutas recientes</h2>
                     <a th:if="${stats.rutas > 5}" th:href="@{/rutas}">Ver todas</a>
@@ -55,7 +60,7 @@
                 <th:block th:if="${recientes.isEmpty()}"><div th:replace="~{fragments/rutas :: vacio}"></div></th:block>
             </section>
 
-            <section class="tarjeta">
+            <section class="grupo">
                 <div class="tarjeta-cabecera"><h2>Tus récords</h2></div>
                 <div class="record">
                     <div class="lbl">Tumbada izquierda</div>

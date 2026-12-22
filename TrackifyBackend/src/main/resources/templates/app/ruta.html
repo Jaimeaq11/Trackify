@@ -47,7 +47,7 @@
             </section>
 
             <div class="detalle-lateral">
-                <div class="stats stats-seis">
+                <div class="tarjeta"><div class="stats stats-seis">
                     <div class="stat">
                         <div class="lbl">Tumbada izquierda</div>
                         <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(ruta.inclinacionMaxIzquierda)}">0°</span></div>
@@ -73,9 +73,9 @@
                         <div class="lbl">Velocidad media</div>
                         <div class="val" th:text="${@formato.velocidadMedia(ruta.distanciaKm, ruta.duracionSegundos)}">—</div>
                     </div>
-                </div>
+                </div></div>
 
-                <section class="seccion-det" id="fotos" th:data-base="@{/rutas/{id}/fotos(id=${ruta.id})}">
+                <section class="tarjeta seccion-det" id="fotos" th:data-base="@{/rutas/{id}/fotos(id=${ruta.id})}">
                     <div class="tarjeta-cabecera">
                         <h2>Fotos</h2>
                         <form th:if="${fotos.size() < maxFotos}" th:action="@{/rutas/{id}/fotos(id=${ruta.id})}" method="post"
@@ -94,7 +94,7 @@
                     <p class="notas vacia" th:if="${fotos.isEmpty()}">Añade fotos de la salida (paradas, paisajes, la moto…).</p>
                 </section>
 
-                <section class="seccion-det">
+                <section class="tarjeta seccion-det">
                     <div class="tarjeta-cabecera"><h2>Descripción</h2></div>
                     <p class="notas" th:if="${!#strings.isEmpty(ruta.descripcion)}" th:text="${ruta.descripcion}"></p>
                     <p class="notas vacia" th:if="${#strings.isEmpty(ruta.descripcion)}">Sin descripción. Puedes añadirla con Editar ruta.</p>
@@ -102,7 +102,7 @@
             </div>
         </div>
 
-        <section class="tarjeta" style="margin-top:48px">
+        <section class="tarjeta" style="margin-top:12px">
             <div class="tarjeta-cabecera">
                 <h2>Inclinación y velocidad</h2>
                 <div class="pestanas" role="group" aria-label="Qué mostrar en la gráfica">
@@ -114,6 +114,12 @@
             <div class="grafica-caja">
                 <canvas id="grafica" aria-label="Gráfica de inclinación y velocidad a lo largo de la ruta"></canvas>
             </div>
+            <div class="rango-visible" id="rango-visible">
+                <div class="rango-pista"><span class="rango-tramo"></span></div>
+                <input type="range" id="tirador-ini" min="0" max="1000" value="0" aria-label="Inicio del tramo que se ve">
+                <input type="range" id="tirador-fin" min="0" max="1000" value="1000" aria-label="Final del tramo que se ve">
+            </div>
+            <p class="tenue ayuda-rango">Mueve los tiradores para ampliar un tramo. <button type="button" class="enlace-boton oculto" id="ver-entera">Ver la ruta entera</button></p>
             <p class="tenue" style="font-size:13px"><span id="num-puntos">—</span> puntos GPS</p>
         </section>
     </div>
