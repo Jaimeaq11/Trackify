@@ -499,9 +499,11 @@ void enviarTelemetria() {
   ultimoEnvio = millis();
 
   float inclinacionActual = tumbadaActual;
-  double latitud    = gps.location.isValid() ? gps.location.lat() : 0.0;
-  double longitud   = gps.location.isValid() ? gps.location.lng() : 0.0;
-  double velocidad  = gps.speed.isValid()    ? gps.speed.kmph() : 0.0;
+  // Sin señal se manda 0 (la app ya lo trata como "sin GPS"), no el último dato que hubo
+  bool hayPosicion  = gps.location.isValid() && gps.location.age() < GPS_CADUCADO_MS;
+  double latitud    = hayPosicion  ? gps.location.lat() : 0.0;
+  double longitud   = hayPosicion  ? gps.location.lng() : 0.0;
+  double velocidad  = gpsVigente() ? gps.speed.kmph()   : 0.0;
 
   float picoAEnviar = maxInclinacion2s;
 
