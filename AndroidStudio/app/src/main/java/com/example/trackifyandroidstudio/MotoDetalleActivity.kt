@@ -1,5 +1,6 @@
 package com.example.trackifyandroidstudio
 
+import android.view.ViewGroup
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -182,7 +183,12 @@ class MotoDetalleActivity : AppCompatActivity() {
         val m = moto ?: return
         val serie = m.dispositivoSerie
         val conectado = serie != null && ConexionBle.estaConectado && ConexionBle.serieConectada == serie
-        tvDispositivoNombre.text = serie?.let(ConexionBle::nombreBle) ?: "Sin dispositivo"
+        tvDispositivoNombre.text = serie?.let(ConexionBle::nombreBle)
+        tvDispositivoNombre.isVisible = serie != null
+        // Sin nombre, la explicación queda a la misma distancia del título que tendría él
+        tvDispositivoAyuda.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = (resources.displayMetrics.density * if (serie == null) 8 else 2).toInt()
+        }
         tvDispositivoAyuda.text = when {
             serie == null -> "Vincula el Trackify instalado en esta moto para grabar con él."
             conectado -> "Conectado. Calíbralo al instalarlo en la moto."
@@ -203,6 +209,7 @@ class MotoDetalleActivity : AppCompatActivity() {
             fila.findViewById<TextView>(R.id.tvDatoValor).text = valor
             contenedorDatos.addView(fila)
         }
+        findViewById<View>(R.id.tarjetaMotoFicha).isVisible = contenedorDatos.childCount > 0
     }
 
     // ---------- Dispositivo ----------

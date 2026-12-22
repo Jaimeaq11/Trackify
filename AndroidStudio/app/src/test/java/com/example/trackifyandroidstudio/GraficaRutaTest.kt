@@ -1,65 +1,70 @@
 package com.example.trackifyandroidstudio
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GraficaRutaTest {
 
-    private fun punto(i: Int, inclinacion: Double, lado: String?, velocidad: Double = 60.0) =
+    /** Puntos cada 111 m. */
+    private fun punto(i: Int, inclinacion: Double = 5.0, lado: String? = "DERECHA", velocidad: Double = 60.0) =
         PuntoResponse(37 + i / 1000.0, -6.0, velocidad, inclinacion, lado)
 
-    private fun barras(puntos: List<PuntoResponse>, cuantas: Int) =
-        recorridoDe(puntos).let { barrasDe(it, 0.0, it.last().km, cuantas) }
+    private val sinGps = PuntoResponse(0.0, 0.0, 60.0, 5.0, null)
 
-    @Test
-    fun cadaTramoGuardaSuMaximoACadaLado() {
-        val b = barras(
-            listOf(
-                punto(0, 10.0, "DERECHA"), punto(1, 20.0, "IZQUIERDA"), punto(2, 15.0, "DERECHA"),
-                punto(8, 5.0, "IZQUIERDA", 90.0), punto(9, 7.0, "IZQUIERDA"), punto(10, 3.0, "IZQUIERDA")
-            ), 2
-        )
-        assertEquals(15.0, b[0].derecha!!.punto.inclinacion, 0.0)
-        assertEquals(20.0, b[0].izquierda!!.punto.inclinacion, 0.0)
-        assertEquals(20.0, b[0].inclinacion.punto.inclinacion, 0.0)
-        assertNull(b[1].derecha)
-        assertEquals(7.0, b[1].izquierda!!.punto.inclinacion, 0.0)
-        assertEquals(90.0, b[1].velocidad.punto.velocidad, 0.0)
+    private fun linea(puntos: List<PuntoResponse>, columnas: Int) = recorridoDe(puntos).let { r ->
+        lineaDe(r, 0.0, r.last().km, columnas) { it.punto.inclinacion }
     }
 
     @Test
-    fun lasRutasAntiguasSinLadoVanHaciaArriba() {
-        assertTrue(barras(List(100) { punto(it, 25.0, null) }, 40).all { it.izquierda == null && it.derecha != null })
-    }
-
-    @Test
-    fun noSePierdeLaMayorInclinacionNiElUltimoPunto() {
+    fun noSePierdeLaMayorInclinacionEnUnaRutaLarga() {
         for (pico in listOf(0, 3211, 4999)) {
-            val b = barras(List(5000) { punto(it, if (it == pico) 48.0 else 5.0, "DERECHA") }, 40)
-            assertEquals(40, b.size)
-            assertEquals(48.0, b.maxOf { it.inclinacion.punto.inclinacion }, 0.0)
+            val l = linea(List(5000) { punto(it, if (it == pico) 48.0 else 5.0) }, 200)
+            assertTrue(l.size <= 200)
+            assertEquals(48.0, l.maxOf { it.punto.inclinacion }, 0.0)
         }
     }
 
     @Test
     fun alAmpliarSoloEntraLoQueSeVe() {
-        val r = recorridoDe(List(1001) { punto(it, if (it == 900) 48.0 else 5.0, "DERECHA") })
-        val b = barrasDe(r, 0.0, r.last().km / 2, 40)
-        assertEquals(5.0, b.maxOf { it.inclinacion.punto.inclinacion }, 0.0)
+        val r = recorridoDe(List(1001) { punto(it, if (it == 900) 48.0 else 5.0) })
+        val l = lineaDe(r, 0.0, r.last().km / 2, 40) { it.punto.inclinacion }
+        assertEquals(5.0, l.maxOf { it.punto.inclinacion }, 0.0)
     }
 
     @Test
-    fun unTramoSinPuntosNoQuedaVacio() {
-        val b = barras(listOf(punto(0, 5.0, "DERECHA"), punto(100, 30.0, "DERECHA")), 10)
-        assertEquals(10, b.size)
-        assertEquals(30.0, b[4].inclinacion.punto.inclinacion, 0.0)
+    fun dondeNoHuboGpsSeCorta() {
+        val r = recorridoDe(listOf(punto(0), punto(1), sinGps, punto(2), punto(3)))
+        assertEquals(listOf(false, false, true, false), r.map { it.corte })
+        assertEquals(2, tramosDe(listOf(punto(0), punto(1), sinGps, punto(2), punto(3))).size)
+    }
+
+    @Test
+    fun unSaltoImposibleSeCortaYNoSumaKilometros() {
+        val puntos = listOf(punto(0), punto(1), punto(100), punto(101))
+        val r = recorridoDe(puntos)
+        assertTrue(r[2].corte)
+        assertEquals(0.222, r.last().km, 0.001)
+        assertEquals(2, tramosDe(puntos).size)
+    }
+
+    @Test
+    fun elCorteNoSePierdeAlAgrupar() {
+        val puntos = List(1000) { if (it == 500) sinGps else punto(it) }
+        assertEquals(1, linea(puntos, 50).count { it.corte })
+    }
+
+    @Test
+    fun paradoElBaileDelGpsNoSumaKilometros() {
+        val r = recorridoDe(listOf(punto(0, velocidad = 1.0), punto(1, velocidad = 1.0), punto(2), punto(3)))
+        assertEquals(0.222, r.last().km, 0.001)
+        assertFalse(r.any { it.corte })
     }
 
     @Test
     fun sinMoverseNoHayGrafica() {
-        assertTrue(recorridoDe(List(5) { punto(0, 0.0, null) }).isEmpty())
-        assertTrue(recorridoDe(emptyList()).isEmpty())
+        assertTrue(recorridoDe(List(5) { punto(0) }).isEmpty())
+        assertTrue(recorridoDe(listOf(sinGps, sinGps)).isEmpty())
     }
 }

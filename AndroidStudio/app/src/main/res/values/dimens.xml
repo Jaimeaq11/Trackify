@@ -7,7 +7,10 @@
     <dimen name="hueco_barra">104dp</dimen>
 
     <dimen name="margen">24dp</dimen>
-    <dimen name="mapa_detalle">360dp</dimen>
+    <dimen name="mapa_detalle">320dp</dimen>
+    <dimen name="mapa_detalle_minimo">240dp</dimen>
     <dimen name="moto_con_foto">280dp</dimen>
     <dimen name="moto_sin_foto">200dp</dimen>
+    <!-- Las tarjetas, a esto del borde y con esto por dentro -->
+    <dimen name="margen_tarjeta">16dp</dimen>
 </resources>

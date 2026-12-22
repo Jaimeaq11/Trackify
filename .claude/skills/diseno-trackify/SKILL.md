@@ -67,8 +67,8 @@ Mira la captura y responde. Un "no" se arregla antes de enseñarla.
 - [ ] ¿Se sabe en un segundo cuál es el dato o la acción importante?
 - [ ] ¿Hay un solo botón principal, abajo?
 - [ ] Si tapas el logo y los textos, ¿sigue pareciendo una app de motos (trazada, mapa, inclinación)?
-- [ ] ¿Cada caja con borde o fondo hace falta, o bastaba con espacio?
-- [ ] ¿Cada color significa algo?
+- [ ] ¿Cada tarjeta es una cosa entera, sin borde y sin otra tarjeta dentro?
+- [ ] ¿Cada color significa algo: azul en lo que se toca o está elegido, y los de inclinación solo en inclinación?
 - [ ] ¿Lo entiende alguien que nunca ha usado la app, sin jerga?
 - [ ] ¿Están hechos los estados cargando, vacío, error y sin conexión?
 - [ ] ¿Se ve bien en claro, en oscuro y con la letra del sistema al 130 %?

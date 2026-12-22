@@ -1,5 +1,9 @@
 package com.example.trackifyandroidstudio
 
+import android.os.PowerManager
+import android.widget.TextView
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.R as M
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -27,6 +31,18 @@ class AjustesActivity : AppCompatActivity() {
         }
         abrirCon(R.id.rowCuenta) { Intent(this, CuentaActivity::class.java) }
         abrirCon(R.id.rowAcercaDe) { Intent(this, AcercaDeActivity::class.java) }
+        findViewById<TextView>(R.id.tvResumenAcercaDe).text = "Versión ${BuildConfig.VERSION_NAME} y privacidad"
+    }
+
+    // Al volver de los ajustes de Android puede haber cambiado
+    override fun onResume() {
+        super.onResume()
+        val sinAhorro = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        findViewById<TextView>(R.id.tvEstadoBateria).apply {
+            // Xiaomi tiene además su propio ahorro, que no se puede leer: no se promete que todo esté bien
+            text = if (sinAhorro) "Android no la restringe" else "Con ahorro de batería: la ruta se puede cortar"
+            setTextColor(MaterialColors.getColor(this, if (sinAhorro) M.attr.colorOnSurfaceVariant else androidx.appcompat.R.attr.colorError))
+        }
     }
 
     private fun abrirCon(fila: Int, pantalla: () -> Intent) =

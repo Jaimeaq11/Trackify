@@ -139,41 +139,46 @@ object MapaRutaHelper {
     /**
      * Pinta la trazada: cada tramo entre dos puntos toma el color de la tumbada máxima
      * de ese tramo. Los tramos seguidos del mismo color se juntan en una sola línea
-     * para no cargar el mapa con miles de overlays.
+     * para no cargar el mapa con miles de overlays. Donde no hubo GPS, o hay un salto
+     * imposible, la línea se corta.
      */
-    fun pintarTrazada(mapView: MapView, puntos: List<PuntoResponse>) {
+    fun pintarTrazada(mapView: MapView, puntos: List<PuntoResponse>, margenDp: Int? = null) {
         val context = mapView.context
         val density = context.resources.displayMetrics.density
         mapView.overlays.clear()
-        if (puntos.isEmpty()) return
+        val tramos = tramosDe(puntos)
+        if (tramos.isEmpty()) return
 
-        val geo = puntos.map { GeoPoint(it.latitud, it.longitud) }
+        val geoTramos = tramos.map { tramo -> tramo.map { GeoPoint(it.latitud, it.longitud) } }
 
         // Debajo de todo, la misma línea más ancha y del color del fondo: la separa del mapa
-        mapView.overlays.add(crearLinea(mapView, geo, R.color.md_theme_surface, 9 * density))
+        geoTramos.forEach { mapView.overlays.add(crearLinea(mapView, it, R.color.md_theme_surface, 9 * density)) }
 
-        var tramoActual = mutableListOf(geo[0])
-        var colorActual = -1
-        for (i in 1 until puntos.size) {
-            val color = colorPorTumbada(maxOf(puntos[i - 1].inclinacion, puntos[i].inclinacion))
-            if (colorActual != -1 && color != colorActual) {
-                mapView.overlays.add(crearLinea(mapView, tramoActual, colorActual, 6 * density))
-                tramoActual = mutableListOf(geo[i - 1])
+        tramos.zip(geoTramos).forEach { (tramo, geo) ->
+            var tramoActual = mutableListOf(geo[0])
+            var colorActual = -1
+            for (i in 1 until tramo.size) {
+                val color = colorPorTumbada(maxOf(tramo[i - 1].inclinacion, tramo[i].inclinacion))
+                if (colorActual != -1 && color != colorActual) {
+                    mapView.overlays.add(crearLinea(mapView, tramoActual, colorActual, 6 * density))
+                    tramoActual = mutableListOf(geo[i - 1])
+                }
+                colorActual = color
+                tramoActual.add(geo[i])
             }
-            colorActual = color
-            tramoActual.add(geo[i])
-        }
-        if (colorActual != -1) {
-            mapView.overlays.add(crearLinea(mapView, tramoActual, colorActual, 6 * density))
+            if (colorActual != -1) {
+                mapView.overlays.add(crearLinea(mapView, tramoActual, colorActual, 6 * density))
+            }
         }
 
         // Salida hueca y llegada rellena
+        val geo = geoTramos.flatten()
         mapView.overlays.add(crearMarca(mapView, geo.first(), R.color.md_theme_surface, R.color.md_theme_onSurface, density))
         if (geo.size > 1) {
             mapView.overlays.add(crearMarca(mapView, geo.last(), R.color.md_theme_onSurface, R.color.md_theme_surface, density))
         }
 
-        encuadrar(mapView, geo, density)
+        encuadrar(mapView, geo, density, margenDp)
         mapView.invalidate()
     }
 
@@ -221,14 +226,15 @@ object MapaRutaHelper {
     }
 
     /** Ajusta el zoom para que se vea la ruta entera (espera a que el mapa tenga tamaño). */
-    private fun encuadrar(mapView: MapView, geo: List<GeoPoint>, density: Float) {
+    private fun encuadrar(mapView: MapView, geo: List<GeoPoint>, density: Float, margenDp: Int? = null) {
         val accion = {
             if (geo.size == 1) {
                 mapView.controller.setZoom(16.0)
                 mapView.controller.setCenter(geo[0])
             } else {
                 val caja = BoundingBox.fromGeoPointsSafe(geo)
-                mapView.zoomToBoundingBox(caja, false, (min(mapView.width, mapView.height) * 0.16f).toInt())
+                val margen = margenDp?.let { it * density } ?: (min(mapView.width, mapView.height) * 0.16f)
+                mapView.zoomToBoundingBox(caja, false, margen.toInt())
             }
         }
         if (mapView.isLayoutOccurred) accion() else mapView.addOnFirstLayoutListener { _, _, _, _, _ -> accion() }

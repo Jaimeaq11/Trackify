@@ -40,6 +40,12 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Trackify.Pantalla"
                     android:text="Acerca de" />
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margen_tarjeta"
+                    android:layout_marginTop="16dp"
+                    android:orientation="vertical">
 
                 <LinearLayout
                     android:id="@+id/rowVersion"
@@ -49,7 +55,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -84,7 +90,7 @@
                     android:minHeight="60dp"
                     android:gravity="center_vertical"
                     android:paddingVertical="12dp"
-                    android:paddingHorizontal="@dimen/margen"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -117,6 +123,7 @@
                         android:src="@drawable/ic_chevron_right"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
+                </com.example.trackifyandroidstudio.Tarjeta>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>

@@ -63,6 +63,7 @@
         <item name="colorPrimaryInverse">@color/md_theme_surface</item>
 
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Trackify.Dialogo</item>
+        <item name="materialSwitchStyle">@style/Widget.Trackify.Interruptor</item>
         <item name="textInputStyle">@style/Widget.Trackify.Campo</item>
         <item name="textInputOutlinedStyle">@style/Widget.Trackify.Campo</item>
         <item name="textInputOutlinedExposedDropdownMenuStyle">@style/Widget.Trackify.Campo.Desplegable</item>

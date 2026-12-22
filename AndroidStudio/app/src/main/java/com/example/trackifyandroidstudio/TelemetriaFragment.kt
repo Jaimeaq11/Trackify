@@ -1,5 +1,8 @@
 package com.example.trackifyandroidstudio
 
+import androidx.core.widget.TextViewCompat
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.R as M
 import android.Manifest
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
@@ -42,14 +45,20 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var tvAvisoParada: TextView
     private lateinit var tvInclinacion: TextView
     private lateinit var tvLadoInclinacion: TextView
-    private lateinit var tvAvisoVelocidad: TextView
     private lateinit var medidor: MedidorInclinacion
     private lateinit var tvVelocidad: TextView
     private lateinit var tvTiempo: TextView
-    private lateinit var tvAyudaIniciar: TextView
+    private lateinit var tvAyudaIniciar: MaterialButton
     private lateinit var selectorFuente: MaterialButtonToggleGroup
     private lateinit var btnFuenteDispositivo: MaterialButton
     private lateinit var layoutFuente: View
+    private lateinit var tvSubestado: TextView
+    private lateinit var layoutNumero: View
+    private lateinit var layoutSinMedida: View
+    private lateinit var tvSinMedidaTitulo: TextView
+    private lateinit var tvSinMedidaTexto: TextView
+    /** Ha marcado "Dispositivo" sin tener ninguno vinculado: se enseña, pero no se recuerda. */
+    private var mirandoDispositivo = false
     private lateinit var layoutEnMarcha: View
     private lateinit var contenido: View
     private lateinit var cifraMaxIzquierda: View
@@ -137,7 +146,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         tvAvisoParada = view.findViewById(R.id.tvAvisoParada)
         tvInclinacion = view.findViewById(R.id.tvInclinacion)
         tvLadoInclinacion = view.findViewById(R.id.tvLadoInclinacion)
-        tvAvisoVelocidad = view.findViewById(R.id.tvAvisoVelocidad)
+        tvSubestado = view.findViewById(R.id.tvSubestado)
+        layoutNumero = view.findViewById(R.id.layoutNumero)
+        layoutSinMedida = view.findViewById(R.id.layoutSinMedida)
+        tvSinMedidaTitulo = view.findViewById(R.id.tvSinMedidaTitulo)
+        tvSinMedidaTexto = view.findViewById(R.id.tvSinMedidaTexto)
         medidor = view.findViewById(R.id.medidorInclinacion)
         // El número sigue a la aguja (suavizada), no al dato en bruto: así se lee sin marear
         medidor.alMoverse = { grados -> mostrarInclinacion(grados) }
@@ -162,7 +175,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         btnIniciar.setOnClickListener { iniciarRuta() }
         btnFinalizar.setOnClickListener { finalizarRuta() }
         tvAyudaIniciar.setOnClickListener {
-            // "¿Tienes un dispositivo Trackify? Vincúlalo": lleva a Perfil, donde están las motos
+            // "Vincular dispositivo": lleva a Perfil, donde están las motos
             if (SessionManager(requireContext()).obtenerDispositivos().isEmpty() && !GrabacionRuta.grabando) {
                 (activity as? MainActivity)?.irAPerfil()
             }
@@ -236,24 +249,25 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         if (ahora - ultimoTextoMs < INTERVALO_TEXTO_MS) return
         ultimoTextoMs = ahora
         tvVelocidad.text = Formato.velocidadSinUnidad(telemetria.velocidad)
-        actualizarAvisoVelocidad(telemetria.velocidad)
+        if (GrabacionRuta.grabando && GrabacionRuta.origen == Origen.MOVIL) pintarMedida(telemetria.velocidad)
     }
 
     /**
-     * Con el móvil la tumbada sale de velocidad × giro, así que por debajo de ~10 km/h vale 0:
-     * se avisa para que no parezca que no funciona. Mientras se graba con el móvil el hueco se
-     * reserva (INVISIBLE) para que la tarjeta no cambie de alto al cruzar los 10 km/h ni al perder
-     * el GPS (entonces ya lo dice "Esperando señal GPS…").
+     * El número, o en su sitio por qué no lo hay: antes de salir no se mide nada, y con el móvil la tumbada
+     * sale de velocidad × giro, así que por debajo de ~10 km/h (o sin GPS) no se enseña un 0° que no es.
      */
-    private fun actualizarAvisoVelocidad(velocidadKmh: Double = 0.0) {
-        val conMovil = GrabacionRuta.grabando && GrabacionRuta.origen == Origen.MOVIL
-        val lenta = velocidadKmh < CalculoTumbada.VELOCIDAD_MIN_MS * 3.6
-        tvAvisoVelocidad.visibility = when {
-            !conMovil -> View.GONE
-            !SensoresMovil.lista -> View.INVISIBLE
-            lenta -> View.VISIBLE
-            else -> View.INVISIBLE
-        }
+    private fun pintarMedida(velocidadKmh: Double = 0.0) {
+        val grabando = GrabacionRuta.grabando
+        val conMovil = grabando && GrabacionRuta.origen == Origen.MOVIL
+        val lenta = !SensoresMovil.lista || velocidadKmh < CalculoTumbada.VELOCIDAD_MIN_MS * 3.6
+        val sinMedida = !grabando || (conMovil && lenta)
+        medidor.apagado = sinMedida
+        layoutSinMedida.visibility = if (sinMedida) View.VISIBLE else View.GONE
+        // INVISIBLE y no GONE: la altura del medidor no cambia al cruzar los 10 km/h
+        layoutNumero.visibility = if (sinMedida) View.INVISIBLE else View.VISIBLE
+        tvSinMedidaTitulo.visibility = if (grabando) View.GONE else View.VISIBLE
+        tvSinMedidaTexto.text =
+            if (grabando) "Mide desde 10 km/h" else "Se mide en marcha, a partir de 10 km/h"
     }
 
     /** Grados enteros (con signo) que se ven ahora en el número. */
@@ -285,8 +299,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     /** Lo marcado en el selector. */
     private fun fuenteElegida(): Origen = EleccionFuente.elegida(
         Ajustes.origenElegido(requireContext()),
-        SessionManager(requireContext()).obtenerDispositivos().isNotEmpty()
+        tieneDispositivos(),
+        mirandoDispositivo
     )
+
+    private fun tieneDispositivos() = SessionManager(requireContext()).obtenerDispositivos().isNotEmpty()
 
     /** La de la ruta en curso o, si no hay ninguna, la elegida para la siguiente. */
     private fun fuenteActual(): Origen = GrabacionRuta.origen ?: fuenteElegida()
@@ -294,7 +311,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private fun elegirFuente(origen: Origen) {
         // También salta al pintar el selector desde código: ahí no hay nada que cambiar
         if (origen == fuenteElegida()) return
-        Ajustes.guardarOrigenElegido(requireContext(), origen)
+        mirandoDispositivo = origen == Origen.DISPOSITIVO && !tieneDispositivos()
+        if (!mirandoDispositivo) Ajustes.guardarOrigenElegido(requireContext(), origen)
         // Si estaba buscando el dispositivo, se deja; si ya está conectado, sigue por si vuelve a él
         if (origen == Origen.MOVIL && !ConexionBle.estaConectado) ConexionBle.desconectar()
         medidor.objetivo = 0.0
@@ -340,16 +358,38 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         snackbar.show()
     }
 
-    private fun mostrarEstado(texto: String, @ColorRes colorPunto: Int) {
+    /**
+     * Antes de salir el estado es el título de la pantalla, con una línea debajo; con la ruta en marcha
+     * es una línea pequeña con un punto de color.
+     */
+    private fun mostrarEstado(texto: String, @ColorRes colorPunto: Int, detalle: String? = null) {
+        val conRuta = GrabacionRuta.grabando || GrabacionRuta.pendiente || GrabacionRuta.subiendo
         tvEstado.text = texto
+        TextViewCompat.setTextAppearance(
+            tvEstado,
+            if (conRuta) R.style.TextAppearance_Trackify_TitleSmall else R.style.TextAppearance_Trackify_HeadlineSmall
+        )
+        val error = !conRuta && colorPunto == R.color.md_theme_error
+        tvEstado.setTextColor(
+            ContextCompat.getColor(requireContext(), if (error) R.color.md_theme_error else R.color.md_theme_onSurface)
+        )
+        vPuntoGrabando.visibility = if (conRuta) View.VISIBLE else View.GONE
         vPuntoGrabando.backgroundTintList =
             ColorStateList.valueOf(ContextCompat.getColor(requireContext(), colorPunto))
+        tvSubestado.text = detalle
+        // Antes de salir la línea de debajo siempre ocupa su sitio, tenga texto o no
+        tvSubestado.visibility = when {
+            detalle != null -> View.VISIBLE
+            conRuta -> View.GONE
+            else -> View.INVISIBLE
+        }
     }
 
-    /** La línea de arriba: qué pasa ahora mismo, con un punto de color. */
+    /** La línea de arriba: qué pasa ahora mismo. */
     private fun actualizarEstado(conMovil: Boolean, enPausa: Boolean) {
         val fuente: FuenteTelemetria = if (conMovil) SensoresMovil else ConexionBle
         val grabando = GrabacionRuta.grabando
+        val acercate = "Enciende la moto y acércate con el móvil"
         tvAvisoParada.visibility = if (enPausa) View.VISIBLE else View.GONE
         when {
             enPausa -> {
@@ -361,12 +401,25 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             grabando && fuente.lista -> mostrarEstado("Grabando", R.color.md_theme_error)
             fuente.esError -> mostrarEstado(fuente.textoEstado, R.color.md_theme_error)
             grabando -> mostrarEstado(fuente.textoEstado, R.color.md_theme_onSurfaceVariant)
-            conMovil || ConexionBle.estaConectado -> mostrarEstado("Listo para salir", R.color.estado_listo)
+            conMovil -> mostrarEstado("Listo para salir", R.color.estado_listo, "Se graba con el GPS del móvil")
+            !tieneDispositivos() -> mostrarEstado(
+                "Falta el dispositivo", R.color.md_theme_onSurfaceVariant, "Va montado en la moto y se vincula una vez"
+            )
+            ConexionBle.estaConectado -> mostrarEstado("Listo para salir", R.color.estado_listo, "Dispositivo conectado")
             else -> mostrarEstado(
-                if (ConexionBle.estado == ConexionBle.Estado.DESCONECTADO) "Dispositivo sin conectar" else fuente.textoEstado,
-                R.color.md_theme_onSurfaceVariant
+                if (ConexionBle.estado == ConexionBle.Estado.DESCONECTADO) "Falta conectar" else fuente.textoEstado,
+                R.color.md_theme_onSurfaceVariant, acercate
             )
         }
+    }
+
+    /** Azul para guardar; en blanco y negro para finalizar, que en marcha manda el color de la inclinación. */
+    private fun pintarBotonFinalizar(texto: String, neutro: Boolean) {
+        btnFinalizar.text = texto
+        val (fondo, letra) = if (neutro) M.attr.colorOnSurface to M.attr.colorSurface
+        else M.attr.colorPrimary to M.attr.colorOnPrimary
+        btnFinalizar.backgroundTintList = ColorStateList.valueOf(MaterialColors.getColor(btnFinalizar, fondo))
+        btnFinalizar.setTextColor(MaterialColors.getColor(btnFinalizar, letra))
     }
 
     /** Repinta todo a partir del estado de la conexión y de la ruta. */
@@ -393,43 +446,47 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
         // Selector: solo antes de empezar (con la ruta en marcha ya no se puede cambiar)
         Animaciones.mostrar(layoutFuente, !conRuta)
-        btnFuenteDispositivo.isEnabled = tieneDispositivos
         selectorFuente.check(if (fuenteElegida() == Origen.MOVIL) R.id.btnFuenteMovil else R.id.btnFuenteDispositivo)
 
-        // El aviso de los 10 km/h lo refresca cada dato del móvil; sin ruta con el móvil, fuera
-        if (!(grabando && conMovil)) tvAvisoVelocidad.visibility = View.GONE
+        // Grabando con el móvil y con GPS lo decide cada dato, según la velocidad
+        if (!grabando || !conMovil || !SensoresMovil.lista) pintarMedida()
 
         // Un solo botón principal visible: Iniciar (o Conectar, si falta) o Finalizar
         when {
             grabando -> {
                 Animaciones.mostrar(btnIniciar, false)
-                btnFinalizar.text = "Finalizar ruta"
+                pintarBotonFinalizar("Finalizar ruta", neutro = true)
                 Animaciones.mostrar(btnFinalizar, true)
-                Animaciones.mostrar(tvAyudaIniciar, false)
+                tvAyudaIniciar.visibility = View.GONE
             }
             GrabacionRuta.subiendo -> {
                 Animaciones.mostrar(btnFinalizar, false)
                 Animaciones.mostrar(btnIniciar, true)
-                pintarBotonIniciar(conectar = false)
+                btnIniciar.text = "Iniciar ruta"
                 btnIniciar.isEnabled = false
-                Animaciones.mostrar(tvAyudaIniciar, false)
+                tvAyudaIniciar.visibility = View.GONE
             }
             GrabacionRuta.pendiente -> {
                 Animaciones.mostrar(btnIniciar, false)
-                btnFinalizar.text = "Guardar ruta"
+                pintarBotonFinalizar("Guardar ruta", neutro = false)
                 Animaciones.mostrar(btnFinalizar, true)
-                Animaciones.mostrar(tvAyudaIniciar, false)
+                tvAyudaIniciar.visibility = View.GONE
             }
             else -> {
                 Animaciones.mostrar(btnFinalizar, false)
                 Animaciones.mostrar(btnIniciar, true)
                 // El dispositivo elegido y sin conectar: lo primero es conectarlo
+                val sinDispositivo = !conMovil && !tieneDispositivos
                 val conectar = !conMovil && !conectado
-                pintarBotonIniciar(conectar)
-                btnIniciar.isEnabled = !conectar ||
-                    (estado != ConexionBle.Estado.BUSCANDO && estado != ConexionBle.Estado.CONECTANDO)
-                tvAyudaIniciar.text = "¿Tienes un dispositivo Trackify? Vincúlalo en la ficha de tu moto"
-                Animaciones.mostrar(tvAyudaIniciar, !tieneDispositivos)
+                btnIniciar.text = when {
+                    sinDispositivo -> "Necesitas un dispositivo Trackify"
+                    conectar -> "Conectar dispositivo"
+                    else -> "Iniciar ruta"
+                }
+                btnIniciar.isEnabled = !sinDispositivo && (!conectar ||
+                    (estado != ConexionBle.Estado.BUSCANDO && estado != ConexionBle.Estado.CONECTANDO))
+                // Invisible y no quitado: su hueco se queda y nada se mueve al cambiar de opción
+                tvAyudaIniciar.visibility = if (sinDispositivo) View.VISIBLE else View.INVISIBLE
             }
         }
 
@@ -443,10 +500,6 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
         handler.removeCallbacks(relojCronometro)
         relojCronometro.run()
-    }
-
-    private fun pintarBotonIniciar(conectar: Boolean) {
-        btnIniciar.text = if (conectar) "Conectar dispositivo" else "Iniciar ruta"
     }
 
     private fun actualizarCronometro() {

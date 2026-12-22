@@ -8,104 +8,123 @@
     android:background="?attr/colorSurface"
     tools:context=".RutaDetalleActivity">
 
+    <!-- Al bajar, el mapa encoge hasta unos dos tercios y ahí se queda: así al tocar la gráfica se ve el punto -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/cabeceraMapa"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
+
+        <com.google.android.material.appbar.CollapsingToolbarLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/mapa_detalle"
+            android:minHeight="@dimen/mapa_detalle_minimo"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed"
+            app:titleEnabled="false">
+
+        <FrameLayout
+            android:id="@+id/zonaMapa"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/mapa_detalle"
+            android:background="?attr/colorSurfaceContainer"
+            app:layout_collapseMode="parallax">
+
+            <org.osmdroid.views.MapView
+                android:id="@+id/mapaRuta"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="noHideDescendants" />
+
+            <!-- Recoge el toque: el mapa de aquí no se mueve, se abre en grande -->
+            <View
+                android:id="@+id/capaToqueMapa"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Ampliar el mapa"
+                android:foreground="?attr/selectableItemBackground" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progressMapa"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="true"
+                app:indicatorColor="?attr/colorOnSurface" />
+
+            <LinearLayout
+                android:id="@+id/layoutMapaVacio"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/colorSurfaceContainer"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="32dp"
+                android:paddingTop="40dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvMapaVacio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Esta ruta no tiene datos GPS" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReintentarMapa"
+                    style="@style/Widget.Trackify.Button.Texto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Reintentar" />
+            </LinearLayout>
+        </FrameLayout>
+
+            <!-- Fuera del mapa para que no se mueva a medias con él: siempre en su borde de abajo -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="26dp"
+                android:background="@drawable/bg_atribucion"
+                android:paddingHorizontal="6dp"
+                android:text="© OpenStreetMap"
+                android:textAppearance="@style/TextAppearance.Trackify.LabelSmall"
+                android:textColor="?attr/colorOnSurfaceVariant"/>
+
+            <!-- Las esquinas de la hoja que sube por encima -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="20dp"
+                android:layout_gravity="bottom"
+                android:background="@drawable/bg_hoja"
+                android:importantForAccessibility="no" />
+        </com.google.android.material.appbar.CollapsingToolbarLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollDetalle"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <!-- Por detrás de la barra de estado -->
-            <FrameLayout
-                android:id="@+id/zonaMapa"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/mapa_detalle"
-                android:background="?attr/colorSurfaceContainer">
-
-                <org.osmdroid.views.MapView
-                    android:id="@+id/mapaRuta"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="noHideDescendants" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom|end"
-                    android:layout_marginEnd="8dp"
-                    android:layout_marginBottom="26dp"
-                    android:background="@drawable/bg_atribucion"
-                    android:paddingHorizontal="6dp"
-                    android:text="© OpenStreetMap"
-                    android:textAppearance="@style/TextAppearance.Trackify.LabelSmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
-
-                <!-- Recoge el toque: el mapa de aquí no se mueve, se abre en grande -->
-                <View
-                    android:id="@+id/capaToqueMapa"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="Ampliar el mapa"
-                    android:foreground="?attr/selectableItemBackground" />
-
-                <com.google.android.material.progressindicator.CircularProgressIndicator
-                    android:id="@+id/progressMapa"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:indeterminate="true"
-                    app:indicatorColor="?attr/colorOnSurface" />
-
-                <LinearLayout
-                    android:id="@+id/layoutMapaVacio"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="?attr/colorSurfaceContainer"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="32dp"
-                    android:paddingTop="40dp"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:id="@+id/tvMapaVacio"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Esta ruta no tiene datos GPS" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnReintentarMapa"
-                        style="@style/Widget.Trackify.Button.Texto"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Reintentar" />
-                </LinearLayout>
-            </FrameLayout>
+        android:scrollbars="none"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-20dp"
-                android:background="@drawable/bg_hoja"
-                android:elevation="1dp"
                 android:orientation="vertical"
-                android:outlineProvider="none"
-                android:paddingHorizontal="@dimen/margen"
-                android:paddingTop="24dp"
+                android:paddingHorizontal="@dimen/margen_tarjeta"
+                android:paddingTop="4dp"
                 android:paddingBottom="32dp">
 
             <TextView
                 android:id="@+id/tvDetalleNombre"
+                android:paddingHorizontal="8dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
@@ -116,6 +135,7 @@
 
             <TextView
                 android:id="@+id/tvDetalleFecha"
+                android:paddingHorizontal="8dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -124,10 +144,17 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="20 dic 2026, 10:24 – 12:10" />
 
+            <com.example.trackifyandroidstudio.Tarjeta
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:padding="@dimen/margen_tarjeta">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="0dp"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
@@ -181,13 +208,15 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1" />
             </LinearLayout>
+            </com.example.trackifyandroidstudio.Tarjeta>
 
-            <LinearLayout
+            <com.example.trackifyandroidstudio.Tarjeta
                 android:id="@+id/seccionGrafica"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical"
+                android:padding="12dp"
                 android:visibility="gone"
                 tools:visibility="visible">
 
@@ -195,7 +224,7 @@
                     android:id="@+id/selectorGrafica"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_relleno_28"
+                    android:background="@drawable/bg_dentro_28"
                     android:padding="4dp"
                     app:checkedButton="@id/btnGraficaInclinacion"
                     app:selectionRequired="true"
@@ -221,14 +250,21 @@
                 <com.example.trackifyandroidstudio.GraficaRuta
                     android:id="@+id/graficaRuta"
                     android:layout_width="match_parent"
-                    android:layout_height="200dp"
+                    android:layout_height="288dp"
                     android:layout_marginTop="12dp" />
-            </LinearLayout>
+            </com.example.trackifyandroidstudio.Tarjeta>
+
+            <com.example.trackifyandroidstudio.Tarjeta
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="@dimen/margen_tarjeta">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="0dp"
                 android:text="Fotos"
                 android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
 
@@ -236,11 +272,8 @@
                 android:id="@+id/scrollFotos"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="-24dp"
                 android:layout_marginTop="12dp"
-                android:layout_marginEnd="-24dp"
                 android:clipToPadding="false"
-                android:paddingHorizontal="@dimen/margen"
                 android:scrollbars="none"
                 android:visibility="gone">
 
@@ -261,7 +294,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAnadirFoto"
-                style="@style/Widget.Trackify.Button.Tonal"
+                style="@style/Widget.Trackify.Button.Tonal.EnTarjeta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -269,13 +302,15 @@
                 android:text="Añadir fotos"
                 app:icon="@drawable/ic_add_photo"
                 app:iconGravity="textStart" />
+            </com.example.trackifyandroidstudio.Tarjeta>
 
-            <LinearLayout
+            <com.example.trackifyandroidstudio.Tarjeta
                 android:id="@+id/seccionDescripcion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:orientation="vertical">
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="@dimen/margen_tarjeta">
 
                 <TextView
                     android:layout_width="match_parent"
@@ -291,9 +326,8 @@
                     android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                     android:textColor="?attr/colorOnSurface"
                     android:textIsSelectable="true" />
+            </com.example.trackifyandroidstudio.Tarjeta>
             </LinearLayout>
-            </LinearLayout>
-        </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
     <include layout="@layout/barra_flotante" />

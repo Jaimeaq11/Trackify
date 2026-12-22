@@ -141,13 +141,12 @@ class GuardarRutaActivity : AppCompatActivity() {
     // ---------- Resumen ----------
 
     private fun mostrarResumen() {
-        val puntos = MapaRutaHelper.puntosValidos(
-            GrabacionRuta.listaPuntos.map { PuntoResponse(it.latitud, it.longitud, it.velocidad, it.inclinacion, it.lado) }
-        )
+        val todos = GrabacionRuta.listaPuntos.map { PuntoResponse(it.latitud, it.longitud, it.velocidad, it.inclinacion, it.lado) }
+        val puntos = MapaRutaHelper.puntosValidos(todos)
         findViewById<View>(R.id.tarjetaMapa).isVisible = puntos.size > 1
         if (puntos.size > 1) {
             MapaRutaHelper.prepararMapa(mapa, interactivo = false)
-            MapaRutaHelper.pintarTrazada(mapa, puntos)
+            MapaRutaHelper.pintarTrazada(mapa, todos) // los que no tienen GPS marcan los cortes
         }
         findViewById<View>(R.id.cifraDistancia).pintarCifra("Distancia", Formato.distancia(GrabacionRuta.distanciaKm()))
         findViewById<View>(R.id.cifraDuracion).pintarCifra("En marcha", Formato.enMarcha(GrabacionRuta.segundos))

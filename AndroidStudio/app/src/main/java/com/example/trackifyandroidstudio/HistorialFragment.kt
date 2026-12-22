@@ -41,7 +41,9 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
     private lateinit var etBuscar: TextInputEditText
     private lateinit var btnFiltros: MaterialButton
     private lateinit var tvCuantas: TextView
-    private var yaAnimado = false
+    /** Las rutas que ya se ven, para no repintar (y cortar la animación) si no ha cambiado nada. */
+    private var pintadas: List<RutaResponse> = emptyList()
+    private var porAnimar = true
 
     private var todas: List<RutaResponse> = emptyList()
     private var filtro = FiltroRutas()
@@ -146,6 +148,8 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
     private fun pintarFiltros(cuantas: Int) {
         val puestos = filtro.puestos
         btnFiltros.text = if (puestos == 0) "" else "$puestos"
+        // Sin filtros no se reserva hueco para el número: el icono queda centrado
+        btnFiltros.iconPadding = if (puestos == 0) 0 else (6 * resources.displayMetrics.density).toInt()
         btnFiltros.contentDescription = when (puestos) {
             0 -> "Filtrar y ordenar"
             1 -> "Filtrar y ordenar, 1 puesto"
@@ -213,15 +217,26 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         }
         estado.isVisible = false
         rvRutas.visibility = View.VISIBLE
-        // Las filas entran escalonadas solo la primera vez, no en cada recarga
-        val primeraCarga = !yaAnimado
-        yaAnimado = true
-        rvRutas.adapter = RutaAdapter(lista, animarEntrada = primeraCarga) { rutaSeleccionada ->
+        if (rvRutas.adapter != null && lista == pintadas) return
+        pintadas = lista
+        rvRutas.adapter = RutaAdapter(lista) { rutaSeleccionada ->
             val intent = Intent(requireContext(), RutaDetalleActivity::class.java).apply {
                 putExtra(RutaDetalleActivity.EXTRA_RUTA, rutaSeleccionada)
             }
             detalleRutaLauncher.launch(intent)
         }
+        if (porAnimar && !isHidden) animarLista()
+    }
+
+    private fun animarLista() {
+        porAnimar = false
+        rvRutas.post { if (view != null) Animaciones.cascada(rvRutas) }
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (hidden) porAnimar = true
+        else if (view != null && rvRutas.adapter != null) animarLista()
     }
 
     private fun mostrarVacio() {
