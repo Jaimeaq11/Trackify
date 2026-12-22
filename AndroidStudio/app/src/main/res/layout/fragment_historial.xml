@@ -64,7 +64,8 @@
                 android:paddingHorizontal="14dp"
                 android:contentDescription="Filtrar y ordenar"
                 app:icon="@drawable/ic_tune"
-                app:iconPadding="6dp" />
+                app:iconGravity="textStart"
+                app:iconPadding="0dp" />
         </LinearLayout>
 
         <TextView

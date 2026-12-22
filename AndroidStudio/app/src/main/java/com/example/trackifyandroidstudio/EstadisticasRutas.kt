@@ -44,7 +44,7 @@ fun barrasKm(rutas: List<RutaResponse>, periodo: Periodo, hoy: LocalDate = Local
     val ultimo = periodo.anio?.let { YearMonth.of(it, 12) } ?: YearMonth.from(hoy)
     return (11L downTo 0L).map { ultimo.minusMonths(it) }.map { mes ->
         val nombre = Formato.mes(mes.monthValue)
-        BarraKm(nombre.take(1), "$nombre ${mes.year}", km(mes.toString()))
+        BarraKm(nombre.take(3), "$nombre ${mes.year}", km(mes.toString()))
     }
 }
 

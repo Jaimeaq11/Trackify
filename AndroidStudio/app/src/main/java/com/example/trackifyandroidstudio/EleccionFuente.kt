@@ -18,7 +18,7 @@ sealed interface MotoAlGuardar {
 /**
  * Reglas del selector Móvil / Dispositivo de Grabar y la moto de la ruta.
  *
- * - Sin dispositivo vinculado: siempre el móvil.
+ * - Sin dispositivo vinculado: el móvil, aunque se puede mirar la opción Dispositivo (no se recuerda).
  * - Con dispositivo: lo último que eligió el usuario; si aún no ha elegido, el dispositivo.
  * - Con el dispositivo elegido pero sin conectar, primero hay que conectarlo: nunca se graba con el
  *   móvil sin querer.
@@ -26,8 +26,11 @@ sealed interface MotoAlGuardar {
 object EleccionFuente {
 
     /** Con qué se va a grabar. [guardada] = lo último que eligió el usuario, o null si nunca ha elegido. */
-    fun elegida(guardada: Origen?, tieneDispositivos: Boolean): Origen =
-        if (tieneDispositivos) guardada ?: Origen.DISPOSITIVO else Origen.MOVIL
+    fun elegida(guardada: Origen?, tieneDispositivos: Boolean, mirandoDispositivo: Boolean = false): Origen = when {
+        tieneDispositivos -> guardada ?: Origen.DISPOSITIVO
+        mirandoDispositivo -> Origen.DISPOSITIVO
+        else -> Origen.MOVIL
+    }
 
     /** Iniciar es para salir ya: no se pide la moto. Sin ella, la ruta se guarda sin moto y se le pone después. */
     fun alPulsarIniciar(elegida: Origen, dispositivoConectado: Boolean): AccionIniciar = when {

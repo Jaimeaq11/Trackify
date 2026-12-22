@@ -1,5 +1,6 @@
 package com.example.trackifyandroidstudio
 
+import android.view.ViewGroup
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -77,11 +78,12 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         view.findViewById<View>(R.id.btnAnadirMoto).setOnClickListener {
             motoLauncher.launch(Intent(requireContext(), MotoFormActivity::class.java))
         }
-        if (!isHidden) cargarMotos()
+        cargarMotos() // aunque aún no se vea: al entrar la primera vez ya están
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
+        if (!hidden) view?.let(::animarEntrada)
         if (!hidden && view != null) {
             refrescarDatosEnPantalla()
             cargarMotos()
@@ -89,6 +91,18 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     }
 
     // ---------- Mis motos ----------
+
+    /**
+     * Entra en dos golpes, quién eres y tus motos, para que dure como las demás pestañas. El título se queda
+     * quieto, igual que en ellas, y recargar las motos no corta la animación porque se mueve su contenedor.
+     */
+    private fun animarEntrada(vista: View) {
+        val contenedor = vista.findViewById<View>(R.id.contenedorMotos).parent as ViewGroup
+        val primeraDeMotos = contenedor.indexOfChild(vista.findViewById(R.id.tvMotosVacio)) - 1
+        val bloques = (0 until contenedor.childCount).map(contenedor::getChildAt)
+        Animaciones.entradaEscalonada(bloques.subList(1, primeraDeMotos), retrasoInicial = 40L, paso = 0L, subida = 32f)
+        Animaciones.entradaEscalonada(bloques.drop(primeraDeMotos), retrasoInicial = 100L, paso = 0L, subida = 32f)
+    }
 
     private fun cargarMotos() {
         val sesion = sessionManager

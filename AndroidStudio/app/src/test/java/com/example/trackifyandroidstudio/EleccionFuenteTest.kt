@@ -21,6 +21,11 @@ class EleccionFuenteTest {
     }
 
     @Test
+    fun sinDispositivoSePuedeMirarEsaOpcion() {
+        assertEquals(Origen.DISPOSITIVO, EleccionFuente.elegida(Origen.MOVIL, tieneDispositivos = false, mirandoDispositivo = true))
+    }
+
+    @Test
     fun conElMovilElegidoGrabaConElMovilAunqueElDispositivoEsteConectado() {
         assertEquals(AccionIniciar.GRABAR_MOVIL, EleccionFuente.alPulsarIniciar(Origen.MOVIL, true))
     }

@@ -59,7 +59,7 @@ class EstadisticasRutasTest {
         val todo = barrasKm(rutas, Periodo(), hoy)
         assertEquals(12, todo.size)
         assertEquals("Enero 2026", todo.first().nombre) // diciembre de 2025 ya no entra
-        assertEquals("D", todo.last().etiqueta)
+        assertEquals("Dic", todo.last().etiqueta)
         assertEquals(en(Periodo(2026, 12)).distanciaKm, todo.last().km, 0.001)
 
         assertEquals(en(Periodo(2025)).distanciaKm, barrasKm(rutas, Periodo(2025), hoy).last().km, 0.001)
@@ -75,4 +75,13 @@ class EstadisticasRutasTest {
         assertEquals(listOf(3, 12), Periodo.meses(rutas, 2026))
         assertEquals(listOf(12), Periodo.meses(rutas, 2025))
     }
+
+    @Test
+    fun elEjeDeLaGraficaVaEnNumerosRedondos() {
+        assertEquals(25.0, pasoEje(75.0), 0.0)
+        assertEquals(50.0, pasoEje(76.0), 0.0)
+        assertEquals(1.0, pasoEje(0.0), 0.0)
+        assertEquals(200.0, pasoEje(412.0), 0.0)
+    }
 }
+

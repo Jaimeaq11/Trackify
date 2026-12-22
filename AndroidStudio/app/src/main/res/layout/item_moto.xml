@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Una moto en Perfil -->
-<LinearLayout
+<com.example.trackifyandroidstudio.Tarjeta
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
     android:orientation="horizontal"
-    android:background="?attr/selectableItemBackground"
+    android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:paddingVertical="8dp">
+    android:padding="12dp">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="88dp"
         android:layout_height="72dp"
-        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp">
@@ -83,4 +84,4 @@
         android:importantForAccessibility="no"
         android:src="@drawable/ic_chevron_right"
         app:tint="?attr/colorOnSurfaceVariant" />
-</LinearLayout>
+</com.example.trackifyandroidstudio.Tarjeta>

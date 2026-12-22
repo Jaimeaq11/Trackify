@@ -9,12 +9,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * Ruta en curso, independiente de las pantallas.
@@ -38,7 +34,7 @@ object GrabacionRuta : ObservadorFuente {
     private const val MAX_HUECO_REANUDAR_MS = 30 * 60_000L
     // En plena parada (una comida larga) sí es normal que pase más tiempo
     private const val MAX_HUECO_REANUDAR_PARADO_MS = 6 * 60 * 60_000L
-    private const val VELOCIDAD_MIN_KMH = 3.0
+    const val VELOCIDAD_MIN_KMH = 3.0
 
     private lateinit var appContext: Context
     private val gson = Gson()
@@ -346,19 +342,11 @@ object GrabacionRuta : ObservadorFuente {
         for (i in 0 until puntos.size - 1) {
             val p1 = puntos[i]
             val p2 = puntos[i + 1]
-            // Puntos sin señal GPS (0,0) no cuentan
-            if ((p1.latitud == 0.0 && p1.longitud == 0.0) || (p2.latitud == 0.0 && p2.longitud == 0.0)) continue
+            if (!hayGps(p1.latitud, p1.longitud) || !hayGps(p2.latitud, p2.longitud)) continue
             // Parado (semáforo, gasolinera…) el GPS "baila" unos metros y sumaba distancia falsa
             if (p1.velocidad < VELOCIDAD_MIN_KMH && p2.velocidad < VELOCIDAD_MIN_KMH) continue
-
-            val r = 6371.0
-            val dLat = Math.toRadians(p2.latitud - p1.latitud)
-            val dLon = Math.toRadians(p2.longitud - p1.longitud)
-            val a = sin(dLat / 2) * sin(dLat / 2) +
-                    cos(Math.toRadians(p1.latitud)) * cos(Math.toRadians(p2.latitud)) *
-                    sin(dLon / 2) * sin(dLon / 2)
-            val c = 2 * atan2(sqrt(a), sqrt(1 - a))
-            totalKm += r * c
+            val km = kmEntre(p1.latitud, p1.longitud, p2.latitud, p2.longitud)
+            if (km <= SALTO_KM) totalKm += km
         }
         return (totalKm * 100).roundToInt() / 100.0
     }

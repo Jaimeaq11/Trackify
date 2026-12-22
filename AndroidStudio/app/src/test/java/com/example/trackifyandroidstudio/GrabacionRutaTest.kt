@@ -15,22 +15,21 @@ class GrabacionRutaTest {
     private fun distancia(vararg puntos: PuntoRequest) = GrabacionRuta.calcularDistanciaKm(puntos.toList())
 
     @Test
-    fun unGradoDeLatitudSonUnos111Km() {
-        // 2πR/360 con R = 6371 km → 111,19 km
-        assertEquals(111.19, distancia(punto(37.0, -6.9), punto(38.0, -6.9)), 0.001)
-    }
-
-    @Test
-    fun distanciaRealHuelvaSevilla() {
-        // Huelva (37.2614, -6.9447) → Sevilla (37.3891, -5.9845): unos 86 km en línea recta
-        val km = distancia(punto(37.2614, -6.9447), punto(37.3891, -5.9845))
-        assertEquals(85.8, km, 1.0)
+    fun milesimasDeGradoDeLatitud() {
+        // 0,004° con R = 6371 km → 445 m
+        assertEquals(0.44, distancia(punto(37.0, -6.9), punto(37.004, -6.9)), 0.005)
     }
 
     @Test
     fun seSumanTodosLosTramos() {
-        val km = distancia(punto(37.0, -6.9), punto(37.5, -6.9), punto(38.0, -6.9))
-        assertEquals(111.19, km, 0.01)
+        val km = distancia(punto(37.0, -6.9), punto(37.004, -6.9), punto(37.008, -6.9))
+        assertEquals(0.89, km, 0.005)
+    }
+
+    @Test
+    fun unSaltoImposibleNoSumaDistancia() {
+        // Huelva → Sevilla de un punto al siguiente: el GPS se ha ido o faltan datos
+        assertEquals(0.0, distancia(punto(37.2614, -6.9447), punto(37.3891, -5.9845)), 0.0)
     }
 
     @Test
@@ -42,7 +41,7 @@ class GrabacionRutaTest {
     @Test
     fun losPuntosSinSenialGpsNoCuentan() {
         // Un (0,0) en medio sumaría miles de km falsos (viaje al golfo de Guinea)
-        val km = distancia(punto(37.0, -6.9), punto(0.0, 0.0), punto(37.0, -6.9))
+        val km = distancia(punto(37.0, -6.9), punto(0.0, 0.0), punto(37.001, -6.9))
         assertEquals(0.0, km, 0.0)
     }
 
@@ -56,8 +55,8 @@ class GrabacionRutaTest {
     @Test
     fun alArrancarDesdeParadoSiCuenta() {
         // Basta con que uno de los dos puntos vaya en marcha
-        val km = distancia(punto(37.0, -6.9, velocidad = 0.0), punto(38.0, -6.9, velocidad = 50.0))
-        assertEquals(111.19, km, 0.001)
+        val km = distancia(punto(37.0, -6.9, velocidad = 0.0), punto(37.004, -6.9, velocidad = 50.0))
+        assertEquals(0.44, km, 0.005)
     }
 
     // ---------- Fuente y puntos ----------

@@ -129,6 +129,8 @@
   * Gráfica de la ruta en unas 40 barras con el máximo de cada tramo, que se amplía con dos dedos o doble toque (`GraficaRuta`).
   * Probado en el Xiaomi contra un servidor local en memoria, en claro y oscuro y con la letra al 130 %: bienvenida, login, grabar con el móvil (parado), guardar, rutas, detalle, datos, perfil, motos y ajustes.
 
+* **Segunda vuelta del rediseño de la app (22/12/2026, rama `feature/rediseno-app-2`, sin commit):** azul del logo como color principal (oscurecido en claro), tarjetas en Rutas, detalle, Perfil, moto, Datos, Ajustes, Cuenta y Acerca de; iconos de los botones centrados. Grabar antes de salir ya no enseña un 0° y "Dispositivo" se puede elegir aunque no haya ninguno. La gráfica de la ruta es una línea con ejes y tiradores para ampliar; la trazada y la distancia se cortan donde no hubo GPS o hay un salto de más de 0,5 km (`Tramos.kt`). Datos tiene Resumen y Récords. Compila y pasan los tests (111). Probado el 22/12/2026 en el Xiaomi contra un servidor local en memoria: claro, oscuro y letra al 130 %, grabar y guardar con el móvil (parado) y la gráfica con el dedo y los tiradores. Tras probarlo Jaime, el mismo día: nada se mueve en Grabar al cambiar de origen, el mapa del detalle encoge al bajar y se queda a tres cuartos sobre la gráfica, unidades y meses con nombre en las gráficas, un periodo por apartado en Datos, sin "Sin dispositivo" en la moto y animaciones (barra deslizante, cascada, barras que crecen); visto en el Xiaomi en oscuro. Jaime ha probado el ampliar con dos dedos (va bien) y el ESP32 en moto, que sigue dando inclinaciones raras (es cosa del firmware, rama `feature/giroscopio-esp32`, PR #3). **Falta:** repasar estos últimos cambios en claro y con letra al 130 %.
+
 * **Identidad visual y repo:**
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
   * `CLAUDE.md`, este traspaso y skills en `.claude/skills/` (`diseno-trackify`: aspecto y distribución de la app).
@@ -184,6 +186,7 @@
 
 ### Pendientes
 
+* **Antes de cerrar la web:** decidir si lleva también el azul y las tarjetas de la app (comparten identidad). Y los minimapas de Rutas los calcula el servidor (`Trazada.java`): aún unen los huecos sin GPS.
 * **Rediseño de la app, lo que queda** (está hecho en `feature/rediseno`, ver Hechas): ver en el móvil Calibrar, Vincular con un dispositivo delante y Recortar foto con el aspecto nuevo.
 * **Rediseño de la web**, en aspecto y en distribución, con el estilo de la app; después de terminar la app. Absorbe el bloque 5.
 * **Aviso «¿no tienes moto?»** (idea para más adelante): una notificación a quien se saltó la moto en la bienvenida.

@@ -38,7 +38,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEditarPerfil"
-                    style="@style/Widget.Material3.Button.IconButton"
+                    style="@style/Widget.Trackify.Button.Icono"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     app:icon="@drawable/ic_edit"
@@ -47,7 +47,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAjustes"
-                    style="@style/Widget.Material3.Button.IconButton"
+                    style="@style/Widget.Trackify.Button.Icono"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginEnd="-12dp"
@@ -135,7 +135,7 @@
                 android:layout_marginTop="36dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion.Suelta"
                 android:accessibilityHeading="true"
                 android:text="Mis motos" />
 
@@ -159,7 +159,8 @@
 
             <LinearLayout
                 android:id="@+id/contenedorMotos"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginHorizontal="-8dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
@@ -167,7 +168,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAnadirMoto"
                 style="@style/Widget.Trackify.Button.Tonal"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="2dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:icon="@drawable/ic_add"

@@ -53,12 +53,13 @@
                 android:background="@drawable/bg_hoja"
                 android:elevation="1dp"
                 android:outlineProvider="none"
-                android:paddingHorizontal="@dimen/margen"
+                android:paddingHorizontal="@dimen/margen_tarjeta"
                 android:paddingTop="24dp"
                 android:paddingBottom="32dp">
 
                 <TextView
                     android:id="@+id/tvMotoDetalleNombre"
+                    android:paddingHorizontal="8dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Trackify.HeadlineMedium"
@@ -67,15 +68,31 @@
                     tools:text="La Negra"
                     android:textColor="?attr/colorOnSurface" />
 
-                <LinearLayout
-                    android:id="@+id/contenedorMotoDatos"
-                    android:layout_marginTop="12dp"
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:id="@+id/tarjetaMotoFicha"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical" />
+                    android:layout_marginTop="16dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
+                    android:paddingVertical="10dp">
+
+                    <LinearLayout
+                        android:id="@+id/contenedorMotoDatos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </com.example.trackifyandroidstudio.Tarjeta>
+
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical"
+                    android:padding="@dimen/margen_tarjeta">
 
                 <LinearLayout
-                    android:layout_marginTop="28dp"
+                    android:layout_marginTop="0dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
@@ -139,9 +156,17 @@
                         android:layout_height="wrap_content"
                         layout="@layout/item_cifra" />
                 </LinearLayout>
+                </com.example.trackifyandroidstudio.Tarjeta>
+
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical"
+                    android:padding="@dimen/margen_tarjeta">
 
                 <TextView
-                    android:layout_marginTop="36dp"
+                    android:layout_marginTop="0dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Trackify.Seccion"
@@ -168,7 +193,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnVincularDispositivo"
-                    style="@style/Widget.Trackify.Button.Tonal"
+                    style="@style/Widget.Trackify.Button.Tonal.EnTarjeta"
                     android:layout_marginTop="16dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -177,7 +202,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCalibrarDispositivo"
-                    style="@style/Widget.Trackify.Button.Tonal"
+                    style="@style/Widget.Trackify.Button.Tonal.EnTarjeta"
                     android:layout_marginTop="16dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -192,6 +217,7 @@
                     android:layout_height="wrap_content"
                     android:visibility="gone"
                     android:text="Desvincular" />
+                </com.example.trackifyandroidstudio.Tarjeta>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
