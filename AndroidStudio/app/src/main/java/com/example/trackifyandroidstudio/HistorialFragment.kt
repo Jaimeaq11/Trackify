@@ -4,33 +4,49 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.appbar.MaterialToolbar
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.R as M
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointBackward
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.time.Instant
+import java.time.ZoneOffset
+
+/** Primer y último día elegidos en el calendario. */
+private typealias RangoMs = androidx.core.util.Pair<Long, Long>
 
 class HistorialFragment : Fragment(R.layout.fragment_historial) {
 
     private lateinit var rootView: View
-    private lateinit var topAppBar: MaterialToolbar
-    private lateinit var progressHistorial: LinearProgressIndicator
+    private lateinit var recargar: SwipeRefreshLayout
     private lateinit var rvRutas: RecyclerView
-    private lateinit var layoutEstadoVacio: LinearLayout
-    private lateinit var ivEstado: ImageView
-    private lateinit var tvTituloEstado: TextView
-    private lateinit var tvEstadoHistorial: TextView
-    private lateinit var btnAccionEstado: MaterialButton
-    private var yaAnimado = false
+    private lateinit var estado: View
+    private lateinit var layoutFiltros: View
+    private lateinit var etBuscar: TextInputEditText
+    private lateinit var btnFiltros: MaterialButton
+    private lateinit var tvCuantas: TextView
+    /** Las rutas que ya se ven, para no repintar (y cortar la animación) si no ha cambiado nada. */
+    private var pintadas: List<RutaResponse> = emptyList()
+    private var porAnimar = true
+
+    private var todas: List<RutaResponse> = emptyList()
+    private var filtro = FiltroRutas()
 
     private val detalleRutaLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -38,7 +54,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         if (resultado.resultCode == Activity.RESULT_OK) {
             cargarRutas()
             resultado.data?.getStringExtra(RutaDetalleActivity.EXTRA_MENSAJE)?.let { mensaje ->
-                Snackbar.make(rootView, mensaje, Snackbar.LENGTH_SHORT).show()
+                Snackbar.make(rootView, mensaje, Snackbar.LENGTH_SHORT).encimaDeLaBarra(activity).show()
             }
         }
     }
@@ -47,23 +63,103 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         super.onViewCreated(view, savedInstanceState)
 
         rootView = view.findViewById(R.id.rootHistorial)
-        topAppBar = view.findViewById(R.id.topAppBarHistorial)
-        progressHistorial = view.findViewById(R.id.progressHistorial)
+        recargar = view.findViewById(R.id.recargarRutas)
         rvRutas = view.findViewById(R.id.rvRutas)
-        layoutEstadoVacio = view.findViewById(R.id.layoutEstadoVacio)
-        ivEstado = view.findViewById(R.id.ivEstadoHistorial)
-        tvTituloEstado = view.findViewById(R.id.tvTituloEstadoHistorial)
-        tvEstadoHistorial = view.findViewById(R.id.tvEstadoHistorial)
-        btnAccionEstado = view.findViewById(R.id.btnAccionEstadoHistorial)
+        estado = view.findViewById(R.id.estadoRutas)
 
         rvRutas.layoutManager = LinearLayoutManager(requireContext())
+        recargar.setColorSchemeColors(MaterialColors.getColor(recargar, M.attr.colorOnSurface))
+        recargar.setProgressBackgroundColorSchemeColor(MaterialColors.getColor(recargar, M.attr.colorSurfaceContainer))
+        recargar.setOnRefreshListener { cargarRutas() }
 
-        view.findViewById<MaterialButton>(R.id.btnRecargarRutas).setOnClickListener {
-            cargarRutas()
-        }
+        @Suppress("DEPRECATION")
+        (savedInstanceState?.getSerializable(CLAVE_FILTRO) as? FiltroRutas)?.let { filtro = it }
+        prepararFiltros(view)
 
         cargarRutas()
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putSerializable(CLAVE_FILTRO, filtro)
+    }
+
+    // ---------- Buscar y filtrar ----------
+
+    private fun prepararFiltros(view: View) {
+        layoutFiltros = view.findViewById(R.id.layoutFiltros)
+        etBuscar = view.findViewById(R.id.etBuscarRuta)
+        btnFiltros = view.findViewById(R.id.btnFiltros)
+        tvCuantas = view.findViewById(R.id.tvCuantasRutas)
+
+        etBuscar.doAfterTextChanged { texto ->
+            if (texto.toString() != filtro.texto) filtrar(filtro.copy(texto = texto.toString()))
+        }
+        // La lupa del teclado solo lo cierra: la lista ya se ha ido filtrando al escribir
+        etBuscar.setOnEditorActionListener { _, _, _ -> cerrarTeclado(); true }
+
+        btnFiltros.setOnClickListener {
+            cerrarTeclado()
+            HojaFiltros(requireContext(), todas, filtro, alCambiar = ::filtrar, alElegirFechas = ::elegirFechas).abrir()
+        }
+
+        // Si Android rehace la pantalla con el calendario abierto, se le vuelve a escuchar
+        @Suppress("UNCHECKED_CAST")
+        (childFragmentManager.findFragmentByTag(CALENDARIO) as? MaterialDatePicker<RangoMs>)?.let { escuchar(it) }
+    }
+
+    private fun elegirFechas() {
+        // Sin días futuros, y abre por el mes actual
+        val hoy = MaterialDatePicker.todayInUtcMilliseconds()
+        val limites = CalendarConstraints.Builder()
+            .setEnd(hoy).setOpenAt(hoy).setValidator(DateValidatorPointBackward.now()).build()
+        val calendario = MaterialDatePicker.Builder.dateRangePicker()
+            .setTitleText("Rutas entre estas fechas").setCalendarConstraints(limites).build()
+        escuchar(calendario)
+        calendario.show(childFragmentManager, CALENDARIO)
+    }
+
+    private fun escuchar(calendario: MaterialDatePicker<RangoMs>) {
+        calendario.addOnPositiveButtonClickListener { rango ->
+            filtrar(filtro.copy(desde = fechaApi(rango.first), hasta = fechaApi(rango.second)))
+        }
+    }
+
+    /** El calendario da las fechas como medianoche en UTC. */
+    private fun fechaApi(ms: Long): String = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().toString()
+
+    private fun limpiarFiltros() {
+        filtro = FiltroRutas()
+        etBuscar.setText("")
+        cerrarTeclado()
+        pintarLista()
+    }
+
+    private fun cerrarTeclado() {
+        etBuscar.clearFocus()
+        ViewCompat.getWindowInsetsController(etBuscar)?.hide(WindowInsetsCompat.Type.ime())
+    }
+
+    private fun filtrar(nuevo: FiltroRutas) {
+        filtro = nuevo
+        pintarLista()
+    }
+
+    private fun pintarFiltros(cuantas: Int) {
+        val puestos = filtro.puestos
+        btnFiltros.text = if (puestos == 0) "" else "$puestos"
+        // Sin filtros no se reserva hueco para el número: el icono queda centrado
+        btnFiltros.iconPadding = if (puestos == 0) 0 else (6 * resources.displayMetrics.density).toInt()
+        btnFiltros.contentDescription = when (puestos) {
+            0 -> "Filtrar y ordenar"
+            1 -> "Filtrar y ordenar, 1 puesto"
+            else -> "Filtrar y ordenar, $puestos puestos"
+        }
+        tvCuantas.isVisible = filtro.filtra
+        tvCuantas.text = "$cuantas de ${todas.size} rutas"
+    }
+
+    // ---------- Lista ----------
 
     fun recargarSiExiste() {
         if (isAdded) {
@@ -76,13 +172,13 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         val token = SessionManager(ctx).obtenerToken() ?: ""
 
         // Estado: cargando (la lista anterior se mantiene visible mientras tanto)
-        progressHistorial.visibility = View.VISIBLE
-        if (rvRutas.adapter == null) layoutEstadoVacio.visibility = View.GONE
+        recargar.isRefreshing = true
+        if (rvRutas.adapter == null) estado.isVisible = false
 
         RetrofitClient.api.obtenerMisRutas("Bearer $token").enqueue(object : Callback<List<RutaResponse>> {
             override fun onResponse(call: Call<List<RutaResponse>>, response: Response<List<RutaResponse>>) {
                 if (!isAdded) return
-                progressHistorial.visibility = View.GONE
+                recargar.isRefreshing = false
 
                 val lista = response.body()
                 when {
@@ -94,48 +190,85 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
 
             override fun onFailure(call: Call<List<RutaResponse>>, t: Throwable) {
                 if (!isAdded) return
-                progressHistorial.visibility = View.GONE
+                recargar.isRefreshing = false
                 mostrarError()
             }
         })
     }
 
     private fun mostrarRutas(lista: List<RutaResponse>) {
-        topAppBar.subtitle = if (lista.size == 1) "1 ruta" else "${lista.size} rutas"
-        layoutEstadoVacio.visibility = View.GONE
+        todas = lista
+        layoutFiltros.visibility = View.VISIBLE
+        // La moto elegida puede haberse quedado sin rutas (o borrado) desde la última carga
+        if (lista.none { it.motoId == filtro.motoId }) filtro = filtro.copy(motoId = null)
+        pintarLista()
+    }
+
+    private fun pintarLista() {
+        if (todas.isEmpty()) return
+        val lista = filtro.aplicar(todas)
+        pintarFiltros(lista.size)
+        if (lista.isEmpty()) {
+            mostrarEstado(
+                R.drawable.ic_search, "Ninguna ruta con esos filtros",
+                "Prueba con otras fechas u otro nombre.", "Quitar filtros"
+            ) { limpiarFiltros() }
+            return
+        }
+        estado.isVisible = false
         rvRutas.visibility = View.VISIBLE
-        // Las tarjetas entran escalonadas solo la primera vez, no en cada recarga
-        val primeraCarga = !yaAnimado
-        yaAnimado = true
-        rvRutas.adapter = RutaAdapter(lista, animarEntrada = primeraCarga) { rutaSeleccionada ->
+        if (rvRutas.adapter != null && lista == pintadas) return
+        pintadas = lista
+        rvRutas.adapter = RutaAdapter(lista) { rutaSeleccionada ->
             val intent = Intent(requireContext(), RutaDetalleActivity::class.java).apply {
                 putExtra(RutaDetalleActivity.EXTRA_RUTA, rutaSeleccionada)
             }
             detalleRutaLauncher.launch(intent)
         }
+        if (porAnimar && !isHidden) animarLista()
+    }
+
+    private fun animarLista() {
+        porAnimar = false
+        rvRutas.post { if (view != null) Animaciones.cascada(rvRutas) }
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (hidden) porAnimar = true
+        else if (view != null && rvRutas.adapter != null) animarLista()
     }
 
     private fun mostrarVacio() {
-        topAppBar.subtitle = null
-        rvRutas.adapter = null
-        rvRutas.visibility = View.GONE
-        Animaciones.mostrar(layoutEstadoVacio, true)
-        ivEstado.setImageResource(R.drawable.ic_routes)
-        tvTituloEstado.text = "Aún no tienes rutas"
-        tvEstadoHistorial.text = "Cuando grabes y guardes una salida, aparecerá aquí."
-        btnAccionEstado.text = "Iniciar mi primera ruta"
-        btnAccionEstado.setOnClickListener { (activity as? MainActivity)?.irATelemetria() }
+        sinRutas()
+        mostrarEstado(
+            R.drawable.ic_routes, "Aún no tienes rutas",
+            "Cuando grabes y guardes una salida, aparecerá aquí.", "Iniciar mi primera ruta"
+        ) { (activity as? MainActivity)?.irAGrabar() }
     }
 
     private fun mostrarError() {
-        topAppBar.subtitle = null
+        sinRutas()
+        mostrarEstado(
+            R.drawable.ic_cloud_off, "No se pudieron cargar tus rutas",
+            "Comprueba tu conexión a internet e inténtalo de nuevo.", "Reintentar"
+        ) { cargarRutas() }
+    }
+
+    private fun sinRutas() {
+        todas = emptyList()
+        layoutFiltros.visibility = View.GONE
+        tvCuantas.isVisible = false
+    }
+
+    private fun mostrarEstado(icono: Int, titulo: String, texto: String, boton: String, alPulsar: () -> Unit) {
         rvRutas.adapter = null
         rvRutas.visibility = View.GONE
-        Animaciones.mostrar(layoutEstadoVacio, true)
-        ivEstado.setImageResource(R.drawable.ic_cloud_off)
-        tvTituloEstado.text = "No se pudieron cargar tus rutas"
-        tvEstadoHistorial.text = "Comprueba tu conexión a internet e inténtalo de nuevo."
-        btnAccionEstado.text = "Reintentar"
-        btnAccionEstado.setOnClickListener { cargarRutas() }
+        estado.pintarEstado(icono, titulo, texto, boton, alPulsar)
+    }
+
+    private companion object {
+        const val CLAVE_FILTRO = "filtro"
+        const val CALENDARIO = "calendario"
     }
 }

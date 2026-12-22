@@ -35,6 +35,16 @@ class RevisionFinalTest {
     }
 
     @Test
+    fun laRutaConservaSuDispositivoAunqueYaNoEsteConectado() {
+        // Recuperada tras cerrar la app, sin reconectar: antes se quedaba sin serie y sin moto
+        assertEquals("A1B2C3", serieDeLaRuta(Origen.DISPOSITIVO, guardada = "A1B2C3", conectada = null))
+        // Manda el dispositivo con el que se empezó, no otro al que se conecte después
+        assertEquals("A1B2C3", serieDeLaRuta(Origen.DISPOSITIVO, guardada = "A1B2C3", conectada = "FFFFFF"))
+        assertEquals("FFFFFF", serieDeLaRuta(Origen.DISPOSITIVO, guardada = null, conectada = "FFFFFF"))
+        assertEquals(null, serieDeLaRuta(Origen.MOVIL, guardada = null, conectada = "A1B2C3"))
+    }
+
+    @Test
     fun rutaDelMovilRelanzadaPorAndroidSeAvisaComoParada() {
         assertTrue(avisarParadaAlRelanzar(intentNulo = true, grabando = true, origen = Origen.MOVIL))
         assertFalse(avisarParadaAlRelanzar(intentNulo = false, grabando = true, origen = Origen.MOVIL))

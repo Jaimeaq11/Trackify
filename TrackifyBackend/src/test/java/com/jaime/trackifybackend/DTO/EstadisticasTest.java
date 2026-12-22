@@ -37,7 +37,6 @@ class EstadisticasTest {
         // La inclinación cuenta en positivo, da igual el lado
         assertThat(stats.inclinacionMaxima()).isEqualTo(48.0);
         assertThat(stats.velocidadMaxima()).isEqualTo(140.0);
-        assertThat(stats.rutaMayorTumbada()).isSameAs(tumbada);
         assertThat(stats.rutaMasLarga()).isSameAs(larga);
     }
 
@@ -50,7 +49,8 @@ class EstadisticasTest {
         assertThat(stats.segundos()).isZero();
         assertThat(stats.inclinacionMaxima()).isZero();
         assertThat(stats.velocidadMaxima()).isZero();
-        assertThat(stats.rutaMayorTumbada()).isNull();
+        assertThat(stats.rutaMayorIzquierda()).isNull();
+        assertThat(stats.rutaMayorDerecha()).isNull();
         assertThat(stats.rutaMasLarga()).isNull();
     }
 
@@ -63,10 +63,24 @@ class EstadisticasTest {
 
     @Test
     void recordsPorLado() {
-        Estadisticas stats = Estadisticas.de(List.of(conLados(30, 41), conLados(45, 20)));
+        Ruta derecha = conLados(30, 41), izquierda = conLados(45, 20);
+
+        Estadisticas stats = Estadisticas.de(List.of(derecha, izquierda));
 
         assertThat(stats.inclinacionMaxIzquierda()).isEqualTo(45.0);
         assertThat(stats.inclinacionMaxDerecha()).isEqualTo(41.0);
+        assertThat(stats.rutaMayorIzquierda()).isSameAs(izquierda);
+        assertThat(stats.rutaMayorDerecha()).isSameAs(derecha);
+    }
+
+    @Test
+    void sinCurvasAUnLadoNoHayRecordYSiEmpatanGanaLaMasReciente() {
+        Ruta reciente = conLados(0, 30), antigua = conLados(0, 30);
+
+        Estadisticas stats = Estadisticas.de(List.of(reciente, antigua)); // vienen de más a menos reciente
+
+        assertThat(stats.rutaMayorIzquierda()).isNull();
+        assertThat(stats.rutaMayorDerecha()).isSameAs(reciente);
     }
 
     @Test

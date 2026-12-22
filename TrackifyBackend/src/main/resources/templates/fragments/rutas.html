@@ -4,11 +4,13 @@
 <!-- Fila de una ruta en un listado (panel e historial) -->
 <li th:fragment="item(r)" class="item-ruta"
     th:attr="data-nombre=${#strings.toLowerCase(r.nombre)}, data-fecha=${r.fecha}, data-distancia=${r.distanciaKm},
-             data-inclinacion=${@formato.abs(r.inclinacionMaxima)}, data-duracion=${r.duracionSegundos}">
+             data-inclinacion=${@formato.abs(r.inclinacionMaxima)}, data-duracion=${r.duracionSegundos},
+             data-origen=${r.origen}, data-moto=${r.motoId}">
     <a th:href="@{/rutas/{id}(id=${r.id})}">
-        <span class="icono-ruta" th:with="movil=${r.origen.name() == 'MOVIL'}"
+        <!-- Minimapa: la trazada coloreada por inclinación (la dibuja trackify.js); sin GPS, el icono de cómo se grabó -->
+        <span class="minimapa" th:attr="data-trazada=${r.trazada}" th:with="movil=${r.origen.name() == 'MOVIL'}"
               th:title="${movil} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'">
-            <svg class="i"><use th:href="${movil} ? '#i-movil' : '#i-moto'" href="#i-moto"/></svg>
+            <svg class="i"><use th:href="${movil} ? '#i-movil' : '#i-chip'" href="#i-chip"/></svg>
         </span>
         <span class="ruta-texto">
             <span class="nombre" th:text="${r.nombre}">Ruta</span>
@@ -16,12 +18,14 @@
                 <span th:text="${@formato.fecha(r.fecha)}">fecha</span>
                 <th:block th:if="${r.horaInicio != null}"> · <span th:text="${@formato.hora(r.horaInicio)}"></span></th:block>
             </span>
+            <span class="meta num" style="display:block">
+                <span th:text="${@formato.distancia(r.distanciaKm)}">0 km</span> · <span th:text="${@formato.duracion(r.duracionSegundos)}">00:00</span>
+            </span>
         </span>
-        <span class="metricas">
-            <span th:text="${@formato.distancia(r.distanciaKm)}">0 km</span>
-            <span class="opc" th:text="${@formato.duracion(r.duracionSegundos)}">00:00</span>
-            <span class="chip" th:classappend="'chip-' + ${@formato.franja(r.inclinacionMaxima)}"
-                  th:text="${@formato.inclinacion(r.inclinacionMaxima)}" title="Inclinación máxima">0°</span>
+        <!-- Una foto pequeña con el contador de las demás, en un hueco a un lado -->
+        <span class="foto-lado" th:if="${!r.fotos.isEmpty()}">
+            <img th:src="${r.fotos.get(0).miniatura}" alt="" loading="lazy" width="78" height="78">
+            <span class="mas" th:if="${r.fotos.size() > 1}" th:text="'+' + ${r.fotos.size() - 1}">+2</span>
         </span>
         <svg class="i chevron"><use href="#i-chevron-der"/></svg>
     </a>

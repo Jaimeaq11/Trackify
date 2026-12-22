@@ -11,10 +11,27 @@
     }
 
     // Menú de usuario: se cierra al pulsar fuera o con Escape
-    document.querySelectorAll(".menu-usuario").forEach((menu) => {
+    document.querySelectorAll(".menu-usuario, .menu-mas").forEach((menu) => {
         document.addEventListener("click", (e) => { if (!menu.contains(e.target)) menu.removeAttribute("open"); });
         document.addEventListener("keydown", (e) => { if (e.key === "Escape") menu.removeAttribute("open"); });
     });
+
+    // Ajustes: tema de la web (sistema, claro u oscuro), guardado en el navegador
+    const selectorTema = document.getElementById("selector-tema");
+    if (selectorTema) {
+        const raiz = document.documentElement;
+        const marcar = () => {
+            const actual = raiz.getAttribute("data-tema") || "sistema";
+            selectorTema.querySelectorAll("button").forEach((b) => b.classList.toggle("activa", b.dataset.tema === actual));
+        };
+        selectorTema.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+            const tema = b.dataset.tema;
+            try { if (tema === "sistema") localStorage.removeItem("tema"); else localStorage.setItem("tema", tema); } catch (e) { /* sin almacenamiento */ }
+            if (tema === "sistema") raiz.removeAttribute("data-tema"); else raiz.setAttribute("data-tema", tema);
+            marcar();
+        }));
+        marcar();
+    }
 
     // Diálogos: data-abrir="id" abre, data-cerrar cierra, clic en el fondo cierra
     document.querySelectorAll("[data-abrir]").forEach((boton) => {
@@ -31,6 +48,24 @@
             const enviar = form.querySelector("[type=submit]");
             if (enviar) setTimeout(() => { enviar.disabled = true; }, 0);
         }));
+    });
+
+    // Confirmaciones: <form data-confirma="Título|Texto|Verbo"> abre un diálogo en rojo antes de enviar
+    document.querySelectorAll("form[data-confirma]").forEach((form) => {
+        const [titulo, texto, verbo] = form.dataset.confirma.split("|");
+        const dialogo = document.createElement("dialog");
+        dialogo.className = "dialogo";
+        dialogo.innerHTML = '<div class="dialogo-cuerpo"><h2></h2><p class="texto"></p></div>' +
+            '<div class="dialogo-acciones"><button class="btn btn-fantasma" type="button">Cancelar</button>' +
+            '<button class="btn btn-peligro" type="button"></button></div>';
+        dialogo.querySelector("h2").textContent = titulo;
+        dialogo.querySelector(".texto").textContent = texto;
+        const [cancelar, confirmar] = dialogo.querySelectorAll("button");
+        confirmar.textContent = verbo;
+        cancelar.addEventListener("click", () => dialogo.close());
+        confirmar.addEventListener("click", () => { confirmar.disabled = true; form.submit(); });
+        document.body.appendChild(dialogo);
+        form.addEventListener("submit", (e) => { e.preventDefault(); dialogo.showModal(); });
     });
 
     // Contraseñas: botón con ojo para ver u ocultar lo que se escribe
@@ -75,43 +110,75 @@
         });
     });
 
-    // Historial: buscar por nombre y ordenar sin recargar
+    // Historial: buscar, filtrar y ordenar sin recargar
     const lista = document.getElementById("lista-rutas");
     const buscador = document.getElementById("buscar-ruta");
-    const orden = document.getElementById("ordenar-rutas");
-    if (lista && buscador && orden) {
+    if (lista && buscador) {
         const items = Array.from(lista.children);
-        const sinResultados = document.getElementById("sin-resultados");
+        const campo = (id) => document.getElementById(id);
+        const orden = campo("ordenar-rutas"), fechas = campo("filtro-fechas"), origen = campo("filtro-origen");
+        const moto = campo("filtro-moto"); // no está si solo hay una moto
+        const desde = campo("fecha-desde"), hasta = campo("fecha-hasta");
+        const limpiar = campo("limpiar-filtros"), cuantas = campo("cuantas-rutas");
+        const total = cuantas.textContent;
+        const controles = [buscador, orden, fechas, origen, moto, desde, hasta].filter(Boolean);
+        // "Cádiz" y "cadiz" cuentan como lo mismo
+        const sinTildes = (t) => t.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+
+        /** Primer y último día que entran, como "2026-12-19" (se comparan como texto). */
+        const rango = () => {
+            if (fechas.value === "elegir") return [desde.value, hasta.value];
+            if (!fechas.value) return ["", ""];
+            const [unidad, cuantos] = fechas.value.split("-"); // "dias-30", "meses-3"
+            const d = new Date(), dia = d.getDate();
+            if (unidad === "dias") {
+                d.setDate(dia - (cuantos - 1)); // hoy cuenta como uno
+            } else {
+                d.setMonth(d.getMonth() - cuantos);
+                if (d.getDate() !== dia) d.setDate(0); // ese mes no tiene ese día: el último que tenga
+            }
+            return [[d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"), ""];
+        };
 
         const filtrar = () => {
-            const texto = buscador.value.trim().toLowerCase();
+            campo("rango-fechas").classList.toggle("oculto", fechas.value !== "elegir");
+            const texto = sinTildes(buscador.value.trim()), idMoto = moto ? moto.value : "";
+            const [primero, ultimo] = rango();
+            const filtra = Boolean(texto || idMoto || origen.value || primero || ultimo);
             let visibles = 0;
             items.forEach((li) => {
-                const ok = li.dataset.nombre.includes(texto);
+                const d = li.dataset;
+                const ok = sinTildes(d.nombre).includes(texto)
+                    && (!idMoto || d.moto === idMoto)
+                    && (!origen.value || d.origen === origen.value)
+                    && (!primero || d.fecha >= primero)
+                    && (!ultimo || d.fecha <= ultimo);
                 li.classList.toggle("oculto", !ok);
                 if (ok) visibles++;
             });
-            sinResultados.classList.toggle("oculto", visibles > 0);
+            campo("sin-resultados").classList.toggle("oculto", visibles > 0);
+            cuantas.textContent = filtra ? visibles + " de " + total : total;
+            limpiar.classList.toggle("oculto", !filtra && !fechas.value && orden.value === "fecha");
+
+            const clave = orden.value;
+            const ordenados = clave === "fecha" ? items // ya vienen por fecha del servidor
+                : items.slice().sort((a, b) => parseFloat(b.dataset[clave]) - parseFloat(a.dataset[clave]));
+            ordenados.forEach((li) => lista.appendChild(li));
         };
 
-        const ordenar = () => {
-            const campo = orden.value;
-            const ordenados = items.slice().sort((a, b) => {
-                if (campo === "fecha") return 0; // ya vienen por fecha del servidor
-                return parseFloat(b.dataset[campo]) - parseFloat(a.dataset[campo]);
-            });
-            (campo === "fecha" ? items : ordenados).forEach((li) => lista.appendChild(li));
-        };
-
-        buscador.addEventListener("input", filtrar);
-        orden.addEventListener("change", ordenar);
+        controles.forEach((c) => c.addEventListener("input", filtrar));
+        limpiar.addEventListener("click", () => {
+            controles.forEach((c) => { if (c.tagName === "SELECT") c.selectedIndex = 0; else c.value = ""; });
+            filtrar();
+        });
+        filtrar(); // al volver atrás el navegador recuerda lo elegido
     }
 
     /* =====================================================
        Efectos visuales
        ===================================================== */
     const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Móvil/tablet: sin ratón no hay efectos de foco ni inclinación, y el medidor va a 30 fps
+    // Móvil/tablet: el medidor de la landing va a 30 fps
     const conRaton = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     // Contador: anima el primer número del texto (formato español: 1.234,5) desde 0
@@ -152,50 +219,6 @@
         animables.forEach((el) => el.classList.add("visible"));
     }
 
-    // Foco de luz que sigue al ratón dentro de las tarjetas
-    const conFoco = ".tarjeta, .stat, .paso, .funcion, .componente, .franja";
-    if (conRaton) document.addEventListener("pointermove", (e) => {
-        const el = e.target.closest && e.target.closest(conFoco);
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        el.style.setProperty("--mx", (e.clientX - r.left) + "px");
-        el.style.setProperty("--my", (e.clientY - r.top) + "px");
-    }, { passive: true });
-
-    // Resplandor del hero que sigue al ratón
-    const hero = document.querySelector(".hero");
-    if (hero && !reducido && conRaton) {
-        hero.addEventListener("pointermove", (e) => {
-            const r = hero.getBoundingClientRect();
-            hero.style.setProperty("--hx", (e.clientX - r.left) + "px");
-            hero.style.setProperty("--hy", (e.clientY - r.top) + "px");
-        }, { passive: true });
-    }
-
-    // Inclinación 3D suave al pasar el ratón: data-tilt
-    if (!reducido && conRaton) {
-        document.querySelectorAll("[data-tilt]").forEach((el) => {
-            el.addEventListener("pointermove", (e) => {
-                const r = el.getBoundingClientRect();
-                const x = (e.clientX - r.left) / r.width - 0.5;
-                const y = (e.clientY - r.top) / r.height - 0.5;
-                el.style.transform = `perspective(1100px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg)`;
-            });
-            el.addEventListener("pointerleave", () => { el.style.transform = ""; });
-        });
-    }
-
-    // Barra de progreso de lectura
-    const progreso = document.getElementById("progreso");
-    if (progreso) {
-        const pintar = () => {
-            const total = document.documentElement.scrollHeight - window.innerHeight;
-            progreso.style.transform = `scaleX(${total > 0 ? window.scrollY / total : 0})`;
-        };
-        pintar();
-        window.addEventListener("scroll", pintar, { passive: true });
-    }
-
     // Cabina de la landing: medidor de tumbada simulado en directo
     const cabina = document.getElementById("cabina");
     if (cabina) iniciarCabina(cabina);
@@ -212,7 +235,8 @@
             const a = grados * Math.PI / 180;
             return [CX + r * Math.sin(a), CY - r * Math.cos(a)];
         };
-        const color = (abs) => abs < 15 ? "#4ADE80" : abs < 30 ? "#FACC15" : abs < 40 ? "#FB923C" : "#F87171";
+        const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+        const color = (abs) => css(abs < 15 ? "--t-baja" : abs < 30 ? "--t-media" : abs < 40 ? "--t-alta" : "--t-extrema");
         const fmt1 = (n) => n.toFixed(1).replace(".", ",");
 
         // Marcas y números del arco
@@ -222,15 +246,15 @@
             const [x1, y1] = polar(g, R - 14), [x2, y2] = polar(g, R - 14 - largo);
             const l = document.createElementNS(NS, "line");
             l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
-            l.setAttribute("stroke", g % 15 === 0 ? "#64748B" : "#334155");
+            l.setAttribute("stroke", "var(--texto-2)");
             l.setAttribute("stroke-width", g % 15 === 0 ? 2 : 1.2);
             marcas.appendChild(l);
             if (g % 15 === 0 && g !== 0 && Math.abs(g) < 60) {
                 const [tx, ty] = polar(g, R + 18);
                 const t = document.createElementNS(NS, "text");
                 t.setAttribute("x", tx); t.setAttribute("y", ty + 4);
-                t.setAttribute("text-anchor", "middle"); t.setAttribute("fill", "#64748B");
-                t.setAttribute("font-size", "11"); t.setAttribute("font-family", "Inter, sans-serif");
+                t.setAttribute("text-anchor", "middle"); t.setAttribute("fill", "var(--texto-2)");
+                t.setAttribute("font-size", "11"); t.setAttribute("font-family", "Figtree, sans-serif");
                 t.textContent = Math.abs(g) + "°";
                 marcas.appendChild(t);
             }
@@ -300,4 +324,48 @@
         }
         pedir();
     }
+
+    // Minimapas de las listas de rutas: la trazada reducida ("lat,lon,inclinación;…"), coloreada por inclinación
+    document.querySelectorAll(".minimapa[data-trazada]").forEach((caja) => {
+        const puntos = (caja.dataset.trazada || "").split(";").filter(Boolean).map((t) => t.split(",").map(Number));
+        if (puntos.length < 2) return; // sin GPS se queda el icono
+        const lat0 = puntos.reduce((a, p) => a + p[0], 0) / puntos.length;
+        const kx = Math.cos(lat0 * Math.PI / 180);
+        const xy = puntos.map((p) => [p[1] * kx, -p[0], p[2]]);
+        const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
+        const x0 = Math.min(...xs), y0 = Math.min(...ys);
+        const ancho = Math.max(Math.max(...xs) - x0, 1e-6), alto = Math.max(Math.max(...ys) - y0, 1e-6);
+        const e = 80 / Math.max(ancho, alto), m = 10;
+        const dx = m + (80 - ancho * e) / 2, dy = m + (80 - alto * e) / 2;
+        const px = (p) => ((p[0] - x0) * e + dx).toFixed(1), py = (p) => ((p[1] - y0) * e + dy).toFixed(1);
+        const franja = (g) => { g = Math.abs(g); return g < 15 ? "baja" : g < 30 ? "media" : g < 40 ? "alta" : "extrema"; };
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("aria-hidden", "true");
+        // Cada tramo toma el color de la inclinación del punto al que llega; los vecinos del mismo color se juntan
+        let d = "M" + px(xy[0]) + " " + py(xy[0]), color = franja(xy[1][2]);
+        const trazo = (c, dd) => {
+            const path = document.createElementNS(ns, "path");
+            path.setAttribute("d", dd);
+            path.setAttribute("fill", "none");
+            path.setAttribute("stroke", "var(--t-" + c + ")");
+            path.setAttribute("stroke-width", "4");
+            path.setAttribute("stroke-linecap", "round");
+            path.setAttribute("stroke-linejoin", "round");
+            svg.appendChild(path);
+        };
+        for (let i = 1; i < xy.length; i++) {
+            const c = franja(xy[i][2]);
+            if (c !== color) { trazo(color, d); d = "M" + px(xy[i - 1]) + " " + py(xy[i - 1]); color = c; }
+            d += "L" + px(xy[i]) + " " + py(xy[i]);
+        }
+        trazo(color, d);
+        caja.replaceChildren(svg);
+    });
+
+    // Selectores de archivo ocultos: al elegir el archivo se envía su formulario
+    document.querySelectorAll("input[type=file][data-autoenviar]").forEach((input) => {
+        input.addEventListener("change", () => { if (input.files.length && input.form) input.form.submit(); });
+    });
 })();

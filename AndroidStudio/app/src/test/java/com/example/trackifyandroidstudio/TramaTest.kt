@@ -55,6 +55,12 @@ class TramaTest {
     }
 
     @Test
+    fun sinPosicionNoHayGps() {
+        assertEquals(false, Telemetria.desdeTrama("0.0,0.0,0.0,1.0,1.0")!!.conGps)
+        assertEquals(true, Telemetria.desdeTrama("37.26,-6.94,0.0,1.0,1.0")!!.conGps)
+    }
+
+    @Test
     fun tramaIncompletaSeDescarta() {
         assertNull(Telemetria.desdeTrama("37.26,-6.94,85.5"))
         assertNull(Telemetria.desdeTrama(""))

@@ -1,22 +1,20 @@
 package com.example.trackifyandroidstudio
 
+import android.view.ViewGroup
 import android.app.Activity
 import android.content.Context
-import android.content.DialogInterface
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
+import androidx.appcompat.widget.PopupMenu
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
-import com.google.android.material.appbar.MaterialToolbar
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -25,7 +23,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-/** Detalle de una moto: datos, estadísticas y su dispositivo Trackify (vincular / desvincular). */
+/** Ficha de una moto: sus datos, sus números y su dispositivo Trackify (vincular, calibrar o desvincular). */
 class MotoDetalleActivity : AppCompatActivity() {
 
     companion object {
@@ -39,24 +37,23 @@ class MotoDetalleActivity : AppCompatActivity() {
     private var motoId = 0L
     private var moto: MotoResponse? = null
     private lateinit var rootView: View
-    private lateinit var topAppBar: MaterialToolbar
+    private lateinit var btnMas: View
     private lateinit var progress: LinearProgressIndicator
     private lateinit var ivFoto: ImageView
     private lateinit var ivPlaceholder: ImageView
     private lateinit var tvNombre: TextView
-    private lateinit var tvInfo: TextView
-    private lateinit var tvRutas: TextView
-    private lateinit var tvDistancia: TextView
-    private lateinit var tvTiempo: TextView
-    private lateinit var tvInclinacion: TextView
-    private lateinit var tvLados: TextView
-    private lateinit var tvVelocidad: TextView
-    private lateinit var ivDispositivo: ImageView
+    private lateinit var contenedorDatos: LinearLayout
     private lateinit var tvDispositivoNombre: TextView
     private lateinit var tvDispositivoAyuda: TextView
     private lateinit var btnVincular: MaterialButton
+    private lateinit var btnCalibrar: MaterialButton
     private lateinit var btnDesvincular: MaterialButton
     private val token by lazy { "Bearer " + (SessionManager(this).obtenerToken() ?: "") }
+
+    // Calibrar solo se puede con el dispositivo conectado
+    private val observadorBle = object : ConexionBle.Observador {
+        override fun onEstado(estado: ConexionBle.Estado) = pintarDispositivo()
+    }
 
     // Tras editar o vincular se recarga la moto
     private val abrirPantalla = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
@@ -68,7 +65,7 @@ class MotoDetalleActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+        enableEdgeToEdge() // la foto llega hasta arriba, por detrás de la barra de estado
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_moto_detalle)
 
@@ -79,52 +76,56 @@ class MotoDetalleActivity : AppCompatActivity() {
         }
 
         rootView = findViewById(R.id.rootMotoDetalle)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.appBarMotoDetalle)) { view, insets ->
-            view.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top)
-            insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.scrollMotoDetalle)) { view, insets ->
-            view.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
-            insets
-        }
-
-        topAppBar = findViewById(R.id.topAppBarMotoDetalle)
-        topAppBar.setNavigationOnClickListener { finish() }
-        topAppBar.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.accion_editar_moto -> {
-                    moto?.let { abrirPantalla.launch(MotoFormActivity.intentEditar(this, it)) }
-                    true
-                }
-                R.id.accion_eliminar_moto -> { confirmarEliminar(); true }
-                else -> false
-            }
-        }
+        prepararBarraFlotante(rootView, findViewById(R.id.scrollMotoDetalle), findViewById(R.id.zonaFoto)) { finish() }
+        btnMas = findViewById(R.id.btnMas)
+        btnMas.setOnClickListener { abrirMenu() }
 
         progress = findViewById(R.id.progressMotoDetalle)
         ivFoto = findViewById(R.id.ivMotoDetalleFoto)
         ivPlaceholder = findViewById(R.id.ivMotoDetallePlaceholder)
         tvNombre = findViewById(R.id.tvMotoDetalleNombre)
-        tvInfo = findViewById(R.id.tvMotoDetalleInfo)
-        tvRutas = findViewById(R.id.tvMotoStatRutas)
-        tvDistancia = findViewById(R.id.tvMotoStatDistancia)
-        tvTiempo = findViewById(R.id.tvMotoStatTiempo)
-        tvInclinacion = findViewById(R.id.tvMotoStatInclinacion)
-        tvLados = findViewById(R.id.tvMotoStatLados)
-        tvVelocidad = findViewById(R.id.tvMotoStatVelocidad)
-        ivDispositivo = findViewById(R.id.ivMotoDispositivo)
+        contenedorDatos = findViewById(R.id.contenedorMotoDatos)
         tvDispositivoNombre = findViewById(R.id.tvMotoDispositivoNombre)
         tvDispositivoAyuda = findViewById(R.id.tvMotoDispositivoAyuda)
         btnVincular = findViewById(R.id.btnVincularDispositivo)
+        btnCalibrar = findViewById(R.id.btnCalibrarDispositivo)
         btnDesvincular = findViewById(R.id.btnDesvincularDispositivo)
 
         btnVincular.setOnClickListener {
             moto?.let { abrirPantalla.launch(VincularDispositivoActivity.intent(this, it.id, it.nombre)) }
         }
+        btnCalibrar.setOnClickListener { startActivity(Intent(this, CalibracionActivity::class.java)) }
         btnDesvincular.setOnClickListener { confirmarDesvincular() }
 
-        setMenuHabilitado(false)
+        btnMas.isEnabled = false
         cargarMoto()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ConexionBle.añadirObservador(observadorBle)
+        pintarDispositivo()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        ConexionBle.quitarObservador(observadorBle)
+    }
+
+    private fun abrirMenu() {
+        PopupMenu(this, btnMas).apply {
+            inflate(R.menu.menu_moto_detalle)
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    R.id.accion_editar_moto -> moto?.let {
+                        abrirPantalla.launch(MotoFormActivity.intentEditar(this@MotoDetalleActivity, it))
+                    }
+                    R.id.accion_eliminar_moto -> confirmarEliminar()
+                }
+                true
+            }
+            show()
+        }
     }
 
     private fun cargarMoto() {
@@ -154,56 +155,74 @@ class MotoDetalleActivity : AppCompatActivity() {
     private fun mostrar(detalle: MotoDetalleResponse) {
         val m = detalle.moto
         moto = m
-        setMenuHabilitado(true)
-        topAppBar.title = m.nombre
+        btnMas.isEnabled = true
+        tituloBarraFlotante(m.nombre)
         tvNombre.text = m.nombre
-        tvInfo.text = MotoFormato.resumen(m, completo = true)
+        pintarDatos(m)
         MotoFormato.cargarFoto(ivFoto, ivPlaceholder, m.fotoURL)
+        // Sin foto, el hueco es más bajo: no hay nada que enseñar
+        findViewById<View>(R.id.zonaFoto).updateLayoutParams {
+            height = resources.getDimensionPixelSize(if (m.fotoURL.isNullOrBlank()) R.dimen.moto_sin_foto else R.dimen.moto_con_foto)
+        }
 
         val e = detalle.estadisticas
-        tvRutas.text = e.rutas.toString()
-        tvDistancia.text = Formato.distancia(e.distanciaKm)
-        tvTiempo.text = Formato.duracion(e.segundos)
-        tvInclinacion.text = Formato.inclinacion(e.inclinacionMaxima)
-        tvLados.text = Formato.lados(e.inclinacionMaxIzquierda, e.inclinacionMaxDerecha)
-        tvVelocidad.text = if (e.rutas > 0) {
-            "Velocidad máxima registrada: ${Formato.velocidad(e.velocidadMaxima)}"
-        } else {
-            "Aún no hay rutas con esta moto"
-        }
+        findViewById<View>(R.id.cifraRutas).pintarCifra("Rutas", e.rutas.toString())
+        findViewById<View>(R.id.cifraDistancia).pintarCifra("Distancia", Formato.distancia(e.distanciaKm))
+        findViewById<View>(R.id.cifraTiempo).pintarCifra("En marcha", Formato.tiempoTotal(e.segundos))
+        findViewById<View>(R.id.cifraVelocidad).pintarCifra("Vel. máxima", Formato.velocidad(e.velocidadMaxima))
+        findViewById<View>(R.id.cifraIzquierda)
+            .pintarCifra("Máx. izquierda", Formato.inclinacion(e.inclinacionMaxIzquierda))
+        findViewById<View>(R.id.cifraDerecha).pintarCifra("Máx. derecha", Formato.inclinacion(e.inclinacionMaxDerecha))
 
+        // Se mantiene la lista local al día (conectar solo a dispositivos propios)
+        m.dispositivoSerie?.let { SessionManager(this).añadirDispositivo(it) }
+        pintarDispositivo()
+    }
+
+    private fun pintarDispositivo() {
+        val m = moto ?: return
         val serie = m.dispositivoSerie
-        val vinculado = serie != null
-        val colorIcono = if (vinculado) R.color.md_theme_secondary else R.color.md_theme_onSurfaceVariant
-        ivDispositivo.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, colorIcono))
-        if (serie != null) {
-            tvDispositivoNombre.text = ConexionBle.nombreBle(serie)
-            tvDispositivoAyuda.text = "Las rutas grabadas con este dispositivo se guardan en esta moto."
-            // Se mantiene la lista local al día (conectar solo a dispositivos propios)
-            SessionManager(this).añadirDispositivo(serie)
-        } else {
-            tvDispositivoNombre.text = "Sin dispositivo"
-            tvDispositivoAyuda.text = "Vincula el dispositivo Trackify instalado en esta moto para grabar sus rutas."
+        val conectado = serie != null && ConexionBle.estaConectado && ConexionBle.serieConectada == serie
+        tvDispositivoNombre.text = serie?.let(ConexionBle::nombreBle)
+        tvDispositivoNombre.isVisible = serie != null
+        // Sin nombre, la explicación queda a la misma distancia del título que tendría él
+        tvDispositivoAyuda.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = (resources.displayMetrics.density * if (serie == null) 8 else 2).toInt()
         }
-        btnVincular.visibility = if (vinculado) View.GONE else View.VISIBLE
-        btnDesvincular.visibility = if (vinculado) View.VISIBLE else View.GONE
+        tvDispositivoAyuda.text = when {
+            serie == null -> "Vincula el Trackify instalado en esta moto para grabar con él."
+            conectado -> "Conectado. Calíbralo al instalarlo en la moto."
+            else -> "Sin conectar. Conéctalo en Grabar para poder calibrarlo."
+        }
+        btnVincular.isVisible = serie == null
+        btnCalibrar.isVisible = serie != null
+        btnCalibrar.isEnabled = conectado
+        btnDesvincular.isVisible = serie != null
+    }
+
+    /** Ficha de la moto: una fila por dato; los que no ha rellenado no salen. */
+    private fun pintarDatos(m: MotoResponse) {
+        contenedorDatos.removeAllViews()
+        MotoFormato.datos(m).forEach { (etiqueta, valor) ->
+            val fila = layoutInflater.inflate(R.layout.item_moto_dato, contenedorDatos, false)
+            fila.findViewById<TextView>(R.id.tvDatoEtiqueta).text = etiqueta
+            fila.findViewById<TextView>(R.id.tvDatoValor).text = valor
+            contenedorDatos.addView(fila)
+        }
+        findViewById<View>(R.id.tarjetaMotoFicha).isVisible = contenedorDatos.childCount > 0
     }
 
     // ---------- Dispositivo ----------
 
     private fun confirmarDesvincular() {
         val serie = moto?.dispositivoSerie ?: return
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("¿Desvincular ${ConexionBle.nombreBle(serie)}?")
             .setMessage("El dispositivo dejará de estar asociado a tu cuenta y podrá vincularse a otra moto o a otra persona. Tus rutas no se borran.")
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Desvincular") { _, _ -> desvincular(serie) }
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
-        }
-        dialog.show()
+            .show()
+            .marcarDestructivo()
     }
 
     private fun desvincular(serie: String) {
@@ -236,17 +255,13 @@ class MotoDetalleActivity : AppCompatActivity() {
 
     private fun confirmarEliminar() {
         val m = moto ?: return
-        val dialog = MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("¿Eliminar «${m.nombre}»?")
             .setMessage("Se borrará la moto y se liberará su dispositivo. Tus rutas se conservan, pero sin moto asignada.")
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Eliminar") { _, _ -> eliminar(m) }
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.md_theme_error))
-        }
-        dialog.show()
+            .show()
+            .marcarDestructivo()
     }
 
     private fun eliminar(m: MotoResponse) {
@@ -285,10 +300,5 @@ class MotoDetalleActivity : AppCompatActivity() {
         progress.visibility = if (cargando) View.VISIBLE else View.GONE
         btnVincular.isEnabled = !cargando
         btnDesvincular.isEnabled = !cargando
-    }
-
-    private fun setMenuHabilitado(habilitado: Boolean) {
-        topAppBar.menu.findItem(R.id.accion_editar_moto)?.isEnabled = habilitado
-        topAppBar.menu.findItem(R.id.accion_eliminar_moto)?.isEnabled = habilitado
     }
 }

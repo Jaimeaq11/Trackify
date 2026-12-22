@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo oscuro: mismos nombres que values/colors.xml (modo claro); Android elige según el tema -->
+
+    <!-- Tinta: texto, iconos activos y botón principal -->
+    <color name="md_theme_primary">#00CFFF</color>
+    <color name="md_theme_onPrimary">#0B1229</color>
+    <color name="md_theme_primaryContainer">#18404A</color>
+    <color name="md_theme_onPrimaryContainer">#00CFFF</color>
+    <color name="md_theme_secondary">#F5F5F3</color>
+    <color name="md_theme_onSecondary">#0C0D0E</color>
+    <color name="md_theme_secondaryContainer">#34383B</color>
+    <color name="md_theme_onSecondaryContainer">#F5F5F3</color>
+
+    <!-- Botón secundario -->
+    <color name="boton_tonal">#1D2022</color>
+
+    <!-- Grabando, errores y borrar -->
+    <color name="md_theme_error">#F87171</color>
+    <color name="md_theme_onError">#450A0A</color>
+
+    <!-- Fondo, rellenos suaves y líneas -->
+    <color name="md_theme_surface">#0C0D0E</color>
+    <color name="md_theme_onSurface">#F5F5F3</color>
+    <color name="md_theme_surfaceVariant">#1D2022</color>
+    <color name="md_theme_onSurfaceVariant">#A5A8AB</color>
+    <color name="md_theme_surfaceContainerLowest">#0C0D0E</color>
+    <color name="md_theme_surfaceContainerLow">#151719</color>
+    <color name="md_theme_surfaceContainer">#1D2022</color>
+    <color name="md_theme_surfaceContainerHigh">#1D2022</color>
+    <color name="md_theme_surfaceContainerHighest">#2D3134</color>
+    <color name="md_theme_outline">#8A8E92</color>
+    <color name="md_theme_outlineVariant">#33373A</color>
+
+    <!-- Lo que flota sobre el contenido: barra de pestañas y su pestaña activa -->
+    <color name="barra_fondo">#2A2D30</color>
+    <color name="barra_activa">#18404A</color>
+
+    <!-- Punto elegido en el mapa y la gráfica -->
+    <color name="acento_mapa">#00CFFF</color>
+
+    <!-- Debajo de "© OpenStreetMap", sobre el mapa -->
+    <color name="fondo_atribucion">#CC0C0D0E</color>
+
+    <!-- Todo listo para grabar -->
+    <color name="estado_listo">#4ADE80</color>
+
+    <!-- Solo para la inclinación: trazada, medidor y gráfica -->
+    <color name="tumbada_baja">#4ADE80</color>
+    <color name="tumbada_media">#FACC15</color>
+    <color name="tumbada_alta">#FB923C</color>
+    <color name="tumbada_extrema">#F87171</color>
+    <!-- Texto, enlaces e iconos en azul -->
+    <color name="azul_texto">#00CFFF</color>
+    <!-- Barras sin elegir de la gráfica de km -->
+    <color name="barra_km">#4A5054</color>
+</resources>

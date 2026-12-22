@@ -34,12 +34,18 @@ public class Ruta {
     private LocalTime horaFin;
     private String descripcion;
     private double distanciaKm;
+    /** Tiempo en marcha, sin las paradas. */
     private long duracionSegundos;
+    /** Tiempo con las paradas incluidas; vacío en las rutas de antes de detectarlas. */
+    private Long duracionTotalSegundos;
     private double velocidadMaxima;
     private double inclinacionMaxima;
     /** Mayor tumbada a cada lado (en positivo); 0 si no hubo curvas a ese lado. */
     private double inclinacionMaxIzquierda;
     private double inclinacionMaxDerecha;
+    /** El recorrido reducido para dibujarlo en el listado (ver Trazada); vacío si no hubo GPS. */
+    @Column(columnDefinition = "text")
+    private String trazada;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -60,10 +66,9 @@ public class Ruta {
     @EqualsAndHashCode.Exclude
     private Moto moto;
 
-    /** Fotos que el piloto ha añadido a la ruta (se piden aparte: GET /api/rutas/{id}/fotos). */
+    /** Fotos que el piloto ha añadido a la ruta (el listado las enseña en pequeño). */
     @OneToMany(mappedBy = "ruta", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")
-    @JsonIgnore
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<FotoRuta> fotos = new ArrayList<>();

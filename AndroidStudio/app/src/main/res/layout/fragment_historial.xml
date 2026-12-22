@@ -7,110 +7,99 @@
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        app:elevation="0dp">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/topAppBarHistorial"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:subtitleTextAppearance="@style/TextAppearance.Material3.LabelMedium"
-            app:subtitleTextColor="?attr/colorOnSurfaceVariant"
-            app:title="Mis rutas"
-            app:titleTextAppearance="@style/TextAppearance.Trackify.TitleLarge"
-            app:titleTextColor="?attr/colorOnSurface">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRecargarRutas"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginEnd="8dp"
-                android:contentDescription="Recargar rutas"
-                app:icon="@drawable/ic_refresh"
-                app:iconTint="?attr/colorOnSurfaceVariant" />
-
-        </com.google.android.material.appbar.MaterialToolbar>
-
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/progressHistorial"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:indeterminate="true"
-            android:visibility="gone"
-            app:indicatorColor="?attr/colorPrimary"
-            app:trackColor="?attr/colorSurfaceContainerHighest" />
-
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:orientation="vertical">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvRutas"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="24dp"
-            tools:listitem="@layout/item_ruta" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="20dp"
+            android:text="Rutas"
+            android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
 
-        <!-- Estado vacío o de error: icono + título + explicación + acción -->
         <LinearLayout
-            android:id="@+id/layoutEstadoVacio"
+            android:id="@+id/layoutFiltros"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="32dp"
-            android:visibility="gone">
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
 
-            <ImageView
-                android:id="@+id/ivEstadoHistorial"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_routes"
-                app:tint="?attr/colorOnSurfaceVariant" />
-
-            <TextView
-                android:id="@+id/tvTituloEstadoHistorial"
-                android:layout_width="wrap_content"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Trackify.Campo.Buscador"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="center"
-                android:text="Aún no tienes rutas"
-                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
-                android:textColor="?attr/colorOnSurface" />
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                app:boxBackgroundMode="none"
+                app:endIconMode="clear_text"
+                app:hintEnabled="false"
+                app:startIconDrawable="@drawable/ic_search">
 
-            <TextView
-                android:id="@+id/tvEstadoHistorial"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:text="Cuando grabes y guardes una salida, aparecerá aquí."
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etBuscarRuta"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_buscador"
+                    android:hint="Buscar ruta"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:paddingVertical="0dp" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAccionEstadoHistorial"
-                style="@style/Widget.Material3.Button.TonalButton"
+                android:id="@+id/btnFiltros"
+                style="@style/Widget.Trackify.Button.Tonal"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginTop="20dp"
-                android:text="Iniciar mi primera ruta"
-                app:cornerRadius="12dp" />
-
+                android:layout_height="52dp"
+                android:minWidth="52dp"
+                android:paddingHorizontal="14dp"
+                android:contentDescription="Filtrar y ordenar"
+                app:icon="@drawable/ic_tune"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp" />
         </LinearLayout>
 
-    </FrameLayout>
+        <TextView
+            android:id="@+id/tvCuantasRutas"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginVertical="6dp"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+            android:visibility="gone"
+            tools:text="4 de 23 rutas" />
 
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/recargarRutas"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvRutas"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingBottom="@dimen/hueco_barra"
+                    tools:listitem="@layout/item_ruta" />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+            <include
+                android:id="@+id/estadoRutas"
+                layout="@layout/estado_vacio" />
+        </FrameLayout>
+    </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

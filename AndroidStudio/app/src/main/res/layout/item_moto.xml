@@ -1,34 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Una moto en Perfil -->
+<com.example.trackifyandroidstudio.Tarjeta
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/cardMoto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    android:clickable="true"
-    android:focusable="true"
-    app:cardBackgroundColor="?attr/colorSurfaceContainer"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="0dp"
-    app:strokeColor="?attr/colorOutlineVariant"
-    app:strokeWidth="1dp">
+    android:layout_marginBottom="10dp"
+    android:orientation="horizontal"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:padding="12dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="88dp"
-        android:orientation="horizontal"
-        android:padding="12dp">
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="88dp"
+        android:layout_height="72dp"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+        <FrameLayout
+            android:layout_height="match_parent"
+            android:layout_width="match_parent">
 
             <ImageView
                 android:id="@+id/ivMotoPlaceholder"
@@ -41,62 +35,53 @@
 
             <ImageView
                 android:id="@+id/ivMotoFoto"
-                android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:layout_width="match_parent"
                 android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
                 android:visibility="gone" />
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
 
-        <LinearLayout
-            android:layout_width="0dp"
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_marginStart="16dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvMotoNombre"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="La Negra" />
 
-            <TextView
-                android:id="@+id/tvMotoNombre"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
-                android:textColor="?attr/colorOnSurface"
-                tools:text="La Roja" />
+        <TextView
+            android:id="@+id/tvMotoDetalle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+            tools:text="Honda CBR600RR" />
 
-            <TextView
-                android:id="@+id/tvMotoDetalle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Honda CBR600RR · 2019 · 600 cc" />
-
-            <TextView
-                android:id="@+id/tvMotoDispositivo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:drawablePadding="6dp"
-                android:gravity="center_vertical"
-                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-                android:textColor="?attr/colorSecondary"
-                app:drawableStartCompat="@drawable/ic_bluetooth"
-                app:drawableTint="?attr/colorSecondary"
-                tools:text="Trackify-A1B2C3" />
-        </LinearLayout>
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="8dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_chevron_right"
-            app:tint="?attr/colorOnSurfaceVariant" />
+        <TextView
+            android:id="@+id/tvMotoDispositivo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            app:drawableStartCompat="@drawable/ic_chip_pequeno"
+            app:drawableTint="?attr/colorOnSurfaceVariant"
+            tools:text="Trackify-A1B2C3" />
     </LinearLayout>
 
-</com.google.android.material.card.MaterialCardView>
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="?attr/colorOnSurfaceVariant" />
+</com.example.trackifyandroidstudio.Tarjeta>

@@ -3,12 +3,17 @@
     <item
         android:id="@+id/nav_telemetria"
         android:icon="@drawable/ic_telemetry"
-        android:title="Telemetría" />
+        android:title="Grabar" />
 
     <item
         android:id="@+id/nav_rutas"
         android:icon="@drawable/ic_routes"
-        android:title="Mis rutas" />
+        android:title="Rutas" />
+
+    <item
+        android:id="@+id/nav_estadisticas"
+        android:icon="@drawable/ic_stats"
+        android:title="Datos" />
 
     <item
         android:id="@+id/nav_perfil"

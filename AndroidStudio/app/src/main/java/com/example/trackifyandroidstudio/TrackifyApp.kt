@@ -1,24 +1,42 @@
 package com.example.trackifyandroidstudio
 
 import android.app.Application
+import android.app.LocaleManager
 import android.content.Intent
+import android.os.Build
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-/** Application de la app: solo se usa para poder reaccionar a una sesión caducada desde cualquier pantalla. */
+/** Application de la app: aplica el tema al arrancar y reacciona a una sesión caducada desde cualquier pantalla. */
 class TrackifyApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
         instancia = this
+        ponerEnEspaniol()
+        Ajustes.aplicarTema(this)
         // Carga una ruta que se estuviera grabando si el proceso murió (se reanuda al abrir la app
         // o cuando el sistema vuelve a levantar GrabacionService)
         GrabacionRuta.inicializar(this)
         despertarServidor()
+    }
+
+    /** La app está en español: así también lo están el calendario y demás piezas de Android si el móvil va en otro idioma. */
+    private fun ponerEnEspaniol() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val idiomas = getSystemService(LocaleManager::class.java)
+            val espaniol = LocaleList.forLanguageTags("es-ES")
+            if (idiomas.applicationLocales != espaniol) idiomas.applicationLocales = espaniol
+        } else {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("es-ES"))
+        }
     }
 
     /**

@@ -1,0 +1,90 @@
+# Mapa de la app: el sitio de cada botón
+
+Cada acción tiene **un solo sitio**. Antes de añadir, mover o quitar un botón, un ajuste o un dato, búscalo aquí; al
+terminar, actualiza la fila en el mismo commit. La app sigue este mapa; la web tiene el suyo en `diseno-web-trackify/references/mapa-web.md` (diseño aprobado, todavía sin implementar).
+
+Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (menú arriba a la derecha), **en su sección**
+(pegado a lo que afecta).
+
+## Pantallas con pestaña
+
+| Pantalla | Acción | Zona |
+|---|---|---|
+| Grabar, antes de salir | Elegir Móvil o Dispositivo | En su sección, encima del botón |
+| | Vincular dispositivo, si se elige y no hay ninguno | Entre el selector y el botón; lleva a Perfil |
+| | Iniciar ruta, o Conectar dispositivo | Abajo |
+| Grabar, en marcha | Finalizar ruta | Abajo |
+| Rutas | Buscar; filtrar y ordenar | Arriba (el filtro abre una hoja) |
+| | Abrir una ruta | Tocar la tarjeta |
+| | Recargar | Deslizar hacia abajo |
+| Datos | Cambiar entre Resumen y Récords | Arriba del todo |
+| | Elegir periodo (cada apartado, el suyo) | Arriba, bajo el selector |
+| | Abrir la ruta de un récord | Tocar el récord |
+| Perfil | Editar perfil; Ajustes | Arriba, iconos |
+| | Abrir una moto | Tocar la tarjeta |
+| | Añadir moto | Al final de Mis motos |
+
+## Pantallas que se abren desde otra
+
+| Pantalla | Acción | Zona |
+|---|---|---|
+| Guardar ruta | Seguir grabando | Arriba a la izquierda |
+| | Nombre, moto, descripción y fotos | En su sección |
+| | Guardar ruta | Abajo |
+| | Descartar ruta | Debajo de Guardar, en rojo |
+| Detalle de ruta | Ampliar el mapa; abrir una foto | Tocarlos |
+| | Cambiar la gráfica | Encima de la gráfica |
+| | Ver un punto; ampliar un tramo | Un dedo en la gráfica; tiradores debajo (o dos dedos y doble toque) |
+| | Añadir fotos | En Fotos |
+| | Editar; eliminar | ⋯ |
+| Mapa ampliado | Centrar la ruta | Botón redondo, abajo a la derecha |
+| Visor de fotos | Eliminar foto | Arriba a la derecha |
+| Moto | Vincular, calibrar o desvincular el dispositivo | En Dispositivo |
+| | Editar; eliminar | ⋯ |
+| Vincular dispositivo | Elegir dispositivo | Tocar la fila |
+| | Buscar de nuevo | Abajo |
+| Calibrar | El paso que toca | Abajo |
+| Editar perfil, ruta o moto | Cerrar sin guardar | ✕ arriba a la izquierda |
+| | Marca y modelo, con sugerencias | En su campo (también en la bienvenida) |
+| | Añadir moto, en Editar ruta y sin ninguna moto | En el campo Moto |
+| | Cambiar foto | En la foto |
+| | Guardar | Abajo |
+| Recortar foto | Girar | Arriba a la derecha |
+| | Usar foto | Abajo |
+
+## Ajustes
+
+| Grupo | Dentro |
+|---|---|
+| Apariencia | Modo oscuro |
+| Grabación | Mantener la pantalla encendida · Permisos y batería, con su estado |
+| Cuenta y aplicación › Cuenta (pantalla) | Correo · Cambiar contraseña · Cerrar sesión · Eliminar cuenta |
+| Cuenta y aplicación › Acerca de (pantalla) | Versión, que también se ve en la fila · Política de privacidad |
+
+## Entrada
+
+| Pantalla | Acción | Zona |
+|---|---|---|
+| Iniciar sesión | Iniciar sesión; Continuar con Google debajo | Abajo |
+| | ¿Olvidaste la contraseña? | Bajo el campo de contraseña |
+| | Crear cuenta | Al final, como texto |
+| Crear cuenta | Crear cuenta; Continuar con Google debajo | Abajo |
+| Bienvenida | Nombre, moto, foto, país y descripción, todo opcional | Un paso cada uno |
+| | Continuar | Abajo |
+| | Volver; Saltar | Arriba, a izquierda y derecha |
+
+## Dónde iría lo que aún no existe
+
+Ejemplos resueltos con las preguntas de `distribucion.md`. No son funciones aprobadas: sirven para comprobar el criterio.
+
+| Si se añade… | Va en | Por qué |
+|---|---|---|
+| Compartir o exportar una ruta | ⋯ de esa ruta | Se hace con una sola ruta |
+| Borrar varias rutas | Rutas, manteniendo pulsada una fila | Se hace con varias rutas |
+| Rutas sin subir por falta de cobertura | Aviso fijo encima de la lista, con "Subir" | Es un estado de las rutas, y dura |
+| Kilómetros o millas | Ajustes, en un grupo "Unidades" | Cambia toda la app y se toca una vez |
+| Aviso sonoro al pasar de unos grados | Ajustes › Grabación | Se configura una vez; en marcha no se toca |
+| Comparar dos motos | Datos | Compara varias salidas |
+| Revisiones o aceite | La pantalla de esa moto | Es de una moto |
+| Batería o versión del dispositivo | Moto › Dispositivo; en Grabar, solo si impide salir | Es del aparato |
+| Ayuda | Ajustes › Acerca de | Es información de la app |

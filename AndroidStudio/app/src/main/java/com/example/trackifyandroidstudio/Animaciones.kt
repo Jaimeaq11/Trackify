@@ -25,10 +25,10 @@ object Animaciones {
     private fun View.dp(valor: Float) = valor * resources.displayMetrics.density
 
     /** Las vistas aparecen subiendo un poco, una detrás de otra. */
-    fun entradaEscalonada(vistas: List<View>, retrasoInicial: Long = 0L, paso: Long = 45L) {
+    fun entradaEscalonada(vistas: List<View>, retrasoInicial: Long = 0L, paso: Long = 45L, subida: Float = 14f) {
         vistas.filter { it.visibility == View.VISIBLE }.forEachIndexed { i, vista ->
             vista.alpha = 0f
-            vista.translationY = vista.dp(14f)
+            vista.translationY = vista.dp(subida)
             vista.animate()
                 .alpha(1f)
                 .translationY(0f)
@@ -38,6 +38,11 @@ object Animaciones {
                 .start()
         }
     }
+
+    /** Al entrar en una pestaña, sus bloques suben uno detrás de otro. */
+    fun cascada(vistas: List<View>) = entradaEscalonada(vistas, retrasoInicial = 40L, paso = 60L, subida = 32f)
+
+    fun cascada(grupo: ViewGroup) = cascada((0 until grupo.childCount).map { grupo.getChildAt(it) })
 
     /**
      * Entrada del contenido de una pantalla: busca el primer scroll del layout
@@ -100,7 +105,7 @@ object Animaciones {
      * El número cuenta desde 0 (o desde el valor anterior) hasta el nuevo.
      * Si el valor no ha cambiado no hace nada, para no repetir la animación cada vez.
      */
-    fun contar(texto: TextView, objetivo: Double, formato: (Double) -> String) {
+    fun contar(texto: TextView, objetivo: Double, formato: (Double) -> CharSequence) {
         val anterior = texto.getTag(R.id.anim_valor_contador) as? Double
         if (anterior == objetivo) {
             texto.text = formato(objetivo)
@@ -138,12 +143,5 @@ object Animaciones {
             vista.setTag(R.id.anim_latido, null)
             vista.alpha = 1f
         }
-    }
-
-    /** Paso entre páginas del onboarding: la página se desplaza a medias y se funde. */
-    val transicionPaginas = androidx.viewpager2.widget.ViewPager2.PageTransformer { pagina, posicion ->
-        val distancia = kotlin.math.abs(posicion).coerceAtMost(1f)
-        pagina.alpha = 1f - distancia
-        pagina.translationX = -posicion * pagina.width * 0.5f
     }
 }

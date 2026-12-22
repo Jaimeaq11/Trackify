@@ -15,6 +15,9 @@ interface FuenteTelemetria {
     val textoEstado: String
     val esError: Boolean
 
+    /** Apagada por el usuario (Bluetooth, ubicación o su permiso): no dará datos hasta que la active. */
+    val apagada: Boolean
+
     /** Tipo de servicio en primer plano que necesita (ServiceInfo.FOREGROUND_SERVICE_TYPE_*). */
     val tipoServicio: Int
 

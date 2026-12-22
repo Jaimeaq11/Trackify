@@ -5,20 +5,10 @@ import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
-import com.canhub.cropper.CropImageContract
-import com.google.android.material.appbar.AppBarLayout
-import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
@@ -27,10 +17,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-/**
- * Edición del perfil a pantalla completa (antes era un diálogo con demasiados campos).
- * ✕ cierra (preguntando si hay cambios sin guardar) y "Guardar" va en la toolbar.
- */
+/** Edición del perfil a pantalla completa: ✕ arriba (pregunta si hay cambios sin guardar) y Guardar abajo. */
 class EditarPerfilActivity : AppCompatActivity() {
 
     companion object {
@@ -43,8 +30,7 @@ class EditarPerfilActivity : AppCompatActivity() {
 
     private lateinit var sessionManager: SessionManager
     private lateinit var rootView: View
-    private lateinit var topAppBar: MaterialToolbar
-    private lateinit var progress: LinearProgressIndicator
+    private lateinit var btnGuardar: MaterialButton
     private lateinit var ivFoto: ImageView
     private lateinit var tvIniciales: TextView
     private lateinit var tilNombre: TextInputLayout
@@ -55,49 +41,21 @@ class EditarPerfilActivity : AppCompatActivity() {
     private var fotoUri = ""
     private var guardando = false
 
-    // Abre la galería y después el panel para encuadrar la foto (zoom, mover, girar)
-    @Suppress("DEPRECATION")
-    private val elegirFotoLauncher = registerForActivityResult(CropImageContract()) { resultado ->
-        val recorte = resultado.uriContent
-        if (resultado.isSuccessful && recorte != null) {
-            val guardada = FotoPerfilHelper.guardarRecorte(this, recorte)
-            if (guardada != null) {
-                fotoUri = guardada
-                mostrarFoto()
-            } else {
-                Snackbar.make(rootView, "No se pudo guardar la foto", Snackbar.LENGTH_LONG).show()
-            }
-        } else if (resultado.error != null) {
-            Snackbar.make(rootView, "No se pudo recortar la foto", Snackbar.LENGTH_LONG).show()
-        }
-        // Si el usuario cancela, no hacemos nada y se queda la foto que había
+    private val selectorFoto = SelectorFotoPerfil(this) { foto ->
+        fotoUri = foto
+        mostrarFoto()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_editar_perfil)
 
         sessionManager = SessionManager(this)
 
         rootView = findViewById(R.id.rootEditarPerfil)
-        val appBar = findViewById<AppBarLayout>(R.id.appBarEditarPerfil)
-        val scroll = findViewById<View>(R.id.scrollEditarPerfil)
-        ViewCompat.setOnApplyWindowInsetsListener(appBar) { view, insets ->
-            view.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top)
-            insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(scroll) { view, insets ->
-            val bottom = maxOf(
-                insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom,
-                insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            )
-            view.updatePadding(bottom = bottom)
-            insets
-        }
-
-        topAppBar = findViewById(R.id.topAppBarEditarPerfil)
-        progress = findViewById(R.id.progressEditarPerfil)
+        prepararFormulario(::cerrar)
+        btnGuardar = findViewById(R.id.btnGuardar)
+        btnGuardar.setOnClickListener { guardar() }
         ivFoto = findViewById(R.id.ivFotoEditar)
         tvIniciales = findViewById(R.id.tvInicialesEditar)
         tilNombre = findViewById(R.id.tilNombreEditar)
@@ -110,29 +68,14 @@ class EditarPerfilActivity : AppCompatActivity() {
         actvPais.setAdapter(ArrayAdapter(this, android.R.layout.simple_list_item_1, PAISES))
         actvPais.setText(sessionManager.obtenerPais(), false)
         etBio.setText(sessionManager.obtenerBiografia())
-        findViewById<TextInputEditText>(R.id.etEmailEditar).setText(sessionManager.obtenerEmail())
         fotoUri = sessionManager.obtenerFotoUri()
         mostrarFoto()
 
         etNombre.doAfterTextChanged { tilNombre.error = null }
 
-        val abrirGaleria = View.OnClickListener { elegirFotoLauncher.launch(FotoPerfilHelper.opcionesRecorte()) }
+        val abrirGaleria = View.OnClickListener { selectorFoto.abrir() }
         findViewById<MaterialCardView>(R.id.cardFotoEditar).setOnClickListener(abrirGaleria)
         findViewById<MaterialButton>(R.id.btnCambiarFoto).setOnClickListener(abrirGaleria)
-
-        topAppBar.setNavigationOnClickListener { cerrar() }
-        topAppBar.setOnMenuItemClickListener { item ->
-            if (item.itemId == R.id.accion_guardar_perfil) {
-                guardar()
-                true
-            } else {
-                false
-            }
-        }
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = cerrar()
-        })
     }
 
     private fun mostrarFoto() {
@@ -164,16 +107,7 @@ class EditarPerfilActivity : AppCompatActivity() {
 
     private fun cerrar() {
         if (guardando) return
-        if (!hayCambios()) {
-            finish()
-            return
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle("¿Descartar cambios?")
-            .setMessage("Los cambios que has hecho en tu perfil no se guardarán.")
-            .setNegativeButton("Seguir editando", null)
-            .setPositiveButton("Descartar") { _, _ -> finish() }
-            .show()
+        if (hayCambios()) preguntarDescartarCambios() else finish()
     }
 
     private fun guardar() {
@@ -227,13 +161,14 @@ class EditarPerfilActivity : AppCompatActivity() {
 
     private fun errorAlGuardar(mensaje: String) {
         Snackbar.make(rootView, mensaje, Snackbar.LENGTH_LONG)
+            .setAnchorView(btnGuardar)
             .setAction("Reintentar") { guardar() }
             .show()
     }
 
     private fun setGuardando(activo: Boolean) {
         guardando = activo
-        progress.visibility = if (activo) View.VISIBLE else View.GONE
-        topAppBar.menu.findItem(R.id.accion_guardar_perfil)?.isEnabled = !activo
+        btnGuardar.isEnabled = !activo
+        btnGuardar.text = if (activo) "Guardando…" else "Guardar cambios"
     }
 }

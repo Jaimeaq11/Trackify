@@ -14,34 +14,44 @@
                 <h1 th:text="${moto.nombreVisible}">Moto</h1>
                 <p class="sub" th:text="${moto.marca + ' ' + moto.modelo + (moto.anio != null ? ' · ' + moto.anio : '')}">Marca modelo</p>
             </div>
-            <div class="acciones">
-                <a class="btn btn-secundario" th:href="@{/motos/{id}/editar(id=${moto.id})}"><svg class="i"><use href="#i-editar"/></svg>Editar</a>
-                <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar"><svg class="i"><use href="#i-borrar"/></svg>Eliminar</button>
-            </div>
+            <details class="menu-mas">
+                <summary class="btn btn-secundario btn-icono" aria-label="Más acciones"><svg class="i"><use href="#i-mas-horiz"/></svg></summary>
+                <div class="desplegable">
+                    <a th:href="@{/motos/{id}/editar(id=${moto.id})}"><svg class="i"><use href="#i-editar"/></svg>Editar moto</a>
+                    <button type="button" class="rojo" data-abrir="dialogo-eliminar"><svg class="i"><use href="#i-borrar"/></svg>Eliminar moto</button>
+                </div>
+            </details>
         </div>
 
-        <div class="stats">
-            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-ruta"/></svg>Rutas</div><div class="val" th:text="${stats.rutas}">0</div></div>
-            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Kilómetros</div><div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div></div>
-            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Tiempo</div><div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div></div>
-            <div class="stat destacada"><div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Récord de tumbada</div><div class="val" th:text="${@formato.inclinacion(stats.inclinacionMaxima)}">0°</div></div>
-            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad punta</div><div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div></div>
-        </div>
+        <section class="tarjeta"><div class="stats stats-seis">
+            <div class="stat"><div class="lbl">Rutas</div><div class="val" th:text="${stats.rutas}">0</div></div>
+            <div class="stat"><div class="lbl">Kilómetros</div><div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div></div>
+            <div class="stat"><div class="lbl">Tiempo</div><div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div></div>
+            <div class="stat">
+                <div class="lbl">Tumbada izquierda</div>
+                <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(stats.inclinacionMaxIzquierda)}">0°</span></div>
+            </div>
+            <div class="stat">
+                <div class="lbl">Tumbada derecha</div>
+                <div class="val"><span th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
+            </div>
+            <div class="stat"><div class="lbl">Velocidad punta</div><div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div></div>
+        </div></section>
 
         <div class="detalle-rejilla">
             <section class="tarjeta">
-                <div class="moto-foto" style="border-radius:var(--radio) var(--radio) 0 0">
+                <div class="moto-foto">
                     <img th:if="${moto.fotoURL != null}" th:src="${moto.fotoURL}" alt="Foto de la moto">
                     <svg class="i" th:if="${moto.fotoURL == null}"><use href="#i-moto"/></svg>
                 </div>
                 <div class="tarjeta-cuerpo">
                     <form th:action="@{/motos/{id}/foto(id=${moto.id})}" method="post" enctype="multipart/form-data" class="subir-foto">
-                        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto de la moto">
-                        <button class="btn btn-secundario btn-peq" type="submit"><svg class="i"><use href="#i-camara"/></svg>Subir foto</button>
+                        <!-- El selector del navegador va oculto: el botón lo abre y la foto se sube al elegirla -->
+                        <label class="btn btn-secundario btn-peq" for="foto-moto"><svg class="i"><use href="#i-camara"/></svg><span th:text="${moto.fotoURL != null} ? 'Cambiar foto' : 'Añadir foto'">Añadir foto</span></label>
+                        <input class="sr-only" type="file" id="foto-moto" name="foto" accept="image/jpeg,image/png,image/webp" required data-autoenviar>
+                        <button class="btn btn-fantasma btn-peq" type="submit" form="form-quitar-foto" th:if="${moto.fotoURL != null}">Quitar foto</button>
                     </form>
-                    <form th:if="${moto.fotoURL != null}" th:action="@{/motos/{id}/foto/quitar(id=${moto.id})}" method="post" style="margin-top:8px">
-                        <button class="btn btn-fantasma btn-peq" type="submit">Quitar foto</button>
-                    </form>
+                    <form th:if="${moto.fotoURL != null}" id="form-quitar-foto" th:action="@{/motos/{id}/foto/quitar(id=${moto.id})}" method="post"></form>
                     <dl class="lista-datos" style="margin-top:16px">
                         <div th:if="${moto.cilindrada > 0}"><dt>Cilindrada</dt><dd th:text="${moto.cilindrada} + ' cc'"></dd></div>
                         <div th:if="${moto.potencia > 0}"><dt>Potencia</dt><dd th:text="${@formato.numero(moto.potencia, 1)} + ' CV'"></dd></div>
@@ -56,10 +66,7 @@
                     <div class="tarjeta-cuerpo" th:if="${moto.dispositivoSerie != null}">
                         <p><span class="insignia insignia-ok" th:text="'Trackify-' + ${moto.dispositivoSerie}">Trackify</span></p>
                         <p class="tenue" style="font-size:14px;margin-top:10px">Las rutas grabadas con este dispositivo se guardan en esta moto.</p>
-                        <form th:action="@{/motos/{id}/dispositivo/desvincular(id=${moto.id})}" method="post" style="margin-top:14px"
-                              onsubmit="return confirm('¿Desvincular el dispositivo? Quedará libre para que lo vincule cualquiera con su PIN.')">
-                            <button class="btn btn-peligro-borde btn-peq" type="submit">Desvincular</button>
-                        </form>
+                        <button class="btn btn-peligro-borde btn-peq" type="button" data-abrir="dialogo-desvincular" style="margin-top:14px">Desvincular</button>
                     </div>
                     <form class="tarjeta-cuerpo" th:if="${moto.dispositivoSerie == null}" th:action="@{/motos/{id}/dispositivo(id=${moto.id})}" method="post">
                         <p class="tenue" style="font-size:14px;margin-bottom:14px">Escribe el nombre del dispositivo y su PIN. Desde la app también puedes vincularlo buscándolo por Bluetooth.</p>
@@ -73,7 +80,7 @@
             </aside>
         </div>
 
-        <section class="tarjeta" style="margin-top:20px">
+        <section class="grupo" style="margin-top:32px">
             <div class="tarjeta-cabecera"><h2>Rutas con esta moto</h2></div>
             <ul class="lista-rutas" th:if="${!rutas.isEmpty()}">
                 <th:block th:each="r : ${rutas}"><li th:replace="~{fragments/rutas :: item(${r})}"></li></th:block>
@@ -84,6 +91,19 @@
                 <p>Cuando grabes con el dispositivo de esta moto (o se la asignes a una ruta) aparecerán aquí.</p>
             </div>
         </section>
+
+        <dialog class="dialogo" id="dialogo-desvincular">
+            <form th:action="@{/motos/{id}/dispositivo/desvincular(id=${moto.id})}" method="post">
+                <div class="dialogo-cuerpo">
+                    <h2>¿Desvincular el dispositivo?</h2>
+                    <p class="texto">Quedará libre para que lo vincule cualquiera con su PIN.</p>
+                </div>
+                <div class="dialogo-acciones">
+                    <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>
+                    <button class="btn btn-peligro" type="submit">Desvincular</button>
+                </div>
+            </form>
+        </dialog>
 
         <dialog class="dialogo" id="dialogo-eliminar">
             <form th:action="@{/motos/{id}/eliminar(id=${moto.id})}" method="post">

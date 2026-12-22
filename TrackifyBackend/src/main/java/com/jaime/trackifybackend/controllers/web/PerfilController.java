@@ -53,6 +53,13 @@ public class PerfilController {
         return "app/perfil";
     }
 
+    /** Ajustes de la web: tema, cuenta y acerca de. El tema se guarda en el navegador. */
+    @GetMapping("/ajustes")
+    public String ajustes(Authentication auth) {
+        usuarioObligatorio(auth);
+        return "app/ajustes";
+    }
+
     @GetMapping("/perfil/editar")
     public String editar(Authentication auth, Model model) {
         usuarioObligatorio(auth);

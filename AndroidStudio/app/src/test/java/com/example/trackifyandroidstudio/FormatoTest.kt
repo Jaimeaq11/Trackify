@@ -17,6 +17,7 @@ class FormatoTest {
     @Test
     fun numerosConComaDecimalYUnidades() {
         assertEquals("32,5 km", Formato.distancia(32.456))
+        assertEquals("1.240,5 km", Formato.distancia(1240.5))
         assertEquals("112 km/h", Formato.velocidad(112.3))
         assertEquals("42,5°", Formato.inclinacion(42.47))
     }
@@ -44,12 +45,20 @@ class FormatoTest {
     }
 
     @Test
+    fun elTotalSoloSaleSiHuboParadas() {
+        assertEquals("Total 3 h 10 min", Formato.totalConParadas(3600, 11400))
+        assertEquals(null, Formato.totalConParadas(3600, 3600))
+        assertEquals(null, Formato.totalConParadas(3600, null))
+    }
+
+    @Test
     fun horaSinSegundos() {
         assertEquals("10:15", Formato.hora("10:15:30"))
     }
 
     @Test
-    fun ladosMuestraIzquierdaYDerecha() {
-        assertEquals("Izq. 41,0° · Der. 35,5°", Formato.lados(41.0, 35.5))
+    fun nombreDelMes() {
+        assertEquals("Enero", Formato.mes(1))
+        assertEquals("Diciembre", Formato.mes(12))
     }
 }

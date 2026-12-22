@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Base.Theme.TrackifyAndroidStudio" parent="Theme.Material3.Dark.NoActionBar">
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.TrackifyAndroidStudio" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
@@ -29,6 +29,13 @@
         <item name="colorOutline">@color/md_theme_outline</item>
         <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
 
+        <item name="appBarLayoutStyle">@style/Widget.Trackify.AppBarLayout</item>
+        <!-- Barras del sistema del color del fondo, con los iconos oscuros en modo claro -->
+        <item name="android:statusBarColor">@color/md_theme_surface</item>
+        <item name="android:windowLightStatusBar">@bool/tema_claro</item>
+        <item name="android:navigationBarColor">@color/md_theme_surface</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/tema_claro</item>
+
         <!-- Transiciones entre pantallas y tipografía de titulares (estilos en estilos.xml) -->
         <item name="android:windowAnimationStyle">@style/Trackify.TransicionPantallas</item>
         <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Trackify.HeadlineLarge</item>
@@ -37,13 +44,34 @@
         <item name="textAppearanceTitleLarge">@style/TextAppearance.Trackify.TitleLarge</item>
         <item name="textAppearanceTitleMedium">@style/TextAppearance.Trackify.TitleMedium</item>
         <item name="textAppearanceTitleSmall">@style/TextAppearance.Trackify.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Trackify.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Trackify.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Trackify.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Trackify.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Trackify.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Trackify.LabelSmall</item>
+
+        <!-- Sin terciario propio ni superficies teñidas: si no, Material mete su morado -->
+        <item name="colorTertiary">@color/md_theme_primary</item>
+        <item name="colorOnTertiary">@color/md_theme_onPrimary</item>
+        <item name="colorTertiaryContainer">@color/md_theme_secondaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/md_theme_onSecondaryContainer</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <!-- Snackbars: tinta con el texto del color del fondo -->
+        <item name="colorSurfaceInverse">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceInverse">@color/md_theme_surface</item>
+        <item name="colorPrimaryInverse">@color/md_theme_surface</item>
+
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Trackify.Dialogo</item>
+        <item name="materialSwitchStyle">@style/Widget.Trackify.Interruptor</item>
+        <item name="textInputStyle">@style/Widget.Trackify.Campo</item>
+        <item name="textInputOutlinedStyle">@style/Widget.Trackify.Campo</item>
+        <item name="textInputOutlinedExposedDropdownMenuStyle">@style/Widget.Trackify.Campo.Desplegable</item>
+        <item name="popupMenuStyle">@style/Widget.Trackify.Menu</item>
+        <item name="snackbarStyle">@style/Widget.Trackify.Aviso</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
 
     <style name="Theme.TrackifyAndroidStudio" parent="Base.Theme.TrackifyAndroidStudio" />
-
-    <!-- Pantalla de recorte de foto (librería): necesita ActionBar para el título y el botón "Usar foto" -->
-    <style name="Theme.TrackifyAndroidStudio.Recorte" parent="Base.Theme.TrackifyAndroidStudio">
-        <item name="windowActionBar">true</item>
-        <item name="windowNoTitle">false</item>
-    </style>
 </resources>

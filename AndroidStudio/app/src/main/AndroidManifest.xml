@@ -76,12 +76,25 @@
             android:name=".OnboardingActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- No se rehace al girar o cambiar de tema: puede estar a mitad de subir la ruta -->
+        <activity
+            android:name=".GuardarRutaActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".RutaDetalleActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".EditarRutaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".MapaRutaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".VisorFotosActivity"
             android:exported="false" />
         <activity
             android:name=".CalibracionActivity"
@@ -92,7 +105,13 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".MotosActivity"
+            android:name=".AjustesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CuentaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AcercaDeActivity"
             android:exported="false" />
         <activity
             android:name=".MotoDetalleActivity"
@@ -104,10 +123,9 @@
         <activity
             android:name=".VincularDispositivoActivity"
             android:exported="false" />
-        <!-- Pantalla de recorte de la librería android-image-cropper, con nuestro tema -->
         <activity
-            android:name="com.canhub.cropper.CropImageActivity"
-            android:theme="@style/Theme.TrackifyAndroidStudio.Recorte" />
+            android:name=".RecorteFotoActivity"
+            android:exported="false" />
         <service
             android:name=".GrabacionService"
             android:exported="false"

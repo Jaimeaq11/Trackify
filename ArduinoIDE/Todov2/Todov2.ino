@@ -27,6 +27,11 @@ constexpr float ALFA_GIRO = 0.15f;                // filtro del giro alrededor d
 constexpr float ALFA_ACELEROMETRO = 0.1f;         // filtro de la gravedad aparente
 constexpr float GIRO_LSB_POR_GRADO_S = 131.0f;    // MPU6050 a ±250 °/s
 constexpr int MUESTRAS_ARRANQUE = 200;            // error del giróscopo al encender (~1 s, moto quieta)
+// El giro que se deduce del rumbo del GPS hace de control: la tumbada del giróscopo no puede alejarse de él
+constexpr float MARGEN_GPS_GRADOS = 15.0f;        // cuánto se puede separar (el GPS va ~1 s por detrás)
+constexpr float TUMBADA_MAX_GRADOS = 55.0f;       // más que esto en carretera es un error de medida
+constexpr unsigned long RUMBO_CADUCADO_MS = 2500; // sin rumbo reciente solo queda el tope
+constexpr unsigned long INTERVALO_REGISTRO_MS = 200; // registro en crudo (comando GIRO)
 constexpr int BOTON_BOOT = 0;                          // Botón BOOT de la placa (GPIO0)
 constexpr unsigned long PULSACION_RESET_MS = 10000;    // Mantener 10 s = reset de seguridad
 
@@ -70,6 +75,13 @@ unsigned long paradoDesde = 0;                  // 0 = no está parado
 float sesgoArranqueX = 0.0f, sesgoArranqueY = 0.0f, sesgoArranqueZ = 0.0f;
 double sumaParadoX = 0.0, sumaParadoY = 0.0, sumaParadoZ = 0.0;
 unsigned long muestrasParado = 0;
+// Control con el rumbo del GPS
+float rumboAnterior = 0.0f;
+unsigned long rumboAnteriorMs = 0;              // 0 = no hay rumbo anterior
+float tumbadaGps = 0.0f;                        // grados, derecha positiva
+unsigned long tumbadaGpsMs = 0;                 // 0 = todavía no se ha calculado
+bool registrarGiro = false;
+unsigned long ultimoRegistro = 0;
 
 // =========================================================================
 // 1. CALLBACKS BLUETOOTH BLE
@@ -281,6 +293,36 @@ bool gpsVigente() {
   return gps.speed.isValid() && gps.speed.age() < GPS_CADUCADO_MS;
 }
 
+// Tumbada que sale de cuánto cambia el rumbo del GPS entre dos datos: tan(tumbada) = v · ω / g.
+// Es lenta (1 dato por segundo) pero no depende del sensor, así que sirve para cazar lecturas absurdas.
+void actualizarTumbadaGps() {
+  if (!gps.course.isUpdated()) return;
+  float rumbo = gps.course.deg(); // leerlo lo marca como ya visto
+  unsigned long ahora = millis();
+  if (!gpsVigente() || gps.speed.mps() < VELOCIDAD_MIN_MS) {
+    rumboAnteriorMs = 0; // parado el rumbo no significa nada
+    return;
+  }
+  if (rumboAnteriorMs != 0 && ahora - rumboAnteriorMs < RUMBO_CADUCADO_MS && ahora > rumboAnteriorMs) {
+    float cambio = rumbo - rumboAnterior;
+    if (cambio > 180.0f) cambio -= 360.0f;
+    if (cambio < -180.0f) cambio += 360.0f;
+    float omega = cambio * PI / 180.0f / ((ahora - rumboAnteriorMs) / 1000.0f); // a la derecha, positivo
+    tumbadaGps = atan(gps.speed.mps() * omega / G) * 180.0f / PI;
+    tumbadaGpsMs = ahora;
+  }
+  rumboAnterior = rumbo;
+  rumboAnteriorMs = ahora;
+}
+
+// La tumbada del giróscopo, sin alejarse de la del GPS más del margen y sin pasar del tope
+float limitarTumbada(float delGiro) {
+  if (tumbadaGpsMs != 0 && millis() - tumbadaGpsMs < RUMBO_CADUCADO_MS) {
+    delGiro = constrain(delGiro, tumbadaGps - MARGEN_GPS_GRADOS, tumbadaGps + MARGEN_GPS_GRADOS);
+  }
+  return constrain(delGiro, -TUMBADA_MAX_GRADOS, TUMBADA_MAX_GRADOS);
+}
+
 /*
  * Tumbada con la misma fórmula que el modo móvil (CalculoTumbada.kt):
  *
@@ -334,7 +376,15 @@ void actualizarTumbada() {
     tumbadaActual = 0.0f;
   } else {
     float seno = constrain(-velocidadMs * giroVerticalFiltrado / G, -1.0f, 1.0f);
-    tumbadaActual = asin(seno) * 180.0f / PI;
+    tumbadaActual = limitarTumbada(asin(seno) * 180.0f / PI);
+  }
+
+  // Para buscar la causa de las lecturas absurdas: el giro sin tratar, activado con el comando GIRO
+  if (registrarGiro && ahora - ultimoRegistro >= INTERVALO_REGISTRO_MS) {
+    ultimoRegistro = ahora;
+    Serial.printf("GIRO;%lu;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.1f;%.1f;%.1f\n",
+                  ahora, gx, gy, gz, sesgoX, sesgoY, sesgoZ, ax, ay, az,
+                  velocidadMs * 3.6f, tumbadaActual, tumbadaGps);
   }
 
   // Pico de la ventana de 2 s (conservando el signo)
@@ -432,6 +482,10 @@ void procesarComandos() {
     calibrarPaso1_MotoRecta();
   } else if (comandoPendiente == "C2") {
     calibrarPaso2_InclinarDerecha();
+  } else if (comandoPendiente == "GIRO") {
+    registrarGiro = !registrarGiro;
+    Serial.println(registrarGiro ? "GIRO;ms;gx;gy;gz;sesgoX;sesgoY;sesgoZ;ax;ay;az;kmh;tumbada;tumbadaGps"
+                                 : "REGISTRO del giro apagado.");
   }
   comandoPendiente = "";
 }
@@ -540,6 +594,7 @@ void setup() {
 
 void loop() {
   actualizarGPS();
+  actualizarTumbadaGps();
   actualizarTumbada();
   gestionarReconexionBLE();
   vigilarBotonReset();

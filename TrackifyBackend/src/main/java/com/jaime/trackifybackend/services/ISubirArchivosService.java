@@ -10,6 +10,9 @@ public interface ISubirArchivosService {
     /** Sube la imagen dentro de la carpeta indicada (ej. "perfiles") y devuelve su URL pública. */
     String subir(MultipartFile file, String carpeta) throws IOException;
 
+    /** Igual, con la imagen ya en memoria y su tipo (ej. "image/jpeg"). */
+    String subir(byte[] datos, String tipo, String carpeta) throws IOException;
+
     /** Borra una foto a partir de su URL pública. Si no es nuestra (ej. foto de Google), no hace nada. */
     boolean borrar(String url);
 

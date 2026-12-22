@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <!-- Un grupo de chips por filtro: se añaden desde HojaFiltros -->
+        <LinearLayout
+            android:id="@+id/gruposFiltros"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/margen"
+            android:paddingBottom="8dp" />
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVerRutas"
+        style="@style/Widget.Trackify.Button.Principal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/margen"
+        android:layout_marginTop="12dp"
+        android:text="Ver rutas" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnQuitarFiltros"
+        style="@style/Widget.Trackify.Button.Texto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/margen"
+        android:layout_marginVertical="4dp"
+        android:text="Quitar filtros" />
+</LinearLayout>

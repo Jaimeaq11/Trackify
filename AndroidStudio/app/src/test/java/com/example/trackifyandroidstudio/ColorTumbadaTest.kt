@@ -30,4 +30,12 @@ class ColorTumbadaTest {
     fun valorRaroNoRompe() {
         assertEquals(0xFF4ADE80.toInt(), ColorTumbada.argb(Double.NaN))
     }
+
+    @Test
+    fun enClaroUsaTonosMasOscuros() {
+        assertEquals(0xFF15803D.toInt(), ColorTumbada.argb(0.0, oscuro = false))
+        assertEquals(0xFFB7791F.toInt(), ColorTumbada.argb(22.0, oscuro = false))
+        assertEquals(0xFFEA580C.toInt(), ColorTumbada.argb(-38.0, oscuro = false))
+        assertEquals(0xFFDC2626.toInt(), ColorTumbada.argb(70.0, oscuro = false))
+    }
 }

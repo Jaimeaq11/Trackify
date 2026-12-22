@@ -74,7 +74,9 @@ data class NuevaRutaRequest(
     val horaInicio: String,
     val horaFin: String,
     val distanciaKm: Double,
+    /** Tiempo en marcha, sin las paradas. */
     val duracionSegundos: Long,
+    val duracionTotalSegundos: Long,
     val velocidadMaxima: Double,
     val inclinacionMaxima: Double,
     /** Mayor tumbada a cada lado, en positivo. */
@@ -94,7 +96,9 @@ data class PuntoRequest(
     val longitud: Double,
     val velocidad: Double,
     val inclinacion: Double,
-    val hora: String
+    val hora: String,
+    /** Hacia dónde: IZQUIERDA o DERECHA; null si iba recto. */
+    val lado: String? = null
 )
 
 data class RutaResponse(
@@ -112,7 +116,12 @@ data class RutaResponse(
     val motoNombre: String? = null,
     val origen: String = Origen.DISPOSITIVO.name,
     val inclinacionMaxIzquierda: Double = 0.0,
-    val inclinacionMaxDerecha: Double = 0.0
+    val inclinacionMaxDerecha: Double = 0.0,
+    /** Con las paradas incluidas; null en las rutas de antes de detectarlas. */
+    val duracionTotalSegundos: Long? = null,
+    val fotos: List<FotoRutaResponse>? = null,
+    /** El recorrido reducido, para dibujarlo en la lista (ver leerTrazada). */
+    val trazada: String? = null
 ) : Serializable
 
 /** Punto GPS de una ruta ya guardada (para pintar la trazada en el mapa). */
@@ -120,7 +129,9 @@ data class PuntoResponse(
     val latitud: Double,
     val longitud: Double,
     val velocidad: Double,
-    val inclinacion: Double
+    val inclinacion: Double,
+    /** IZQUIERDA o DERECHA; null si iba recto o en las rutas de antes de guardarlo. */
+    val lado: String? = null
 )
 
 data class ActualizarRutaRequest(
@@ -132,8 +143,10 @@ data class ActualizarRutaRequest(
 
 data class FotoRutaResponse(
     val id: Long,
-    val url: String
-)
+    val url: String,
+    /** Copia pequeña para los listados (la original si no hay). */
+    val miniatura: String? = null
+) : Serializable
 
 data class FotoSubidaResponse(
     val fotoURL: String

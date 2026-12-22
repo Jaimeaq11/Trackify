@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootEstadisticas"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="20dp"
+            android:text="Datos"
+            android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
+
+        <com.example.trackifyandroidstudio.Segmentos
+            android:id="@+id/selectorDatos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen_tarjeta"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_relleno_28"
+            android:padding="4dp"
+            android:visibility="gone"
+            app:checkedButton="@id/btnDatosResumen"
+            app:selectionRequired="true"
+            app:singleSelection="true"
+            tools:visibility="visible">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDatosResumen"
+                style="@style/Widget.Trackify.Button.Segmento"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Resumen" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDatosRecords"
+                style="@style/Widget.Trackify.Button.Segmento"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Récords" />
+        </com.example.trackifyandroidstudio.Segmentos>
+
+        <LinearLayout
+            android:id="@+id/layoutPeriodo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen_tarjeta"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTodo"
+                style="@style/Widget.Trackify.Chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="Todo" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAnio"
+                style="@style/Widget.Trackify.Chip.Desplegable"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="Año" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMes"
+                style="@style/Widget.Trackify.Chip.Desplegable"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="Mes" />
+        </LinearLayout>
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollEstadisticas"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/hueco_barra"
+            android:scrollbars="none"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/margen_tarjeta"
+                android:paddingTop="16dp">
+
+                <LinearLayout
+                    android:id="@+id/paginaResumen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.example.trackifyandroidstudio.Tarjeta
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/margen_tarjeta">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Distancia recorrida"
+                            android:textAppearance="@style/TextAppearance.Trackify.Etiqueta" />
+
+                        <TextView
+                            android:id="@+id/tvKmTotal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Trackify.Pantalla"
+                            android:textSize="44sp"
+                            app:autoSizeMaxTextSize="44sp"
+                            app:autoSizeMinTextSize="28sp"
+                            app:autoSizeTextType="uniform"
+                            tools:text="2.418 km" />
+
+                        <LinearLayout
+                            android:id="@+id/seccionGrafica"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvGraficaValor"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Trackify.TitleSmall"
+                                android:textColor="@color/azul_texto"
+                                tools:text="Octubre 2026 · 412 km" />
+
+                            <com.example.trackifyandroidstudio.GraficaKm
+                                android:id="@+id/graficaKm"
+                                android:layout_width="match_parent"
+                                android:layout_height="168dp"
+                                android:layout_marginTop="8dp" />
+                        </LinearLayout>
+                    </com.example.trackifyandroidstudio.Tarjeta>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <include
+                            android:id="@+id/cifraRutas"
+                            layout="@layout/item_total"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="0dp"
+                            android:layout_weight="1" />
+
+                        <include
+                            android:id="@+id/cifraTiempo"
+                            layout="@layout/item_total"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1" />
+
+                        <include
+                            android:id="@+id/cifraMedia"
+                            layout="@layout/item_total"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/paginaRecords"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <com.example.trackifyandroidstudio.Tarjeta
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/margen_tarjeta">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Máxima inclinación"
+                            android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+                        <com.example.trackifyandroidstudio.ArcoRecords
+                            android:id="@+id/arcoRecords"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:importantForAccessibility="no" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <include
+                                android:id="@+id/recordIzquierda"
+                                layout="@layout/item_record_lado"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1" />
+
+                            <include
+                                android:id="@+id/recordDerecha"
+                                layout="@layout/item_record_lado"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="20dp"
+                                android:layout_weight="1" />
+                        </LinearLayout>
+                    </com.example.trackifyandroidstudio.Tarjeta>
+
+                    <LinearLayout
+                        android:id="@+id/contenedorRecords"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progressEstadisticas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/layoutEstadoEstadisticas"
+        layout="@layout/estado_vacio"
+        android:visibility="gone" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

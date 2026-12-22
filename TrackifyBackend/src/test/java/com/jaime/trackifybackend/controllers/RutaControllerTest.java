@@ -54,6 +54,24 @@ class RutaControllerTest extends ApiTestBase {
     }
 
     @Test
+    void lasRutasDelMismoDiaSalenPorHoraLaMasRecientePrimero() throws Exception {
+        String token = registrarNuevo();
+        // Guardadas en otro orden del que se hicieron (p. ej. una subida que se reintentó más tarde)
+        for (String hora : new String[]{"16:00:00", "20:00:00", "09:00:00"}) {
+            mockMvc.perform(post("/api/rutas")
+                            .header("Authorization", bearer(token))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(rutaJson("Ruta " + hora).replace("\"horaInicio\": \"10:00:00\"", "\"horaInicio\": \"" + hora + "\"")))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$[0].nombre").value("Ruta 20:00:00"))
+                .andExpect(jsonPath("$[1].nombre").value("Ruta 16:00:00"))
+                .andExpect(jsonPath("$[2].nombre").value("Ruta 09:00:00"));
+    }
+
+    @Test
     void cadaUsuarioSoloVeSusRutas() throws Exception {
         String tokenA = registrarNuevo();
         String tokenB = registrarNuevo();
@@ -77,6 +95,24 @@ class RutaControllerTest extends ApiTestBase {
                 .andExpect(jsonPath("$[1].inclinacion").value(41.5))
                 .andExpect(jsonPath("$[2].velocidad").value(112.0))
                 .andExpect(jsonPath("$[1].hora").value("10:00:02"));
+    }
+
+    @Test
+    void laDuracionTotalEsOpcional() throws Exception {
+        String token = registrarNuevo();
+        guardarRuta(token, "De la v1.4"); // no la manda
+        mockMvc.perform(post("/api/rutas")
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(rutaJson("Con comida")
+                                .replace("\"horaInicio\": \"10:00:00\"", "\"horaInicio\": \"12:00:00\"")
+                                .replace("\"duracionSegundos\": 1800", "\"duracionSegundos\": 1800, \"duracionTotalSegundos\": 7200")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$[0].duracionSegundos").value(1800))
+                .andExpect(jsonPath("$[0].duracionTotalSegundos").value(7200))
+                .andExpect(jsonPath("$[1].duracionTotalSegundos").isEmpty());
     }
 
     @Test

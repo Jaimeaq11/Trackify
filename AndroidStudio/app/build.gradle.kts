@@ -12,8 +12,8 @@ android {
         applicationId = "com.jaimeaq.trackify"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.3"
+        versionCode = 4
+        versionName = "1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -48,15 +48,13 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
-
-    // Panel para recortar/encuadrar la foto de perfil (zoom, mover, girar)
-    implementation("com.vanniktech:android-image-cropper:4.7.0")
 
     // Carga de imágenes (foto de perfil de Google por URL y fotos locales)
     implementation("io.coil-kt:coil:2.7.0")

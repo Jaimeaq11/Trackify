@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Récord de inclinación de un lado: van los dos juntos, cada uno en el suyo -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:paddingVertical="12dp">
+
+    <include layout="@layout/item_cifra" />
+
+    <TextView
+        android:id="@+id/tvLadoRuta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+        android:textColor="@color/azul_texto"
+        tools:text="Curvas de Aracena" />
+</LinearLayout>

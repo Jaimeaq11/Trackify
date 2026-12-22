@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Encuadre de la foto de perfil: sobre negro en los dos temas, como el visor de fotos -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootRecorte"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVolverRecorte"
+            style="@style/Widget.Trackify.Button.Icono"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Volver"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconTint="@android:color/white" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:text="Encuadra tu foto"
+            android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+            android:textColor="@android:color/white" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGirarFoto"
+            style="@style/Widget.Trackify.Button.Icono"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Girar la foto"
+            android:enabled="false"
+            app:icon="@drawable/ic_rotate_right"
+            app:iconTint="@android:color/white" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.example.trackifyandroidstudio.RecorteFotoView
+            android:id="@+id/recorteFoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Foto para encuadrar. Muévela con un dedo y amplíala con dos." />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progressRecorte"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            app:indicatorColor="@android:color/white" />
+    </FrameLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnUsarFoto"
+        style="@style/Widget.Trackify.Button.Principal"
+        android:layout_marginHorizontal="@dimen/margen"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:enabled="false"
+        android:backgroundTint="@color/boton_sobre_negro"
+        android:textColor="@android:color/black"
+        android:text="Usar foto" />
+</LinearLayout>

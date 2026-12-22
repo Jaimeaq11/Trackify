@@ -5,16 +5,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import org.osmdroid.views.MapView
 import retrofit2.Call
@@ -40,16 +37,13 @@ class MapaRutaActivity : AppCompatActivity() {
     private lateinit var mapa: MapView
     private lateinit var progress: CircularProgressIndicator
     private lateinit var layoutVacio: View
-    private lateinit var tvVacio: TextView
-    private lateinit var btnReintentar: MaterialButton
-    private lateinit var fabCentrar: FloatingActionButton
+    private lateinit var btnCentrar: View
     private lateinit var cardLeyenda: View
 
     private var rutaId = -1L
     private var puntos: List<PuntoResponse> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         enableEdgeToEdge() // el mapa se dibuja también detrás de las barras del sistema
         super.onCreate(savedInstanceState)
         MapaRutaHelper.inicializar(this) // antes de inflar el MapView
@@ -64,26 +58,23 @@ class MapaRutaActivity : AppCompatActivity() {
         mapa = findViewById(R.id.mapaCompleto)
         progress = findViewById(R.id.progressMapaCompleto)
         layoutVacio = findViewById(R.id.layoutMapaCompletoVacio)
-        tvVacio = findViewById(R.id.tvMapaCompletoVacio)
-        btnReintentar = findViewById(R.id.btnReintentarMapaCompleto)
-        fabCentrar = findViewById(R.id.fabCentrarRuta)
+        btnCentrar = findViewById(R.id.btnCentrarRuta)
         cardLeyenda = findViewById(R.id.cardLeyendaMapa)
 
-        findViewById<TextView>(R.id.tvTituloMapa).text = intent.getStringExtra(EXTRA_RUTA_NOMBRE).orEmpty()
-        findViewById<MaterialButton>(R.id.btnVolverMapa).setOnClickListener { finish() }
+        mapa.contentDescription = "Mapa de ${intent.getStringExtra(EXTRA_RUTA_NOMBRE).orEmpty()}"
+        findViewById<View>(R.id.btnVolverMapa).setOnClickListener { finish() }
 
         aplicarInsets()
 
         MapaRutaHelper.prepararMapa(mapa, interactivo = true)
-        fabCentrar.setOnClickListener { MapaRutaHelper.centrarEnRuta(mapa, puntos) }
-        btnReintentar.setOnClickListener { cargarTrazada() }
+        btnCentrar.setOnClickListener { MapaRutaHelper.centrarEnRuta(mapa, puntos) }
 
         cargarTrazada()
     }
 
     /** La barra de arriba y los controles de abajo no se meten bajo las barras del sistema. */
     private fun aplicarInsets() {
-        val barraSuperior = findViewById<View>(R.id.barraSuperiorMapa)
+        val barraSuperior = findViewById<View>(R.id.btnVolverMapa)
         val margenSuperior = (barraSuperior.layoutParams as ViewGroup.MarginLayoutParams).topMargin
         ViewCompat.setOnApplyWindowInsetsListener(barraSuperior) { view, insets ->
             val barras = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -119,7 +110,7 @@ class MapaRutaActivity : AppCompatActivity() {
         val token = SessionManager(this).obtenerToken() ?: ""
         progress.visibility = View.VISIBLE
         layoutVacio.visibility = View.GONE
-        fabCentrar.hide()
+        btnCentrar.isVisible = false
 
         RetrofitClient.api.obtenerPuntosRuta("Bearer $token", rutaId)
             .enqueue(object : Callback<List<PuntoResponse>> {
@@ -137,22 +128,24 @@ class MapaRutaActivity : AppCompatActivity() {
                         return
                     }
                     cardLeyenda.visibility = View.VISIBLE
-                    fabCentrar.show()
-                    MapaRutaHelper.pintarTrazada(mapa, puntos)
+                    btnCentrar.isVisible = true
+                    MapaRutaHelper.pintarTrazada(mapa, recibidos)
                 }
 
                 override fun onFailure(call: Call<List<PuntoResponse>>, t: Throwable) {
                     if (isFinishing || isDestroyed) return
                     progress.visibility = View.GONE
-                    mostrarVacio("No se pudo cargar el mapa. Revisa tu conexión.", reintentar = true)
+                    mostrarVacio("No se pudo cargar el mapa", reintentar = true)
                 }
             })
     }
 
     private fun mostrarVacio(mensaje: String, reintentar: Boolean) {
-        tvVacio.text = mensaje
-        btnReintentar.visibility = if (reintentar) View.VISIBLE else View.GONE
-        layoutVacio.visibility = View.VISIBLE
         cardLeyenda.visibility = View.GONE
+        if (reintentar) {
+            layoutVacio.pintarEstado(R.drawable.ic_cloud_off, mensaje, "Comprueba tu conexión a internet.", "Reintentar") { cargarTrazada() }
+        } else {
+            layoutVacio.pintarEstado(R.drawable.ic_routes, mensaje, "No hay recorrido que dibujar.", "Volver") { finish() }
+        }
     }
 }

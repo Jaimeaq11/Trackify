@@ -1,6 +1,7 @@
 package com.jaime.trackifybackend.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,12 +26,23 @@ public class FotoRuta {
     @Column(nullable = false, length = 500)
     private String url;
 
+    /** Copia pequeña para los listados; vacía en las fotos antiguas y en las que no se pudieron reducir. */
+    @Column(length = 500)
+    @JsonIgnore
+    private String miniUrl;
+
     private LocalDateTime fecha;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ruta_id", nullable = false)
     @JsonIgnore
     private Ruta ruta;
+
+    /** La que se enseña en pequeño: la copia reducida o, si no hay, la original. */
+    @JsonProperty("miniatura")
+    public String getMiniatura() {
+        return miniUrl == null ? url : miniUrl;
+    }
 
     @PrePersist
     void alCrear() {

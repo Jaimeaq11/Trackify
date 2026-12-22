@@ -1,0 +1,102 @@
+package com.jaime.trackifybackend.controllers.web;
+
+import com.jaime.trackifybackend.models.FotoRuta;
+import com.jaime.trackifybackend.models.Origen;
+import com.jaime.trackifybackend.models.Ruta;
+import com.jaime.trackifybackend.models.Usuario;
+import com.jaime.trackifybackend.repositories.FotoRutaRepository;
+import com.jaime.trackifybackend.repositories.RutaRepository;
+import com.jaime.trackifybackend.repositories.UsuarioRepository;
+import com.jaime.trackifybackend.services.DetallesUsuarioService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Rutas en la web: detalle con el total si hubo paradas, miniaturas del listado y récords por lado. */
+@SpringBootTest
+@AutoConfigureMockMvc
+class DetalleRutaWebTest {
+
+    @Autowired private MockMvc mockMvc;
+    @Autowired private DetallesUsuarioService usuarioService;
+    @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private RutaRepository rutaRepository;
+    @Autowired private FotoRutaRepository fotoRutaRepository;
+
+    @Test
+    void elTotalSaleSoloSiHuboParadas() throws Exception {
+        Usuario admin = admin();
+        long conParadas = ruta(admin, 11400L), antigua = ruta(admin, null);
+        for (String base : new String[]{"/rutas/", "/admin/rutas/"}) {
+            assertThat(pagina(admin, base + conParadas)).contains("1:00:00").contains("Total 3 h 10 min");
+            assertThat(pagina(admin, base + antigua)).contains("1:00:00").doesNotContain("Total ");
+        }
+    }
+
+    @Test
+    void elListadoEnseniaUnaMiniaturaYCuantasMasHay() throws Exception {
+        Usuario admin = admin();
+        Ruta ruta = rutaRepository.findById(ruta(admin, null)).orElseThrow();
+        for (int i = 1; i <= 5; i++) {
+            FotoRuta f = new FotoRuta();
+            f.setRuta(ruta);
+            f.setUrl("grande" + i + ".jpg");
+            f.setMiniUrl(i == 1 ? null : "mini" + i + ".jpg"); // la 1 es de antes de las miniaturas
+            fotoRutaRepository.save(f);
+        }
+
+        for (String url : new String[]{"/rutas", "/panel"}) {
+            assertThat(pagina(admin, url))
+                    .contains("grande1.jpg", "+4", "data-origen=\"MOVIL\"")
+                    .doesNotContain("mini2.jpg", "mini3.jpg");
+        }
+    }
+
+    @Test
+    void cadaLadoTieneSuRecordConSuRuta() throws Exception {
+        Usuario admin = admin();
+        Ruta ruta = rutaRepository.findById(ruta(admin, null)).orElseThrow();
+        ruta.setInclinacionMaxIzquierda(41.5);
+        rutaRepository.save(ruta);
+
+        assertThat(pagina(admin, "/panel")).contains("Tumbada izquierda", "41,5°", "Tumbada derecha", "Sin datos todavía");
+        // las estadísticas viven en el Panel (el perfil ya no las repite)
+        assertThat(pagina(admin, "/perfil")).doesNotContain("Tumbada derecha");
+        assertThat(pagina(admin, "/rutas/" + ruta.getId())).contains("41,5°", "Tumbada derecha");
+    }
+
+    private Usuario admin() {
+        Usuario admin = new Usuario();
+        admin.setEmail("detalle-" + UUID.randomUUID() + "@test.com");
+        admin.setNombre("Admin");
+        admin.setContrasenia("secreta123");
+        admin.setRol("admin");
+        admin.setOnboardingCompletado(true);
+        usuarioService.guardarUsuario(admin);
+        return usuarioRepository.findByEmail(admin.getEmail()).orElseThrow();
+    }
+
+    private String pagina(Usuario u, String url) throws Exception {
+        return mockMvc.perform(get(url).with(user(u.getEmail()).roles("ADMIN")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    }
+
+    private long ruta(Usuario u, Long total) {
+        Ruta r = new Ruta();
+        r.setNombre("Salida");
+        r.setOrigen(Origen.MOVIL);
+        r.setUsuario(u);
+        r.setDuracionSegundos(3600);
+        r.setDuracionTotalSegundos(total);
+        return rutaRepository.save(r).getId();
+    }
+}

@@ -2,8 +2,8 @@ package com.jaime.trackifybackend.DTO;
 
 import com.jaime.trackifybackend.models.Ruta;
 
-import java.util.Comparator;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Totales y récords del piloto calculados a partir de sus rutas
@@ -17,7 +17,8 @@ public record Estadisticas(
         double inclinacionMaxIzquierda,
         double inclinacionMaxDerecha,
         double velocidadMaxima,
-        Ruta rutaMayorTumbada,
+        Ruta rutaMayorIzquierda,
+        Ruta rutaMayorDerecha,
         Ruta rutaMasLarga
 ) {
     public static Estadisticas de(List<Ruta> lista) {
@@ -29,8 +30,18 @@ public record Estadisticas(
                 lista.stream().mapToDouble(Ruta::getInclinacionMaxIzquierda).max().orElse(0),
                 lista.stream().mapToDouble(Ruta::getInclinacionMaxDerecha).max().orElse(0),
                 lista.stream().mapToDouble(Ruta::getVelocidadMaxima).max().orElse(0),
-                lista.stream().max(Comparator.comparingDouble(r -> Math.abs(r.getInclinacionMaxima()))).orElse(null),
-                lista.stream().max(Comparator.comparingDouble(Ruta::getDistanciaKm)).orElse(null)
+                record(lista, Ruta::getInclinacionMaxIzquierda),
+                record(lista, Ruta::getInclinacionMaxDerecha),
+                record(lista, Ruta::getDistanciaKm)
         );
+    }
+
+    /** La ruta con el valor más alto (si empatan, la más reciente), o null si todas tienen 0. */
+    private static Ruta record(List<Ruta> lista, ToDoubleFunction<Ruta> valor) {
+        Ruta mejor = null;
+        for (Ruta r : lista) {
+            if (valor.applyAsDouble(r) > (mejor == null ? 0 : valor.applyAsDouble(mejor))) mejor = r;
+        }
+        return mejor;
     }
 }
