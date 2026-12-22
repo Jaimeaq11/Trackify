@@ -7,131 +7,139 @@
 
 <main class="principal">
     <div class="contenedor">
-        <a class="migas" th:href="@{/rutas}"><svg class="i"><use href="#i-atras"/></svg>Mis rutas</a>
+        <a class="migas" th:href="@{/rutas}"><svg class="i"><use href="#i-atras"/></svg>Rutas</a>
 
         <div class="cabecera-pagina">
             <div>
                 <div class="detalle-titulo">
                     <h1 th:text="${ruta.nombre}">Ruta</h1>
-                    <span class="chip" th:classappend="'chip-' + ${@formato.franja(ruta.inclinacionMaxima)}"
-                          th:text="${@formato.inclinacion(ruta.inclinacionMaxima)}">0°</span>
                 </div>
                 <p class="sub">
-                    <span th:text="${@formato.fechaLarga(ruta.fecha)}">fecha</span><th:block th:if="${ruta.horaInicio != null}"> · <span th:text="${@formato.horario(ruta.horaInicio, ruta.horaFin)}"></span></th:block><th:block> · <span th:text="${ruta.origen.name() == 'MOVIL'} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'">origen</span></th:block><th:block th:if="${ruta.motoId != null}"> · <a th:href="@{/motos/{id}(id=${ruta.motoId})}" th:text="${ruta.motoNombre}">moto</a></th:block>
+                    <span th:text="${@formato.fechaLarga(ruta.fecha)}">fecha</span><th:block th:if="${ruta.horaInicio != null}"> · <span th:text="${@formato.horario(ruta.horaInicio, ruta.horaFin)}"></span></th:block><th:block> · <span th:text="${ruta.origen.name() == 'MOVIL'} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'">origen</span></th:block><th:block th:if="${ruta.motoId != null}"> · <a class="subrayado" th:href="@{/motos/{id}(id=${ruta.motoId})}" th:text="${ruta.motoNombre}">moto</a></th:block>
                 </p>
             </div>
-            <div class="acciones">
-                <button class="btn btn-secundario" type="button" data-abrir="dialogo-editar"><svg class="i"><use href="#i-editar"/></svg>Editar</button>
-                <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar"><svg class="i"><use href="#i-borrar"/></svg>Eliminar</button>
-            </div>
-        </div>
-
-        <div class="stats stats-seis">
-            <div class="stat destacada">
-                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada izquierda</div>
-                <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(ruta.inclinacionMaxIzquierda)}">0°</span></div>
-            </div>
-            <div class="stat destacada">
-                <div class="lbl"><svg class="i"><use href="#i-inclinacion"/></svg>Tumbada derecha</div>
-                <div class="val"><span th:text="${@formato.inclinacion(ruta.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
-            </div>
-            <div class="stat">
-                <div class="lbl"><svg class="i"><use href="#i-velocidad"/></svg>Velocidad máxima</div>
-                <div class="val"><span th:text="${@formato.numero(ruta.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
-            </div>
-            <div class="stat">
-                <div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Distancia</div>
-                <div class="val"><span th:text="${@formato.numero(ruta.distanciaKm, 1)}">0</span><small>km</small></div>
-            </div>
-            <div class="stat">
-                <div class="lbl"><svg class="i"><use href="#i-reloj"/></svg>Duración</div>
-                <div class="val" th:text="${@formato.duracion(ruta.duracionSegundos)}">00:00</div>
-                <div class="lbl" th:if="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos) != null}" th:text="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)}">Total 0 min</div>
-            </div>
-            <div class="stat">
-                <div class="lbl"><svg class="i"><use href="#i-actividad"/></svg>Velocidad media</div>
-                <div class="val" th:text="${@formato.velocidadMedia(ruta.distanciaKm, ruta.duracionSegundos)}">—</div>
-            </div>
-        </div>
-
-        <!-- Mapa con la trazada coloreada por tumbada -->
-        <section class="tarjeta mapa-tarjeta" id="mapa-tarjeta" style="margin-top:20px">
-            <div id="mapa" class="mapa" th:data-trazada="@{/rutas/{id}/trazada(id=${ruta.id})}"></div>
-            <div class="mapa-controles">
-                <button class="btn btn-icono" type="button" id="btn-centrar" title="Encuadrar la ruta" aria-label="Encuadrar la ruta"><svg class="i"><use href="#i-centrar"/></svg></button>
-                <button class="btn btn-icono" type="button" id="btn-ampliar" title="Pantalla completa" aria-label="Pantalla completa"><svg class="i"><use href="#i-ampliar"/></svg></button>
-            </div>
-            <div class="leyenda">
-                <span><i style="background:var(--t-baja)"></i>&lt; 15°</span>
-                <span><i style="background:var(--t-media)"></i>15–30°</span>
-                <span><i style="background:var(--t-alta)"></i>30–40°</span>
-                <span><i style="background:var(--t-extrema)"></i>&gt; 40°</span>
-            </div>
-            <div class="mapa-estado" id="mapa-estado">
-                <div><div class="spinner"></div>Cargando trazada…</div>
-            </div>
-        </section>
-
-        <div class="detalle-rejilla">
-            <section class="tarjeta">
-                <div class="tarjeta-cabecera">
-                    <h2>Inclinación y velocidad</h2>
-                    <div class="grafica-lectura" id="lectura" aria-live="polite">
-                        <span>Pasa el ratón por la gráfica</span>
-                    </div>
+            <details class="menu-mas">
+                <summary class="btn btn-secundario btn-icono" aria-label="Más acciones"><svg class="i"><use href="#i-mas-horiz"/></svg></summary>
+                <div class="desplegable">
+                    <button type="button" data-abrir="dialogo-editar"><svg class="i"><use href="#i-editar"/></svg>Editar ruta</button>
+                    <button type="button" class="rojo" data-abrir="dialogo-eliminar"><svg class="i"><use href="#i-borrar"/></svg>Eliminar ruta</button>
                 </div>
-                <div class="grafica-caja">
-                    <canvas id="grafica" aria-label="Gráfica de inclinación y velocidad a lo largo de la ruta"></canvas>
+            </details>
+        </div>
+
+        <div class="detalle-dos">
+            <!-- Mapa con la trazada coloreada por tumbada -->
+            <section class="tarjeta mapa-tarjeta" id="mapa-tarjeta">
+                <div id="mapa" class="mapa" th:data-trazada="@{/rutas/{id}/trazada(id=${ruta.id})}"></div>
+                <div class="mapa-controles">
+                    <button class="btn btn-icono" type="button" id="btn-centrar" title="Encuadrar la ruta" aria-label="Encuadrar la ruta"><svg class="i"><use href="#i-centrar"/></svg></button>
+                    <button class="btn btn-icono" type="button" id="btn-ampliar" title="Pantalla completa" aria-label="Pantalla completa"><svg class="i"><use href="#i-ampliar"/></svg></button>
+                </div>
+                <div class="leyenda">
+                    <span><i style="background:var(--t-baja)"></i>&lt; 15°</span>
+                    <span><i style="background:var(--t-media)"></i>15–30°</span>
+                    <span><i style="background:var(--t-alta)"></i>30–40°</span>
+                    <span><i style="background:var(--t-extrema)"></i>&gt; 40°</span>
+                </div>
+                <div class="mapa-estado" id="mapa-estado">
+                    <div><div class="spinner"></div>Cargando trazada…</div>
                 </div>
             </section>
 
-            <aside>
-                <section class="tarjeta">
-                    <div class="tarjeta-cabecera"><h2>Detalles</h2></div>
-                    <dl class="lista-datos">
-                        <div><dt>Fecha</dt><dd th:text="${@formato.fecha(ruta.fecha)}"></dd></div>
-                        <div th:if="${ruta.horaInicio != null}"><dt>Salida</dt><dd th:text="${@formato.hora(ruta.horaInicio)}"></dd></div>
-                        <div th:if="${ruta.horaFin != null}"><dt>Llegada</dt><dd th:text="${@formato.hora(ruta.horaFin)}"></dd></div>
-                        <div><dt>Puntos GPS</dt><dd id="num-puntos">—</dd></div>
-                    </dl>
-                </section>
-                <section class="tarjeta" style="margin-top:20px" id="fotos">
+            <div class="detalle-lateral">
+                <div class="stats stats-seis">
+                    <div class="stat">
+                        <div class="lbl">Tumbada izquierda</div>
+                        <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(ruta.inclinacionMaxIzquierda)}">0°</span></div>
+                    </div>
+                    <div class="stat">
+                        <div class="lbl">Tumbada derecha</div>
+                        <div class="val"><span th:text="${@formato.inclinacion(ruta.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
+                    </div>
+                    <div class="stat">
+                        <div class="lbl">Velocidad máxima</div>
+                        <div class="val"><span th:text="${@formato.numero(ruta.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
+                    </div>
+                    <div class="stat">
+                        <div class="lbl">Distancia</div>
+                        <div class="val"><span th:text="${@formato.numero(ruta.distanciaKm, 1)}">0</span><small>km</small></div>
+                    </div>
+                    <div class="stat">
+                        <div class="lbl">En marcha</div>
+                        <div class="val" th:text="${@formato.duracion(ruta.duracionSegundos)}">00:00</div>
+                        <div class="lbl" th:if="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos) != null}" th:text="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)}">Total 0 min</div>
+                    </div>
+                    <div class="stat">
+                        <div class="lbl">Velocidad media</div>
+                        <div class="val" th:text="${@formato.velocidadMedia(ruta.distanciaKm, ruta.duracionSegundos)}">—</div>
+                    </div>
+                </div>
+
+                <section class="seccion-det" id="fotos" th:data-base="@{/rutas/{id}/fotos(id=${ruta.id})}">
                     <div class="tarjeta-cabecera">
                         <h2>Fotos</h2>
-                        <span class="tenue" style="font-size:13px" th:text="${fotos.size()} + ' / ' + ${maxFotos}">0 / 5</span>
-                    </div>
-                    <div class="tarjeta-cuerpo">
-                        <div class="galeria" th:if="${!fotos.isEmpty()}">
-                            <figure th:each="f : ${fotos}">
-                                <a th:href="${f.url}" target="_blank" rel="noopener"><img th:src="${f.url}" alt="Foto de la ruta" loading="lazy"></a>
-                                <form th:action="@{/rutas/{id}/fotos/{f}/eliminar(id=${ruta.id}, f=${f.id})}" method="post"
-                                      onsubmit="return confirm('¿Eliminar esta foto?')">
-                                    <button class="btn btn-icono" type="submit" title="Eliminar foto" aria-label="Eliminar foto"><svg class="i"><use href="#i-borrar"/></svg></button>
-                                </form>
-                            </figure>
-                        </div>
-                        <p class="notas vacia" th:if="${fotos.isEmpty()}">Añade fotos de la salida (paradas, paisajes, la moto…).</p>
                         <form th:if="${fotos.size() < maxFotos}" th:action="@{/rutas/{id}/fotos(id=${ruta.id})}" method="post"
-                              enctype="multipart/form-data" class="subir-foto">
-                            <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto de la ruta">
-                            <button class="btn btn-secundario btn-peq" type="submit"><svg class="i"><use href="#i-imagen"/></svg>Subir</button>
+                              enctype="multipart/form-data" id="form-fotos">
+                            <label class="btn btn-secundario btn-peq" for="foto-nueva">Añadir fotos</label>
+                            <input class="sr-only" type="file" id="foto-nueva" name="foto" accept="image/jpeg,image/png,image/webp" required>
                         </form>
                     </div>
-                </section>
-                <section class="tarjeta" style="margin-top:20px">
-                    <div class="tarjeta-cabecera">
-                        <h2>Descripción</h2>
-                        <button class="btn btn-fantasma btn-peq" type="button" data-abrir="dialogo-editar">Editar</button>
+                    <div class="galeria" th:if="${!fotos.isEmpty()}">
+                        <figure th:each="f, i : ${fotos}">
+                            <button type="button" class="abrir-foto" th:attr="data-indice=${i.index}, data-url=${f.url}, data-id=${f.id}" aria-label="Ver foto a pantalla completa">
+                                <img th:src="${f.url}" alt="Foto de la ruta" loading="lazy">
+                            </button>
+                        </figure>
                     </div>
-                    <div class="tarjeta-cuerpo">
-                        <p class="notas" th:if="${!#strings.isEmpty(ruta.descripcion)}" th:text="${ruta.descripcion}"></p>
-                        <p class="notas vacia" th:if="${#strings.isEmpty(ruta.descripcion)}">Sin descripción.</p>
-                    </div>
+                    <p class="notas vacia" th:if="${fotos.isEmpty()}">Añade fotos de la salida (paradas, paisajes, la moto…).</p>
                 </section>
-            </aside>
+
+                <section class="seccion-det">
+                    <div class="tarjeta-cabecera"><h2>Descripción</h2></div>
+                    <p class="notas" th:if="${!#strings.isEmpty(ruta.descripcion)}" th:text="${ruta.descripcion}"></p>
+                    <p class="notas vacia" th:if="${#strings.isEmpty(ruta.descripcion)}">Sin descripción. Puedes añadirla con Editar ruta.</p>
+                </section>
+            </div>
         </div>
+
+        <section class="tarjeta" style="margin-top:48px">
+            <div class="tarjeta-cabecera">
+                <h2>Inclinación y velocidad</h2>
+                <div class="pestanas" role="group" aria-label="Qué mostrar en la gráfica">
+                    <button type="button" class="activa" data-grafica="inclinacion">Inclinación</button>
+                    <button type="button" data-grafica="velocidad">Velocidad</button>
+                </div>
+            </div>
+            <div class="grafica-lectura" id="lectura" aria-live="polite"><span>Pasa el ratón por la gráfica</span></div>
+            <div class="grafica-caja">
+                <canvas id="grafica" aria-label="Gráfica de inclinación y velocidad a lo largo de la ruta"></canvas>
+            </div>
+            <p class="tenue" style="font-size:13px"><span id="num-puntos">—</span> puntos GPS</p>
+        </section>
     </div>
 </main>
+
+<!-- Visor de fotos a pantalla completa -->
+<dialog class="visor" id="visor" aria-label="Fotos de la ruta">
+    <button class="btn btn-icono visor-cerrar" type="button" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button>
+    <button class="btn btn-icono visor-borrar" type="button" id="visor-borrar" aria-label="Eliminar foto"><svg class="i"><use href="#i-borrar"/></svg></button>
+    <button class="btn btn-icono visor-ant" type="button" id="visor-ant" aria-label="Foto anterior"><svg class="i"><use href="#i-atras"/></svg></button>
+    <img id="visor-img" alt="Foto de la ruta">
+    <button class="btn btn-icono visor-sig" type="button" id="visor-sig" aria-label="Foto siguiente"><svg class="i"><use href="#i-flecha"/></svg></button>
+    <span class="visor-pos" id="visor-pos"></span>
+</dialog>
+<dialog class="dialogo" id="dialogo-eliminar-foto">
+    <form method="post" id="form-eliminar-foto">
+        <div class="dialogo-cuerpo">
+            <h2>¿Eliminar esta foto?</h2>
+            <p class="texto">La foto se borrará de la ruta. Esta acción no se puede deshacer.</p>
+        </div>
+        <div class="dialogo-acciones">
+            <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>
+            <button class="btn btn-peligro" type="submit">Eliminar foto</button>
+        </div>
+    </form>
+</dialog>
 
 <!-- Diálogo: editar nombre y descripción -->
 <dialog class="dialogo" id="dialogo-editar">
@@ -189,5 +197,6 @@
 <script th:replace="~{fragments/layout :: scripts}"></script>
 <script th:src="@{/js/mapa-comun.js}"></script>
 <script th:src="@{/js/ruta.js}"></script>
+<script th:src="@{/js/visor.js}"></script>
 </body>
 </html>

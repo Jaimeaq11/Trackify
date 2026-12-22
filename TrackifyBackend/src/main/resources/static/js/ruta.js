@@ -7,8 +7,7 @@
     const elEstado = document.getElementById("mapa-estado");
     const tarjeta = document.getElementById("mapa-tarjeta");
     const lectura = document.getElementById("lectura");
-    const MAX_PUNTOS_GRAFICA = 1500;
-
+    
     const mapa = M.crearMapa(elMapa, true);
     let limites = null;
     let cursor = null;
@@ -41,8 +40,8 @@
     function pintarTrazada(puntos) {
         const latlngs = puntos.map((p) => [p[LAT], p[LON]]);
 
-        // Sombra debajo para que la línea destaque sobre el mapa
-        L.polyline(latlngs, { color: "#020617", weight: 9, opacity: 0.55, interactive: false }).addTo(mapa);
+        // Borde del color del fondo debajo para que la trazada destaque sobre el mapa
+        L.polyline(latlngs, { color: M.css("--fondo"), weight: 9, opacity: 1, interactive: false }).addTo(mapa);
 
         let tramo = [latlngs[0]];
         let colorActual = null;
@@ -57,11 +56,11 @@
         }
         if (colorActual) linea(tramo, colorActual);
 
-        M.marca(latlngs[0], "#34D399").addTo(mapa);
-        if (latlngs.length > 1) M.marca(latlngs[latlngs.length - 1], "#F1F5F9").addTo(mapa);
+        M.marca(latlngs[0], false).addTo(mapa);
+        if (latlngs.length > 1) M.marca(latlngs[latlngs.length - 1], true).addTo(mapa);
 
         cursor = L.circleMarker(latlngs[0], {
-            radius: 8, color: "#F1F5F9", weight: 3, fillColor: "#38BDF8", opacity: 0, fillOpacity: 0, interactive: false
+            radius: 9, color: M.css("--fondo"), weight: 3, fillColor: M.css("--azul"), opacity: 0, fillOpacity: 0, interactive: false
         }).addTo(mapa);
 
         limites = L.latLngBounds(latlngs);
@@ -89,84 +88,102 @@
     }
 
     // ---------- Gráfica ----------
+    // Unas 40 barras, cada una con el máximo de su tramo. Inclinación: derecha arriba e izquierda abajo
+    // (las rutas antiguas no guardan el lado y salen solo hacia arriba). Velocidad en negro.
+
+    const BARRAS = 40;
+    let grafica = null, modo = "inclinacion", tramos = [];
+
+    function agrupar(puntos) {
+        const n = Math.min(BARRAS, puntos.length);
+        const salida = [];
+        for (let i = 0; i < n; i++) {
+            const desde = Math.floor(i * puntos.length / n), hasta = Math.floor((i + 1) * puntos.length / n);
+            let mejorInc = puntos[desde], mejorVel = puntos[desde];
+            for (let j = desde; j < Math.max(hasta, desde + 1); j++) {
+                if (Math.abs(puntos[j][INC]) > Math.abs(mejorInc[INC])) mejorInc = puntos[j];
+                if (puntos[j][VEL] > mejorVel[VEL]) mejorVel = puntos[j];
+            }
+            salida.push({ inc: mejorInc, vel: mejorVel });
+        }
+        return salida;
+    }
+
+    function valores() {
+        return tramos.map((t) => (modo === "inclinacion" ? t.inc[INC] : t.vel[VEL]));
+    }
+
+    function colores(activa) {
+        const base = M.css("--texto");
+        return tramos.map((t, i) => {
+            const c = modo === "inclinacion" ? M.colorTumbada(t.inc[INC]) : base;
+            return activa == null || activa === i ? c : atenuar(c);
+        });
+    }
+
+    function atenuar(color) {
+        return "color-mix(in srgb, " + color + " 28%, transparent)";
+    }
 
     function pintarGrafica(todos) {
         if (typeof Chart === "undefined") { sinGrafica("No se pudo cargar la gráfica."); return; }
-
-        // Si hay muchísimos puntos, se muestra uno de cada N (el mapa sí los usa todos)
-        const paso = Math.max(1, Math.ceil(todos.length / MAX_PUNTOS_GRAFICA));
-        const puntos = todos.filter((_, i) => i % paso === 0);
-
-        const etiquetas = puntos.map((p, i) => (p[HORA] ? p[HORA].substring(0, 8) : String(i + 1)));
+        tramos = agrupar(todos);
         const css = getComputedStyle(document.documentElement);
-        const rejilla = "rgba(148, 163, 184, .08)";
-        const texto = css.getPropertyValue("--texto-tenue").trim() || "#64748B";
-
         Chart.defaults.font.family = css.getPropertyValue("--fuente");
-        Chart.defaults.color = texto;
+        Chart.defaults.color = css.getPropertyValue("--texto-2").trim();
 
-        const grafica = new Chart(document.getElementById("grafica"), {
-            type: "line",
+        grafica = new Chart(document.getElementById("grafica"), {
+            type: "bar",
             data: {
-                labels: etiquetas,
-                datasets: [
-                    {
-                        label: "Inclinación (°)", yAxisID: "inc",
-                        data: puntos.map((p) => Math.abs(p[INC])),
-                        borderColor: "#38BDF8", backgroundColor: "rgba(56, 189, 248, .12)",
-                        fill: true, borderWidth: 2, pointRadius: 0, tension: 0.25
-                    },
-                    {
-                        label: "Velocidad (km/h)", yAxisID: "vel",
-                        data: puntos.map((p) => p[VEL]),
-                        borderColor: "#34D399", borderWidth: 1.5, pointRadius: 0, tension: 0.25, borderDash: [4, 3]
-                    }
-                ]
+                labels: tramos.map((t) => (t.inc[HORA] ? t.inc[HORA].substring(0, 5) : "")),
+                datasets: [{ data: valores(), backgroundColor: colores(null), borderRadius: 4, borderSkipped: false, categoryPercentage: 1, barPercentage: .72 }]
             },
             options: {
                 responsive: true, maintainAspectRatio: false, animation: false,
                 interaction: { mode: "index", intersect: false },
-                plugins: {
-                    legend: { position: "bottom", labels: { boxWidth: 12, boxHeight: 2, padding: 16 } },
-                    tooltip: { enabled: false }
-                },
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
                 scales: {
-                    x: { grid: { color: rejilla }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
-                    inc: { position: "left", beginAtZero: true, grid: { color: rejilla },
-                           title: { display: true, text: "Inclinación (°)" } },
-                    vel: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false },
-                           title: { display: true, text: "km/h" } }
+                    x: { grid: { display: false }, border: { display: false },
+                         ticks: { maxRotation: 0, autoSkip: false, callback: (v, i) => (i === 0 || i === Math.floor(tramos.length / 2) || i === tramos.length - 1 ? tramos[i].inc[HORA].substring(0, 5) : "") } },
+                    y: { grid: { display: false }, border: { display: false }, ticks: { display: false },
+                         grace: "5%", beginAtZero: true }
                 },
                 onHover: (evento, elementos) => {
                     if (!elementos.length) return;
-                    const p = puntos[elementos[0].index];
+                    const i = elementos[0].index;
+                    const t = tramos[i];
+                    const p = modo === "inclinacion" ? t.inc : t.vel;
                     moverCursor(p);
                     mostrarLectura(p);
+                    grafica.data.datasets[0].backgroundColor = colores(i);
+                    grafica.update("none");
                 }
             },
             plugins: [{
-                // Línea vertical en la posición del ratón
-                id: "guia",
+                // Línea de cero (inclinación a cada lado)
+                id: "cero",
                 afterDraw(chart) {
-                    const activo = chart.getActiveElements()[0];
-                    if (!activo) return;
-                    const { ctx, chartArea } = chart;
-                    ctx.save();
-                    ctx.strokeStyle = "rgba(241, 245, 249, .35)";
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(activo.element.x, chartArea.top);
-                    ctx.lineTo(activo.element.x, chartArea.bottom);
-                    ctx.stroke();
-                    ctx.restore();
+                    const y = chart.scales.y.getPixelForValue(0), { ctx, chartArea } = chart;
+                    ctx.save(); ctx.strokeStyle = css.getPropertyValue("--linea").trim(); ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(chartArea.left, y); ctx.lineTo(chartArea.right, y); ctx.stroke(); ctx.restore();
                 }
             }]
         });
 
         grafica.canvas.addEventListener("mouseleave", () => {
             ocultarCursor();
+            grafica.data.datasets[0].backgroundColor = colores(null);
+            grafica.update("none");
             lectura.innerHTML = "<span>Pasa el ratón por la gráfica</span>";
         });
+
+        document.querySelectorAll("[data-grafica]").forEach((b) => b.addEventListener("click", () => {
+            modo = b.dataset.grafica;
+            document.querySelectorAll("[data-grafica]").forEach((o) => o.classList.toggle("activa", o === b));
+            grafica.data.datasets[0].data = valores();
+            grafica.data.datasets[0].backgroundColor = colores(null);
+            grafica.update("none");
+        }));
     }
 
     function mostrarLectura(p) {

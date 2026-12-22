@@ -69,7 +69,8 @@ class DetalleRutaWebTest {
         rutaRepository.save(ruta);
 
         assertThat(pagina(admin, "/panel")).contains("Tumbada izquierda", "41,5°", "Tumbada derecha", "Sin datos todavía");
-        assertThat(pagina(admin, "/perfil")).contains("41,5°", "Tumbada derecha");
+        // las estadísticas viven en el Panel (el perfil ya no las repite)
+        assertThat(pagina(admin, "/perfil")).doesNotContain("Tumbada derecha");
         assertThat(pagina(admin, "/rutas/" + ruta.getId())).contains("41,5°", "Tumbada derecha");
     }
 

@@ -1,7 +1,7 @@
 # Mapa de la app: el sitio de cada botón
 
 Cada acción tiene **un solo sitio**. Antes de añadir, mover o quitar un botón, un ajuste o un dato, búscalo aquí; al
-terminar, actualiza la fila en el mismo commit. La app sigue este mapa; la web, todavía no.
+terminar, actualiza la fila en el mismo commit. La app sigue este mapa; la web tiene el suyo en `diseno-web-trackify/references/mapa-web.md` (diseño aprobado, todavía sin implementar).
 
 Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (menú arriba a la derecha), **en su sección**
 (pegado a lo que afecta).

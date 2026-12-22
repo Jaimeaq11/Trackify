@@ -17,23 +17,23 @@
 
         <div class="stats">
             <div class="stat">
-                <div class="lbl"><svg class="i"><use href="#i-perfil"/></svg>Usuarios</div>
+                <div class="lbl">Usuarios</div>
                 <div class="val" th:text="${totalUsuarios}">0</div>
             </div>
             <div class="stat">
-                <div class="lbl"><svg class="i"><use href="#i-admin"/></svg>Admins · bloqueados</div>
+                <div class="lbl">Admins · bloqueados</div>
                 <div class="val"><span th:text="${totalAdmins}">0</span><small th:text="' · ' + ${totalBloqueados}"> · 0</small></div>
             </div>
             <div class="stat">
-                <div class="lbl"><svg class="i"><use href="#i-ruta"/></svg>Rutas</div>
+                <div class="lbl">Rutas</div>
                 <div class="val" th:text="${stats.rutas}">0</div>
             </div>
             <div class="stat">
-                <div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Kilómetros</div>
+                <div class="lbl">Kilómetros</div>
                 <div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 0)}">0</span><small>km</small></div>
             </div>
             <div class="stat">
-                <div class="lbl"><svg class="i"><use href="#i-chip"/></svg>Dispositivos vinculados</div>
+                <div class="lbl">Dispositivos vinculados</div>
                 <div class="val"><span th:text="${dispositivosVinculados}">0</span><small th:text="'/ ' + ${totalDispositivos}">/ 0</small></div>
             </div>
         </div>

@@ -2,7 +2,12 @@
 window.TrackifyMapa = (function () {
     "use strict";
 
-    const COLORES = { baja: "#4ADE80", media: "#FACC15", alta: "#FB923C", extrema: "#F87171" };
+    /** Los colores salen del CSS, así cambian con el tema (claro u oscuro). */
+    const css = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+    const COLORES = {
+        get baja() { return css("--t-baja"); }, get media() { return css("--t-media"); },
+        get alta() { return css("--t-alta"); }, get extrema() { return css("--t-extrema"); }
+    };
 
     /** Mismos cortes que la app Android: < 15°, 15–30°, 30–40°, > 40°. */
     function franja(grados) {
@@ -37,10 +42,11 @@ window.TrackifyMapa = (function () {
         return mapa;
     }
 
-    /** Punto de inicio (verde) o fin (blanco) de una trazada. */
-    function marca(latlng, color) {
+    /** Salida: círculo hueco. Llegada: círculo relleno. Con borde del color del texto. */
+    function marca(latlng, llegada) {
         return L.circleMarker(latlng, {
-            radius: 7, color: "#0B1120", weight: 3, fillColor: color, fillOpacity: 1, interactive: false
+            radius: 8, color: css("--texto"), weight: 4, fillColor: llegada ? css("--texto") : css("--fondo"),
+            fillOpacity: 1, interactive: false
         });
     }
 
@@ -72,5 +78,5 @@ window.TrackifyMapa = (function () {
         elemento.firstChild.appendChild(document.createTextNode(mensaje));
     }
 
-    return { franja, colorTumbada, crearMapa, marca, estado, cargando, COLORES };
+    return { franja, colorTumbada, crearMapa, marca, estado, cargando, COLORES, css };
 })();
