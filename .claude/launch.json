@@ -4,7 +4,19 @@
     {
       "name": "trackify-backend",
       "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "set NoDefaultCurrentDirectoryInExePath=&& cd /d TrackifyBackend && call arrancar-servidor.bat"],
+      "runtimeArgs": [
+        "/c",
+        "set NoDefaultCurrentDirectoryInExePath=&& cd /d TrackifyBackend && call arrancar-servidor.bat"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "trackify-memoria",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set NoDefaultCurrentDirectoryInExePath=&& cd /d TrackifyBackend && call mvnw.cmd spring-boot:run -Dspring-boot.run.useTestClasspath=true -Dspring-boot.run.arguments=--spring.config.location=file:src/test/resources/application.properties"
+      ],
       "port": 8080
     }
   ]

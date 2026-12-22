@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ajustes')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('')}"></header>
+
+<main class="principal">
+    <div class="contenedor" style="max-width:760px">
+        <div class="cabecera-pagina">
+            <div><h1>Ajustes</h1></div>
+        </div>
+
+        <h2 class="grupo-ajustes">Apariencia</h2>
+        <div class="ajustes">
+            <div class="ajuste">
+                <div>
+                    <h3>Tema</h3>
+                    <p>Sigue al sistema, o fija el claro o el oscuro. Se guarda en este navegador.</p>
+                </div>
+                <div class="pestanas" role="group" aria-label="Tema de la web" id="selector-tema">
+                    <button type="button" data-tema="sistema">Sistema</button>
+                    <button type="button" data-tema="claro">Claro</button>
+                    <button type="button" data-tema="oscuro">Oscuro</button>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="grupo-ajustes">Cuenta</h2>
+        <div class="ajustes">
+            <div class="ajuste">
+                <div><h3>Correo</h3><p th:text="${usuario.email}">correo</p></div>
+            </div>
+            <div class="ajuste">
+                <div>
+                    <h3>Cambiar contraseña</h3>
+                    <p>Te mandamos un enlace al correo para elegir una nueva. Se cerrarán el resto de sesiones.</p>
+                </div>
+                <a class="btn btn-secundario" th:href="@{/recuperar}">Cambiar contraseña</a>
+            </div>
+            <div class="ajuste">
+                <div><h3>Cerrar sesión</h3><p>Saldrás de Trackify en este navegador.</p></div>
+                <form th:action="@{/logout}" method="post">
+                    <button class="btn btn-secundario" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+            <div class="ajuste peligro">
+                <div><h3>Eliminar cuenta</h3><p>Se borrarán para siempre tu perfil, todas tus rutas y su telemetría.</p></div>
+                <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar-cuenta">Eliminar cuenta</button>
+            </div>
+        </div>
+
+        <h2 class="grupo-ajustes">Acerca de</h2>
+        <div class="ajustes">
+            <div class="ajuste">
+                <div><h3>Descargar la app</h3><p>Graba tus rutas con el móvil o con el dispositivo Trackify.</p></div>
+                <a class="btn btn-secundario" th:href="@{/descargar}">Descargar</a>
+            </div>
+            <div class="ajuste">
+                <div><h3>Privacidad</h3><p>Qué datos guardamos y cómo los usamos.</p></div>
+                <a class="btn btn-fantasma" th:href="@{/privacidad}">Leer</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<dialog class="dialogo" id="dialogo-eliminar-cuenta">
+    <form th:action="@{/perfil/eliminar}" method="post">
+        <div class="dialogo-cuerpo">
+            <h2>¿Eliminar tu cuenta?</h2>
+            <p class="texto">Se borrarán para siempre tu perfil, todas tus rutas y su telemetría, también en la app del móvil. Esta acción no se puede deshacer.</p>
+            <div class="campo">
+                <label for="confirmacion">Escribe <strong>ELIMINAR</strong> para confirmar</label>
+                <input class="entrada" id="confirmacion" name="confirmacion" autocomplete="off" data-confirmar="ELIMINAR"
+                       data-boton="btn-eliminar-cuenta" style="text-transform:uppercase">
+            </div>
+        </div>
+        <div class="dialogo-acciones">
+            <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>
+            <button class="btn btn-peligro" type="submit" id="btn-eliminar-cuenta" disabled>Eliminar cuenta</button>
+        </div>
+    </form>
+</dialog>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

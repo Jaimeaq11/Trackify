@@ -24,10 +24,10 @@
         </section>
 
         <div class="stats" style="margin-top:20px">
-            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-ruta"/></svg>Rutas</div><div class="val" th:text="${stats.rutas}">0</div></div>
-            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-distancia"/></svg>Kilómetros</div><div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div></div>
-            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-moto"/></svg>Motos</div><div class="val" th:text="${motos.size()}">0</div></div>
-            <div class="stat"><div class="lbl"><svg class="i"><use href="#i-chip"/></svg>Dispositivos</div><div class="val" th:text="${dispositivos.size()}">0</div></div>
+            <div class="stat"><div class="lbl">Rutas</div><div class="val" th:text="${stats.rutas}">0</div></div>
+            <div class="stat"><div class="lbl">Kilómetros</div><div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div></div>
+            <div class="stat"><div class="lbl">Motos</div><div class="val" th:text="${motos.size()}">0</div></div>
+            <div class="stat"><div class="lbl">Dispositivos</div><div class="val" th:text="${dispositivos.size()}">0</div></div>
         </div>
 
         <div class="detalle-rejilla">
@@ -63,19 +63,6 @@
                     <form th:action="@{/admin/usuarios/{id}/recuperacion(id=${objetivo.id})}" method="post">
                         <button class="btn btn-secundario" type="submit">Enviar enlace</button>
                     </form>
-                </div>
-                <div class="ajuste">
-                    <div><h3 th:text="${objetivo.bloqueado} ? 'Cuenta bloqueada' : 'Bloquear cuenta'">Bloquear</h3>
-                        <p>Una cuenta bloqueada no puede entrar ni en la web ni en la app. No se borra nada.</p></div>
-                    <form th:action="@{/admin/usuarios/{id}/bloqueo(id=${objetivo.id})}" method="post">
-                        <input type="hidden" name="bloquear" th:value="${!objetivo.bloqueado}">
-                        <button class="btn" th:classappend="${objetivo.bloqueado} ? 'btn-secundario' : 'btn-peligro-borde'" type="submit"
-                                th:text="${objetivo.bloqueado} ? 'Desbloquear' : 'Bloquear'">Bloquear</button>
-                    </form>
-                </div>
-                <div class="ajuste peligro">
-                    <div><h3>Eliminar cuenta</h3><p>Borra el perfil, sus rutas, motos y fotos. Sus dispositivos quedan libres.</p></div>
-                    <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar"><svg class="i"><use href="#i-borrar"/></svg>Eliminar</button>
                 </div>
             </section>
         </div>
@@ -114,11 +101,30 @@
             </table>
         </section>
 
+        <section class="zona-riesgo">
+            <div class="tarjeta-cabecera"><h2>Zona de riesgo</h2></div>
+            <div class="ajustes">
+                <div class="ajuste">
+                    <div><h3 th:text="${objetivo.bloqueado} ? 'Cuenta bloqueada' : 'Bloquear cuenta'">Bloquear</h3>
+                        <p>Una cuenta bloqueada no puede entrar ni en la web ni en la app. No se borra nada.</p></div>
+                    <form th:action="@{/admin/usuarios/{id}/bloqueo(id=${objetivo.id})}" method="post">
+                        <input type="hidden" name="bloquear" th:value="${!objetivo.bloqueado}">
+                        <button class="btn" th:classappend="${objetivo.bloqueado} ? 'btn-secundario' : 'btn-peligro-borde'" type="submit"
+                                th:text="${objetivo.bloqueado} ? 'Desbloquear' : 'Bloquear'">Bloquear</button>
+                    </form>
+                </div>
+                <div class="ajuste peligro">
+                    <div><h3>Eliminar cuenta</h3><p>Borra el perfil, sus rutas, motos y fotos. Sus dispositivos quedan libres.</p></div>
+                    <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar">Eliminar cuenta</button>
+                </div>
+            </div>
+        </section>
+
         <dialog class="dialogo" id="dialogo-eliminar">
             <form th:action="@{/admin/usuarios/{id}/eliminar(id=${objetivo.id})}" method="post">
                 <div class="dialogo-cuerpo">
-                    <h2>¿Eliminar esta cuenta?</h2>
-                    <p class="texto">Se borrarán para siempre el perfil de <strong th:text="${objetivo.email}">correo</strong>, sus rutas, motos y fotos. No se puede deshacer.</p>
+                    <h2 th:text="'Eliminar a ' + ${#strings.isEmpty(objetivo.nombre) ? objetivo.email : objetivo.nombre}">Eliminar cuenta</h2>
+                    <p class="texto">Se borrarán para siempre el perfil de <strong th:text="${objetivo.email}">correo</strong> y sus <strong th:text="${stats.rutas} + ' rutas'">rutas</strong>, motos y fotos. No se puede deshacer.</p>
                     <div class="campo">
                         <label for="confirmacion">Escribe <strong>ELIMINAR</strong> para confirmar</label>
                         <input class="entrada" id="confirmacion" name="confirmacion" autocomplete="off" data-confirmar="ELIMINAR"

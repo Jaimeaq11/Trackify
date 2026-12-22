@@ -24,7 +24,7 @@
                     <input class="entrada" id="pin" name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 números" autocomplete="off"></div>
                 <div class="campo"><label for="notas">Notas (opcional)</label>
                     <input class="entrada" id="notas" name="notas" maxlength="100" placeholder="Prototipo 1, caja negra…"></div>
-                <button class="btn btn-primario" type="submit"><svg class="i"><use href="#i-mas"/></svg>Dar de alta</button>
+                <button class="btn btn-primario" type="submit">Dar de alta</button>
             </form>
         </section>
 
@@ -45,11 +45,12 @@
                             <input class="entrada" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="PIN nuevo" required aria-label="PIN nuevo">
                             <button class="btn btn-fantasma btn-peq" type="submit">Cambiar</button>
                         </form>
-                        <form th:if="${d.usuario != null}" th:action="@{/admin/dispositivos/{id}/liberar(id=${d.id})}" method="post">
+                        <form th:if="${d.usuario != null}" th:action="@{/admin/dispositivos/{id}/liberar(id=${d.id})}" method="post"
+                              th:attr="data-confirma='Liberar ' + ${d.nombreBle} + '|Dejará de ser de ' + ${d.usuario.email} + ' y cualquiera podrá vincularlo con su PIN.|Liberar dispositivo'">
                             <button class="btn btn-secundario btn-peq" type="submit">Liberar</button>
                         </form>
                         <form th:action="@{/admin/dispositivos/{id}/eliminar(id=${d.id})}" method="post"
-                              onsubmit="return confirm('¿Eliminar este dispositivo? Habrá que darlo de alta otra vez.')">
+                              th:attr="data-confirma='Eliminar ' + ${d.nombreBle} + '|Habrá que darlo de alta otra vez.|Eliminar dispositivo'">
                             <button class="btn btn-icono" type="submit" title="Eliminar" aria-label="Eliminar"><svg class="i"><use href="#i-borrar"/></svg></button>
                         </form>
                     </td>

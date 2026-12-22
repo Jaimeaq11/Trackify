@@ -10,13 +10,30 @@
         <div class="lateral-cabecera">
             <h1>Mapa de rutas</h1>
             <p id="resumen-mapa">Cargando tus rutas…</p>
+            <div class="mapa-filtro">
+                <label>
+                    <span class="sr-only">Periodo que se ve en el mapa</span>
+                    <select class="entrada" id="mapa-periodo">
+                        <option value="dia">Último día con rutas</option>
+                        <option value="dias-7">Últimos 7 días</option>
+                        <option value="dias-30">Últimos 30 días</option>
+                        <option value="meses-3">Últimos 3 meses</option>
+                        <option value="meses-12">Último año</option>
+                        <option value="elegir">Elegir fechas…</option>
+                    </select>
+                </label>
+                <span class="rango-fechas oculto" id="mapa-rango">
+                    <label><span>Desde</span><input class="entrada" type="date" id="mapa-desde"></label>
+                    <label><span>Hasta</span><input class="entrada" type="date" id="mapa-hasta"></label>
+                </span>
+            </div>
         </div>
         <div class="lista" id="lista-mapa"></div>
     </aside>
     <div class="zona-mapa">
         <div id="mapa" class="mapa" th:data-trazadas="@{/mapa/trazadas}" th:data-detalle="@{/rutas/}"></div>
         <div class="mapa-controles">
-            <button class="btn btn-icono" type="button" id="btn-centrar" title="Ver todas las rutas" aria-label="Ver todas las rutas"><svg class="i"><use href="#i-centrar"/></svg></button>
+            <button class="btn btn-icono" type="button" id="btn-centrar" title="Encuadrar las rutas del periodo" aria-label="Encuadrar las rutas del periodo"><svg class="i"><use href="#i-centrar"/></svg></button>
         </div>
         <div class="leyenda">
             <span title="Cada ruta se pinta con el color de su tumbada máxima">Tumbada máx.:</span>
