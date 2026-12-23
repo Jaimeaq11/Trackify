@@ -51,19 +51,23 @@
     pintar(MAPA.major, "#3b7bff", 10, 0.2);
     pintar(MAPA.major, "#6ea8ff", 4.6);
 
-    // ---- inclinación sintética: cuánto gira la carretera en ~100 px de recorrido (rectas = 0) ----
+    // ---- inclinación sintética: cuánto gira la carretera justo en cada punto (rectas = 0) ----
     var acc = [0]; for (var q = 1; q < n; q++) acc.push(acc[q - 1] + Math.hypot(R[q][0] - R[q - 1][0], R[q][1] - R[q - 1][1]));
-    function enDist(t) {
-        t = Math.max(0, Math.min(acc[n - 1], t)); var lo = 0; while (lo < n - 2 && acc[lo + 1] < t) lo++;
-        var u = (t - acc[lo]) / Math.max(1e-6, acc[lo + 1] - acc[lo]);
-        return [R[lo][0] + (R[lo + 1][0] - R[lo][0]) * u, R[lo][1] + (R[lo + 1][1] - R[lo][1]) * u];
-    }
-    var inS = R.map(function (_, i) {
-        var a = enDist(acc[i] - 100), b = enDist(acc[i]), c = enDist(acc[i] + 100);
+    // giro en grados mirando 4 puntos (~24 px) a cada lado: con más distancia, las rectas cogen el color de la curva
+    // siguiente y las curvas enlazadas se anulan entre sí
+    var giro = R.map(function (b, i) {
+        var a = R[Math.max(0, i - 4)], c = R[Math.min(n - 1, i + 4)];
+        if (a === b || c === b) return 0;
         var d = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
         while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-        var g = Math.abs(d) * 180 / Math.PI, lean = Math.min(45, Math.max(0, g - 12) * 0.45);
-        return d < 0 ? -lean : lean;
+        return d * 180 / Math.PI;
+    });
+    var inS = giro.map(function (_, i) {
+        // suavizado corto con los puntos vecinos, para que el color no parpadee
+        var suma = 0, pesos = 0;
+        for (var d = -3; d <= 3; d++) { var w = Math.exp(-d * d / 2); suma += giro[Math.max(0, Math.min(n - 1, i + d))] * w; pesos += w; }
+        var g = suma / pesos, lean = Math.min(45, 49.5 * (1 - Math.exp(-Math.max(0, Math.abs(g) - 4) * 0.8 / 45)));
+        return g < 0 ? -lean : lean;
     });
     var KM = 24.7 / acc[n - 1];
 
@@ -228,7 +232,7 @@
             var pts = bandas * 1000 + sum / cnt * 10 - Math.abs(Math.log(((ax1 - ax0) || 1) / ((ay1 - ay0) || 1) / 1.2)) * 250;
             if (!mejor || pts > mejor.pts) mejor = { i: i, j: j, pts: pts };
         }
-        if (mejor) mapaCanvas(real, mejor.i, mejor.j, { margen: 70, trazo: 4.5, dur: 6000, calle: [2.4, 3.6], chips: document.getElementById("mr-chips"), ajustar: true });
+        if (mejor) mapaCanvas(real, mejor.i, mejor.j, { margen: 115, trazo: 4.5, dur: 6000, calle: [2.4, 3.6], chips: document.getElementById("mr-chips"), ajustar: true });
     }
 
     var quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-width: 700px)").matches;

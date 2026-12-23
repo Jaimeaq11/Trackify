@@ -91,7 +91,8 @@ La landing es el escaparate para el tribunal y las descargas. Misma paleta y mis
 - **Hero:** mapa de carreteras reales de OpenStreetMap en perspectiva (`landing-mapa.js` + `carreteras.js`, un solo lienzo,
   sin librerías) con la ruta dibujándose con degradado según la curva, la moto como punto blanco, a velocidad constante, y se
   funde a negro al reiniciar. El mapa solo sale dos veces (hero y la carretera en cuatro colores): no repetirlo más. Si el equipo va por debajo de 24 fps, en móvil o con "reducir movimiento",
-  se queda quieto con la ruta ya dibujada.
+  se queda quieto con la ruta ya dibujada. El color y los grados tienen que cuadrar con la carretera que se ve: recta verde,
+  curva cerrada naranja o roja. Por eso el giro se mide muy cerca de cada punto (~24 px por lado), no con tramos largos.
 - Titular de 88–112px, peso 800, con interlineado ajustado; títulos de sección de 56px. Espacio de 100–120px entre bloques.
 - Una sola idea por bloque, con mucho aire. Nada de tarjetas iguales en fila.
 - Bloques: hero con titular y mapa; marquesina; medidor con la moto; "la carretera en cuatro colores" (un trozo de la ruta
