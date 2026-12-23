@@ -31,6 +31,20 @@
                 android:minHeight="28dp"
                 android:orientation="horizontal">
 
+                <!-- Solo en marcha: volver a las pestañas sin parar la ruta -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMinimizar"
+                    style="@style/Widget.Trackify.Button.Icono"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="-12dp"
+                    android:layout_marginEnd="4dp"
+                    android:contentDescription="Minimizar la ruta"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_minimizar"
+                    app:iconTint="?attr/colorOnSurface"
+                    tools:visibility="visible" />
+
                 <View
                     android:id="@+id/vPuntoGrabando"
                     android:layout_width="10dp"
@@ -47,6 +61,18 @@
                     android:textAppearance="@style/TextAppearance.Trackify.TitleSmall"
                     android:textColor="?attr/colorOnSurface"
                     tools:text="Listo para salir" />
+
+                <!-- Solo grabando con el dispositivo: azul conectado, gris si no -->
+                <ImageView
+                    android:id="@+id/ivConectado"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="12dp"
+                    android:contentDescription="Dispositivo conectado"
+                    android:src="@drawable/ic_bluetooth"
+                    android:visibility="gone"
+                    app:tint="?attr/colorPrimary"
+                    tools:visibility="visible" />
 
                 <TextView
                     android:id="@+id/tvTiempo"
@@ -65,6 +91,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
                 android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Se graba con el GPS del móvil" />

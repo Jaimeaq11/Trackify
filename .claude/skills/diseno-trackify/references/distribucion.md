@@ -82,7 +82,8 @@ mucho, resumido en el otro.
 **Navegación**
 - Cuatro pestañas fijas: **Grabar, Rutas, Datos, Perfil**. Android recomienda de 3 a 5 y del mismo nivel: Ajustes y
   Mis motos no son pestañas.
-- La barra desaparece al grabar, en los detalles y en los formularios.
+- La barra desaparece en la pantalla de grabar en marcha, en los detalles y en los formularios. Grabando se puede
+  minimizar: vuelven las pestañas y encima sale la pestañita de la ruta.
 - Detalle: flecha atrás arriba a la izquierda. Formulario: ✕ a la izquierda y "Guardar" como botón principal abajo.
 - Salir de un formulario con cambios pregunta antes.
 
@@ -100,6 +101,7 @@ mucho, resumido en el otro.
 
 ### Grabar, antes de salir
 1. Estado como título, con una línea debajo: "Listo para salir", "Falta conectar", "Falta el dispositivo".
+   Con el dispositivo conectado, icono de Bluetooth en azul. La búsqueda y sus fallos van en un pop up, no aquí.
    La línea de debajo solo dice lo que la app sabe: antes de grabar el GPS del móvil no está encendido, así que no
    pone "GPS con señal" sino "Se graba con el GPS del móvil".
 2. Medidor apagado, sin número ni punto: "Se mide en marcha, a partir de 10 km/h". Un 0° enorme parecía una medida.
@@ -112,13 +114,19 @@ mucho, resumido en el otro.
 No va aquí: calibrar, motos, ajustes ni estadísticas. Iniciar ruta nunca pide añadir una moto: eso va en la bienvenida.
 
 ### Grabar, en marcha
-1. Arriba: punto rojo "Grabando" y tiempo.
+1. Arriba: flecha para minimizar, punto rojo "Grabando" y tiempo. Con el dispositivo, su icono de Bluetooth; si se
+   pierde, "Reconectando…" en gris, sin pop up.
 2. Centro: inclinación enorme, con arco y lado. Por debajo de 10 km/h, "Mide desde 10 km/h" en vez de un número.
 3. Debajo: velocidad (el segundo dato más grande), distancia y máximas de cada lado.
 4. Abajo: "Finalizar ruta", solo, y sin azul.
 
 En una parada, la línea de estado pasa a "Ruta en pausa" y dice qué no hay que apagar. El mapa en directo queda
 fuera por ahora: gasta batería y compite con la inclinación.
+
+### Grabando, minimizada
+Pestañita encima de la barra, solo en las cuatro pestañas: flecha para volver a la izquierda, estado, tiempo y km en
+medio, papelera a la derecha. Lo que rompería la ruta (cerrar sesión, eliminar la cuenta o tocar la moto que graba) avisa
+de que hay una ruta sin terminar.
 
 ### Guardar ruta
 1. Resumen: trazada, distancia, tiempo en marcha y máximas.

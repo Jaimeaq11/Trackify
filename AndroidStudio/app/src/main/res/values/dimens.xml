@@ -6,6 +6,10 @@
     <!-- Lo que hay que dejar libre abajo en cada pestaña para que la barra no tape nada -->
     <dimen name="hueco_barra">104dp</dimen>
 
+    <!-- La ruta en marcha, encima de las pestañas -->
+    <dimen name="mini_alto">68dp</dimen>
+    <dimen name="mini_separacion">8dp</dimen>
+
     <dimen name="margen">24dp</dimen>
     <dimen name="mapa_detalle">320dp</dimen>
     <dimen name="mapa_detalle_minimo">240dp</dimen>

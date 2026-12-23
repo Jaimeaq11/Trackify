@@ -9,6 +9,7 @@
     android:orientation="vertical"
     android:paddingHorizontal="32dp"
     android:paddingBottom="@dimen/hueco_barra"
+    android:tag="huecoBarra"
     android:visibility="gone">
 
     <ImageView

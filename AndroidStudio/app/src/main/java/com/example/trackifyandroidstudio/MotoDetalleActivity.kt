@@ -94,8 +94,10 @@ class MotoDetalleActivity : AppCompatActivity() {
         btnVincular.setOnClickListener {
             moto?.let { abrirPantalla.launch(VincularDispositivoActivity.intent(this, it.id, it.nombre)) }
         }
-        btnCalibrar.setOnClickListener { startActivity(Intent(this, CalibracionActivity::class.java)) }
-        btnDesvincular.setOnClickListener { confirmarDesvincular() }
+        btnCalibrar.setOnClickListener {
+            if (!ocupadoEnRuta("calibrarlo")) startActivity(Intent(this, CalibracionActivity::class.java))
+        }
+        btnDesvincular.setOnClickListener { if (!ocupadoEnRuta("desvincularlo")) confirmarDesvincular() }
 
         btnMas.isEnabled = false
         cargarMoto()
@@ -120,7 +122,7 @@ class MotoDetalleActivity : AppCompatActivity() {
                     R.id.accion_editar_moto -> moto?.let {
                         abrirPantalla.launch(MotoFormActivity.intentEditar(this@MotoDetalleActivity, it))
                     }
-                    R.id.accion_eliminar_moto -> confirmarEliminar()
+                    R.id.accion_eliminar_moto -> if (!ocupadoEnRuta("eliminar su moto")) confirmarEliminar()
                 }
                 true
             }
@@ -213,6 +215,14 @@ class MotoDetalleActivity : AppCompatActivity() {
     }
 
     // ---------- Dispositivo ----------
+
+    /** El dispositivo de esta moto está en una ruta sin terminar: [accion] la estropearía. */
+    private fun ocupadoEnRuta(accion: String): Boolean {
+        val serie = moto?.dispositivoSerie ?: return false
+        if (!GrabacionRuta.hayRuta || GrabacionRuta.serie != serie) return false
+        avisarRutaSinTerminar(this, "Se está usando este dispositivo. Guarda o descarta la ruta antes de $accion.")
+        return true
+    }
 
     private fun confirmarDesvincular() {
         val serie = moto?.dispositivoSerie ?: return
