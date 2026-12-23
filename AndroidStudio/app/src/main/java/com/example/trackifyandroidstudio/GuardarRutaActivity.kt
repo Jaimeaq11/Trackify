@@ -71,6 +71,7 @@ class GuardarRutaActivity : AppCompatActivity() {
     private var fotos: List<Uri> = emptyList()
     /** De pulsar Guardar a cerrar la pantalla: ruta y fotos subiéndose. */
     private var ocupada = false
+    private val espera by lazy { DialogoEspera(this, R.drawable.ic_routes, conOndas = false) }
 
     private val elegirUnaFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) {
         añadirFotos(listOfNotNull(it))
@@ -134,6 +135,7 @@ class GuardarRutaActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (ocupada) espera.cerrar()
         super.onDestroy()
         if (::mapa.isInitialized) mapa.onDetach()
     }
@@ -149,7 +151,10 @@ class GuardarRutaActivity : AppCompatActivity() {
             MapaRutaHelper.pintarTrazada(mapa, todos) // los que no tienen GPS marcan los cortes
         }
         findViewById<View>(R.id.cifraDistancia).pintarCifra("Distancia", Formato.distancia(GrabacionRuta.distanciaKm()))
-        findViewById<View>(R.id.cifraDuracion).pintarCifra("En marcha", Formato.enMarcha(GrabacionRuta.segundos))
+        findViewById<View>(R.id.cifraDuracion).pintarCifra(
+            "En marcha", Formato.enMarcha(GrabacionRuta.segundos),
+            detalle = Formato.totalConParadas(GrabacionRuta.segundos, GrabacionRuta.segundosTotales)
+        )
         findViewById<View>(R.id.cifraMaxima).pintarCifra("Máxima", Formato.inclinacion(inclinacionMaxima()))
     }
 
@@ -361,7 +366,7 @@ class GuardarRutaActivity : AppCompatActivity() {
             )
             return
         }
-        btnGuardar.text = if (fotos.size == 1) "Subiendo foto…" else "Subiendo foto ${posicion + 1} de ${fotos.size}…"
+        espera.esperando(if (fotos.size == 1) "Subiendo foto" else "Subiendo foto ${posicion + 1} de ${fotos.size}")
         SubidaFotos.preparar(this, fotos[posicion]) { parte ->
             if (parte == null) {
                 subirFotos(ruta, posicion + 1, falladas + 1)
@@ -384,13 +389,13 @@ class GuardarRutaActivity : AppCompatActivity() {
 
     private fun ocupar() {
         ocupada = true
-        btnGuardar.text = "Guardando ruta…"
+        espera.esperando("Guardando ruta")
         activarBotones(false)
     }
 
     private fun desocupar() {
         ocupada = false
-        btnGuardar.text = "Guardar ruta"
+        espera.cerrar()
         activarBotones(true)
         btnFotos.isEnabled = fotos.size < MAX_FOTOS
     }

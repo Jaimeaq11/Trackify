@@ -53,6 +53,8 @@ class EstadisticasRutas(rutas: List<RutaResponse>) {
     val rutas = rutas.size
     val distanciaKm = rutas.sumOf { it.distanciaKm }
     val segundos = rutas.sumOf { it.duracionSegundos }
+    /** Con las paradas. Las rutas de antes de detectarlas no lo tienen: cuentan lo que estuvieron en marcha. */
+    val segundosTotales = rutas.sumOf { it.duracionTotalSegundos ?: it.duracionSegundos }
     val mediaKm = if (rutas.isEmpty()) 0.0 else distanciaKm / rutas.size
 
     val izquierda = rutas.record { it.inclinacionMaxIzquierda }

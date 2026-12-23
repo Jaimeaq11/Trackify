@@ -38,4 +38,16 @@
         app:autoSizeMaxTextSize="24sp"
         app:autoSizeMinTextSize="14sp"
         app:autoSizeTextType="uniform" />
+
+    <TextView
+        android:id="@+id/tvCifraDetalle"
+        android:layout_width="match_parent"
+        android:layout_height="20dp"
+        android:gravity="center_vertical|start"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+        android:visibility="gone"
+        app:autoSizeMaxTextSize="13sp"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeTextType="uniform" />
 </com.example.trackifyandroidstudio.Tarjeta>

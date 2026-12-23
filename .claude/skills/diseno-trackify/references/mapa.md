@@ -14,9 +14,11 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Vincular dispositivo, si se elige y no hay ninguno | Entre el selector y el botón; lleva a Perfil |
 | | Iniciar ruta, o Conectar dispositivo | Abajo |
 | | Ver cómo va la conexión, cancelarla o reintentar | Pop up al pulsar «Conectar dispositivo» |
+| | Ver que busca ubicación, empezar sin GPS, activar la ubicación o cancelar | Pop up al pulsar «Iniciar ruta», si aún no hay señal |
 | | Saber que el dispositivo está conectado (icono de Bluetooth) | Delante de «Dispositivo conectado», bajo el título |
 | Grabar, en marcha | Finalizar ruta | Abajo |
 | | Saber si el dispositivo sigue conectado (icono azul o gris; «Reconectando…») | Arriba, junto al tiempo, sin pop up ni botones |
+| | Saber que no hay señal GPS («Esperando señal GPS…») | Arriba, junto al tiempo, sin pop up |
 | | Minimizar la ruta | Flecha arriba a la izquierda |
 | Pestañita (ruta minimizada) | Volver a la ruta | Flecha a la izquierda |
 | | Descartar la ruta | Papelera a la derecha, con confirmación |
@@ -37,6 +39,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Guardar ruta | Seguir grabando | Arriba a la izquierda |
 | | Nombre, moto, descripción y fotos | En su sección |
 | | Guardar ruta | Abajo |
+| | Ver cómo va la subida de la ruta y las fotos | Pop up sin botones, al pulsar «Guardar ruta» |
 | | Descartar ruta | Debajo de Guardar, en rojo |
 | Detalle de ruta | Ampliar el mapa; abrir una foto | Tocarlos |
 | | Cambiar la gráfica | Encima de la gráfica |

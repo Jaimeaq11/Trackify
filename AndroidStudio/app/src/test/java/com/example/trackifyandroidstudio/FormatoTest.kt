@@ -46,7 +46,7 @@ class FormatoTest {
 
     @Test
     fun elTotalSoloSaleSiHuboParadas() {
-        assertEquals("Total 3 h 10 min", Formato.totalConParadas(3600, 11400))
+        assertEquals("Total 3 h 10", Formato.totalConParadas(3600, 11400))
         assertEquals(null, Formato.totalConParadas(3600, 3600))
         assertEquals(null, Formato.totalConParadas(3600, null))
     }

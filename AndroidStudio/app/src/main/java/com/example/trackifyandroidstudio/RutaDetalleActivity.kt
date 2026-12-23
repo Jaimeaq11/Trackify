@@ -218,7 +218,10 @@ class RutaDetalleActivity : AppCompatActivity() {
         findViewById<View>(R.id.seccionDescripcion).isVisible = !ruta.descripcion.isNullOrBlank()
 
         findViewById<View>(R.id.cifraDistancia).pintarCifra("Distancia", Formato.distancia(ruta.distanciaKm))
-        findViewById<View>(R.id.cifraDuracion).pintarCifra("En marcha", Formato.duracionCorta(ruta.duracionSegundos))
+        findViewById<View>(R.id.cifraDuracion).pintarCifra(
+            "En marcha", Formato.duracionCorta(ruta.duracionSegundos),
+            detalle = Formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)
+        )
         findViewById<View>(R.id.cifraVelocidad).pintarCifra("Vel. máxima", Formato.velocidad(ruta.velocidadMaxima))
         findViewById<View>(R.id.cifraIzquierda).pintarCifra("Máx. izquierda", Formato.inclinacion(ruta.inclinacionMaxIzquierda))
         findViewById<View>(R.id.cifraDerecha).pintarCifra("Máx. derecha", Formato.inclinacion(ruta.inclinacionMaxDerecha))

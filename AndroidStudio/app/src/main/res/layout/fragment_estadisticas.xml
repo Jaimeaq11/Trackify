@@ -169,7 +169,7 @@
                             android:id="@+id/cifraRutas"
                             layout="@layout/item_total"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:layout_marginStart="0dp"
                             android:layout_weight="1" />
 
@@ -177,7 +177,7 @@
                             android:id="@+id/cifraTiempo"
                             layout="@layout/item_total"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:layout_marginStart="10dp"
                             android:layout_weight="1" />
 
@@ -185,7 +185,7 @@
                             android:id="@+id/cifraMedia"
                             layout="@layout/item_total"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:layout_marginStart="10dp"
                             android:layout_weight="1" />
                     </LinearLayout>

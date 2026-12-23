@@ -1,12 +1,7 @@
 package com.example.trackifyandroidstudio
 
 import android.content.Context
-import android.content.DialogInterface
-import android.view.LayoutInflater
-import android.view.View
-import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.trackifyandroidstudio.DialogoEspera.Boton
 
 /**
  * Pop up de "Conectar dispositivo": busca y conecta a la vista; al conectar se cierra solo y,
@@ -17,65 +12,34 @@ class DialogoConexion(
     private val alReintentar: () -> Unit,
     private val alCerrar: () -> Unit
 ) {
-    private val contenido: View = LayoutInflater.from(context).inflate(R.layout.dialogo_conexion, null)
-    private val tvTitulo: TextView = contenido.findViewById(R.id.tvConexionTitulo)
-    private val tvTexto: TextView = contenido.findViewById(R.id.tvConexionTexto)
-    private val puntos = PuntosAnimados(tvTitulo)
+    private val dialogo = DialogoEspera(context, R.drawable.ic_bluetooth)
 
-    private val dialogo: AlertDialog = MaterialAlertDialogBuilder(context)
-        .setView(contenido)
-        .setPositiveButton("Reintentar", null)
-        .setNegativeButton("Cancelar", null)
-        .setOnCancelListener { alCerrar() }
-        .create()
-        .apply { setCanceledOnTouchOutside(false) }
+    val abierto: Boolean get() = dialogo.abierto
 
-    val abierto: Boolean get() = dialogo.isShowing
-
-    fun mostrar(estado: ConexionBle.Estado) {
-        dialogo.show()
-        // Se pone después de show() para que Reintentar no cierre el pop up
-        dialogo.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener { alReintentar() }
-        dialogo.getButton(DialogInterface.BUTTON_NEGATIVE).setOnClickListener {
-            cerrar()
-            alCerrar()
-        }
-        pintar(estado)
-    }
+    fun mostrar(estado: ConexionBle.Estado) = pintarEstado(estado)
 
     fun pintar(estado: ConexionBle.Estado) {
-        if (!abierto) return
+        if (abierto) pintarEstado(estado)
+    }
+
+    fun cerrar() = dialogo.cerrar()
+
+    private fun pintarEstado(estado: ConexionBle.Estado) {
         when (estado) {
             ConexionBle.Estado.CONECTADO -> cerrar()
-            ConexionBle.Estado.BUSCANDO -> buscando("Buscando tu dispositivo")
-            ConexionBle.Estado.CONECTANDO -> buscando("Conectando")
+            ConexionBle.Estado.BUSCANDO -> dialogo.esperando("Buscando tu dispositivo", secundario = salir("Cancelar"))
+            ConexionBle.Estado.CONECTANDO -> dialogo.esperando("Conectando", secundario = salir("Cancelar"))
             ConexionBle.Estado.BLUETOOTH_APAGADO ->
                 fallo("Bluetooth desactivado", "Actívalo para conectar con tu dispositivo.")
             else -> fallo("No se ha podido conectar", estado.texto)
         }
     }
 
-    fun cerrar() {
-        puntos.parar()
-        dialogo.dismiss()
-    }
+    private fun fallo(titulo: String, motivo: String) =
+        dialogo.fallo(titulo, motivo, Boton("Reintentar", alReintentar), salir("Cerrar"))
 
-    private fun buscando(titulo: String) {
-        puntos.mostrar(titulo)
-        tvTexto.visibility = View.GONE
-        botones(fallo = false)
-    }
-
-    private fun fallo(titulo: String, motivo: String) {
-        puntos.parar()
-        tvTitulo.text = titulo
-        tvTexto.text = motivo
-        tvTexto.visibility = View.VISIBLE
-        botones(fallo = true)
-    }
-
-    private fun botones(fallo: Boolean) {
-        dialogo.getButton(DialogInterface.BUTTON_POSITIVE).visibility = if (fallo) View.VISIBLE else View.GONE
-        dialogo.getButton(DialogInterface.BUTTON_NEGATIVE).text = if (fallo) "Cerrar" else "Cancelar"
+    private fun salir(texto: String) = Boton(texto) {
+        cerrar()
+        alCerrar()
     }
 }

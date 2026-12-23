@@ -125,7 +125,9 @@ En las barras de km de Datos, los meses van con su nombre ("Ene", "Feb"), no con
 - Corto y con motivo: la aguja y el paso de antes de salir a en marcha.
 - **Barra de pestañas:** el fondo azul suave se desliza hasta la pestaña elegida, y la pantalla entra desde ese lado.
 - **Cascada:** al entrar en Rutas, Datos o Perfil, las tarjetas aparecen subiendo, una detrás de otra. Las barras de km crecen.
-- Todo por debajo de medio segundo.
+- **Ondas de búsqueda:** en los pop ups de ubicación y dispositivo salen ondas azules del icono, como un radar (`OndasView`). Se
+  paran si falla. Al guardar no hay: no se busca nada.
+- Todo por debajo de medio segundo, salvo lo que indica que algo sigue en marcha.
 - Nada que se mueva en marcha salvo los datos, el punto de "Grabando" y los puntos de "Reconectando…". Respetar "quitar animaciones" de Android.
 
 ## Se nota hecho con plantilla si…

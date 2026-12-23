@@ -48,12 +48,16 @@ app real, se le propone al usuario un sitio con el motivo y, cuando lo apruebe, 
 |---|---|---|---|---|---|
 | Inclinación y velocidad del momento | Sí | | | | |
 | Distancia | Sí | Sí | Sí | Total, media por ruta y récord | Total |
-| Tiempo en marcha | Sí | Sí | Sí, y el total si hubo paradas | Total y récord | Total |
+| Tiempo en marcha | Sí | Sí | Sí | Total y récord | Total |
+| Tiempo total, con las paradas | Si ha habido alguna | | Si hubo alguna | Suma | |
 | Máxima de inclinación | Cada lado | | Cada lado | Récord de cada lado | Récord de cada lado |
 | Velocidad máxima | | | Sí | Récord | Récord |
 | Velocidad media | | | Sí | | |
 | Gráfica de la ruta, fotos, descripción | | Una foto | Sí | | |
 | Número de rutas y evolución de km | | | | Sí | Número |
+
+El tiempo total va siempre en pequeño bajo "En marcha" ("Total 3 h 10") y solo si hubo paradas: sin ellas son iguales. La
+velocidad media, los récords y el orden usan el tiempo en marcha.
 
 Perfil no lleva estadísticas: ya tienen su pestaña. Si un dato parece encajar en dos sitios, va completo en uno y, como
 mucho, resumido en el otro.
@@ -89,6 +93,9 @@ mucho, resumido en el otro.
 
 **Ventanas**
 - Filtros y elecciones cortas: hoja inferior. Confirmaciones: diálogo. Más de dos campos: pantalla completa.
+- Esperas que bloquean y pueden alargarse (conectar, buscar ubicación, guardar la ruta): pop up (`DialogoEspera`) con qué está
+  haciendo y, si falla, por qué. Las cortas se ven en su sitio (el botón o la barra de carga): un pop up sería un parpadeo.
+  En marcha, ninguno.
 - Avisos de algo que ya ha pasado: snackbar. Estados que duran (grabando, sin señal): fijos en pantalla.
 
 **Textos**
@@ -110,12 +117,14 @@ mucho, resumido en el otro.
    texto y del enlace está reservado y solo aparecen o desaparecen.
 4. Botón: "Iniciar ruta", "Conectar dispositivo", o "Necesitas un dispositivo Trackify" desactivado, con "Vincular
    dispositivo" encima.
+5. Al iniciar sin señal GPS, pop up "Buscando ubicación…": con señal la ruta empieza sola; "Empezar sin GPS" es para salir de
+   un garaje. El tiempo no cuenta mientras se busca.
 
 No va aquí: calibrar, motos, ajustes ni estadísticas. Iniciar ruta nunca pide añadir una moto: eso va en la bienvenida.
 
 ### Grabar, en marcha
 1. Arriba: flecha para minimizar, punto rojo "Grabando" y tiempo. Con el dispositivo, su icono de Bluetooth; si se
-   pierde, "Reconectando…" en gris, sin pop up.
+   pierde, "Reconectando…" en gris, sin pop up. Sin señal, "Esperando señal GPS…", también en gris.
 2. Centro: inclinación enorme, con arco y lado. Por debajo de 10 km/h, "Mide desde 10 km/h" en vez de un número.
 3. Debajo: velocidad (el segundo dato más grande), distancia y máximas de cada lado.
 4. Abajo: "Finalizar ruta", solo, y sin azul.

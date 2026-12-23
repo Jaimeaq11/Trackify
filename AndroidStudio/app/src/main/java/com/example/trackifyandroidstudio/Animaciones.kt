@@ -14,7 +14,7 @@ import androidx.core.widget.NestedScrollView
 
 /**
  * Microanimaciones de la app: cortas, solo cuando pasa algo y nunca en bucle
- * (salvo el latido del punto de grabación, que se para al salir de la pantalla).
+ * (salvo el latido del punto de grabación y las ondas de los pop ups de búsqueda, OndasView, que se paran al acabar).
  * Todas van con ViewPropertyAnimator/ValueAnimator, así que respetan la opción
  * de "quitar animaciones" del sistema sin hacer nada más.
  */

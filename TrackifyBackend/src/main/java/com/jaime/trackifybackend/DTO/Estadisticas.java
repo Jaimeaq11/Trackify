@@ -13,6 +13,7 @@ public record Estadisticas(
         int rutas,
         double distanciaKm,
         long segundos,
+        long segundosTotales, // con las paradas
         double inclinacionMaxima,
         double inclinacionMaxIzquierda,
         double inclinacionMaxDerecha,
@@ -26,6 +27,7 @@ public record Estadisticas(
                 lista.size(),
                 lista.stream().mapToDouble(Ruta::getDistanciaKm).sum(),
                 lista.stream().mapToLong(Ruta::getDuracionSegundos).sum(),
+                lista.stream().mapToLong(Estadisticas::total).sum(),
                 lista.stream().mapToDouble(r -> Math.abs(r.getInclinacionMaxima())).max().orElse(0),
                 lista.stream().mapToDouble(Ruta::getInclinacionMaxIzquierda).max().orElse(0),
                 lista.stream().mapToDouble(Ruta::getInclinacionMaxDerecha).max().orElse(0),
@@ -34,6 +36,11 @@ public record Estadisticas(
                 record(lista, Ruta::getInclinacionMaxDerecha),
                 record(lista, Ruta::getDistanciaKm)
         );
+    }
+
+    /** Las rutas de antes de detectar las paradas no tienen total: cuentan lo que estuvieron en marcha. */
+    private static long total(Ruta r) {
+        return r.getDuracionTotalSegundos() == null ? r.getDuracionSegundos() : r.getDuracionTotalSegundos();
     }
 
     /** La ruta con el valor más alto (si empatan, la más reciente), o null si todas tienen 0. */

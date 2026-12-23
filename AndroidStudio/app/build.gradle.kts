@@ -23,9 +23,14 @@ android {
     }
 
     buildTypes {
-        // Debug (el ▶ de Android Studio): servidor local del sobremesa en la red de casa
+        // Debug (el ▶ de Android Studio): servidor local del PC donde se compila, en la red de casa.
+        // Si cambia una IP, cambiarla también en src/debug/res/xml/network_security_config.xml
         debug {
-            buildConfigField("String", "URL_SERVIDOR", "\"http://192.168.1.45:8080/\"")
+            val ipServidor = when (System.getenv("COMPUTERNAME")) {
+                "LENOVOJAIME" -> "192.168.1.41" // portátil
+                else -> "192.168.1.45" // sobremesa
+            }
+            buildConfigField("String", "URL_SERVIDOR", "\"http://$ipServidor:8080/\"")
         }
         // Release (GitHub Releases y Play Store): servidor de Render
         release {

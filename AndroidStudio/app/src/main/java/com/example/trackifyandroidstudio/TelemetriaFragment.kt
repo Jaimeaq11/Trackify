@@ -48,12 +48,14 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var ivConectado: ImageView
     private lateinit var puntosEstado: PuntosAnimados
     private var dialogoConexion: DialogoConexion? = null
+    private var busquedaUbicacion: BusquedaUbicacion? = null
     private lateinit var tvAvisoParada: TextView
     private lateinit var tvInclinacion: TextView
     private lateinit var tvLadoInclinacion: TextView
     private lateinit var medidor: MedidorInclinacion
     private lateinit var tvVelocidad: TextView
     private lateinit var tvTiempo: TextView
+    private lateinit var tvTiempoTotal: TextView
     private lateinit var tvAyudaIniciar: MaterialButton
     private lateinit var selectorFuente: MaterialButtonToggleGroup
     private lateinit var btnFuenteDispositivo: MaterialButton
@@ -103,7 +105,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     // Notificación de "Grabando ruta": si se deniega, la ruta se graba igual (solo no se ve el aviso)
     private val pedirNotificacionesLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { comenzarRuta(origenPorEmpezar) }
+    ) { buscarUbicacion(origenPorEmpezar) }
 
     // La ubicación se pide al pulsar Iniciar con el móvil, solo "mientras se usa la app"
     private val pedirUbicacionLauncher = registerForActivityResult(
@@ -167,6 +169,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         medidor.alMoverse = { grados -> mostrarInclinacion(grados) }
         tvVelocidad = view.findViewById(R.id.tvVelocidad)
         tvTiempo = view.findViewById(R.id.tvTiempo)
+        tvTiempoTotal = view.findViewById(R.id.tvTiempoTotal)
         tvAyudaIniciar = view.findViewById(R.id.tvAyudaIniciar)
         selectorFuente = view.findViewById(R.id.selectorFuente)
         btnFuenteDispositivo = view.findViewById(R.id.btnFuenteDispositivo)
@@ -222,6 +225,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     override fun onResume() {
         super.onResume()
         actualizarPantalla()
+        busquedaUbicacion?.comprobar() // la señal pudo llegar con la app en segundo plano
     }
 
     override fun onDestroyView() {
@@ -230,6 +234,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         puntosEstado.parar()
         dialogoConexion?.cerrar()
         dialogoConexion = null
+        busquedaUbicacion?.cancelar()
+        busquedaUbicacion = null
         ConexionBle.quitarObservador(this)
         SensoresMovil.quitarObservador(observadorMovil)
         GrabacionRuta.alCambiar = null
@@ -253,8 +259,16 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     override fun onTelemetria(telemetria: Telemetria) {
         // Con el móvil elegido (o grabando con él) no se mezclan datos del dispositivo
-        if (fuenteActual() == Origen.DISPOSITIVO) mostrarTelemetria(telemetria)
+        if (fuenteActual() != Origen.DISPOSITIVO) return
+        mostrarTelemetria(telemetria)
+        // El dispositivo no avisa al perder o recuperar la señal: se ve en sus datos
+        if (telemetria.conGps != dispositivoConGps) {
+            dispositivoConGps = telemetria.conGps
+            if (GrabacionRuta.grabando) actualizarPantalla()
+        }
     }
+
+    private var dispositivoConGps = false
 
     /** Cuándo se escribió por última vez el número (con el móvil llegan ~50 datos por segundo). */
     private var ultimoTextoMs = 0L
@@ -435,6 +449,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             }
             GrabacionRuta.subiendo -> mostrarEstado("Guardando la ruta…", R.color.md_theme_onSurfaceVariant)
             GrabacionRuta.pendiente -> mostrarEstado("Ruta sin guardar", R.color.md_theme_error)
+            grabando && fuente.lista && !fuente.conGps ->
+                mostrarEstado(SensoresMovil.Estado.ESPERANDO_GPS.texto, R.color.md_theme_onSurfaceVariant)
             grabando && fuente.lista -> mostrarEstado("Grabando", R.color.md_theme_error)
             // En marcha se reconecta solo: una línea discreta, sin rojo y sin nada que tocar
             grabando && sinConexion -> {
@@ -446,11 +462,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 tvEstado.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_onSurfaceVariant))
                 if (!apagado) puntosEstado.mostrar("Reconectando")
             }
-            // Antes de salir, los fallos de conexión se cuentan en el pop up, no aquí arriba
+            // Antes de salir, los fallos de conexión o ubicación se cuentan en el pop up, no aquí arriba
             sinConexion && tieneDispositivos() -> mostrarEstado(
                 "Falta conectar", R.color.md_theme_onSurfaceVariant, acercate
             )
-            fuente.esError -> mostrarEstado(fuente.textoEstado, R.color.md_theme_error)
+            grabando && fuente.esError -> mostrarEstado(fuente.textoEstado, R.color.md_theme_error)
             grabando -> mostrarEstado(fuente.textoEstado, R.color.md_theme_onSurfaceVariant)
             conMovil -> mostrarEstado("Listo para salir", R.color.estado_listo, "Se graba con el GPS del móvil")
             !tieneDispositivos() -> mostrarEstado(
@@ -561,6 +577,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private fun actualizarCronometro() {
         if (view == null) return
         tvTiempo.text = Formato.duracion(GrabacionRuta.segundos)
+        tvTiempoTotal.text = "Total ${Formato.duracion(GrabacionRuta.segundosTotales)}"
+        tvTiempoTotal.visibility = if (GrabacionRuta.hayRuta && GrabacionRuta.huboParadas) View.VISIBLE else View.GONE
         val maximos = GrabacionRuta.maximos
         medidor.marcarMaximas(maximos.izquierda, maximos.derecha)
         cifraMaxIzquierda.pintarCifra("Máx. izquierda", Formato.gradosEnteros(maximos.izquierda))
@@ -672,8 +690,21 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         ) {
             pedirNotificacionesLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            comenzarRuta(origen)
+            buscarUbicacion(origen)
         }
+    }
+
+    /** La ruta empieza cuando el GPS tiene señal, o antes si el usuario no quiere esperar. */
+    private fun buscarUbicacion(origen: Origen) {
+        busquedaUbicacion?.cancelar()
+        busquedaUbicacion = BusquedaUbicacion(
+            requireContext(),
+            fuente = if (origen == Origen.MOVIL) SensoresMovil else ConexionBle,
+            appDelante = { isResumed },
+            alEmpezar = { comenzarRuta(origen) },
+            alActivar = { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) },
+            alReintentar = { iniciarRuta() }
+        ).also { it.empezar() }
     }
 
     private fun comenzarRuta(origen: Origen) {

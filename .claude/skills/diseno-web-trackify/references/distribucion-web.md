@@ -88,7 +88,7 @@ Un paso por pantalla, como en la app (nombre, moto, foto, país, descripción; t
 
 ### Panel (`/panel`)
 1. Saludo y una línea de resumen. A la derecha, "Mis rutas" como botón principal y "Ver mapa" como secundario.
-2. Seis totales en 3 × 2 dentro de **una sola tarjeta**, igual que en el detalle de ruta: rutas, distancia, en marcha / tumbada izquierda, tumbada derecha, velocidad máxima (cada lado en su casilla).
+2. Seis totales en 3 × 2 dentro de **una sola tarjeta**, igual que en el detalle de ruta: rutas, distancia, en marcha / tumbada izquierda, tumbada derecha, velocidad máxima (cada lado en su casilla). Bajo "en marcha", el total en pequeño si hubo paradas.
 3. Gráfica de kilómetros por mes (o por día al elegir un mes), con el periodo arriba (Todo, Año, Mes), como en Datos de la app.
 4. Récords: una tarjeta por récord (tumbada izquierda, derecha, ruta más larga); cada uno abre su ruta.
 5. Rutas recientes: las cinco últimas, como en la lista.

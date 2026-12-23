@@ -115,6 +115,9 @@ object GrabacionRuta : ObservadorFuente {
     /** Tiempo con las paradas incluidas. */
     val segundosTotales: Long get() = totalMs(System.currentTimeMillis()) / 1000
 
+    /** Una parada dura al menos 2 min; el margen evita que un redondeo parezca una. */
+    val huboParadas: Boolean get() = segundosTotales - segundos >= 60
+
     private fun totalMs(ahora: Long) = acumuladoMs + if (grabando) max(0L, ahora - inicioTramoMs) else 0L
 
     private fun paradoMs(ahora: Long) = if (grabando) paradas.paradoMs(ahora) else paradas.estado().acumuladoMs

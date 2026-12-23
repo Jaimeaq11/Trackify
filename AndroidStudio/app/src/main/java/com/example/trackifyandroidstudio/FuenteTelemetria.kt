@@ -11,6 +11,9 @@ interface FuenteTelemetria {
     /** true mientras está dando datos. */
     val lista: Boolean
 
+    /** Su GPS tiene señal: hay posición y velocidad. */
+    val conGps: Boolean
+
     /** Estado para la pantalla y la notificación ("Conectado · Listo para rodar", "Esperando señal GPS…"…). */
     val textoEstado: String
     val esError: Boolean

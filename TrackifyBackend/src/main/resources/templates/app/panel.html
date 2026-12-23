@@ -33,6 +33,7 @@
             <div class="stat">
                 <div class="lbl">En marcha</div>
                 <div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div>
+                <div class="lbl" th:if="${stats.segundosTotales > stats.segundos}" th:text="${@formato.totalConParadas(stats.segundos, stats.segundosTotales)}">Total 0 min</div>
             </div>
             <div class="stat">
                 <div class="lbl">Tumbada izquierda</div>

@@ -103,6 +103,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
 
     override val origen = Origen.MOVIL
     override val lista: Boolean get() = midiendo && gpsVigente(SystemClock.elapsedRealtime())
+    override val conGps: Boolean get() = lista
     override val textoEstado: String get() = estado.texto
     override val esError: Boolean get() = estado.esError
     override val apagada: Boolean
@@ -141,6 +142,9 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
         pico = PicoVentana()
         ultimoFixMs = 0L
         velocidadMs = 0.0
+        // 0,0 es "sin posición": si no, hasta tener señal se grabaría la última de la ruta anterior
+        latitud = 0.0
+        longitud = 0.0
         cambiarEstado(estadoMidiendo())
     }
 

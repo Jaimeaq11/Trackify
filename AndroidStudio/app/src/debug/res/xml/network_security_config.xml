@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo en debug: deja usar http (sin cifrar) con el servidor local del sobremesa.
+<!-- Solo en debug: deja usar http (sin cifrar) con el servidor local del sobremesa (.45) o del portátil (.41).
      Todo lo demás sigue exigiendo https, como en release. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">192.168.1.45</domain>
+        <domain includeSubdomains="false">192.168.1.41</domain>
     </domain-config>
 </network-security-config>

@@ -45,9 +45,9 @@ object Formato {
     fun duracionCorta(segundos: Long): String =
         if (segundos < 3600) enMarcha(segundos) else String.format(localeEs, "%d h %02d", segundos / 3600, segundos % 3600 / 60)
 
-    /** "Total 3 h 10 min", o null si no hubo paradas (o la ruta es de antes de detectarlas). */
+    /** "Total 3 h 10", o null si no hubo paradas (o la ruta es de antes de detectarlas). */
     fun totalConParadas(enMarcha: Long, total: Long?): String? =
-        if (total == null || total <= enMarcha) null else "Total ${tiempoTotal(total)}"
+        if (total == null || total <= enMarcha) null else "Total ${duracionCorta(total)}"
 
     /** 32.456 → "32,5 km"; 1240.5 → "1.240,5 km" */
     fun distancia(km: Double): String = String.format(localeEs, "%,.1f km", km)

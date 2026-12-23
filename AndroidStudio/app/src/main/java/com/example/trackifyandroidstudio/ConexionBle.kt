@@ -140,6 +140,8 @@ object ConexionBle : FuenteTelemetria {
 
     override val origen = Origen.DISPOSITIVO
     override val lista: Boolean get() = estaConectado
+    override val conGps: Boolean get() = estaConectado && ultimoDatoConGps
+    private var ultimoDatoConGps = false
     override val textoEstado: String get() = estado.texto
     override val esError: Boolean get() = estado.esError
     override val apagada: Boolean get() = estado == Estado.BLUETOOTH_APAGADO
@@ -316,6 +318,7 @@ object ConexionBle : FuenteTelemetria {
         rxCharacteristic = null
         intentosConexion = 0
         conexionLista = false
+        ultimoDatoConGps = false
     }
 
     private fun conectarGatt(device: BluetoothDevice) {
@@ -448,6 +451,7 @@ object ConexionBle : FuenteTelemetria {
         }
 
         val telemetria = Telemetria.desdeTrama(mensaje) ?: return
+        ultimoDatoConGps = telemetria.conGps
         observadores.toList().forEach { it.onTelemetria(telemetria) }
     }
 }

@@ -18,8 +18,11 @@ fun conUnidadPequena(valor: String): CharSequence = SpannableString(valor).apply
 /**
  * Rellena un dato de item_cifra.xml: todos se ven igual en Grabar, detalle de ruta, Datos y motos.
  * En una fila con izquierda y derecha, [alineacion] pega cada dato a su lado de la pantalla.
+ * [detalle] es una línea pequeña debajo ("Total 3 h 10"); sin él no ocupa sitio.
  */
-fun View.pintarCifra(nombre: String, valor: String, alineacion: Int = View.TEXT_ALIGNMENT_VIEW_START) {
+fun View.pintarCifra(
+    nombre: String, valor: String, alineacion: Int = View.TEXT_ALIGNMENT_VIEW_START, detalle: String? = null
+) {
     findViewById<TextView>(R.id.tvCifraNombre).apply {
         text = nombre
         textAlignment = alineacion
@@ -27,6 +30,11 @@ fun View.pintarCifra(nombre: String, valor: String, alineacion: Int = View.TEXT_
     findViewById<TextView>(R.id.tvCifraValor).apply {
         text = conUnidadPequena(valor)
         textAlignment = alineacion
+    }
+    findViewById<TextView?>(R.id.tvCifraDetalle)?.apply {
+        text = detalle
+        textAlignment = alineacion
+        visibility = if (detalle == null) View.GONE else View.VISIBLE
     }
 }
 

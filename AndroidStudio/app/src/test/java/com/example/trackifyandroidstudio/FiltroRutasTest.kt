@@ -64,10 +64,12 @@ class FiltroRutasTest {
 fun ruta(
     id: Long, nombre: String = "Ruta $id", fecha: String = "2026-12-19", km: Double = 0.0, tumbada: Double = 0.0,
     segundos: Long = 0, moto: Pair<Long, String>? = null, origen: Origen = Origen.DISPOSITIVO,
-    izquierda: Double = 0.0, derecha: Double = 0.0, velocidad: Double = 0.0
+    izquierda: Double = 0.0, derecha: Double = 0.0, velocidad: Double = 0.0,
+    segundosTotales: Long? = null
 ) = RutaResponse(
     id = id, nombre = nombre, descripcion = null, fecha = fecha, horaInicio = null, horaFin = null,
     distanciaKm = km, duracionSegundos = segundos, velocidadMaxima = velocidad, inclinacionMaxima = tumbada,
     motoId = moto?.first, motoNombre = moto?.second, origen = origen.name,
-    inclinacionMaxIzquierda = izquierda, inclinacionMaxDerecha = derecha
+    inclinacionMaxIzquierda = izquierda, inclinacionMaxDerecha = derecha,
+    duracionTotalSegundos = segundosTotales
 )

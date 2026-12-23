@@ -41,6 +41,18 @@ class EstadisticasTest {
     }
 
     @Test
+    void elTotalSumaLasParadasYLasRutasAntiguasCuentanLoQueRodaron() {
+        Ruta conParadas = ruta("Con parada", 50.0, 3600, 30.0, 90.0);
+        conParadas.setDuracionTotalSegundos(7200L);
+        Ruta antigua = ruta("Antigua", 10.0, 600, 30.0, 90.0);
+
+        Estadisticas stats = Estadisticas.de(List.of(conParadas, antigua));
+
+        assertThat(stats.segundos()).isEqualTo(4200);
+        assertThat(stats.segundosTotales()).isEqualTo(7800);
+    }
+
+    @Test
     void sinRutasTodoACero() {
         Estadisticas stats = Estadisticas.de(List.of());
 

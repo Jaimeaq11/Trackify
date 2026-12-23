@@ -40,6 +40,17 @@ class EstadisticasRutasTest {
     }
 
     @Test
+    fun elTotalSumaLasParadasYLasRutasAntiguasCuentanLoQueRodaron() {
+        val e = EstadisticasRutas(listOf(
+            ruta(1, segundos = 3600, segundosTotales = 7200),
+            ruta(2, segundos = 600)
+        ))
+
+        assertEquals(4200L, e.segundos)
+        assertEquals(7800L, e.segundosTotales)
+    }
+
+    @Test
     fun sinCurvasAUnLadoNoHayRecord() {
         assertNull(en(Periodo(2026)).derecha)
     }
