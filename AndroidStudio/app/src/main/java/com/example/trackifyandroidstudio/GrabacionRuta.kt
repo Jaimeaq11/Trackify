@@ -61,6 +61,9 @@ object GrabacionRuta : ObservadorFuente {
             field = valor
             notificar()
         }
+    /** Grabando, sin guardar o guardándose. */
+    val hayRuta: Boolean get() = grabando || pendiente || subiendo
+
     /** true si al arrancar la app se encontró en disco una ruta pendiente; la pantalla avisa una vez. */
     var recuperadaPendiente = false
 

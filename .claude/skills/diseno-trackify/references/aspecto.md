@@ -126,7 +126,7 @@ En las barras de km de Datos, los meses van con su nombre ("Ene", "Feb"), no con
 - **Barra de pestañas:** el fondo azul suave se desliza hasta la pestaña elegida, y la pantalla entra desde ese lado.
 - **Cascada:** al entrar en Rutas, Datos o Perfil, las tarjetas aparecen subiendo, una detrás de otra. Las barras de km crecen.
 - Todo por debajo de medio segundo.
-- Nada que se mueva en marcha salvo los datos. Respetar "quitar animaciones" de Android.
+- Nada que se mueva en marcha salvo los datos, el punto de "Grabando" y los puntos de "Reconectando…". Respetar "quitar animaciones" de Android.
 
 ## Se nota hecho con plantilla si…
 

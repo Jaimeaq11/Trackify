@@ -13,6 +13,18 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <include
+        android:id="@+id/miniRuta"
+        layout="@layout/mini_ruta"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/mini_alto"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="@dimen/mini_separacion"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/barraPestanas"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/barraPestanas"
         android:layout_width="0dp"

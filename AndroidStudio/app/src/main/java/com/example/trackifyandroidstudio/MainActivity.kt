@@ -1,11 +1,16 @@
 package com.example.trackifyandroidstudio
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -23,6 +28,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var estadisticasFragment: EstadisticasFragment
     private lateinit var perfilFragment: PerfilFragment
     private lateinit var fragmentActivo: Fragment
+
+    /** La última pestaña que no era Grabar: a ella se va al minimizar la ruta. */
+    private var ultimaPestana = R.id.nav_rutas
+    private val handler = Handler(Looper.getMainLooper())
+    private val relojMiniRuta = object : Runnable {
+        override fun run() {
+            actualizarBarras()
+            handler.postDelayed(this, 1000)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,6 +112,15 @@ class MainActivity : AppCompatActivity() {
             bottomNav.post { moverIndicador(bottomNav, bottomNav.selectedItemId, animar = false) }
         }
 
+        findViewById<View>(R.id.btnMiniAmpliar).setOnClickListener { irAGrabar() }
+        findViewById<View>(R.id.miniRuta).setOnClickListener { irAGrabar() }
+        findViewById<View>(R.id.btnMiniDescartar).setOnClickListener {
+            confirmarDescartarRuta(this) {
+                GrabacionRuta.terminar()
+                actualizarBarras()
+            }
+        }
+
         bottomNav.setOnItemSelectedListener { item ->
             val destino = when (item.itemId) {
                 R.id.nav_telemetria -> telemetriaFragment
@@ -110,8 +134,20 @@ class MainActivity : AppCompatActivity() {
             }
             moverIndicador(bottomNav, item.itemId, animar = true)
             cambiarFragment(destino)
+            if (item.itemId != R.id.nav_telemetria) ultimaPestana = item.itemId
+            actualizarBarras()
             true
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::telemetriaFragment.isInitialized) relojMiniRuta.run()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        handler.removeCallbacks(relojMiniRuta)
     }
 
     /** Usado por estados vacíos (p. ej. "Iniciar mi primera ruta" en el historial). */
@@ -124,10 +160,53 @@ class MainActivity : AppCompatActivity() {
         findViewById<BottomNavigationView>(R.id.bottomNavigation).selectedItemId = R.id.nav_perfil
     }
 
-    /** Con la ruta en marcha solo se ve Grabar, sin pestañas. */
-    fun modoEnMarcha(enMarcha: Boolean) {
-        findViewById<View>(R.id.barraPestanas).isVisible = !enMarcha
-        if (enMarcha && fragmentActivo !== telemetriaFragment) irAGrabar()
+    /** La flecha de Grabar (o atrás) con la ruta en marcha: se vuelve a las pestañas sin parar nada. */
+    fun minimizarRuta() {
+        findViewById<BottomNavigationView>(R.id.bottomNavigation).selectedItemId = ultimaPestana
+    }
+
+    /**
+     * Grabar con la ruta en marcha ocupa toda la pantalla, sin pestañas. En las demás pestañas van
+     * las pestañas y, encima, la pestañita de la ruta.
+     */
+    fun actualizarBarras() {
+        val enGrabar = fragmentActivo === telemetriaFragment
+        val grabando = GrabacionRuta.grabando
+        findViewById<View>(R.id.barraPestanas).isVisible = !(grabando && enGrabar)
+
+        val enPausa = GrabacionRuta.enParada && GrabacionRuta.fuente?.apagada == false
+        val estado = estadoMiniRuta(grabando, GrabacionRuta.pendiente, GrabacionRuta.subiendo, enPausa, enGrabar)
+        val mini = findViewById<View>(R.id.miniRuta)
+        mini.isVisible = estado != null
+        // En las otras pestañas también se respeta "Mantener la pantalla encendida"
+        mini.keepScreenOn = grabando && Ajustes.pantallaEncendida(this)
+        dejarHueco(estado != null)
+        if (estado == null) return
+
+        val conTiempo = estado != EstadoMiniRuta.GUARDANDO
+        findViewById<TextView>(R.id.tvMiniEstado).text =
+            if (conTiempo) "${estado.texto} ${Formato.duracion(GrabacionRuta.segundos)}" else estado.texto
+        findViewById<TextView>(R.id.tvMiniDistancia).text = Formato.distancia(GrabacionRuta.distanciaKm())
+        val color = when (estado) {
+            EstadoMiniRuta.GRABANDO, EstadoMiniRuta.SIN_GUARDAR -> R.color.md_theme_error
+            else -> R.color.md_theme_onSurfaceVariant
+        }
+        findViewById<View>(R.id.vMiniPunto).backgroundTintList =
+            ColorStateList.valueOf(ContextCompat.getColor(this, color))
+        findViewById<View>(R.id.btnMiniDescartar).isVisible = estado != EstadoMiniRuta.GUARDANDO
+    }
+
+    /** Lo de abajo de cada pestaña (marcado con "huecoBarra") deja sitio también a la pestañita. */
+    private fun dejarHueco(conMiniRuta: Boolean) {
+        val extra = if (conMiniRuta) {
+            resources.getDimensionPixelSize(R.dimen.mini_alto) + resources.getDimensionPixelSize(R.dimen.mini_separacion)
+        } else 0
+        val hueco = resources.getDimensionPixelSize(R.dimen.hueco_barra) + extra
+        fun recorrer(vista: View) {
+            if (vista.tag == "huecoBarra" && vista.paddingBottom != hueco) vista.updatePadding(bottom = hueco)
+            if (vista is ViewGroup) (0 until vista.childCount).forEach { recorrer(vista.getChildAt(it)) }
+        }
+        recorrer(findViewById(R.id.fragmentContainer))
     }
 
     private fun moverIndicador(barra: BottomNavigationView, id: Int, animar: Boolean) {

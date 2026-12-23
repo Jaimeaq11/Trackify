@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La ruta en marcha vista desde otra pestaña: flecha para volver a ella y papelera para descartarla -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/mini_alto"
+    app:cardBackgroundColor="@color/barra_fondo"
+    app:cardCornerRadius="34dp"
+    app:cardElevation="8dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnMiniAmpliar"
+            style="@style/Widget.Trackify.Button.Icono"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Volver a la ruta"
+            app:backgroundTint="@color/boton_tonal_fondo"
+            app:cornerRadius="24dp"
+            app:icon="@drawable/ic_ampliar"
+            app:iconTint="?attr/colorOnSurface" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/vMiniPunto"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_punto" />
+
+                <TextView
+                    android:id="@+id/tvMiniEstado"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Trackify.TitleSmall"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Grabando 12:34" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvMiniDistancia"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+                tools:text="23,4 km" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnMiniDescartar"
+            style="@style/Widget.Trackify.Button.Icono"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Descartar ruta"
+            app:backgroundTint="@color/boton_tonal_fondo"
+            app:cornerRadius="24dp"
+            app:icon="@drawable/ic_delete"
+            app:iconTint="?attr/colorError" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

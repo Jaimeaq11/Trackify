@@ -1,5 +1,7 @@
 package com.example.trackifyandroidstudio
 
+import androidx.appcompat.content.res.AppCompatResources
+import android.graphics.drawable.Drawable
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.R as M
@@ -17,6 +19,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,6 +45,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     private lateinit var rootView: View
     private lateinit var tvEstado: TextView
+    private lateinit var ivConectado: ImageView
+    private lateinit var puntosEstado: PuntosAnimados
+    private var dialogoConexion: DialogoConexion? = null
     private lateinit var tvAvisoParada: TextView
     private lateinit var tvInclinacion: TextView
     private lateinit var tvLadoInclinacion: TextView
@@ -67,6 +73,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var btnIniciar: MaterialButton
     private lateinit var btnFinalizar: MaterialButton
     private lateinit var vPuntoGrabando: View
+    private lateinit var btnMinimizar: View
 
     private val handler = Handler(Looper.getMainLooper())
     /** Con qué se va a empezar la ruta mientras se piden permisos. */
@@ -126,8 +133,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     private val callbackAtras = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            activity?.moveTaskToBack(true)
-            if (GrabacionRuta.grabando) mostrarMensaje("La ruta se sigue grabando")
+            // Grabando y en Grabar, atrás minimiza; si no, la app pasa a segundo plano
+            val principal = activity as? MainActivity
+            if (GrabacionRuta.grabando && !isHidden && principal != null) principal.minimizarRuta()
+            else activity?.moveTaskToBack(true)
         }
     }
 
@@ -143,6 +152,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
         rootView = view.findViewById(R.id.rootTelemetria)
         tvEstado = view.findViewById(R.id.tvEstado)
+        ivConectado = view.findViewById(R.id.ivConectado)
+        puntosEstado = PuntosAnimados(tvEstado)
         tvAvisoParada = view.findViewById(R.id.tvAvisoParada)
         tvInclinacion = view.findViewById(R.id.tvInclinacion)
         tvLadoInclinacion = view.findViewById(R.id.tvLadoInclinacion)
@@ -168,6 +179,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         btnIniciar = view.findViewById(R.id.btnIniciar)
         btnFinalizar = view.findViewById(R.id.btnFinalizar)
         vPuntoGrabando = view.findViewById(R.id.vPuntoGrabando)
+        btnMinimizar = view.findViewById(R.id.btnMinimizar)
+        btnMinimizar.setOnClickListener { (activity as? MainActivity)?.minimizarRuta() }
 
         selectorFuente.addOnButtonCheckedListener { _, boton, marcado ->
             if (marcado) elegirFuente(if (boton == R.id.btnFuenteMovil) Origen.MOVIL else Origen.DISPOSITIVO)
@@ -203,6 +216,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     override fun onPause() {
         super.onPause()
         Animaciones.latido(vPuntoGrabando, false) // nada animándose con la app en segundo plano
+        puntosEstado.parar() // al volver, actualizarPantalla() los pone otra vez
     }
 
     override fun onResume() {
@@ -213,6 +227,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     override fun onDestroyView() {
         Animaciones.latido(vPuntoGrabando, false)
         handler.removeCallbacks(relojCronometro)
+        puntosEstado.parar()
+        dialogoConexion?.cerrar()
+        dialogoConexion = null
         ConexionBle.quitarObservador(this)
         SensoresMovil.quitarObservador(observadorMovil)
         GrabacionRuta.alCambiar = null
@@ -229,7 +246,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     // ---------- Datos que llegan de ConexionBle ----------
 
     override fun onEstado(estado: ConexionBle.Estado) {
-        if (view != null) actualizarPantalla()
+        if (view == null) return
+        dialogoConexion?.pintar(estado)
+        actualizarPantalla()
     }
 
     override fun onTelemetria(telemetria: Telemetria) {
@@ -366,8 +385,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
      * Antes de salir el estado es el título de la pantalla, con una línea debajo; con la ruta en marcha
      * es una línea pequeña con un punto de color.
      */
-    private fun mostrarEstado(texto: String, @ColorRes colorPunto: Int, detalle: String? = null) {
+    private fun mostrarEstado(
+        texto: String, @ColorRes colorPunto: Int, detalle: String? = null, conectado: Boolean = false
+    ) {
         val conRuta = GrabacionRuta.grabando || GrabacionRuta.pendiente || GrabacionRuta.subiendo
+        puntosEstado.parar()
         tvEstado.text = texto
         TextViewCompat.setTextAppearance(
             tvEstado,
@@ -381,6 +403,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         vPuntoGrabando.backgroundTintList =
             ColorStateList.valueOf(ContextCompat.getColor(requireContext(), colorPunto))
         tvSubestado.text = detalle
+        tvSubestado.setCompoundDrawablesRelative(if (conectado) iconoConectado() else null, null, null, null)
         // Antes de salir la línea de debajo siempre ocupa su sitio, tenga texto o no
         tvSubestado.visibility = when {
             detalle != null -> View.VISIBLE
@@ -389,10 +412,20 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         }
     }
 
+    /** El Bluetooth en azul delante de "Dispositivo conectado", a la altura de la letra. */
+    private fun iconoConectado(): Drawable {
+        val lado = (16 * resources.displayMetrics.density).toInt()
+        return AppCompatResources.getDrawable(requireContext(), R.drawable.ic_bluetooth)!!.mutate().apply {
+            setTint(MaterialColors.getColor(tvSubestado, M.attr.colorPrimary))
+            setBounds(0, 0, lado, lado)
+        }
+    }
+
     /** La línea de arriba: qué pasa ahora mismo. */
     private fun actualizarEstado(conMovil: Boolean, enPausa: Boolean) {
         val fuente: FuenteTelemetria = if (conMovil) SensoresMovil else ConexionBle
         val grabando = GrabacionRuta.grabando
+        val sinConexion = !conMovil && !ConexionBle.estaConectado
         val acercate = "Enciende la moto y acércate con el móvil"
         tvAvisoParada.visibility = if (enPausa) View.VISIBLE else View.GONE
         when {
@@ -403,17 +436,30 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             GrabacionRuta.subiendo -> mostrarEstado("Guardando la ruta…", R.color.md_theme_onSurfaceVariant)
             GrabacionRuta.pendiente -> mostrarEstado("Ruta sin guardar", R.color.md_theme_error)
             grabando && fuente.lista -> mostrarEstado("Grabando", R.color.md_theme_error)
+            // En marcha se reconecta solo: una línea discreta, sin rojo y sin nada que tocar
+            grabando && sinConexion -> {
+                val apagado = ConexionBle.apagada
+                mostrarEstado(
+                    if (apagado) "Bluetooth desactivado" else "Reconectando",
+                    R.color.md_theme_onSurfaceVariant
+                )
+                tvEstado.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_onSurfaceVariant))
+                if (!apagado) puntosEstado.mostrar("Reconectando")
+            }
+            // Antes de salir, los fallos de conexión se cuentan en el pop up, no aquí arriba
+            sinConexion && tieneDispositivos() -> mostrarEstado(
+                "Falta conectar", R.color.md_theme_onSurfaceVariant, acercate
+            )
             fuente.esError -> mostrarEstado(fuente.textoEstado, R.color.md_theme_error)
             grabando -> mostrarEstado(fuente.textoEstado, R.color.md_theme_onSurfaceVariant)
             conMovil -> mostrarEstado("Listo para salir", R.color.estado_listo, "Se graba con el GPS del móvil")
             !tieneDispositivos() -> mostrarEstado(
                 "Falta el dispositivo", R.color.md_theme_onSurfaceVariant, "Va montado en la moto y se vincula una vez"
             )
-            ConexionBle.estaConectado -> mostrarEstado("Listo para salir", R.color.estado_listo, "Dispositivo conectado")
-            else -> mostrarEstado(
-                if (ConexionBle.estado == ConexionBle.Estado.DESCONECTADO) "Falta conectar" else fuente.textoEstado,
-                R.color.md_theme_onSurfaceVariant, acercate
+            ConexionBle.estaConectado -> mostrarEstado(
+                "Listo para salir", R.color.estado_listo, "Dispositivo conectado", conectado = true
             )
+            else -> mostrarEstado("Falta conectar", R.color.md_theme_onSurfaceVariant, acercate)
         }
     }
 
@@ -439,14 +485,21 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         val enPausa = GrabacionRuta.enParada && GrabacionRuta.fuente?.apagada == false
         actualizarEstado(conMovil, enPausa)
 
-        // En marcha no hay nada más que los datos y Finalizar: ni pestañas ni selector
+        // En marcha no hay más que los datos, Finalizar y la flecha para minimizar: ni pestañas ni selector
         val conRuta = grabando || GrabacionRuta.pendiente || GrabacionRuta.subiendo
-        (activity as? MainActivity)?.modoEnMarcha(grabando)
+        (activity as? MainActivity)?.actualizarBarras()
+        btnMinimizar.visibility = if (grabando) View.VISIBLE else View.GONE
         contenido.updatePadding(
             bottom = resources.getDimensionPixelSize(if (grabando) R.dimen.margen else R.dimen.hueco_barra)
         )
         Animaciones.mostrar(layoutEnMarcha, conRuta)
         tvTiempo.visibility = if (conRuta) View.VISIBLE else View.GONE
+        // En marcha con el dispositivo: azul conectado, gris mientras se reconecta
+        ivConectado.visibility = if (grabando && !conMovil) View.VISIBLE else View.GONE
+        ivConectado.imageTintList = ColorStateList.valueOf(
+            MaterialColors.getColor(ivConectado, if (conectado) M.attr.colorPrimary else M.attr.colorOnSurfaceVariant)
+        )
+        ivConectado.contentDescription = if (conectado) "Dispositivo conectado" else "Dispositivo sin conexión"
 
         // Selector: solo antes de empezar (con la ruta en marcha ya no se puede cambiar)
         Animaciones.mostrar(layoutFuente, !conRuta)
@@ -546,6 +599,18 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             return
         }
         ConexionBle.conectar()
+        if (!GrabacionRuta.grabando) mostrarDialogoConexion()
+    }
+
+    /** El pop up que cuenta cómo va la conexión (si ya está abierto, al reintentar, se repinta solo). */
+    private fun mostrarDialogoConexion() {
+        if (dialogoConexion?.abierto == true) return
+        dialogoConexion = DialogoConexion(
+            requireContext(),
+            alReintentar = { conectarDispositivo() },
+            // Cancelar la búsqueda o cerrar el error: la pantalla vuelve a "Falta conectar"
+            alCerrar = { ConexionBle.desconectar() }
+        ).also { it.mostrar(ConexionBle.estado) }
     }
 
     // ---------- Grabación de ruta ----------

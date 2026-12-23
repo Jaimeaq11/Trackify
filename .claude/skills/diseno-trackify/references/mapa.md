@@ -13,7 +13,13 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Grabar, antes de salir | Elegir Móvil o Dispositivo | En su sección, encima del botón |
 | | Vincular dispositivo, si se elige y no hay ninguno | Entre el selector y el botón; lleva a Perfil |
 | | Iniciar ruta, o Conectar dispositivo | Abajo |
+| | Ver cómo va la conexión, cancelarla o reintentar | Pop up al pulsar «Conectar dispositivo» |
+| | Saber que el dispositivo está conectado (icono de Bluetooth) | Delante de «Dispositivo conectado», bajo el título |
 | Grabar, en marcha | Finalizar ruta | Abajo |
+| | Saber si el dispositivo sigue conectado (icono azul o gris; «Reconectando…») | Arriba, junto al tiempo, sin pop up ni botones |
+| | Minimizar la ruta | Flecha arriba a la izquierda |
+| Pestañita (ruta minimizada) | Volver a la ruta | Flecha a la izquierda |
+| | Descartar la ruta | Papelera a la derecha, con confirmación |
 | Rutas | Buscar; filtrar y ordenar | Arriba (el filtro abre una hoja) |
 | | Abrir una ruta | Tocar la tarjeta |
 | | Recargar | Deslizar hacia abajo |

@@ -43,6 +43,10 @@ class CuentaActivity : AppCompatActivity() {
     }
 
     private fun confirmarCerrarSesion() {
+        if (GrabacionRuta.hayRuta) {
+            avisarRutaSinTerminar(this, "Guárdala o descártala antes de cerrar sesión.")
+            return
+        }
         MaterialAlertDialogBuilder(this)
             .setTitle("¿Cerrar sesión?")
             .setMessage("Tendrás que volver a iniciar sesión para registrar y ver tus rutas.")
@@ -64,6 +68,10 @@ class CuentaActivity : AppCompatActivity() {
      * (vale también para quien entra con Google, que no tiene contraseña).
      */
     private fun confirmarEliminarCuenta() {
+        if (GrabacionRuta.hayRuta) {
+            avisarRutaSinTerminar(this, "Guárdala o descártala antes de eliminar la cuenta.")
+            return
+        }
         val ctx = this
         val dp = resources.displayMetrics.density
 

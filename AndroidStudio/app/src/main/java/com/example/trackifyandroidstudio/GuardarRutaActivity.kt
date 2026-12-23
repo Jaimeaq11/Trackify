@@ -265,16 +265,10 @@ class GuardarRutaActivity : AppCompatActivity() {
     }
 
     private fun confirmarDescartar() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("¿Descartar la ruta?")
-            .setMessage("Se perderán los datos grabados en esta salida. Esta acción no se puede deshacer.")
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Descartar ruta") { _, _ ->
-                GrabacionRuta.terminar()
-                cerrarCon("Ruta descartada")
-            }
-            .show()
-            .marcarDestructivo()
+        confirmarDescartarRuta(this) {
+            GrabacionRuta.terminar()
+            cerrarCon("Ruta descartada")
+        }
     }
 
     private fun guardar() {
