@@ -239,6 +239,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     /** Cuándo se escribió por última vez el número (con el móvil llegan ~50 datos por segundo). */
     private var ultimoTextoMs = 0L
+    private var ultimaVelocidadKmh = 0.0
     private val INTERVALO_TEXTO_MS = 40L // por debajo de los 50 ms del ESP32: pasan todas sus tramas aunque lleguen con algo de vaivén
 
     private fun mostrarTelemetria(telemetria: Telemetria) {
@@ -249,18 +250,21 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         if (ahora - ultimoTextoMs < INTERVALO_TEXTO_MS) return
         ultimoTextoMs = ahora
         tvVelocidad.text = Formato.velocidadSinUnidad(telemetria.velocidad)
-        if (GrabacionRuta.grabando && GrabacionRuta.origen == Origen.MOVIL) pintarMedida(telemetria.velocidad)
+        ultimaVelocidadKmh = telemetria.velocidad
+        if (GrabacionRuta.grabando) pintarMedida()
     }
 
     /**
-     * El número, o en su sitio por qué no lo hay: antes de salir no se mide nada, y con el móvil la tumbada
-     * sale de velocidad × giro, así que por debajo de ~10 km/h (o sin GPS) no se enseña un 0° que no es.
+     * El número, o en su sitio por qué no lo hay: antes de salir no se mide nada, y la tumbada (con el móvil y
+     * con el dispositivo) sale de velocidad × giro, así que por debajo de ~10 km/h (o sin GPS o sin
+     * conexión) no se enseña un 0° que no es.
      */
-    private fun pintarMedida(velocidadKmh: Double = 0.0) {
+    private fun pintarMedida() {
         val grabando = GrabacionRuta.grabando
         val conMovil = grabando && GrabacionRuta.origen == Origen.MOVIL
-        val lenta = !SensoresMovil.lista || velocidadKmh < CalculoTumbada.VELOCIDAD_MIN_MS * 3.6
-        val sinMedida = !grabando || (conMovil && lenta)
+        val sinDatos = if (conMovil) !SensoresMovil.lista else !ConexionBle.estaConectado
+        val lenta = sinDatos || ultimaVelocidadKmh < CalculoTumbada.VELOCIDAD_MIN_MS * 3.6
+        val sinMedida = !grabando || lenta
         medidor.apagado = sinMedida
         layoutSinMedida.visibility = if (sinMedida) View.VISIBLE else View.GONE
         // INVISIBLE y no GONE: la altura del medidor no cambia al cruzar los 10 km/h
@@ -448,8 +452,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         Animaciones.mostrar(layoutFuente, !conRuta)
         selectorFuente.check(if (fuenteElegida() == Origen.MOVIL) R.id.btnFuenteMovil else R.id.btnFuenteDispositivo)
 
-        // Grabando con el móvil y con GPS lo decide cada dato, según la velocidad
-        if (!grabando || !conMovil || !SensoresMovil.lista) pintarMedida()
+        pintarMedida()
 
         // Un solo botón principal visible: Iniciar (o Conectar, si falta) o Finalizar
         when {
