@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 23/12/2026 (moverse por la app mientras se graba; PR #3 del giróscopo fusionado y releases `v1.5` y `v1.6` publicadas, con el error de medición aún sin resolver; rediseño de la web fusionado (PR #12); rediseño de la app fusionado (PR #10 y #11), aún sin release; bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría fusionado (PR #6); bloque 2, paradas, fusionado y desplegado (PR #7); bloque 3, rutas y estadísticas, fusionado y desplegado (PR #8); bloque 4, recorte de foto, fusionado (PR #9); modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; giróscopo del ESP32: tras los 90° de la primera salida lleva un control con el rumbo del GPS y un tope de 55°, sin probar en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
+> Última actualización: 24/12/2026 (pruebas en casa con el ESP32 hechas; **lo siguiente es probar en moto**, ver "Pruebas que quedan" en Pendientes; moverse por la app mientras se graba; PR #3 del giróscopo fusionado y releases `v1.5` y `v1.6` publicadas, con el error de medición aún sin resolver; rediseño de la web fusionado (PR #12); rediseño de la app fusionado (PR #10 y #11), aún sin release; bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría fusionado (PR #6); bloque 2, paradas, fusionado y desplegado (PR #7); bloque 3, rutas y estadísticas, fusionado y desplegado (PR #8); bloque 4, recorte de foto, fusionado (PR #9); modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; giróscopo del ESP32: tras los 90° de la primera salida lleva un control con el rumbo del GPS y un tope de 55°, sin probar en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -154,6 +154,10 @@
   * La notificación dice que no se cierre la app y que la pantalla se puede apagar. En el Xiaomi, deslizar la app para quitarla no corta la grabación, pero "limpiar todo" la mata en 0,1 s: entonces sale "La grabación se ha parado" y al abrir la app la ruta sigue.
   * Probado en el Xiaomi con el móvil (claro, oscuro y letra al 130 %) y con el ESP32 (aviso de batería, deslizar la app, un minuto con la pantalla apagada sin huecos y recuperar la ruta tras cerrarla a la fuerza), contra un servidor local en memoria. **Falta:** otras marcas.
 
+* **Copia de seguridad de Google sin la sesión** (24/12/2026, `commit 86`, aún sin release; no va en la APK `trackify-1.6-bateria-firmada.apk`): Android copiaba todos los datos de la app en la cuenta de Google y al reinstalar se entraba sin iniciar sesión. Ahora quedan fuera la sesión y la ruta a medias (`backup_rules.xml` para Android 11 o anterior, `data_extraction_rules.xml` para 12+, también al pasar a un móvil nuevo); los ajustes sí se copian. Si se crea otro archivo con datos de la sesión, añadirlo a los dos. Probado en el Xiaomi con la app de pruebas: copia, desinstalar e instalar, y pide iniciar sesión.
+
+* **Trazada del login** (24/12/2026, `commit 86`, aún sin release): más gruesa, con curvas más marcadas y los colores en degradado (`TrazadaView.pintarDeAdorno`). Vista en el Xiaomi en claro, oscuro y con letra al 130 %.
+
 * **Identidad visual y repo:**
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
   * `CLAUDE.md`, este traspaso y skills en `.claude/skills/` (`diseno-trackify`: aspecto y distribución de la app; `diseno-web-trackify`: lo mismo para la web, creada el 21/12/2026).
@@ -212,8 +216,16 @@
 ### Pendientes
 
 * **Pruebas que quedan** (lista del recordatorio del 24/12/2026, sin lo ya probado):
-  * En casa: desenchufar el ESP32 de verdad (solo se ha simulado con el Bluetooth del móvil), ver que "Buscando ubicación…" con el ESP32 se cierra sola al coger señal (con señal ya cogida la ruta empieza directa) y guardar una ruta con dos fotos.
-  * En moto: inclinación con el ESP32, una ruta solo con el móvil para comparar, un rato largo con la pantalla apagada, que la ruta siga sola tras una parada y que se lea bien al sol.
+  * En casa: hecho todo el 24/12/2026 (desenchufar el ESP32 en ruta, que la búsqueda de ubicación empiece la ruta sola y guardar con dos fotos).
+  * **En moto (lo siguiente, una o dos salidas):**
+    1. Inclinación con el ESP32: una ruta con curvas, mirando si salen ángulos absurdos. Es lo más importante, sigue sin resolver.
+    2. El mismo tramo solo con el móvil, para comparar los ángulos de las dos rutas.
+    3. Un buen rato con la pantalla apagada en cualquiera de las dos, sin que falte ningún trozo.
+    4. Parar más de 2 minutos y arrancar sin tocar el móvil: la ruta tiene que seguir sola.
+  * Antes de salir: Trackify en "Sin restricciones" y el módulo GPS con la antena hacia arriba y viendo cielo, no en el fondo del baúl (sin GPS el ESP32 no calcula la inclinación). El 24/12/2026 cogió señal dentro de casa en unos 2 minutos, así que el módulo parece ir bien.
+  * Después: Jaime avisa a Claude cuando estén guardadas y se miran en Supabase los ángulos, los cortes y la parada.
+  * Para la moto, la APK `trackify-1.6-bateria-firmada.apk` (24/12/2026): release firmada con todo hasta el `commit 85`, pasada a Jaime por el chat y sin publicar. En "Acerca de" pone 1.6, igual que la publicada, que no lleva los commits 84 y 85. Si la prueba va bien, sacar la `v1.7` (versionCode 7).
+  * Leerse al sol: comprobado, se lee bien.
 * **Cambiar el mapa de OpenStreetMap** (pedido el 22/12/2026): el mapa base actual no convence nada, hay que cambiarlo por otro en app (`MapaRutaHelper.kt`) y web (`mapa-comun.js`), que hoy usan las teselas de `tile.openstreetmap.org`. Falta elegir proveedor (mirando precio, condiciones de uso, si pide clave y si tiene versión oscura) y enseñarlo antes de tocar nada.
 * **Rediseño de la app, lo que queda** (está hecho en `feature/rediseno`, ver Hechas): ver en el móvil Calibrar, Vincular con un dispositivo delante y Recortar foto con el aspecto nuevo.
 * **Rediseño de la web:** hecho y fusionado en `master` (22/12/2026, `commit 73`, PR #12; diseño en `docs/superpowers/specs/2026-12-22-rediseno-web-design.md`, guías en la skill `diseno-web-trackify`). Mejoras que quedan, sin prisa: gráfica de km por mes en el Panel (necesita un dato nuevo en el backend; poco valor en web) y cambiar el mapa base de OpenStreetMap (ver arriba).
@@ -227,7 +239,7 @@
   * Idea para más adelante: guardar el lado (izquierda/derecha) en cada punto, no solo en los máximos de la ruta.
   * Los arreglos menores que dejó la revisión están hechos y publicados en la `v1.3` (ver Hechas). El `motoId` de otra cuenta se sigue ignorando (la ruta queda sin moto) en vez de dar 400, a propósito: con un 400 la `v1.2` reintentaría para siempre y se perdería la ruta.
 * **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; ya se puede empezar (el modo móvil está publicado); antes hay que subir el `versionCode 4` a Play y declarar el servicio de ubicación.
-* **Pruebas reales en moto** del flujo completo con los dos modos (grabación en segundo plano, reconexión BLE, subida a Render), con la APK `v1.4`; mirar también si el modo claro se lee bien al sol.
+* **Pruebas reales en moto** del flujo completo con los dos modos (grabación en segundo plano, reconexión BLE, subida a Render), con la APK `v1.4`.
 * **Hardware y montaje final:** caja estanca en la moto alimentada desde la batería (12V–14.5V) con fusible de 2A y convertidor Buck DC-DC a 5.0V (preferiblemente bajo llave de contacto).
 * **Modo offline (opcional):** sincronizar más tarde las rutas que no se pudieron subir (ahora hay reintento, pero no cola persistente de rutas pendientes de subir).
 * **Memoria del TFG:** redacción del documento (avance **por confirmar**).

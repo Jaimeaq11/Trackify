@@ -102,6 +102,8 @@ Inclinación (los `tumbada_*`; los tramos no cambian): menos de 15°, 15–30°,
 - Donde no hubo GPS, o hay un salto imposible, la trazada se corta: no se une con una recta ni suma kilómetros.
 - **Minimapa de la lista:** cuadrado de 78dp con el gris de dentro de tarjeta, esquinas de 14dp y solo la trazada, de 3,5dp. Sin mapa de
   fondo: se lee mejor en pequeño y no hay que cargar un mapa por fila.
+- **Trazada del login** (`TrazadaView.pintarDeAdorno`): es de adorno, no una ruta real. De 9dp y con los colores en degradado, verde
+  en lo recto y rojo en la curva cerrada; los tonos vivos también en claro. En minimapas y mapas el color es un dato y va por tramos.
 - OpenStreetMap se apaga con un filtro de color (`MapaRutaHelper`); la atribución se queda visible.
 
 ## Gráficas
@@ -133,4 +135,4 @@ En las barras de km de Datos, los meses van con su nombre ("Ene", "Feb"), no con
 ## Se nota hecho con plantilla si…
 
 Hay una tarjeta por dato, o tarjetas dentro de tarjetas · cada dato tiene un color porque sí · etiquetas en MAYÚSCULAS espaciadas · un icono delante
-de cada título · degradados o brillos · la pantalla serviría igual para una app de finanzas.
+de cada título · degradados o brillos (salvo la trazada del login) · la pantalla serviría igual para una app de finanzas.

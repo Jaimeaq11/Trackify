@@ -30,7 +30,7 @@ class LoginActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_login)
         findViewById<View>(R.id.contenidoLogin).dejarSitioBarras()
-        findViewById<TrazadaView>(R.id.trazadaLogin).pintar(leerTrazada(getString(R.string.trazada_login)))
+        findViewById<TrazadaView>(R.id.trazadaLogin).pintarDeAdorno(leerTrazada(getString(R.string.trazada_login)))
         Animaciones.entradaContenido(this)
 
         findViewById<MaterialButton>(R.id.tvIrARegistro).setOnClickListener {
