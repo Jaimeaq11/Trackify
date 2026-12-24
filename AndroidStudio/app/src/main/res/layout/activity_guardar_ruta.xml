@@ -65,29 +65,39 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:orientation="vertical">
 
                     <include
-                        android:id="@+id/cifraDistancia"
-                        layout="@layout/item_cifra"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1" />
+                        android:id="@+id/filaTiempos"
+                        layout="@layout/fila_tiempos" />
 
-                    <include
-                        android:id="@+id/cifraDuracion"
-                        layout="@layout/item_cifra"
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1" />
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
 
-                    <include
-                        android:id="@+id/cifraMaxima"
-                        layout="@layout/item_cifra"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1" />
+                        <include
+                            android:id="@+id/cifra1"
+                            layout="@layout/item_cifra"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+
+                        <include
+                            android:id="@+id/cifra2"
+                            layout="@layout/item_cifra"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+
+                        <include
+                            android:id="@+id/cifra3"
+                            layout="@layout/item_cifra"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout

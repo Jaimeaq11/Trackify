@@ -14,11 +14,15 @@ data class Telemetria(
     val inclinacion: Double,
     val maxInclinacion2s: Double,
     /** false = sin señal GPS: la velocidad no se sabe (0 no significa parado). */
-    val conGps: Boolean = true
+    val conGps: Boolean = true,
+    /** Satélites que usa el GPS del dispositivo; null con el móvil o si no lo dice. */
+    val satelites: Int? = null,
+    /** Precisión (HDOP) del GPS del dispositivo: 1 es muy buena, más de 5 mala; null como [satelites]. */
+    val hdop: Double? = null
 ) {
     companion object {
         /**
-         * Lee una trama de datos del ESP32: "lat,lon,vel,inclinacion[,maxInclinacion2s]".
+         * Lee una trama de datos del ESP32: "lat,lon,vel,inclinacion[,maxInclinacion2s[,satelites,hdop]]".
          * Devuelve null si no tiene al menos 4 campos.
          */
         fun desdeTrama(trama: String): Telemetria? {
@@ -40,7 +44,9 @@ data class Telemetria(
                     inclinacionActual
                 },
                 // El ESP32 manda 0,0 mientras el GPS no tiene señal
-                conGps = latitud != 0.0 || longitud != 0.0
+                conGps = latitud != 0.0 || longitud != 0.0,
+                satelites = partes.getOrNull(5)?.toIntOrNull(),
+                hdop = partes.getOrNull(6)?.toDoubleOrNull()
             )
         }
     }

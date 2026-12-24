@@ -4,6 +4,7 @@ import com.jaime.trackifybackend.repositories.RutaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
@@ -19,6 +20,8 @@ class RutaControllerTest extends ApiTestBase {
 
     @Autowired
     private RutaRepository rutaRepository;
+    @Autowired
+    private JdbcTemplate jdbc;
 
     // ---------- Autenticación ----------
 
@@ -95,6 +98,28 @@ class RutaControllerTest extends ApiTestBase {
                 .andExpect(jsonPath("$[1].inclinacion").value(41.5))
                 .andExpect(jsonPath("$[2].velocidad").value(112.0))
                 .andExpect(jsonPath("$[1].hora").value("10:00:02"));
+    }
+
+    @Test
+    void laCalidadDelGpsSeGuardaPeroNoSeManda() throws Exception {
+        String token = registrarNuevo();
+        // Solo el primer punto la trae: con el móvil o el firmware antiguo no llega
+        String respuesta = mockMvc.perform(post("/api/rutas")
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(rutaJson("Con satélites").replaceFirst("\"latitud\"", "\"satelites\": 9, \"hdop\": 1.25, \"latitud\"")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        long id = Long.parseLong(respuesta);
+
+        var puntos = jdbc.queryForList("select satelites, hdop from datos where ruta_id = ? order by id", id);
+        assertThat(puntos).hasSize(3);
+        assertThat(puntos.get(0)).containsEntry("satelites", 9).containsEntry("hdop", 1.25);
+        assertThat(puntos.get(1)).containsEntry("satelites", null).containsEntry("hdop", null);
+
+        mockMvc.perform(get("/api/rutas/{id}/puntos", id).header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[0].satelites").doesNotExist())
+                .andExpect(jsonPath("$[0].hdop").doesNotExist());
     }
 
     @Test

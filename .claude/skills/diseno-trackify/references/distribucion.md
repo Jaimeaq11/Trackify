@@ -55,8 +55,12 @@ app real, se le propone al usuario un sitio con el motivo y, cuando lo apruebe, 
 | Velocidad media | | | Sí | | |
 | Gráfica de la ruta, fotos, descripción | | Una foto | Sí | | |
 | Número de rutas y evolución de km | | | | Sí | Número |
+| Con qué se grabó | | Icono | | | |
+| Moto | | Si hay más de una | Sí | | |
 
-El tiempo total va siempre en pequeño bajo "En marcha" ("Total 3 h 10") y solo si hubo paradas: sin ellas son iguales. La
+Si hubo paradas, los tiempos van en una fila propia de tres datos iguales, **En marcha, Parado y Total**, encima de los demás
+(detalle, guardar y Datos), y "En marcha" deja su casilla de siempre; sin paradas no sale la fila, porque son iguales. Nunca
+"35 min / 1 h": parece un progreso. Grabando, en cambio, el total va en pequeño bajo el tiempo: se mira de un vistazo. La
 velocidad media, los récords y el orden usan el tiempo en marcha.
 
 La excepción es la notificación: solo cabe un cronómetro y es siempre el total, para que no salte al empezar o acabar una
@@ -143,7 +147,7 @@ medio, papelera a la derecha. Lo que rompería la ruta (cerrar sesión, eliminar
 de que hay una ruta sin terminar.
 
 ### Guardar ruta
-1. Resumen: trazada, distancia, tiempo en marcha y máximas.
+1. Resumen: trazada, distancia, tiempo en marcha (o los tres tiempos si hubo paradas) y máxima.
 2. Nombre (ya propuesto), moto (la última usada), descripción y fotos, opcionales.
 3. Abajo: "Guardar ruta". Arriba a la izquierda, "Seguir grabando". "Descartar ruta", en rojo y al final.
 
@@ -151,6 +155,7 @@ de que hay una ruta sin terminar.
 1. Buscador y un botón de filtros con el número de filtros puestos (hoja inferior: fechas, moto, grabada con, orden).
 2. Una tarjeta por ruta, la más reciente primero, **todas del mismo alto** tengan fotos o no. A la izquierda, el minimapa: la
    trazada coloreada sobre un cuadrado liso. En medio, nombre (en una línea, cortado si no cabe), fecha y distancia y tiempo.
+   Delante de la fecha, en gris, el icono de con qué se grabó (móvil o chip); detrás, la moto, solo si hay rutas de más de una.
    A la derecha, si hay fotos, una pequeña con un contador de las demás. La inclinación no sale en la lista.
 3. Tocar en cualquier parte abre el detalle.
 
@@ -160,7 +165,8 @@ Caben unas cinco por pantalla. Elegido por Jaime frente al mapa a lo ancho.
 1. Mapa a sangre con la trazada coloreada; flecha atrás y ⋯ encima. Tocar el mapa lo amplía. **Al bajar, el mapa encoge**
    hasta tres cuartos de su alto y ahí se queda, para que al tocar la gráfica se vea a la vez el punto en el mapa.
 2. Nombre, fecha y moto.
-3. Tarjeta con seis datos en 3 × 2: distancia, en marcha, velocidad máxima / máxima izquierda, máxima derecha, media.
+3. Tarjeta con seis datos en 3 × 2: distancia, en marcha, velocidad máxima / máxima izquierda, máxima derecha, media. Con
+   paradas: los tres tiempos, una línea fina y distancia, velocidad máxima, media / máxima izquierda, máxima derecha.
 4. Tarjeta con el selector y la gráfica de línea; al arrastrar, el punto se mueve en el mapa, y los tiradores de abajo amplían.
 5. Tarjeta de fotos. 6. Tarjeta de descripción, si la hay.
 
@@ -170,7 +176,8 @@ Maquetas "Datos B" del lienzo del 22/12/2026.
 
 **Resumen**
 1. Tarjeta de kilómetros: la cifra en grande y su gráfica de barras con escala; la barra elegida en azul y su valor escrito.
-2. Tres tarjetas en fila: rutas, en marcha y media por ruta, cada una con su icono.
+2. Tres tarjetas en fila: rutas, en marcha y media por ruta, cada una con su icono. Con paradas, antes va una tarjeta con
+   los tres tiempos y en la fila quedan rutas y media.
 
 **Récords**
 1. Tarjeta de máxima inclinación: un arco con los colores de inclinación hasta el récord de cada lado, izquierda y derecha, y el

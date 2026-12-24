@@ -223,7 +223,9 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
             conUnidadPequena(Formato.distancia(it))
         }
         cifra(R.id.cifraRutas, "Rutas", e.rutas.toString())
-        cifra(R.id.cifraTiempo, "En marcha", Formato.duracionCorta(e.segundos), Formato.totalConParadas(e.segundos, e.segundosTotales))
+        val huboParadas = requireView().findViewById<View>(R.id.tarjetaTiempos).pintarTiempos(e.segundos, e.segundosTotales)
+        requireView().findViewById<View>(R.id.cifraTiempo).isVisible = !huboParadas
+        cifra(R.id.cifraTiempo, "En marcha", Formato.duracionCorta(e.segundos))
         cifra(R.id.cifraMedia, "Media por ruta", Formato.distancia(e.mediaKm))
 
         val barras = barrasKm(rutas.orEmpty(), periodo)
@@ -246,8 +248,8 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         record("Más tiempo en marcha", e.masTiempo) { Formato.tiempoTotal(it.duracionSegundos) }
     }
 
-    private fun cifra(id: Int, nombre: String, valor: String, detalle: String? = null) =
-        requireView().findViewById<View>(id).pintarCifra(nombre, valor, detalle = detalle)
+    private fun cifra(id: Int, nombre: String, valor: String) =
+        requireView().findViewById<View>(id).pintarCifra(nombre, valor)
 
     private fun rutaDelLado(lado: View, ruta: RutaResponse?) {
         lado.findViewById<TextView>(R.id.tvLadoRuta).apply {

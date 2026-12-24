@@ -56,5 +56,8 @@ public class NuevaRutaDTO {
         /** Opcional: las versiones antiguas de la app no lo mandan. */
         private Lado lado;
         private LocalTime hora;
+        /** Calidad del GPS del dispositivo (opcionales). */
+        private Integer satelites;
+        private Double hdop;
     }
 }

@@ -47,7 +47,9 @@
             </section>
 
             <div class="detalle-lateral">
-                <div class="tarjeta"><div class="stats stats-seis">
+                <div class="tarjeta" th:with="tiempos=${@formato.tiemposConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)}">
+                    <th:block th:if="${tiempos != null}"><div th:replace="~{fragments/rutas :: tiempos(${tiempos})}"></div></th:block>
+                <div class="stats stats-seis">
                     <div class="stat">
                         <div class="lbl">Tumbada izquierda</div>
                         <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(ruta.inclinacionMaxIzquierda)}">0°</span></div>
@@ -64,10 +66,9 @@
                         <div class="lbl">Distancia</div>
                         <div class="val"><span th:text="${@formato.numero(ruta.distanciaKm, 1)}">0</span><small>km</small></div>
                     </div>
-                    <div class="stat">
+                    <div class="stat" th:if="${tiempos == null}">
                         <div class="lbl">En marcha</div>
                         <div class="val" th:text="${@formato.duracion(ruta.duracionSegundos)}">00:00</div>
-                        <div class="lbl" th:if="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos) != null}" th:text="${@formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)}">Total 0 min</div>
                     </div>
                     <div class="stat">
                         <div class="lbl">Velocidad media</div>

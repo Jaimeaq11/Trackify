@@ -28,6 +28,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Pestañita (ruta minimizada) | Volver a la ruta | Flecha a la izquierda |
 | | Descartar la ruta | Papelera a la derecha, con confirmación |
 | Rutas | Buscar; filtrar y ordenar | Arriba (el filtro abre una hoja) |
+| | Saber con qué se grabó (icono de móvil o de chip) y, si hay rutas de más de una moto, con cuál | En la tarjeta, junto a la fecha |
 | | Abrir una ruta | Tocar la tarjeta |
 | | Recargar | Deslizar hacia abajo |
 | Datos | Cambiar entre Resumen y Récords | Arriba del todo |

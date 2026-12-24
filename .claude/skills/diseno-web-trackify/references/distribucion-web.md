@@ -88,7 +88,7 @@ Un paso por pantalla, como en la app (nombre, moto, foto, país, descripción; t
 
 ### Panel (`/panel`)
 1. Saludo y una línea de resumen. A la derecha, "Mis rutas" como botón principal y "Ver mapa" como secundario.
-2. Seis totales en 3 × 2 dentro de **una sola tarjeta**, igual que en el detalle de ruta: rutas, distancia, en marcha / tumbada izquierda, tumbada derecha, velocidad máxima (cada lado en su casilla). Bajo "en marcha", el total en pequeño si hubo paradas.
+2. Seis totales en 3 × 2 dentro de **una sola tarjeta**, igual que en el detalle de ruta: rutas, distancia, en marcha / tumbada izquierda, tumbada derecha, velocidad máxima (cada lado en su casilla). Si hubo paradas, encima va la fila En marcha, Parado y Total, y "en marcha" deja su casilla.
 3. Gráfica de kilómetros por mes (o por día al elegir un mes), con el periodo arriba (Todo, Año, Mes), como en Datos de la app.
 4. Récords: una tarjeta por récord (tumbada izquierda, derecha, ruta más larga); cada uno abre su ruta.
 5. Rutas recientes: las cinco últimas, como en la lista.
@@ -106,7 +106,7 @@ Un paso por pantalla, como en la app (nombre, moto, foto, país, descripción; t
 ### Detalle de ruta (`/rutas/{id}`)
 1. Flecha "‹ Rutas", nombre grande, fecha · moto · grabada con. A la derecha, ⋯ (editar, eliminar).
 2. **Dos columnas:** mapa a la izquierda con la trazada coloreada y la leyenda; a la derecha, una tarjeta con los seis datos
-   en 3 × 2, otra de fotos y otra de descripción.
+   en 3 × 2 (con la fila En marcha, Parado y Total encima si hubo paradas), otra de fotos y otra de descripción.
 3. **Tarjeta de la gráfica a todo el ancho** debajo: selector Inclinación / Velocidad, gráfica de línea con ejes, el punto
    sincronizado con el mapa y los tiradores para ampliar un tramo.
 4. Las fotos se abren en un visor a pantalla completa con flechas, cerrar y eliminar (no en otra pestaña).

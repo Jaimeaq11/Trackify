@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uno de los tres tiempos de Datos: encoge si la suma es muy larga. Se rellena con pintarTiempos() -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tvCifraNombre"
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:gravity="center_vertical|start"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+        app:autoSizeMaxTextSize="13sp"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeTextType="uniform" />
+
+    <TextView
+        android:id="@+id/tvCifraValor"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:gravity="center_vertical|start"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Trackify.Dato"
+        app:autoSizeMaxTextSize="24sp"
+        app:autoSizeMinTextSize="14sp"
+        app:autoSizeTextType="uniform" />
+</LinearLayout>

@@ -4,7 +4,14 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M9.2,3h5.6a2.2,2.2 0 0 1 2.2,2.2v13.6a2.2,2.2 0 0 1 -2.2,2.2h-5.6a2.2,2.2 0 0 1 -2.2,-2.2v-13.6a2.2,2.2 0 0 1 2.2,-2.2z"
+        android:pathData="M8.6,2.5h6.8a2.6,2.6 0 0 1 2.6,2.6v13.8a2.6,2.6 0 0 1 -2.6,2.6h-6.8a2.6,2.6 0 0 1 -2.6,-2.6v-13.8a2.6,2.6 0 0 1 2.6,-2.6z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- La muesca de arriba: sin ella, en pequeño parecía un rectángulo cualquiera -->
+    <path
+        android:pathData="M10.2,2.8v0.6a1.2,1.2 0 0 0 1.2,1.2h1.2a1.2,1.2 0 0 0 1.2,-1.2v-0.6"
         android:strokeWidth="1.8"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"

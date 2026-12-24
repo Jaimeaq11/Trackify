@@ -21,7 +21,9 @@
         </div>
 
         <!-- Seis datos en 3 × 2 en una sola tarjeta, igual que en cada ruta -->
-        <div class="tarjeta"><div class="stats stats-seis">
+        <div class="tarjeta" th:with="tiempos=${@formato.tiemposConParadas(stats.segundos, stats.segundosTotales)}">
+            <th:block th:if="${tiempos != null}"><div th:replace="~{fragments/rutas :: tiempos(${tiempos})}"></div></th:block>
+        <div class="stats stats-seis" th:classappend="${tiempos != null} ? 'con-paradas'">
             <div class="stat">
                 <div class="lbl">Rutas</div>
                 <div class="val" th:text="${stats.rutas}">0</div>
@@ -30,16 +32,15 @@
                 <div class="lbl">Distancia total</div>
                 <div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div>
             </div>
-            <div class="stat">
+            <div class="stat" th:if="${tiempos == null}">
                 <div class="lbl">En marcha</div>
                 <div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div>
-                <div class="lbl" th:if="${stats.segundosTotales > stats.segundos}" th:text="${@formato.totalConParadas(stats.segundos, stats.segundosTotales)}">Total 0 min</div>
             </div>
-            <div class="stat">
+            <div class="stat lado">
                 <div class="lbl">Tumbada izquierda</div>
                 <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(stats.inclinacionMaxIzquierda)}">0°</span></div>
             </div>
-            <div class="stat">
+            <div class="stat lado">
                 <div class="lbl">Tumbada derecha</div>
                 <div class="val"><span th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
             </div>

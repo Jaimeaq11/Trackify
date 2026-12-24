@@ -393,7 +393,9 @@ fun puntoDesde(telemetria: Telemetria, pico: Double, hora: String) = PuntoReques
     velocidad = telemetria.velocidad,
     inclinacion = abs(pico),
     hora = hora,
-    lado = if (pico > 0) "DERECHA" else if (pico < 0) "IZQUIERDA" else null
+    lado = if (pico > 0) "DERECHA" else if (pico < 0) "IZQUIERDA" else null,
+    satelites = telemetria.satelites,
+    hdop = telemetria.hdop
 )
 
 /** La tumbada de más magnitud (con signo) desde que se tomó el último punto. */

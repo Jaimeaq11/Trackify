@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -54,6 +55,21 @@ public class Formato {
     /** "Total 3 h 10 min", o null si no hubo paradas (o la ruta es de antes de detectarlas). */
     public String totalConParadas(long enMarcha, Long total) {
         return total == null || total <= enMarcha ? null : "Total " + tiempoTotal(total);
+    }
+
+    /**
+     * En marcha, parado y total ("1 h 32", "1 h 38", "3 h 10"), o null si no hubo paradas. Como en la app: lo parado
+     * sale de los minutos que se ven, para que la suma cuadre siempre.
+     */
+    public List<String> tiemposConParadas(long enMarcha, Long total) {
+        if (total == null || total / 60 <= enMarcha / 60) return null;
+        return List.of(duracionCorta(enMarcha), duracionCorta((total / 60 - enMarcha / 60) * 60), duracionCorta(total));
+    }
+
+    /** "1 h 32", "44 min", "15 s" */
+    private String duracionCorta(long segundos) {
+        if (segundos < 60) return segundos + " s";
+        return segundos < 3600 ? segundos / 60 + " min" : String.format(ES, "%d h %02d", segundos / 3600, segundos % 3600 / 60);
     }
 
     /** Velocidad media de la ruta a partir de distancia y duración. */

@@ -145,12 +145,15 @@ class GuardarRutaActivity : AppCompatActivity() {
             MapaRutaHelper.prepararMapa(mapa, interactivo = false)
             MapaRutaHelper.pintarTrazada(mapa, todos) // los que no tienen GPS marcan los cortes
         }
-        findViewById<View>(R.id.cifraDistancia).pintarCifra("Distancia", Formato.distancia(GrabacionRuta.distanciaKm()))
-        findViewById<View>(R.id.cifraDuracion).pintarCifra(
-            "En marcha", Formato.enMarcha(GrabacionRuta.segundos),
-            detalle = Formato.totalConParadas(GrabacionRuta.segundos, GrabacionRuta.segundosTotales)
+        val huboParadas = findViewById<View>(R.id.filaTiempos).pintarTiempos(GrabacionRuta.segundos, GrabacionRuta.segundosTotales)
+        pintarCifras(
+            listOf(R.id.cifra1, R.id.cifra2, R.id.cifra3).map { findViewById(it) },
+            listOfNotNull(
+                "Distancia" to Formato.distancia(GrabacionRuta.distanciaKm()),
+                ("En marcha" to Formato.duracionCorta(GrabacionRuta.segundos)).takeIf { !huboParadas },
+                "Máxima" to Formato.inclinacion(inclinacionMaxima())
+            )
         )
-        findViewById<View>(R.id.cifraMaxima).pintarCifra("Máxima", Formato.inclinacion(inclinacionMaxima()))
     }
 
     /** Que la máxima nunca salga menor que la de un lado (los lados ven todos los datos). */

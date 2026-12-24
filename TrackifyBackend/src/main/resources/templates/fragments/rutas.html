@@ -31,6 +31,13 @@
     </a>
 </li>
 
+<!-- En marcha, parado y total, encima de los demás datos (panel y detalle). Solo si hubo paradas -->
+<div th:fragment="tiempos(t)" class="stats stats-tres">
+    <div class="stat"><div class="lbl">En marcha</div><div class="val" th:text="${t[0]}">1 h 32</div></div>
+    <div class="stat"><div class="lbl">Parado</div><div class="val" th:text="${t[1]}">1 h 38</div></div>
+    <div class="stat"><div class="lbl">Total</div><div class="val" th:text="${t[2]}">3 h 10</div></div>
+</div>
+
 <!-- Estado vacío cuando aún no hay rutas -->
 <div th:fragment="vacio" class="vacio">
     <div class="ico"><svg class="i"><use href="#i-ruta"/></svg></div>

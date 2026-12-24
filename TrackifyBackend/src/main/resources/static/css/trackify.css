@@ -306,6 +306,8 @@ select.entrada { appearance: none; padding-right: 44px; cursor: pointer;
 .stats-cinco { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .stats-seis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tarjeta .stats-seis { gap: 28px 20px; }
+.stats-tres, .tarjeta .stats-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--linea); }
+.con-paradas .lado { order: 1; } /* sin "En marcha", las dos tumbadas siguen juntas en la segunda fila */
 .stat { flex: 1 1 180px; min-width: 0; }
 .stat .lbl { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--texto-2); }
 .stat .lbl svg { width: 16px; height: 16px; }
@@ -814,6 +816,8 @@ dialog.dialogo[open] { animation: aparecer .18s ease-out; }
     .stats-seis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stat { flex-basis: 130px; }
     .stat .val { font-size: 30px; }
+    .con-paradas .lado { order: 0; } /* a dos columnas ya caen juntas */
+    .stats-tres .stat .val, .detalle-lateral .stats-tres .stat .val { font-size: 22px; }
     .herramientas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .herramientas .buscador, .herramientas .rango-fechas { grid-column: 1 / -1; }
     .herramientas select.entrada { width: 100%; min-width: 0; text-overflow: ellipsis; }

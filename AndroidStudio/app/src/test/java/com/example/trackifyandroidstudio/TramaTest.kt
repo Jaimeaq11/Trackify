@@ -65,4 +65,25 @@ class TramaTest {
         assertNull(Telemetria.desdeTrama("37.26,-6.94,85.5"))
         assertNull(Telemetria.desdeTrama(""))
     }
+
+    @Test
+    fun laCalidadDelGpsLlegaHastaElPunto() {
+        val t = Telemetria.desdeTrama("37.2614,-6.9447,85.5,32.4,41.0,9,1.25\r\n")!!
+        assertEquals(9, t.satelites)
+        assertEquals(1.25, t.hdop!!, 0.0)
+        val punto = puntoDesde(t, 41.0, "")
+        assertEquals(9, punto.satelites)
+        assertEquals(1.25, punto.hdop!!, 0.0)
+    }
+
+    @Test
+    fun sinCalidadDelGpsLosDemasDatosValenIgual() {
+        // Firmware antiguo (5 campos) y módulo GPS callado (campos vacíos)
+        for (trama in listOf("37.2614,-6.9447,85.5,32.4,41.0", "37.2614,-6.9447,85.5,32.4,41.0,,")) {
+            val t = Telemetria.desdeTrama(trama)!!
+            assertEquals(41.0, t.maxInclinacion2s, 0.0)
+            assertNull(t.satelites)
+            assertNull(t.hdop)
+        }
+    }
 }

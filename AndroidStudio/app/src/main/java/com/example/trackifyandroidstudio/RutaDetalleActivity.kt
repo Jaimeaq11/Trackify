@@ -217,16 +217,21 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvDescripcion.text = ruta.descripcion
         findViewById<View>(R.id.seccionDescripcion).isVisible = !ruta.descripcion.isNullOrBlank()
 
-        findViewById<View>(R.id.cifraDistancia).pintarCifra("Distancia", Formato.distancia(ruta.distanciaKm))
-        findViewById<View>(R.id.cifraDuracion).pintarCifra(
-            "En marcha", Formato.duracionCorta(ruta.duracionSegundos),
-            detalle = Formato.totalConParadas(ruta.duracionSegundos, ruta.duracionTotalSegundos)
+        val huboParadas = findViewById<View>(R.id.filaTiempos).pintarTiempos(ruta.duracionSegundos, ruta.duracionTotalSegundos)
+        val kmhMedia = if (ruta.duracionSegundos > 0) ruta.distanciaKm / (ruta.duracionSegundos / 3600.0) else 0.0
+        val media = "Vel. media" to Formato.velocidad(kmhMedia)
+        pintarCifras(
+            listOf(R.id.cifra1, R.id.cifra2, R.id.cifra3, R.id.cifra4, R.id.cifra5, R.id.cifra6).map { findViewById(it) },
+            listOfNotNull(
+                "Distancia" to Formato.distancia(ruta.distanciaKm),
+                ("En marcha" to Formato.duracionCorta(ruta.duracionSegundos)).takeIf { !huboParadas },
+                "Vel. máxima" to Formato.velocidad(ruta.velocidadMaxima),
+                media.takeIf { huboParadas },
+                "Máx. izquierda" to Formato.inclinacion(ruta.inclinacionMaxIzquierda),
+                "Máx. derecha" to Formato.inclinacion(ruta.inclinacionMaxDerecha),
+                media.takeIf { !huboParadas }
+            )
         )
-        findViewById<View>(R.id.cifraVelocidad).pintarCifra("Vel. máxima", Formato.velocidad(ruta.velocidadMaxima))
-        findViewById<View>(R.id.cifraIzquierda).pintarCifra("Máx. izquierda", Formato.inclinacion(ruta.inclinacionMaxIzquierda))
-        findViewById<View>(R.id.cifraDerecha).pintarCifra("Máx. derecha", Formato.inclinacion(ruta.inclinacionMaxDerecha))
-        val media = if (ruta.duracionSegundos > 0) ruta.distanciaKm / (ruta.duracionSegundos / 3600.0) else 0.0
-        findViewById<View>(R.id.cifraMedia).pintarCifra("Vel. media", Formato.velocidad(media))
     }
 
     private fun abrirMenu() {

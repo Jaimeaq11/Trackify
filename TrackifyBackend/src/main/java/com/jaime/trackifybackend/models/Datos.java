@@ -30,6 +30,15 @@ public class Datos {
     private Lado lado;
     private LocalTime hora;
 
+    /**
+     * Calidad del GPS del dispositivo (satélites usados y HDOP: 1 es muy buena, más de 5 mala). Solo para revisar
+     * las rutas en la base de datos: no se manda a la app ni a la web. Vacíos con el móvil y en las rutas antiguas.
+     */
+    @JsonIgnore
+    private Integer satelites;
+    @JsonIgnore
+    private Double hdop;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ruta_id", nullable = false)
     @JsonIgnore

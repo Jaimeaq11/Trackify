@@ -442,7 +442,7 @@ object ConexionBle : FuenteTelemetria {
         cambiarEstado(Estado.CONECTADO)
     }
 
-    /** Trama del ESP32: "CAL_..." (calibración) o "lat,lon,vel,inclinacion,maxInclinacion2s". */
+    /** Trama del ESP32: "CAL_..." (calibración) o de datos (ver [Telemetria.desdeTrama]). */
     private fun procesarTrama(trama: String) {
         val mensaje = trama.trim()
         if (mensaje.startsWith("CAL_")) {

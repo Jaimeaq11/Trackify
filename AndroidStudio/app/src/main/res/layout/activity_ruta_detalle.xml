@@ -151,6 +151,10 @@
                 android:orientation="vertical"
                 android:padding="@dimen/margen_tarjeta">
 
+            <include
+                android:id="@+id/filaTiempos"
+                layout="@layout/fila_tiempos" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -159,21 +163,21 @@
                 android:orientation="horizontal">
 
                 <include
-                    android:id="@+id/cifraDistancia"
+                    android:id="@+id/cifra1"
                     layout="@layout/item_cifra"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1" />
 
                 <include
-                    android:id="@+id/cifraDuracion"
+                    android:id="@+id/cifra2"
                     layout="@layout/item_cifra"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1" />
 
                 <include
-                    android:id="@+id/cifraVelocidad"
+                    android:id="@+id/cifra3"
                     layout="@layout/item_cifra"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -188,21 +192,21 @@
                 android:orientation="horizontal">
 
                 <include
-                    android:id="@+id/cifraIzquierda"
+                    android:id="@+id/cifra4"
                     layout="@layout/item_cifra"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1" />
 
                 <include
-                    android:id="@+id/cifraDerecha"
+                    android:id="@+id/cifra5"
                     layout="@layout/item_cifra"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1" />
 
                 <include
-                    android:id="@+id/cifraMedia"
+                    android:id="@+id/cifra6"
                     layout="@layout/item_cifra"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"

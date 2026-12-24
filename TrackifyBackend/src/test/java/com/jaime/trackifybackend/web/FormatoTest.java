@@ -33,6 +33,14 @@ class FormatoTest {
     }
 
     @Test
+    void losTresTiemposSoloSalenSiHuboParadasYCuadran() {
+        assertThat(formato.tiemposConParadas(3600, 11400L)).containsExactly("1 h 00", "2 h 10", "3 h 10");
+        assertThat(formato.tiemposConParadas(2150, 3610L)).containsExactly("35 min", "25 min", "1 h 00");
+        assertThat(formato.tiemposConParadas(3600, 3630L)).isNull();
+        assertThat(formato.tiemposConParadas(3600, null)).isNull();
+    }
+
+    @Test
     void numerosConComaDecimal() {
         assertThat(formato.distancia(32.456)).isEqualTo("32,5 km");
         assertThat(formato.velocidad(112.3)).isEqualTo("112 km/h");

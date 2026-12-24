@@ -9,8 +9,10 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 
+/** [conMoto]: la moto sale junto a la fecha. Solo hace falta si hay rutas de más de una. */
 class RutaAdapter(
     private val rutas: List<RutaResponse>,
+    private val conMoto: Boolean,
     private val onRutaClick: (RutaResponse) -> Unit
 ) : RecyclerView.Adapter<RutaAdapter.RutaViewHolder>() {
 
@@ -18,6 +20,7 @@ class RutaAdapter(
         val tarjeta: View = view.findViewById(R.id.tarjetaRuta)
         val trazada: TrazadaView = view.findViewById(R.id.trazadaItem)
         val tvNombre: TextView = view.findViewById(R.id.tvItemNombre)
+        val ivOrigen: ImageView = view.findViewById(R.id.ivItemOrigen)
         val tvFecha: TextView = view.findViewById(R.id.tvItemFecha)
         val tvResumen: TextView = view.findViewById(R.id.tvItemResumen)
         val layoutFotos: View = view.findViewById(R.id.layoutItemFotos)
@@ -33,7 +36,13 @@ class RutaAdapter(
 
         holder.trazada.pintar(leerTrazada(ruta.trazada))
         holder.tvNombre.text = ruta.nombre
-        holder.tvFecha.text = Formato.fechaCercana(ruta.fecha, ruta.horaInicio)
+        val conMovil = ruta.origen == Origen.MOVIL.name
+        holder.ivOrigen.setImageResource(if (conMovil) R.drawable.ic_smartphone else R.drawable.ic_chip)
+        holder.ivOrigen.contentDescription = if (conMovil) "Grabada con el móvil" else "Grabada con el dispositivo"
+        holder.tvFecha.text = listOfNotNull(
+            Formato.fechaCercana(ruta.fecha, ruta.horaInicio),
+            ruta.motoNombre?.takeIf { conMoto && it.isNotBlank() }
+        ).joinToString(" · ")
         holder.tvResumen.text = listOf(
             Formato.distancia(ruta.distanciaKm),
             Formato.duracionCorta(ruta.duracionSegundos)

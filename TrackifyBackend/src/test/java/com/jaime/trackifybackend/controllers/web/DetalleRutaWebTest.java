@@ -36,10 +36,12 @@ class DetalleRutaWebTest {
     void elTotalSaleSoloSiHuboParadas() throws Exception {
         Usuario admin = admin();
         long conParadas = ruta(admin, 11400L), antigua = ruta(admin, null);
-        for (String base : new String[]{"/rutas/", "/admin/rutas/"}) {
-            assertThat(pagina(admin, base + conParadas)).contains("1:00:00").contains("Total 3 h 10 min");
-            assertThat(pagina(admin, base + antigua)).contains("1:00:00").doesNotContain("Total ");
-        }
+        assertThat(pagina(admin, "/admin/rutas/" + conParadas)).contains("1:00:00").contains("Total 3 h 10 min");
+        assertThat(pagina(admin, "/admin/rutas/" + antigua)).contains("1:00:00").doesNotContain("Total ");
+        assertThat(pagina(admin, "/rutas/" + conParadas)).contains("Parado", "1 h 00", "2 h 10", "3 h 10").doesNotContain("1:00:00");
+        assertThat(pagina(admin, "/rutas/" + antigua)).contains("1:00:00").doesNotContain("Parado");
+        // en el Panel, la suma de las dos: 2 h en marcha y 2 h 10 de paradas
+        assertThat(pagina(admin, "/panel")).contains("Parado", "2 h 00", "2 h 10", "4 h 10");
     }
 
     @Test

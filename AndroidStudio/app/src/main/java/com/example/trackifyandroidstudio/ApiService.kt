@@ -98,7 +98,10 @@ data class PuntoRequest(
     val inclinacion: Double,
     val hora: String,
     /** Hacia dónde: IZQUIERDA o DERECHA; null si iba recto. */
-    val lado: String? = null
+    val lado: String? = null,
+    /** Calidad del GPS del dispositivo: se guarda para revisar las rutas, no sale en la app. */
+    val satelites: Int? = null,
+    val hdop: Double? = null
 )
 
 data class RutaResponse(

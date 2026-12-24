@@ -219,7 +219,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         rvRutas.visibility = View.VISIBLE
         if (rvRutas.adapter != null && lista == pintadas) return
         pintadas = lista
-        rvRutas.adapter = RutaAdapter(lista) { rutaSeleccionada ->
+        rvRutas.adapter = RutaAdapter(lista, conMoto = FiltroRutas.motos(todas).size > 1) { rutaSeleccionada ->
             val intent = Intent(requireContext(), RutaDetalleActivity::class.java).apply {
                 putExtra(RutaDetalleActivity.EXTRA_RUTA, rutaSeleccionada)
             }

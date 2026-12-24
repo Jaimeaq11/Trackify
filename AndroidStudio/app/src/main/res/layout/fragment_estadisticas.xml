@@ -158,6 +158,55 @@
                         </LinearLayout>
                     </com.example.trackifyandroidstudio.Tarjeta>
 
+                    <!-- Solo si hubo paradas; entonces sobra la tarjeta de En marcha -->
+                    <com.example.trackifyandroidstudio.Tarjeta
+                        android:id="@+id/tarjetaTiempos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical"
+                        android:padding="@dimen/margen_tarjeta"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:src="@drawable/ic_reloj"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginBottom="10dp"
+                            android:importantForAccessibility="no"
+                            app:tint="@color/azul_texto" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <include
+                                android:id="@+id/tiempoEnMarcha"
+                                layout="@layout/item_tiempo"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1" />
+
+                            <include
+                                android:id="@+id/tiempoParado"
+                                layout="@layout/item_tiempo"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1" />
+
+                            <include
+                                android:id="@+id/tiempoTotal"
+                                layout="@layout/item_tiempo"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1" />
+                        </LinearLayout>
+                    </com.example.trackifyandroidstudio.Tarjeta>
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

@@ -24,7 +24,7 @@ public class RutaService {
 
     private static final int PUNTOS_POR_LOTE = 500;
     private static final String INSERTAR_PUNTO =
-            "insert into datos (ruta_id, latitud, longitud, velocidad, inclinacion, lado, hora) values (?, ?, ?, ?, ?, ?, ?)";
+            "insert into datos (ruta_id, latitud, longitud, velocidad, inclinacion, lado, hora, satelites, hdop) values (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     private final RutaRepository rutaRepository;
     private final FotoRutaRepository fotoRutaRepository;
@@ -54,6 +54,8 @@ public class RutaService {
             ps.setDouble(5, punto.getInclinacion());
             ps.setString(6, punto.getLado() == null ? null : punto.getLado().name());
             ps.setObject(7, punto.getHora(), Types.TIME);
+            ps.setObject(8, punto.getSatelites(), Types.INTEGER);
+            ps.setObject(9, punto.getHdop(), Types.DOUBLE);
         });
         guardada.setTrazada(Trazada.de(puntos.stream()
                 .map(p -> new Trazada.Punto(p.getLatitud(), p.getLongitud(), p.getInclinacion()))

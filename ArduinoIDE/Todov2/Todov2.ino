@@ -38,7 +38,7 @@ constexpr unsigned long PULSACION_RESET_MS = 10000;    // Mantener 10 s = reset 
 // --- UUIDs Bluetooth BLE (Estándar UART) ---
 #define SERVICE_UUID      "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
 #define CHARACTERISTIC_RX "6E400002-B5A3-F393-E0A9-E50E24DCCA9E" // Recibe "C1" o "C2" desde Android
-#define CHARACTERISTIC_TX "6E400003-B5A3-F393-E0A9-E50E24DCCA9E" // Envía "lat,lon,vel,inclinacion"
+#define CHARACTERISTIC_TX "6E400003-B5A3-F393-E0A9-E50E24DCCA9E" // Envía la trama CSV de enviarTelemetria()
 
 // --- Objetos Globales ---
 TinyGPSPlus gps;
@@ -513,16 +513,26 @@ void enviarTelemetria() {
     maxInclinacion2s = 0.0f;
   }
 
-  // Formato CSV esperado por Android: "latitud,longitud,velocidad,inclinacionActual,maxInclinacion2s"
+  // Calidad del GPS, para saber si una posición es de fiar: satélites usados y HDOP (1 = muy buena, más de 5 = mala).
+  // Vacíos si el módulo no ha dicho nada en los últimos 5 s.
+  bool haySatelites = gps.satellites.isValid() && gps.satellites.age() < GPS_CADUCADO_MS;
+  bool hayHdop      = gps.hdop.isValid() && gps.hdop.age() < GPS_CADUCADO_MS;
+  String satelites  = haySatelites ? String(gps.satellites.value()) : "";
+  String hdop       = hayHdop ? String(gps.hdop.hdop(), 2) : "";
+
+  // Formato CSV esperado por Android: "latitud,longitud,velocidad,inclinacionActual,maxInclinacion2s,satelites,hdop"
   String trama = String(latitud, 6) + "," +
                  String(longitud, 6) + "," +
                  String(velocidad, 1) + "," +
                  String(inclinacionActual, 1) + "," +
-                 String(picoAEnviar, 1);
+                 String(picoAEnviar, 1) + "," +
+                 satelites + "," +
+                 hdop;
 
-  Serial.printf("CSV -> %s | Sats: %lu | BLE: %s\n",
+  Serial.printf("CSV -> %s | Sats: %s | HDOP: %s | BLE: %s\n",
                 trama.c_str(),
-                gps.satellites.value(),
+                haySatelites ? satelites.c_str() : "-",
+                hayHdop ? hdop.c_str() : "-",
                 dispositivoConectado ? "CONECTADO" : "ESPERANDO");
 
   if (dispositivoConectado) {
