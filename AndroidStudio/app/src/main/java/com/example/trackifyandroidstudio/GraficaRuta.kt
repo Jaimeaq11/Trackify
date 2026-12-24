@@ -72,8 +72,9 @@ fun lineaDe(recorrido: List<PuntoKm>, desde: Double, hasta: Double, columnas: In
 }
 
 /**
- * Inclinación o velocidad a lo largo de la ruta, en una línea con ejes. La inclinación, derecha hacia arriba
- * e izquierda hacia abajo. Al pasar un dedo se avisa por [alElegir] para señalar el punto en el mapa. La barra
+ * Inclinación o velocidad a lo largo de la ruta, en una línea con ejes. La inclinación, izquierda hacia arriba
+ * y derecha hacia abajo: la ruta avanza hacia la derecha de la pantalla, así que la izquierda del piloto queda
+ * arriba. Al pasar un dedo se avisa por [alElegir] para señalar el punto en el mapa. La barra
  * de abajo es la ruta entera: con sus tiradores (o dos dedos, o doble toque) se amplía un trozo.
  */
 class GraficaRuta @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
@@ -122,7 +123,7 @@ class GraficaRuta @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     fun pintar(nuevo: List<PuntoKm>) {
         recorrido = nuevo
-        conLado = nuevo.any { it.punto.lado == "IZQUIERDA" }
+        conLado = nuevo.any { it.punto.lado != null }
         if (nuevo.isNotEmpty()) ver(0.0, total)
         describir()
     }
@@ -141,10 +142,10 @@ class GraficaRuta @JvmOverloads constructor(context: Context, attrs: AttributeSe
         invalidate()
     }
 
-    /** Con signo: a la izquierda, negativa. */
+    /** Con signo: a la derecha, negativa (hacia abajo). */
     private fun valor(p: PuntoKm) = when {
         dato == Dato.VELOCIDAD -> p.punto.velocidad
-        p.punto.lado == "IZQUIERDA" -> -p.punto.inclinacion
+        p.punto.lado == "DERECHA" -> -p.punto.inclinacion
         else -> p.punto.inclinacion
     }
 
@@ -197,9 +198,9 @@ class GraficaRuta @JvmOverloads constructor(context: Context, attrs: AttributeSe
         }
         textoEje.textAlign = Paint.Align.LEFT
         if (dato == Dato.INCLINACION) {
-            canvas.drawText(if (dosLados) "Derecha" else "Inclinación", izquierdaPlano, arriba - 6 * dp, textoEje)
+            canvas.drawText(if (dosLados) "Izquierda" else "Inclinación", izquierdaPlano, arriba - 6 * dp, textoEje)
         }
-        if (dosLados) canvas.drawText("Izquierda", izquierdaPlano, abajo + textoEje.textSize, textoEje)
+        if (dosLados) canvas.drawText("Derecha", izquierdaPlano, abajo + textoEje.textSize, textoEje)
 
         val columnas = max(1, ((derechaPlano - izquierdaPlano) / (2 * dp)).toInt())
         dibujarLinea(canvas, lineaDe(recorrido, desde, desde + ancho, columnas, ::valor), cero, ::yDe)

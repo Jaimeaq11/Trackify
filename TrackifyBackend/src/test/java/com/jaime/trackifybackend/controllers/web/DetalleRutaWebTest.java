@@ -1,6 +1,7 @@
 package com.jaime.trackifybackend.controllers.web;
 
 import com.jaime.trackifybackend.models.FotoRuta;
+import com.jaime.trackifybackend.models.Lado;
 import com.jaime.trackifybackend.models.Origen;
 import com.jaime.trackifybackend.models.Ruta;
 import com.jaime.trackifybackend.models.Usuario;
@@ -12,13 +13,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Rutas en la web: detalle con el total si hubo paradas, miniaturas del listado y récords por lado. */
@@ -31,6 +35,7 @@ class DetalleRutaWebTest {
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private RutaRepository rutaRepository;
     @Autowired private FotoRutaRepository fotoRutaRepository;
+    @Autowired private JdbcTemplate jdbc;
 
     @Test
     void elTotalSaleSoloSiHuboParadas() throws Exception {
@@ -74,6 +79,27 @@ class DetalleRutaWebTest {
         // las estadísticas viven en el Panel (el perfil ya no las repite)
         assertThat(pagina(admin, "/perfil")).doesNotContain("Tumbada derecha");
         assertThat(pagina(admin, "/rutas/" + ruta.getId())).contains("41,5°", "Tumbada derecha");
+    }
+
+    @Test
+    void laTrazadaLlevaElLadoDeCadaPunto() throws Exception {
+        Usuario admin = admin();
+        long id = ruta(admin, null);
+        punto(id, 30, Lado.IZQUIERDA);
+        punto(id, 20, Lado.DERECHA);
+        punto(id, 0, null);
+
+        mockMvc.perform(get("/rutas/" + id + "/trazada").with(user(admin.getEmail()).roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0][3]").value(30.0))
+                .andExpect(jsonPath("$[0][5]").value("IZQUIERDA"))
+                .andExpect(jsonPath("$[1][5]").value("DERECHA"))
+                .andExpect(jsonPath("$[2][5]").value(nullValue()));
+    }
+
+    private void punto(long rutaId, double inclinacion, Lado lado) {
+        jdbc.update("insert into datos (ruta_id, latitud, longitud, velocidad, inclinacion, lado) values (?, 37.2, -6.9, 60, ?, ?)",
+                rutaId, inclinacion, lado == null ? null : lado.name());
     }
 
     private Usuario admin() {

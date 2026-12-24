@@ -42,8 +42,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     private const val GPS_CADUCADO_MS = 5_000L
     private const val PARADO_MS = 1.0 / 3.6     // por debajo de 1 km/h
     private const val PARADO_MIN_MS = 2_000L     // parado al menos 2 s para medir el error del giróscopo
-    private const val ALFA_GIRO = 0.15
-    private const val ALFA_ACELEROMETRO = 0.1
+    private const val TAU_GRAVEDAD_S = 1.0       // lento: que un bache no mueva la vertical
 
     private lateinit var appContext: Context
     private val observadores = mutableSetOf<ObservadorFuente>()
@@ -65,10 +64,10 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     // Gravedad aparente que ve el móvil: el acelerómetro suavizado. No vale TYPE_GRAVITY, que quita la
     // aceleración de la curva y da la vertical de verdad (con ella la fórmula marcaría de más).
     private val gravedad = FloatArray(3)
-    private val filtrosAcelerometro = List(3) { FiltroPasoBajo(ALFA_ACELEROMETRO) }
+    private val filtrosAcelerometro = List(3) { FiltroTiempo() }
 
     private val correccion = CorreccionGiro()
-    private var filtroGiro = FiltroPasoBajo(ALFA_GIRO)
+    private var estimador = EstimadorTumbada()
     private var pico = PicoVentana()
 
     val permisos = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -138,7 +137,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
             ?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
 
         midiendo = true
-        filtroGiro = FiltroPasoBajo(ALFA_GIRO)
+        estimador = EstimadorTumbada()
         pico = PicoVentana()
         ultimoFixMs = 0L
         velocidadMs = 0.0
@@ -178,6 +177,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
         longitud = location.longitude
         velocidadMs = if (location.hasSpeed()) location.speed.toDouble() else 0.0
         ultimoFixMs = ahora
+        estimador.gps(if (location.hasBearing()) location.bearing.toDouble() else null, velocidadMs, ahora)
         paradoDesdeMs = if (velocidadMs < PARADO_MS) (paradoDesdeMs ?: ahora) else null
         cambiarEstado(estadoMidiendo())
         // Sin giróscopo solo hay datos al ritmo del GPS
@@ -201,8 +201,10 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     override fun onSensorChanged(event: SensorEvent) {
         if (!midiendo) return
         when (event.sensor.type) {
-            Sensor.TYPE_ACCELEROMETER ->
-                for (i in 0..2) gravedad[i] = filtrosAcelerometro[i].filtrar(event.values[i].toDouble()).toFloat()
+            Sensor.TYPE_ACCELEROMETER -> {
+                val ahora = SystemClock.elapsedRealtime()
+                for (i in 0..2) gravedad[i] = filtrosAcelerometro[i].filtrar(event.values[i].toDouble(), ahora, TAU_GRAVEDAD_S).toFloat()
+            }
             Sensor.TYPE_GYROSCOPE -> alGirar(event.values)
         }
     }
@@ -216,9 +218,9 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
         if (estado == Estado.LISTO && !gpsVigente(ahora)) cambiarEstado(estadoMidiendo())
         val desde = paradoDesdeMs
         correccion.muestra(giro, parado = desde != null && ahora - desde >= PARADO_MIN_MS && gpsVigente(ahora))
-        val giroVertical = filtroGiro.filtrar(CalculoTumbada.giroVertical(correccion.corregir(giro), gravedad))
+        val giroVertical = CalculoTumbada.giroVertical(correccion.corregir(giro), gravedad)
         val velocidad = if (gpsVigente(ahora)) velocidadMs else 0.0
-        emitir(CalculoTumbada.tumbadaGrados(velocidad, giroVertical), ahora)
+        emitir(estimador.giro(giroVertical, velocidad, ahora), ahora)
     }
 
     private fun gpsVigente(ahora: Long) = ultimoFixMs != 0L && ahora - ultimoFixMs < GPS_CADUCADO_MS

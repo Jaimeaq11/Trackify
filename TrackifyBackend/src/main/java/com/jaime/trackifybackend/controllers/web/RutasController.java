@@ -114,7 +114,7 @@ public class RutasController {
         return "redirect:/rutas/" + id + "#fotos";
     }
 
-    /** Puntos de la trazada en formato compacto: [lat, lon, velocidad, inclinación, "hh:mm:ss"]. */
+    /** Puntos de la trazada en formato compacto: [lat, lon, velocidad, inclinación, "hh:mm:ss", lado]. */
     @GetMapping("/rutas/{id}/trazada")
     @ResponseBody
     public List<Object[]> trazada(@PathVariable Long id, Authentication auth) {
@@ -124,7 +124,7 @@ public class RutasController {
             if (!gpsValido(d.getLatitud(), d.getLongitud())) continue;
             puntos.add(new Object[]{
                     d.getLatitud(), d.getLongitud(), d.getVelocidad(), d.getInclinacion(),
-                    d.getHora() == null ? "" : d.getHora().toString()
+                    d.getHora() == null ? "" : d.getHora().toString(), d.getLado()
             });
         }
         return puntos;

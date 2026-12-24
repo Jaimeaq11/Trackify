@@ -63,10 +63,20 @@ class CalculoTumbadaTest {
     }
 
     @Test
-    fun filtroPasoBajoSeAcercaPocoAPoco() {
-        val f = FiltroPasoBajo(0.5)
-        assertEquals(0.0, f.filtrar(0.0), 0.0)
-        assertEquals(5.0, f.filtrar(10.0), 1e-9)
-        assertEquals(7.5, f.filtrar(10.0), 1e-9)
+    fun conElMovilEnLaManoNoSeAprendeElGiroDeLaMano() {
+        val c = CorreccionGiro()
+        repeat(10) { c.muestra(floatArrayOf(0.01f, 0f, 0f), parado = true) }
+        repeat(10) { c.muestra(floatArrayOf(0.8f, 0f, 0f), parado = true) }
+        assertEquals(0.30, c.corregir(floatArrayOf(0.31f, 0f, 0f))[0].toDouble(), 1e-6)
+    }
+
+    @Test
+    fun elSuavizadoNoDependeDelRitmoDeLosDatos() {
+        fun trasUnSegundo(cadaMs: Long): Double {
+            val f = FiltroTiempo()
+            f.filtrar(0.0, 0, 1.0)
+            return (cadaMs..1000L step cadaMs).map { f.filtrar(10.0, it, 1.0) }.last()
+        }
+        assertEquals(trasUnSegundo(20), trasUnSegundo(5), 0.1)
     }
 }

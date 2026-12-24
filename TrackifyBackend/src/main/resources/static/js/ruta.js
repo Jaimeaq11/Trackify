@@ -12,8 +12,8 @@
     let limites = null;
     let cursor = null;
 
-    // Índices: p = [lat, lon, velocidad, inclinación, "hh:mm:ss"]
-    const LAT = 0, LON = 1, VEL = 2, INC = 3, HORA = 4;
+    // Índices: p = [lat, lon, velocidad, inclinación (sin signo), "hh:mm:ss", "IZQUIERDA" | "DERECHA" | null]
+    const LAT = 0, LON = 1, VEL = 2, INC = 3, HORA = 4, LADO = 5;
 
     function cargar() {
         M.cargando(elEstado, "Cargando trazada…");
@@ -89,13 +89,13 @@
 
     // ---------- Gráfica ----------
     // Línea con ejes (como la de la app): kilómetros abajo; grados o km/h a la izquierda. Una cosa cada vez.
-    // Inclinación: "Derecha" arriba e "Izquierda" abajo con línea de cero y los colores de inclinación (las rutas
-    // antiguas no guardan el lado y salen solo hacia arriba). Velocidad: línea del color del texto con relleno suave.
+    // Inclinación: "Izquierda" arriba y "Derecha" abajo con línea de cero y los colores de inclinación: la ruta avanza
+    // hacia la derecha de la pantalla, así que la izquierda del piloto queda arriba. Velocidad: línea del color del texto con relleno suave.
     // Cada punto de la línea guarda el máximo de su tramo para no perder curvas. Se amplía con dos tiradores.
 
     const PUNTOS_MAX = 700;
     let grafica = null, modo = "inclinacion", todos = [], serie = [], activo = -1;
-    let kmTotal = 0, desde = 0, hasta = 1;     // ventana visible, en proporción 0..1 de la ruta
+    let kmTotal = 0, conLado = false, desde = 0, hasta = 1;     // ventana visible, en proporción 0..1 de la ruta
     const fmt = (v, d) => v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
 
     /** Kilómetros acumulados de cada punto; un salto de más de 1 km entre dos puntos seguidos corta la línea (sin GPS). */
@@ -115,7 +115,19 @@
         });
     }
 
-    function valorDe(t) { return modo === "inclinacion" ? t.p[INC] : t.p[VEL]; }
+    /** La inclinación, con signo: a la derecha, negativa (hacia abajo). */
+    function valorDe(t) {
+        if (modo === "velocidad") return t.p[VEL];
+        return t.p[LADO] === "DERECHA" ? -t.p[INC] : t.p[INC];
+    }
+
+    /** Hasta dónde llega el eje: con lados, lo mismo arriba que abajo y sin cambiar al ampliar. */
+    function ajustarEjeY(eje) {
+        const dosLados = modo === "inclinacion" && conLado;
+        const tope = Math.max(2, Math.ceil(Math.max(...todos.map((t) => t.p[INC])) / 20)) * 20;
+        eje.min = dosLados ? -tope : 0;
+        eje.max = dosLados ? tope : undefined;
+    }
 
     /** Los puntos de la ventana, repartidos en como mucho PUNTOS_MAX tramos con el máximo de cada uno. */
     function construirSerie() {
@@ -148,7 +160,7 @@
         if (typeof Chart === "undefined") { sinGrafica("No se pudo cargar la gráfica."); return; }
         todos = conKilometros(puntos);
         kmTotal = todos[todos.length - 1].km || 1;
-        const hayIzquierda = todos.some((t) => t.p[INC] < 0);
+        conLado = todos.some((t) => t.p[LADO]);
         construirSerie();
 
         const css = getComputedStyle(document.documentElement);
@@ -156,7 +168,7 @@
         Chart.defaults.color = css.getPropertyValue("--texto-2").trim();
         const color = (n) => css.getPropertyValue(n).trim();
 
-        grafica = new Chart(document.getElementById("grafica"), {
+        const opciones = {
             type: "line",
             data: { datasets: [{
                 data: datos(), parsing: false, normalized: true, spanGaps: false,
@@ -173,8 +185,8 @@
                 scales: {
                     x: { type: "linear", min: desde * kmTotal, max: hasta * kmTotal, grid: { display: false }, border: { color: color("--linea") },
                          ticks: { maxTicksLimit: 7, callback: (v) => fmt(v, v < 10 ? 1 : 0) + " km" } },
-                    y: { grid: { color: color("--linea") }, border: { display: false }, grace: "8%", min: hayIzquierda ? undefined : 0,
-                         ticks: { maxTicksLimit: 5, callback: (v) => fmt(v, 0) + (modo === "inclinacion" ? "°" : " km/h") } }
+                    y: { grid: { color: color("--linea") }, border: { display: false }, grace: "8%",
+                         ticks: { maxTicksLimit: 5, callback: (v) => fmt(Math.abs(v), 0) + (modo === "inclinacion" ? "°" : " km/h") } }
                 },
                 onHover: (evento, elementos) => {
                     if (!elementos.length) return;
@@ -209,8 +221,10 @@
                         ctx.beginPath(); ctx.moveTo(a.left, y0); ctx.lineTo(a.right, y0); ctx.stroke();
                         ctx.globalAlpha = 1; ctx.fillStyle = color("--texto-2"); ctx.font = "600 12px " + color("--fuente");
                         ctx.textAlign = "left";
-                        ctx.fillText("Derecha →", a.left + 8, a.top + 14);
-                        if (y.min < 0) ctx.fillText("← Izquierda", a.left + 8, a.bottom - 8);
+                        if (conLado) {
+                            ctx.fillText("Izquierda", a.left + 8, a.top + 14);
+                            ctx.fillText("Derecha", a.left + 8, a.bottom - 8);
+                        }
                     }
                     ctx.restore();
                 },
@@ -229,7 +243,9 @@
                     ctx.restore();
                 }
             }]
-        });
+        };
+        ajustarEjeY(opciones.options.scales.y);
+        grafica = new Chart(document.getElementById("grafica"), opciones);
 
         grafica.canvas.addEventListener("mouseleave", () => {
             activo = -1; ocultarCursor(); grafica.draw();
@@ -240,6 +256,7 @@
             construirSerie();
             const eje = grafica.options.scales.x;
             eje.min = desde * kmTotal; eje.max = hasta * kmTotal;
+            ajustarEjeY(grafica.options.scales.y);
             grafica.data.datasets[0].data = datos();
             grafica.update("none");
         }

@@ -112,7 +112,8 @@ La de una ruta (las 40 barras de antes no se entendían):
 
 - **Línea con ejes:** kilómetros abajo; a la izquierda, unas pocas líneas finas, **cada número con su unidad** (°, km/h, km). Una cosa cada vez, con el
   selector Inclinación / Velocidad encima; nunca dos escalas en la misma gráfica.
-- Inclinación: "Derecha" arriba e "Izquierda" abajo, escritas, con línea de cero y los colores de inclinación.
+- Inclinación: "Izquierda" arriba y "Derecha" abajo, escritas, con línea de cero y los colores de inclinación. La ruta avanza
+  hacia la derecha de la pantalla, así que la izquierda del piloto queda arriba (decidido por Jaime el 24/12/2026).
 - Velocidad: línea negra (blanca en oscuro) con relleno gris suave.
 - Al pasar un dedo: línea y punto azules, el valor en grande encima con su kilómetro, y el mismo punto en el mapa.
 - **Ampliar:** barra inferior con la ruta entera y dos tiradores azules. Dos dedos y doble toque quedan como atajo. Una línea

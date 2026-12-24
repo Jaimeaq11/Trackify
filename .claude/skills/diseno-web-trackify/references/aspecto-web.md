@@ -66,9 +66,9 @@ no conviven.
 - Mapa Leaflet con el mismo tratamiento que OSMDroid: apagado y claro (oscuro en modo oscuro), trazada de 5–7px con borde
   del color del fondo, salida con círculo hueco y llegada con círculo relleno. Botón redondo para ampliar y centrar.
 - Gráfica de la ruta (`ruta.js`) en **línea con ejes**, como la de la app: kilómetros abajo y grados o km/h a la izquierda,
-  con unidad en cada número. Una cosa cada vez (selector Inclinación / Velocidad). Inclinación: "Derecha →" arriba e
-  "← Izquierda" abajo, escritas, con línea de cero y la línea coloreada por tramos con los cuatro colores; las rutas antiguas
-  no guardan el lado y salen solo hacia arriba (sin "Izquierda"). Velocidad: línea del color del texto con relleno suave.
+  con unidad en cada número. Una cosa cada vez (selector Inclinación / Velocidad). Inclinación: "Izquierda" arriba y
+  "Derecha" abajo, escritas y sin flechas, con línea de cero, la misma escala a los dos lados y la línea coloreada por tramos con
+  los cuatro colores. Velocidad: línea del color del texto con relleno suave.
   Al pasar el ratón: línea y punto azules, el valor en grande con su kilómetro, y el mismo punto en el mapa. **Ampliar:** dos
   tiradores azules bajo la gráfica (la barra es la ruta entera) y "Ver la ruta entera". Cada punto guarda el máximo de su
   tramo; un salto de más de 1 km corta la línea.
