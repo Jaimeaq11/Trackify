@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 /** Cálculo de la distancia de la ruta (fórmula de Haversine) con sus filtros. */
 class GrabacionRutaTest {
@@ -85,5 +87,15 @@ class GrabacionRutaTest {
         assertTrue(mantenerConexionPara(true, Origen.DISPOSITIVO))
         assertFalse(mantenerConexionPara(true, Origen.MOVIL))
         assertFalse(mantenerConexionPara(false, Origen.DISPOSITIVO))
+    }
+
+    private fun ms(texto: String) = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).parse(texto)!!.time
+
+    @Test
+    fun laRutaQueCruzaLaMedianocheEsDelDiaEnQueEmpezo() {
+        assertEquals(
+            HorarioRuta("2026-12-23", "23:43:04", "00:19:47"),
+            horarioDe(ms("2026-12-23 23:43:04"), ms("2026-12-24 00:19:47"))
+        )
     }
 }

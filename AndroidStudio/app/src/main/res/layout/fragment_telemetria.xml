@@ -336,6 +336,42 @@
                 android:layout_height="16dp"
                 android:layout_weight="1" />
 
+            <!-- Con ahorro de batería y tras "Empezar igualmente": ya no sale el pop up, solo esto -->
+            <LinearLayout
+                android:id="@+id/avisoBateria"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_bateria"
+                    app:tint="?attr/colorError" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="El ahorro de batería puede cortar la ruta"
+                    android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnArreglarBateria"
+                    style="@style/Widget.Trackify.Button.Texto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Arreglar" />
+            </LinearLayout>
+
             <!-- Solo se ve uno: Iniciar (o Conectar) o Finalizar -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnIniciar"

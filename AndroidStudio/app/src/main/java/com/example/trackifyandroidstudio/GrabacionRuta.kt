@@ -39,7 +39,6 @@ object GrabacionRuta : ObservadorFuente {
     private lateinit var appContext: Context
     private val gson = Gson()
     private val formatoFechaHoraPunto = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-    private val formatoSoloHora = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
     /** Lo usa la pantalla de telemetría para repintarse cuando cambia el estado de la ruta. */
     var alCambiar: (() -> Unit)? = null
@@ -67,8 +66,16 @@ object GrabacionRuta : ObservadorFuente {
     /** true si al arrancar la app se encontró en disco una ruta pendiente; la pantalla avisa una vez. */
     var recuperadaPendiente = false
 
-    var horaInicio = ""
-        private set
+    // Se apuntan al iniciar y al finalizar: la ruta puede cruzar la medianoche o guardarse otro día
+    private var inicioMs = 0L
+    private var finMs = 0L // 0 mientras se graba
+    /** Día y horas con los que se guarda la ruta. */
+    val horario: HorarioRuta
+        get() {
+            val ahora = System.currentTimeMillis()
+            return horarioDe(inicioMs.takeIf { it > 0L } ?: ahora, finMs.takeIf { it > 0L } ?: ahora)
+        }
+
     private val puntos = mutableListOf<PuntoRequest>()
     // El tiempo se cuenta con el reloj del sistema para que sobreviva a que se cierre la app
     private var acumuladoMs = 0L   // tramos anteriores (antes de pausar)
@@ -158,8 +165,9 @@ object GrabacionRuta : ObservadorFuente {
         ficheroPuntos().delete()
         acumuladoMs = 0L
         ultimoPuntoMs = 0L
-        horaInicio = formatoSoloHora.format(Date())
         inicioTramoMs = System.currentTimeMillis()
+        inicioMs = inicioTramoMs
+        finMs = 0L
         paradas.iniciar(inicioTramoMs, origen)
         grabando = true
         pendiente = false
@@ -176,6 +184,7 @@ object GrabacionRuta : ObservadorFuente {
         val ahora = System.currentTimeMillis()
         acumuladoMs += max(0L, ahora - inicioTramoMs)
         paradas.pausar(ahora)
+        finMs = ahora
         grabando = false
         pendiente = true
         guardarEstado()
@@ -188,6 +197,7 @@ object GrabacionRuta : ObservadorFuente {
         if (!pendiente) return
         inicioTramoMs = System.currentTimeMillis()
         paradas.reanudar(inicioTramoMs)
+        finMs = 0L
         grabando = true
         pendiente = false
         guardarEstado()
@@ -207,7 +217,8 @@ object GrabacionRuta : ObservadorFuente {
         paradas.iniciar(0L, Origen.MOVIL)
         acumuladoMs = 0L
         ultimoPuntoMs = 0L
-        horaInicio = ""
+        inicioMs = 0L
+        finMs = 0L
         ficheroPuntos().delete()
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit()
         fuente?.parar()
@@ -281,7 +292,8 @@ object GrabacionRuta : ObservadorFuente {
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean("grabando", grabando)
             .putBoolean("pendiente", pendiente)
-            .putString("horaInicio", horaInicio)
+            .putLong("inicioMs", inicioMs)
+            .putLong("finMs", finMs)
             .putLong("acumuladoMs", acumuladoMs)
             .putLong("inicioTramoMs", inicioTramoMs)
             .putLong("paradaDesdeMs", paradas.estado().desdeMs)
@@ -299,9 +311,11 @@ object GrabacionRuta : ObservadorFuente {
         pendiente = prefs.getBoolean("pendiente", false)
         if (!grabando && !pendiente) return
 
-        horaInicio = prefs.getString("horaInicio", "").orEmpty()
         acumuladoMs = prefs.getLong("acumuladoMs", 0L)
         inicioTramoMs = prefs.getLong("inicioTramoMs", System.currentTimeMillis())
+        // Rutas en curso de antes de guardar el inicio y el fin: lo más parecido que hay en disco
+        inicioMs = prefs.getLong("inicioMs", inicioTramoMs)
+        finMs = prefs.getLong("finMs", if (pendiente) prefs.getLong("ultimoPuntoMs", 0L) else 0L)
         // Rutas en curso de antes de existir el modo móvil: se grababan con el dispositivo
         origen = origenDesdeTexto(prefs.getString("origen", null)) ?: Origen.DISPOSITIVO
         serie = prefs.getString("serie", null)
@@ -331,6 +345,7 @@ object GrabacionRuta : ObservadorFuente {
                 // El tiempo cuenta solo hasta el último punto, no las horas que estuvo cerrada
                 acumuladoMs += max(0L, ultimaActividad - inicioTramoMs)
                 paradas.pausar(ultimaActividad)
+                finMs = ultimaActividad
                 grabando = false
                 pendiente = true
                 guardarEstado()
@@ -356,6 +371,19 @@ object GrabacionRuta : ObservadorFuente {
         }
         return (totalKm * 100).roundToInt() / 100.0
     }
+}
+
+/** Día en que empezó la ruta y sus horas, como los espera el servidor. */
+data class HorarioRuta(val fecha: String, val horaInicio: String, val horaFin: String)
+
+/** La fecha es la del inicio, aunque la ruta acabe o se guarde otro día. */
+fun horarioDe(inicioMs: Long, finMs: Long): HorarioRuta {
+    val hora = SimpleDateFormat("HH:mm:ss", Locale.US)
+    return HorarioRuta(
+        fecha = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(inicioMs)),
+        horaInicio = hora.format(Date(inicioMs)),
+        horaFin = hora.format(Date(finMs))
+    )
 }
 
 /** Punto que se guarda cada 2 s: el pico de inclinación desde el punto anterior, sin signo, y su lado. */

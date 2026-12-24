@@ -136,7 +136,7 @@
 * **Moverse por la app mientras se graba** (23/12/2026, PR #13 fusionado, release `v1.6`): diseño en `docs/superpowers/specs/2026-12-23-grabar-y-navegar-design.md`.
   * Grabar se minimiza (flecha o atrás) y en las cuatro pestañas sale una pestañita con estado, tiempo, km, volver y descartar. Con la ruta sin terminar no se puede cerrar sesión, eliminar la cuenta ni tocar el dispositivo que graba.
   * "Conectar dispositivo" abre un pop up (buscando, o el motivo del fallo con Reintentar); conectado sale el icono de Bluetooth; en marcha, si se pierde, "Reconectando…" en gris sin pop up.
-  * Probado en el Xiaomi con el móvil y con el ESP32 contra un servidor local en memoria. Sin ver: la línea "Reconectando…" (hay que desenchufar el ESP32 en ruta).
+  * Probado en el Xiaomi con el móvil y con el ESP32 contra un servidor local en memoria. La línea "Reconectando…", vista el 24/12/2026 apagando y encendiendo el Bluetooth del móvil.
 
 * **Pop ups de espera** (24/12/2026, `commit 84`, aún sin release): diseño en `docs/superpowers/specs/2026-12-24-popups-espera-design.md`.
   * Al pulsar Iniciar, con el móvil o con el dispositivo, "Buscando ubicación…" hasta que el GPS tenga señal (`BusquedaUbicacion`); la ruta empieza sola, o antes con "Empezar sin GPS". Al guardar, "Guardando ruta…" y "Subiendo foto 2 de 4…". Los tres pop ups (con el de conectar) usan `DialogoEspera`.
@@ -144,7 +144,15 @@
   * En marcha, "Esperando señal GPS…" sale también con el dispositivo.
   * **Tiempo total** (con paradas) en pequeño bajo "En marcha", solo si hubo alguna: grabando, al guardar, en el detalle, en Datos y en el Panel de la web (`segundosTotales`). Se había perdido en la app con el rediseño. Media, récords y orden usan el tiempo en marcha.
   * Corregido: con el móvil, una ruta empezada sin señal guardaba la última posición de la ruta anterior.
-  * Probado en el Xiaomi grabando con el móvil (también con GPS real) y en el navegador, contra un servidor local en memoria. **Falta probarlo con el ESP32.**
+  * Notificación (`commit 85`): el cronómetro es el tiempo total y sigue corriendo en las paradas; en ellas el texto dice también el tiempo en marcha. Vista en el Xiaomi, también bloqueado: no salta al entrar en pausa.
+  * Corregido (`commit 85`): la ruta se guardaba con la fecha y la hora de fin del momento de guardar, así que una que cruzara la medianoche salía con el día siguiente y mal ordenada. Ahora se apuntan al iniciar y al finalizar (`GrabacionRuta.horario`). Probado en el Xiaomi contra un servidor local en memoria: ruta empezada "ayer" a las 23:43, cerrando la app antes de guardar.
+  * Probado en el Xiaomi grabando con el móvil (también con GPS real) y en el navegador, contra un servidor local en memoria. Con el ESP32 (24/12/2026): buscar ubicación, perder la conexión mientras busca, empezar sin GPS, perderla en ruta (vuelve sola en unos 2 s), pausa a los 2 min con "Total" y guardar con su moto.
+
+* **Que la ruta no se corte: batería y cierre de la app** (24/12/2026, `commit 85`, aún sin release):
+  * Al iniciar con el ahorro de batería puesto, pop up "Tu ruta se puede cortar" (`AhorroBateria`): "Cambiar ajuste" abre la pantalla de batería (en Xiaomi, directamente la de Trackify; en otras marcas, los ajustes de la app) y al volver la ruta empieza sola. Con "Empezar igualmente" no se repite y queda una línea con "Arreglar" sobre el botón. Xiaomi tarda ~1 s en aplicar el cambio, por eso se mira durante 3 s al volver.
+  * Último paso nuevo en la bienvenida, "Deja el móvil listo": ubicación, notificaciones y batería. Se puede saltar.
+  * La notificación dice que no se cierre la app y que la pantalla se puede apagar. En el Xiaomi, deslizar la app para quitarla no corta la grabación, pero "limpiar todo" la mata en 0,1 s: entonces sale "La grabación se ha parado" y al abrir la app la ruta sigue.
+  * Probado en el Xiaomi con el móvil (claro, oscuro y letra al 130 %) y con el ESP32 (aviso de batería, deslizar la app, un minuto con la pantalla apagada sin huecos y recuperar la ruta tras cerrarla a la fuerza), contra un servidor local en memoria. **Falta:** otras marcas.
 
 * **Identidad visual y repo:**
   * Logo nuevo: icono de la app (con versión monocromo), logo del login, favicon y logo de la web, `logo.svg` y `README.md` del repositorio.
@@ -203,6 +211,9 @@
 
 ### Pendientes
 
+* **Pruebas que quedan** (lista del recordatorio del 24/12/2026, sin lo ya probado):
+  * En casa: desenchufar el ESP32 de verdad (solo se ha simulado con el Bluetooth del móvil), ver que "Buscando ubicación…" con el ESP32 se cierra sola al coger señal (con señal ya cogida la ruta empieza directa) y guardar una ruta con dos fotos.
+  * En moto: inclinación con el ESP32, una ruta solo con el móvil para comparar, un rato largo con la pantalla apagada, que la ruta siga sola tras una parada y que se lea bien al sol.
 * **Cambiar el mapa de OpenStreetMap** (pedido el 22/12/2026): el mapa base actual no convence nada, hay que cambiarlo por otro en app (`MapaRutaHelper.kt`) y web (`mapa-comun.js`), que hoy usan las teselas de `tile.openstreetmap.org`. Falta elegir proveedor (mirando precio, condiciones de uso, si pide clave y si tiene versión oscura) y enseñarlo antes de tocar nada.
 * **Rediseño de la app, lo que queda** (está hecho en `feature/rediseno`, ver Hechas): ver en el móvil Calibrar, Vincular con un dispositivo delante y Recortar foto con el aspecto nuevo.
 * **Rediseño de la web:** hecho y fusionado en `master` (22/12/2026, `commit 73`, PR #12; diseño en `docs/superpowers/specs/2026-12-22-rediseno-web-design.md`, guías en la skill `diseno-web-trackify`). Mejoras que quedan, sin prisa: gráfica de km por mes en el Panel (necesita un dato nuevo en el backend; poco valor en web) y cambiar el mapa base de OpenStreetMap (ver arriba).
@@ -228,8 +239,9 @@
   * **GPS sin señal:** el módulo iba en el cajón trasero, pegado con cinta de doble cara al suelo, con el LED sin parpadear (sin fix), y ni sacado del baúl cogió señal al momento. El powerbank queda descartado (durante los 53 min sin GPS el ESP32 siguió conectado y mandando datos). Causa probable: poco cielo para la antena o un arranque en frío largo; pendiente de probar el módulo en una ventana, con la antena hacia arriba, mirando en el Monitor Serie los satélites (`Sats:`) y cuánto tarda en fijar; si fuera coge pronto y en el baúl no, es el sitio de montaje; si ni fuera coge, revisar módulo y cableado.
   * **App cortada en segundo plano (causa muy probable: ahorro de batería):** en las rutas 55 y 56 (22/12/2026, con el móvil y con GPS) dejan de llegar puntos de golpe durante 17 y 10 min, ni siquiera el de cada minuto de las paradas: Android había parado o congelado la app. Como ese hueco sin datos se descuenta como parada, quedan "3 minutos" en marcha. El Xiaomi tenía la app en "Ahorro de batería (recomendado)". Se repite quieto en casa con el ahorro puesto (ruta 59, 23/12/2026): un punto por minuto hasta las 22:03:46 y nada hasta las 23:08:22; sin moverse no se nota, porque la app ya estaba "en pausa". Con "Sin restricciones" (ruta 60, "Prueba 2", 23/12/2026) no hay huecos, pero no demuestra nada: duró 8 min y la 59 también fue bien los primeros 8.
     * **Ruta 61 ("Prueba 3", 24/12/2026, 36 min):** no vale como prueba. Va sin huecos 18 min, hasta las 00:01:07, y a las 00:01:54 el móvil cerró la app con `OneKeyClean`: es el botón de limpiar todo de recientes, que en el Xiaomi cierra la app aunque esté grabando y sin avisar. En la 59 es otra cosa: la app no se cerró, seguía abierta pero sin recibir datos. El motivo de cada cierre se ve por USB con `adb shell dumpsys activity exit-info com.jaimeaq.trackify`.
-    * **Siguiente paso:** repetirla con "Sin restricciones", móvil desenchufado, pantalla bloqueada y sin tocarlo ni cerrar la app desde recientes, 30 min como mínimo (vale quieto en casa). Se comprueba en Supabase con la diferencia de `hora` entre puntos seguidos de `datos`: con el móvil, 2 s en marcha y 1 min en pausa; más que eso es un corte.
-    * Si no se corta, era el ahorro de batería: queda por decidir si la app avisa al pulsar Iniciar cuando lo tiene puesto (ahora solo sale en rojo en Ajustes). Si se corta, mirar por USB en el registro de Android qué la para.
+    * **Ruta 62 ("Prueba siguiente", 24/12/2026, 33 min, "Sin restricciones"):** sin ningún hueco, pero el móvil estuvo enchufado al portátil por USB todo el rato y cargando Android ahorra mucho menos, así que no cierra la duda. Lo mejor desenchufado sigue siendo la 61 (18 min bien).
+    * **Ruta 63 (24/12/2026, 24 min 34 s, "Sin restricciones" y desenchufado):** sin ningún hueco (la 59, con el ahorro puesto, se cortó a los 8 min). Se da por buena la causa: **era el ahorro de batería**. Falta confirmarlo en una salida larga en moto.
+    * **Avisos al usuario:** hechos (ver "Que la ruta no se corte" en Hechas). Los huecos se comprueban en Supabase con la diferencia de `hora` entre puntos seguidos de `datos`: con el móvil, 2 s en marcha y 1 min en pausa; más que eso es un corte.
     * No explica que el GPS del ESP32 no coja señal.
 
 

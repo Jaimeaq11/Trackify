@@ -72,6 +72,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var cifraMaxIzquierda: View
     private lateinit var cifraDistancia: View
     private lateinit var cifraMaxDerecha: View
+    private lateinit var avisoBateria: View
+    /** Cómo sigue el inicio de la ruta si vuelve del ajuste de batería habiéndolo cambiado. */
+    private var alQuitarAhorro: (() -> Unit)? = null
     private lateinit var btnIniciar: MaterialButton
     private lateinit var btnFinalizar: MaterialButton
     private lateinit var vPuntoGrabando: View
@@ -179,6 +182,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         cifraMaxIzquierda = view.findViewById(R.id.cifraMaxIzquierda)
         cifraDistancia = view.findViewById(R.id.cifraDistanciaActual)
         cifraMaxDerecha = view.findViewById(R.id.cifraMaxDerecha)
+        avisoBateria = view.findViewById(R.id.avisoBateria)
+        view.findViewById<View>(R.id.btnArreglarBateria).setOnClickListener { AhorroBateria.abrirAjuste(requireActivity()) }
         btnIniciar = view.findViewById(R.id.btnIniciar)
         btnFinalizar = view.findViewById(R.id.btnFinalizar)
         vPuntoGrabando = view.findViewById(R.id.vPuntoGrabando)
@@ -225,6 +230,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     override fun onResume() {
         super.onResume()
         actualizarPantalla()
+        if (AhorroBateria.activo(requireContext())) AhorroBateria.comprobarAlVolver(rootView) { quitado ->
+            if (!isResumed) return@comprobarAlVolver
+            if (quitado) actualizarPantalla()
+            seguirSinAhorro(quitado)
+        } else seguirSinAhorro(true)
         busquedaUbicacion?.comprobar() // la señal pudo llegar con la app en segundo plano
     }
 
@@ -523,6 +533,12 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
         pintarMedida()
 
+        // El pop up ya lo ha visto y ha preferido seguir: queda el aviso, sin estorbar
+        val ahorro = AhorroBateria.activo(requireContext())
+        if (!ahorro) Ajustes.guardarAhorroAceptado(requireContext(), false) // si vuelve a ponerlo, se pregunta otra vez
+        avisoBateria.visibility =
+            if (ahorro && !conRuta && Ajustes.ahorroAceptado(requireContext())) View.VISIBLE else View.GONE
+
         // Un solo botón principal visible: Iniciar (o Conectar, si falta) o Finalizar
         when {
             grabando -> {
@@ -650,8 +666,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             dispositivoConectado = ConexionBle.estaConectado
         )
         when (accion) {
-            AccionIniciar.GRABAR_DISPOSITIVO -> pedirNotificacionesYEmpezar(Origen.DISPOSITIVO)
-            AccionIniciar.GRABAR_MOVIL -> prepararRutaMovil()
+            AccionIniciar.GRABAR_DISPOSITIVO -> mirarBateria { pedirNotificacionesYEmpezar(Origen.DISPOSITIVO) }
+            AccionIniciar.GRABAR_MOVIL -> mirarBateria { prepararRutaMovil() }
             AccionIniciar.CONECTAR -> conectarDispositivo()
         }
     }
@@ -661,9 +677,38 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Sin conexión")
             .setMessage("No se ha podido comprobar si tienes un dispositivo Trackify. Puedes grabar esta ruta con los sensores del móvil.")
-            .setPositiveButton("Grabar con el móvil") { _, _ -> prepararRutaMovil() }
+            .setPositiveButton("Grabar con el móvil") { _, _ -> mirarBateria { prepararRutaMovil() } }
             .setNegativeButton("Cancelar", null)
             .show()
+    }
+
+    /** De vuelta del ajuste: si lo ha cambiado, la ruta sigue empezando sin volver a pulsar. */
+    private fun seguirSinAhorro(quitado: Boolean) {
+        val seguir = alQuitarAhorro ?: return
+        alQuitarAhorro = null
+        if (quitado) seguir()
+    }
+
+    /** Con ahorro de batería la ruta se puede cortar: se avisa antes de empezar, hasta que lo quite o lo acepte. */
+    private fun mirarBateria(seguir: () -> Unit) {
+        val ctx = requireContext()
+        alQuitarAhorro = null // ha vuelto a pulsar Iniciar: manda esta vez
+        if (!AhorroBateria.activo(ctx) || Ajustes.ahorroAceptado(ctx)) {
+            seguir()
+            return
+        }
+        AhorroBateria.preguntar(
+            ctx,
+            alCambiar = {
+                alQuitarAhorro = seguir
+                AhorroBateria.abrirAjuste(requireActivity())
+            },
+            alSeguir = {
+                Ajustes.guardarAhorroAceptado(ctx, true)
+                actualizarPantalla()
+                seguir()
+            }
+        )
     }
 
     /** Permiso de ubicación y ubicación del sistema encendida antes de grabar con el móvil. */

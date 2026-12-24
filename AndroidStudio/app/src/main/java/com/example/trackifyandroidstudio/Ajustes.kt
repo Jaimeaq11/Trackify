@@ -16,6 +16,7 @@ object Ajustes {
     private const val PANTALLA_ENCENDIDA = "pantalla_encendida"
 
     private const val ORIGEN_ELEGIDO = "origen_elegido"
+    private const val AHORRO_ACEPTADO = "ahorro_aceptado"
 
     private fun prefs(context: Context) = context.getSharedPreferences("trackify_ajustes", Context.MODE_PRIVATE)
 
@@ -39,6 +40,13 @@ object Ajustes {
 
     fun guardarOrigenElegido(context: Context, origen: Origen) {
         prefs(context).edit().putString(ORIGEN_ELEGIDO, origen.name).apply()
+    }
+
+    /** Ha elegido "Empezar igualmente" con el ahorro de batería puesto: ya no se le vuelve a preguntar. */
+    fun ahorroAceptado(context: Context): Boolean = prefs(context).getBoolean(AHORRO_ACEPTADO, false)
+
+    fun guardarAhorroAceptado(context: Context, aceptado: Boolean) {
+        prefs(context).edit().putBoolean(AHORRO_ACEPTADO, aceptado).apply()
     }
 
     fun aplicarTema(context: Context) {

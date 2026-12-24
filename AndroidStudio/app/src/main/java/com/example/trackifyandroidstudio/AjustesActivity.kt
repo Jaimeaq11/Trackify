@@ -1,13 +1,10 @@
 package com.example.trackifyandroidstudio
 
-import android.os.PowerManager
 import android.widget.TextView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.R as M
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -26,9 +23,7 @@ class AjustesActivity : AppCompatActivity() {
         prepararInterruptor(R.id.rowPantallaEncendida, R.id.switchPantallaEncendida, Ajustes.pantallaEncendida(this)) {
             Ajustes.guardarPantallaEncendida(this, it)
         }
-        abrirCon(R.id.rowPermisos) {
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
-        }
+        findViewById<View>(R.id.rowPermisos).setOnClickListener { AhorroBateria.abrirAjustesApp(this) }
         abrirCon(R.id.rowCuenta) { Intent(this, CuentaActivity::class.java) }
         abrirCon(R.id.rowAcercaDe) { Intent(this, AcercaDeActivity::class.java) }
         findViewById<TextView>(R.id.tvResumenAcercaDe).text = "Versión ${BuildConfig.VERSION_NAME} y privacidad"
@@ -37,9 +32,13 @@ class AjustesActivity : AppCompatActivity() {
     // Al volver de los ajustes de Android puede haber cambiado
     override fun onResume() {
         super.onResume()
-        val sinAhorro = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        pintarBateria()
+        AhorroBateria.comprobarAlVolver(findViewById(R.id.contenidoPantalla)) { pintarBateria() }
+    }
+
+    private fun pintarBateria() {
+        val sinAhorro = !AhorroBateria.activo(this)
         findViewById<TextView>(R.id.tvEstadoBateria).apply {
-            // Xiaomi tiene además su propio ahorro, que no se puede leer: no se promete que todo esté bien
             text = if (sinAhorro) "Android no la restringe" else "Con ahorro de batería: la ruta se puede cortar"
             setTextColor(MaterialColors.getColor(this, if (sinAhorro) M.attr.colorOnSurfaceVariant else androidx.appcompat.R.attr.colorError))
         }

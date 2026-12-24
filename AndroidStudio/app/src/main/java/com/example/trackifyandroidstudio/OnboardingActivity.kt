@@ -1,13 +1,19 @@
 package com.example.trackifyandroidstudio
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -27,7 +33,8 @@ import retrofit2.Response
 
 /**
  * Bienvenida tras crear la cuenta: un dato por paso, y todos se pueden dejar en blanco.
- * La moto se pide aquí y no al iniciar una ruta, donde lo que se quiere es salir ya.
+ * La moto se pide aquí y no al iniciar una ruta, donde lo que se quiere es salir ya. Los permisos van al
+ * final, cada uno con su porqué; el que falte se vuelve a pedir al iniciar la ruta.
  */
 class OnboardingActivity : AppCompatActivity() {
 
@@ -36,7 +43,8 @@ class OnboardingActivity : AppCompatActivity() {
         MOTO(R.layout.page_onboarding_moto),
         FOTO(R.layout.page_onboarding_foto),
         PAIS(R.layout.page_onboarding_pais),
-        BIO(R.layout.page_onboarding_bio)
+        BIO(R.layout.page_onboarding_bio),
+        PERMISOS(R.layout.page_onboarding_permisos)
     }
 
     private var nombreInput = ""
@@ -63,6 +71,28 @@ class OnboardingActivity : AppCompatActivity() {
     private val selectorFoto = SelectorFotoPerfil(this) { foto ->
         fotoUriInput = foto
         ivPreviewRef?.let { mostrarFoto(it) }
+    }
+
+    private var pedidoEnMs = 0L
+    private val pedirUbicacion = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        pintarPermisos()
+        if (!SensoresMovil.tienePermisos(this)) avisarSiNoPregunta()
+    }
+    private val pedirNotificaciones = registerForActivityResult(ActivityResultContracts.RequestPermission()) { si ->
+        pintarPermisos()
+        if (!si) avisarSiNoPregunta()
+    }
+
+    /**
+     * Tras negarlo dos veces Android ya no pregunta: contesta que no al instante, sin enseñar nada, y parecería
+     * que el botón no va. Solo entonces se manda a los ajustes de la app.
+     */
+    private fun avisarSiNoPregunta() {
+        if (SystemClock.elapsedRealtime() - pedidoEnMs > 500) return
+        Snackbar.make(btnSiguiente, "Permítelo en los ajustes del móvil", Snackbar.LENGTH_LONG)
+            .setAnchorView(btnSiguiente)
+            .setAction("Abrir") { AhorroBateria.abrirAjustesApp(this) }
+            .show()
     }
 
     private fun mostrarFoto(preview: ImageView) {
@@ -115,6 +145,7 @@ class OnboardingActivity : AppCompatActivity() {
                 contenedor.addView(it)
             }
         }
+        prepararPermisos()
         progress.max = paginas.size
         onBackPressedDispatcher.addCallback(this, alVolver)
 
@@ -125,6 +156,13 @@ class OnboardingActivity : AppCompatActivity() {
         btnSiguiente.setOnClickListener {
             if (Paso.entries[actual] == Paso.MOTO) guardarMoto() else siguiente()
         }
+    }
+
+    // Al volver de los ajustes de Android puede haber cambiado
+    override fun onResume() {
+        super.onResume()
+        pintarPermisos()
+        AhorroBateria.comprobarAlVolver(btnSiguiente) { pintarPermisos() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -259,6 +297,52 @@ class OnboardingActivity : AppCompatActivity() {
         finish()
     }
 
+    private fun prepararPermiso(fila: Int, icono: Int, nombre: String, motivo: String, boton: String, alPulsar: () -> Unit) {
+        findViewById<View>(fila).apply {
+            findViewById<ImageView>(R.id.ivPermiso).setImageResource(icono)
+            findViewById<TextView>(R.id.tvPermiso).text = nombre
+            findViewById<TextView>(R.id.tvPermisoMotivo).text = motivo
+            findViewById<MaterialButton>(R.id.btnPermiso).apply {
+                text = boton
+                contentDescription = "$boton: $nombre"
+                setOnClickListener { alPulsar() }
+            }
+        }
+    }
+
+    private fun pintarPermisos() {
+        fun pintar(fila: Int, listo: Boolean) = findViewById<View>(fila).run {
+            findViewById<View>(R.id.btnPermiso).isVisible = !listo
+            findViewById<View>(R.id.tvPermisoListo).isVisible = listo
+        }
+        pintar(R.id.filaPermisoUbicacion, SensoresMovil.tienePermisos(this))
+        pintar(R.id.filaPermisoNotificaciones, NotificationManagerCompat.from(this).areNotificationsEnabled())
+        pintar(R.id.filaPermisoBateria, !AhorroBateria.activo(this))
+    }
+
+    private fun prepararPermisos() {
+        prepararPermiso(
+            R.id.filaPermisoUbicacion, R.drawable.ic_ubicacion, "Ubicación",
+            "Para medir la velocidad y dibujar la ruta.", "Permitir"
+        ) {
+            pedidoEnMs = SystemClock.elapsedRealtime()
+            pedirUbicacion.launch(SensoresMovil.permisos)
+        }
+        prepararPermiso(
+            R.id.filaPermisoNotificaciones, R.drawable.ic_campana, "Notificaciones",
+            "Para avisarte si se para la grabación.", "Permitir"
+        ) {
+            // Antes de Android 13 no hay permiso que pedir: solo se pueden haber quitado en los ajustes
+            pedidoEnMs = SystemClock.elapsedRealtime()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) pedirNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else AhorroBateria.abrirAjustesApp(this)
+        }
+        prepararPermiso(
+            R.id.filaPermisoBateria, R.drawable.ic_bateria, "Batería sin restricciones",
+            "Con ahorro, la ruta se puede cortar.", "Cambiar"
+        ) { AhorroBateria.abrirAjuste(this) }
+    }
+
     private fun preparar(paso: Paso, pagina: View) {
         when (paso) {
             Paso.NOMBRE -> {
@@ -303,6 +387,7 @@ class OnboardingActivity : AppCompatActivity() {
                 etBio.setText(bioInput)
                 etBio.doAfterTextChanged { bioInput = it?.toString().orEmpty() }
             }
+            Paso.PERMISOS -> Unit // se prepara con la página ya puesta en la pantalla
         }
     }
 }

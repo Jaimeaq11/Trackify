@@ -8,8 +8,10 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.PowerManager
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
@@ -27,6 +29,7 @@ class GrabacionService : Service(), ObservadorFuente {
         private const val ID_NOTIFICACION = 1
         private const val CANAL_PARADA = "grabacion_parada"
         private const val ID_NOTIFICACION_PARADA = 2
+        private const val ESPERA_CIERRE_MS = 1_000L
 
         fun arrancar(context: Context) {
             try {
@@ -89,10 +92,23 @@ class GrabacionService : Service(), ObservadorFuente {
             return START_NOT_STICKY
         }
 
+        quitarAvisoParada() // vuelve a grabar: el aviso de un cierre anterior ya no vale
         GrabacionRuta.alCambiarParada = { GrabacionRuta.fuente?.let { onEstadoFuente(it) } }
         GrabacionRuta.fuente?.añadirObservador(this)
         GrabacionRuta.reconectarSiHaceFalta()
         return START_STICKY
+    }
+
+    /**
+     * Han quitado la app de las abiertas. El "limpiar todo" de Xiaomi mata entonces también el servicio, en
+     * ~0,1 s y sin más avisos: esta es la última ocasión de decirlo. Si al segundo sigue viva (p. ej. al
+     * deslizarla), la grabación sigue y el aviso se quita; por eso va sin sonido.
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        if (!GrabacionRuta.grabando) return
+        avisarGrabacionParada(silencioso = true)
+        Handler(Looper.getMainLooper()).postDelayed({ quitarAvisoParada() }, ESPERA_CIERRE_MS)
     }
 
     override fun onDestroy() {
@@ -131,13 +147,14 @@ class GrabacionService : Service(), ObservadorFuente {
         wakeLock = null
     }
 
-    private fun avisarGrabacionParada() {
+    private fun avisarGrabacionParada(silencioso: Boolean = false) {
         val notificacion = NotificationCompat.Builder(this, CANAL_PARADA)
             .setSmallIcon(R.drawable.ic_telemetry)
             .setContentTitle("La grabación se ha parado")
             .setContentText("Abre Trackify para seguir")
             .setContentIntent(abrirAppIntent())
             .setAutoCancel(true)
+            .setSilent(silencioso)
             .build()
         try {
             getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION_PARADA, notificacion)
@@ -145,6 +162,9 @@ class GrabacionService : Service(), ObservadorFuente {
             // Sin permiso de notificaciones no se puede avisar; la ruta sigue en disco igualmente
         }
     }
+
+    private fun quitarAvisoParada() =
+        getSystemService(NotificationManager::class.java).cancel(ID_NOTIFICACION_PARADA)
 
     private fun abrirAppIntent(): PendingIntent {
         // Abre la app como el icono del launcher: vuelve a la pantalla existente sin duplicarla
@@ -158,17 +178,24 @@ class GrabacionService : Service(), ObservadorFuente {
     private fun crearNotificacion(fuente: FuenteTelemetria): Notification {
         val pendingIntent = abrirAppIntent()
         val enParada = GrabacionRuta.enParada && !fuente.apagada
+        val noCerrar = "No cierres la app hasta terminar la ruta. Puedes apagar la pantalla."
+        // Plegada solo cabe una línea; desplegada se lee entero
         val texto = when {
-            enParada -> "Seguirá sola al arrancar. ${avisoEnParada(fuente.origen)}."
-            fuente.lista -> "Registrando inclinación y velocidad"
+            enParada -> "${Formato.enMarcha(GrabacionRuta.segundos)} en marcha. Seguirá sola al arrancar. ${avisoEnParada(fuente.origen)}."
+            fuente.lista -> "No cierres la app"
             else -> fuente.textoEstado
+        }
+        val textoLargo = when {
+            enParada -> texto
+            fuente.lista -> noCerrar
+            else -> "$texto\n$noCerrar"
         }
 
         return NotificationCompat.Builder(this, CANAL)
             .setSmallIcon(R.drawable.ic_telemetry)
             .setContentTitle(if (enParada) "Ruta en pausa" else "Grabando ruta")
             .setContentText(texto)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(textoLargo))
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -177,10 +204,10 @@ class GrabacionService : Service(), ObservadorFuente {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             // Cronómetro en vivo de la propia notificación, sin tener que actualizarla cada segundo
-            // (en una parada el tiempo en marcha está quieto, así que no se muestra)
-            .setUsesChronometer(!GrabacionRuta.enParada)
-            .setShowWhen(!GrabacionRuta.enParada)
-            .setWhen(System.currentTimeMillis() - GrabacionRuta.segundos * 1000)
+            // (es el tiempo total: el de en marcha se para en las paradas y el cronómetro daría un salto)
+            .setUsesChronometer(true)
+            .setShowWhen(true)
+            .setWhen(System.currentTimeMillis() - GrabacionRuta.segundosTotales * 1000)
             .build()
     }
 }

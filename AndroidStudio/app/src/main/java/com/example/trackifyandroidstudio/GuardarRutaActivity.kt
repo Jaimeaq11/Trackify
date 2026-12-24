@@ -28,9 +28,6 @@ import org.osmdroid.views.MapView
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Se abre al pulsar Finalizar: resumen de la ruta y sus datos antes de guardarla. La ruta está
@@ -60,10 +57,8 @@ class GuardarRutaActivity : AppCompatActivity() {
     private lateinit var scrollFotos: View
     private lateinit var contenedorFotos: LinearLayout
 
-    private val formatoFecha = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    private val formatoHora = SimpleDateFormat("HH:mm:ss", Locale.US)
     private val token by lazy { "Bearer " + (SessionManager(this).obtenerToken() ?: "") }
-    private val nombrePropuesto by lazy { "Ruta del ${Formato.fecha(formatoFecha.format(Date()))}" }
+    private val nombrePropuesto by lazy { "Ruta del ${Formato.fecha(GrabacionRuta.horario.fecha)}" }
 
     private var motoElegida: Long? = null
     /** Con el móvil hay que saber a qué moto va la ruta; con el dispositivo lo sabe el servidor por su serie. */
@@ -301,16 +296,16 @@ class GuardarRutaActivity : AppCompatActivity() {
 
     private fun subirRuta() {
         GrabacionRuta.subiendo = true
-        val ahora = Date()
+        val horario = GrabacionRuta.horario
         val puntos = GrabacionRuta.listaPuntos
         // Con el dispositivo, la moto la pone el servidor: es la que lo lleva
         val moto = motoElegida.takeIf { GrabacionRuta.origen == Origen.MOVIL }
         val ruta = NuevaRutaRequest(
             nombre = etNombre.text?.toString()?.trim().orEmpty().ifEmpty { nombrePropuesto },
             descripcion = etDescripcion.text?.toString()?.trim().orEmpty(),
-            fecha = formatoFecha.format(ahora),
-            horaInicio = GrabacionRuta.horaInicio.ifEmpty { formatoHora.format(ahora) },
-            horaFin = formatoHora.format(ahora),
+            fecha = horario.fecha,
+            horaInicio = horario.horaInicio,
+            horaFin = horario.horaFin,
             distanciaKm = GrabacionRuta.calcularDistanciaKm(puntos),
             duracionSegundos = GrabacionRuta.segundos,
             duracionTotalSegundos = GrabacionRuta.segundosTotales,

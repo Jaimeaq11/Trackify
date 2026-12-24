@@ -59,6 +59,9 @@ app real, se le propone al usuario un sitio con el motivo y, cuando lo apruebe, 
 El tiempo total va siempre en pequeño bajo "En marcha" ("Total 3 h 10") y solo si hubo paradas: sin ellas son iguales. La
 velocidad media, los récords y el orden usan el tiempo en marcha.
 
+La excepción es la notificación: solo cabe un cronómetro y es siempre el total, para que no salte al empezar o acabar una
+parada. En la parada, el tiempo en marcha va en el texto.
+
 Perfil no lleva estadísticas: ya tienen su pestaña. Si un dato parece encajar en dos sitios, va completo en uno y, como
 mucho, resumido en el otro.
 
@@ -119,6 +122,8 @@ mucho, resumido en el otro.
    dispositivo" encima.
 5. Al iniciar sin señal GPS, pop up "Buscando ubicación…": con señal la ruta empieza sola; "Empezar sin GPS" es para salir de
    un garaje. El tiempo no cuenta mientras se busca.
+6. Con el ahorro de batería del móvil puesto, antes de todo eso sale "Tu ruta se puede cortar", con "Cambiar ajuste" y
+   "Empezar igualmente". Si elige lo segundo no se repite: queda una línea encima del botón con "Arreglar".
 
 No va aquí: calibrar, motos, ajustes ni estadísticas. Iniciar ruta nunca pide añadir una moto: eso va en la bienvenida.
 
@@ -199,7 +204,8 @@ Interruptor en lo de sí o no; flecha en lo que abre otra pantalla. Las opciones
 apagar"), con una ayuda corta y sin punto final.
 
 ### Login, registro y bienvenida
-Una cosa por pantalla en la bienvenida (nombre, moto, foto, país y descripción; se puede dejar en blanco), con progreso
+Una cosa por pantalla en la bienvenida (nombre, moto, foto, país, descripción y, al final, los permisos con su motivo; todo
+se puede dejar para luego: lo que falte se pide al iniciar la ruta), con progreso
 arriba y "Continuar" fijo abajo. En el login: logo, correo,
 contraseña, botón principal y Google debajo.
 

@@ -15,11 +15,16 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Iniciar ruta, o Conectar dispositivo | Abajo |
 | | Ver cómo va la conexión, cancelarla o reintentar | Pop up al pulsar «Conectar dispositivo» |
 | | Ver que busca ubicación, empezar sin GPS, activar la ubicación o cancelar | Pop up al pulsar «Iniciar ruta», si aún no hay señal |
+| | Quitar el ahorro de batería, o empezar igualmente | Pop up al pulsar «Iniciar ruta», si está puesto; si ya eligió empezar igualmente, una línea encima del botón con «Arreglar» |
 | | Saber que el dispositivo está conectado (icono de Bluetooth) | Delante de «Dispositivo conectado», bajo el título |
 | Grabar, en marcha | Finalizar ruta | Abajo |
 | | Saber si el dispositivo sigue conectado (icono azul o gris; «Reconectando…») | Arriba, junto al tiempo, sin pop up ni botones |
 | | Saber que no hay señal GPS («Esperando señal GPS…») | Arriba, junto al tiempo, sin pop up |
 | | Minimizar la ruta | Flecha arriba a la izquierda |
+| Notificación (también con el móvil bloqueado) | Ver el estado y el tiempo total; en una parada, además el tiempo en marcha | Fija mientras se graba |
+| | Saber que no hay que cerrar la app y que la pantalla se puede apagar | En la misma notificación |
+| | Saber que la grabación se ha parado por cerrar la app | Otra notificación; al tocarla, la ruta sigue |
+| | Volver a la app | Tocarla |
 | Pestañita (ruta minimizada) | Volver a la ruta | Flecha a la izquierda |
 | | Descartar la ruta | Papelera a la derecha, con confirmación |
 | Rutas | Buscar; filtrar y ordenar | Arriba (el filtro abre una hoja) |
@@ -79,6 +84,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Crear cuenta | Al final, como texto |
 | Crear cuenta | Crear cuenta; Continuar con Google debajo | Abajo |
 | Bienvenida | Nombre, moto, foto, país y descripción, todo opcional | Un paso cada uno |
+| | Permitir ubicación y notificaciones, y quitar el ahorro de batería | Último paso, cada uno con su motivo; también se puede dejar |
 | | Continuar | Abajo |
 | | Volver; Saltar | Arriba, a izquierda y derecha |
 
