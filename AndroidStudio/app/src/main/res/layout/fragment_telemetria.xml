@@ -321,15 +321,55 @@
                 </com.example.trackifyandroidstudio.Segmentos>
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/tvAyudaIniciar"
-                style="@style/Widget.Trackify.Button.Texto"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
-                android:text="Vincular dispositivo"
-                android:visibility="gone" />
+            <!-- Un hueco para los dos, siempre reservado antes de salir: nunca salen a la vez -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tvAyudaIniciar"
+                    style="@style/Widget.Trackify.Button.Texto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:text="Vincular dispositivo"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/avisoCalibrar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chip"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:text="Dispositivo sin calibrar"
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalibrarGrabar"
+                        style="@style/Widget.Trackify.Button.Texto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Calibrar" />
+                </LinearLayout>
+            </FrameLayout>
 
             <Space
                 android:layout_width="1dp"

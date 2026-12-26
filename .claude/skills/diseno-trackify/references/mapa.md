@@ -16,6 +16,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Ver cómo va la conexión, cancelarla o reintentar | Pop up al pulsar «Conectar dispositivo» |
 | | Ver que busca ubicación, empezar sin GPS, activar la ubicación o cancelar | Pop up al pulsar «Iniciar ruta», si aún no hay señal |
 | | Quitar el ahorro de batería, o empezar igualmente | Pop up al pulsar «Iniciar ruta», si está puesto; si ya eligió empezar igualmente, una línea encima del botón con «Arreglar» |
+| | Calibrar el dispositivo, si está conectado y sin calibrar | Entre el selector y el botón, una línea con «Calibrar» |
 | | Saber que el dispositivo está conectado (icono de Bluetooth) | Delante de «Dispositivo conectado», bajo el título |
 | Grabar, en marcha | Finalizar ruta | Abajo |
 | | Saber si el dispositivo sigue conectado (icono azul o gris; «Reconectando…») | Arriba, junto al tiempo, sin pop up ni botones |
@@ -54,11 +55,12 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Editar; eliminar | ⋯ |
 | Mapa ampliado | Centrar la ruta | Botón redondo, abajo a la derecha |
 | Visor de fotos | Eliminar foto | Arriba a la derecha |
-| Moto | Vincular, calibrar o desvincular el dispositivo | En Dispositivo |
+| Moto | Vincular, calibrar (lo conecta si hace falta) o desvincular el dispositivo | En Dispositivo |
 | | Editar; eliminar | ⋯ |
 | Vincular dispositivo | Elegir dispositivo | Tocar la fila |
 | | Buscar de nuevo | Abajo |
 | Calibrar | El paso que toca | Abajo |
+| | Cómo poner la moto (dibujo animado, visto desde atrás) | Entre las instrucciones y el botón |
 | Editar perfil, ruta o moto | Cerrar sin guardar | ✕ arriba a la izquierda |
 | | Marca y modelo, con sugerencias | En su campo (también en la bienvenida) |
 | | Añadir moto, en Editar ruta y sin ninguna moto | En el campo Moto |

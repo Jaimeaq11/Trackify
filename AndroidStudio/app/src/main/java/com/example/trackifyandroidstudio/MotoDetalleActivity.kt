@@ -50,10 +50,30 @@ class MotoDetalleActivity : AppCompatActivity() {
     private lateinit var btnDesvincular: MaterialButton
     private val token by lazy { "Bearer " + (SessionManager(this).obtenerToken() ?: "") }
 
-    // Calibrar solo se puede con el dispositivo conectado
     private val observadorBle = object : ConexionBle.Observador {
-        override fun onEstado(estado: ConexionBle.Estado) = pintarDispositivo()
+        override fun onEstado(estado: ConexionBle.Estado) {
+            conector.pintar(estado)
+            pintarDispositivo()
+            if (calibrarAlConectar && dispositivoConectado()) {
+                calibrarAlConectar = false
+                abrirCalibracion()
+            }
+        }
     }
+
+    /** Ha pulsado Calibrar sin estar conectado: al conectar se abre la calibración. */
+    private var calibrarAlConectar = false
+
+    private val conector = ConectorDispositivo(
+        this,
+        contexto = { this },
+        avisar = { texto, accion, alPulsar ->
+            Snackbar.make(rootView, texto, Snackbar.LENGTH_LONG)
+                .apply { if (accion != null) setAction(accion) { alPulsar?.invoke() } }
+                .show()
+        },
+        alCancelar = { calibrarAlConectar = false }
+    )
 
     // Tras editar o vincular se recarga la moto
     private val abrirPantalla = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
@@ -95,7 +115,7 @@ class MotoDetalleActivity : AppCompatActivity() {
             moto?.let { abrirPantalla.launch(VincularDispositivoActivity.intent(this, it.id, it.nombre)) }
         }
         btnCalibrar.setOnClickListener {
-            if (!ocupadoEnRuta("calibrarlo")) startActivity(Intent(this, CalibracionActivity::class.java))
+            if (!ocupadoEnRuta("calibrarlo")) calibrar()
         }
         btnDesvincular.setOnClickListener { if (!ocupadoEnRuta("desvincularlo")) confirmarDesvincular() }
 
@@ -112,6 +132,11 @@ class MotoDetalleActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         ConexionBle.quitarObservador(observadorBle)
+    }
+
+    override fun onDestroy() {
+        conector.cerrar()
+        super.onDestroy()
     }
 
     private fun abrirMenu() {
@@ -184,7 +209,6 @@ class MotoDetalleActivity : AppCompatActivity() {
     private fun pintarDispositivo() {
         val m = moto ?: return
         val serie = m.dispositivoSerie
-        val conectado = serie != null && ConexionBle.estaConectado && ConexionBle.serieConectada == serie
         tvDispositivoNombre.text = serie?.let(ConexionBle::nombreBle)
         tvDispositivoNombre.isVisible = serie != null
         // Sin nombre, la explicación queda a la misma distancia del título que tendría él
@@ -193,12 +217,11 @@ class MotoDetalleActivity : AppCompatActivity() {
         }
         tvDispositivoAyuda.text = when {
             serie == null -> "Vincula el Trackify instalado en esta moto para grabar con él."
-            conectado -> "Conectado. Calíbralo al instalarlo en la moto."
-            else -> "Sin conectar. Conéctalo en Grabar para poder calibrarlo."
+            dispositivoConectado() -> "Conectado. Calíbralo cuando esté fijo en la moto y siempre que lo muevas."
+            else -> "Sin conectar. Calíbralo cuando esté fijo en la moto y siempre que lo muevas."
         }
         btnVincular.isVisible = serie == null
         btnCalibrar.isVisible = serie != null
-        btnCalibrar.isEnabled = conectado
         btnDesvincular.isVisible = serie != null
     }
 
@@ -223,6 +246,28 @@ class MotoDetalleActivity : AppCompatActivity() {
         avisarRutaSinTerminar(this, "Se está usando este dispositivo. Guarda o descarta la ruta antes de $accion.")
         return true
     }
+
+    private fun dispositivoConectado(): Boolean {
+        val serie = moto?.dispositivoSerie ?: return false
+        return ConexionBle.estaConectado && ConexionBle.serieConectada.equals(serie, ignoreCase = true)
+    }
+
+    /** Si no está conectado, primero lo conecta (a este, no a otro de la cuenta). */
+    private fun calibrar() {
+        val serie = moto?.dispositivoSerie ?: return
+        when {
+            dispositivoConectado() -> abrirCalibracion()
+            // Conectar aquí cortaría la conexión del dispositivo que está grabando
+            GrabacionRuta.hayRuta ->
+                avisarRutaSinTerminar(this, "Guarda o descarta la ruta antes de conectar este dispositivo.")
+            else -> {
+                calibrarAlConectar = true
+                conector.conectar(serie)
+            }
+        }
+    }
+
+    private fun abrirCalibracion() = startActivity(Intent(this, CalibracionActivity::class.java))
 
     private fun confirmarDesvincular() {
         val serie = moto?.dispositivoSerie ?: return

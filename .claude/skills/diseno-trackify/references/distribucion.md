@@ -129,7 +129,10 @@ mucho, resumido en el otro.
 6. Con el ahorro de batería del móvil puesto, antes de todo eso sale "Tu ruta se puede cortar", con "Cambiar ajuste" y
    "Empezar igualmente". Si elige lo segundo no se repite: queda una línea encima del botón con "Arreglar".
 
-No va aquí: calibrar, motos, ajustes ni estadísticas. Iniciar ruta nunca pide añadir una moto: eso va en la bienvenida.
+7. Con el dispositivo conectado y sin calibrar, una línea bajo el selector: "Dispositivo sin calibrar", con "Calibrar". No
+   impide empezar, se quita al calibrar y su hueco está reservado (el mismo de "Vincular dispositivo").
+
+No va aquí: recalibrar, motos, ajustes ni estadísticas. Iniciar ruta nunca pide añadir una moto: eso va en la bienvenida.
 
 ### Grabar, en marcha
 1. Arriba: flecha para minimizar, punto rojo "Grabando" y tiempo. Con el dispositivo, su icono de Bluetooth; si se
@@ -194,7 +197,9 @@ Maquetas "Datos B" del lienzo del 22/12/2026.
 2. Tarjeta con sus números: rutas, distancia, en marcha, velocidad máxima y récord de cada lado.
 3. Tarjeta del dispositivo: su nombre, estado, **calibrar** y desvincular; si no tiene, la explicación y "Vincular dispositivo"
    (sin línea de "Sin dispositivo"). Calibrar va aquí, y no en
-   Ajustes, porque es de ese aparato y de esa moto.
+   Ajustes, porque es de ese aparato y de esa moto. El botón está siempre activo: si no está conectado, lo conecta con el
+   pop up de siempre y abre la calibración. En Calibrar, un dibujo enseña cómo poner la moto, siempre visto desde atrás
+   (de frente, la derecha sale al revés).
 
 ⋯ para editar y eliminar la moto.
 

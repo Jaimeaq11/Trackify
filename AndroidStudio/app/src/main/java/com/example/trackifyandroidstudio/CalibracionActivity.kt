@@ -6,23 +6,30 @@ import android.os.Looper
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import com.example.trackifyandroidstudio.GuiaCalibracionView.Postura
 import com.google.android.material.button.MaterialButton
 
+/**
+ * Calibrar el dispositivo en dos pasos. No enseña el ángulo: el dispositivo solo lo mide en marcha y parado manda
+ * siempre 0°. Un paso se da por hecho únicamente si el dispositivo lo confirma.
+ */
 class CalibracionActivity : AppCompatActivity() {
 
+    private companion object {
+        /** El dispositivo tarda menos de 1 s; se deja margen por si la conexión va lenta. */
+        const val ESPERA_RESPUESTA_MS = 5_000L
+    }
+
     private lateinit var tvPasoBadge: TextView
-    private lateinit var tvInclinacion: TextView
-    private lateinit var tvEstadoAngulo: TextView
     private lateinit var tvTitulo: TextView
     private lateinit var tvInstruccion: TextView
     private lateinit var tvAlerta: TextView
+    private lateinit var guia: GuiaCalibracionView
     private lateinit var btnAccion: MaterialButton
     private lateinit var btnSecundario: MaterialButton
 
     private var pasoActual = 1
     private var esperandoRespuesta = false
-    private var inclinacionActual = 0.0
     private val handler = Handler(Looper.getMainLooper())
     private var timeoutRunnable: Runnable? = null
 
@@ -33,11 +40,10 @@ class CalibracionActivity : AppCompatActivity() {
         prepararPantalla(findViewById(R.id.contenidoPantalla))
 
         tvPasoBadge = findViewById(R.id.tvCalibracionPasoBadge)
-        tvInclinacion = findViewById(R.id.tvCalibracionInclinacion)
-        tvEstadoAngulo = findViewById(R.id.tvCalibracionEstadoAngulo)
         tvTitulo = findViewById(R.id.tvCalibracionTitulo)
         tvInstruccion = findViewById(R.id.tvCalibracionInstruccion)
         tvAlerta = findViewById(R.id.tvCalibracionAlerta)
+        guia = findViewById(R.id.guiaCalibracion)
         btnAccion = findViewById(R.id.btnCalibracionAccion)
         btnSecundario = findViewById(R.id.btnCalibracionSecundario)
 
@@ -56,11 +62,6 @@ class CalibracionActivity : AppCompatActivity() {
     }
 
     private val observadorBle = object : ConexionBle.Observador {
-        override fun onTelemetria(telemetria: Telemetria) {
-            inclinacionActual = kotlin.math.abs(telemetria.inclinacion)
-            actualizarInclinacionEnVivo()
-        }
-
         override fun onCalibracion(evento: String) {
             manejarEventoCalibracion(evento)
         }
@@ -72,6 +73,7 @@ class CalibracionActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        if (esperandoRespuesta) sinRespuesta() // salió de la pantalla a mitad: la respuesta se ha perdido
         ConexionBle.añadirObservador(observadorBle)
     }
 
@@ -81,44 +83,11 @@ class CalibracionActivity : AppCompatActivity() {
         ConexionBle.quitarObservador(observadorBle)
     }
 
-    private fun actualizarInclinacionEnVivo() {
-        tvInclinacion.text = Formato.inclinacion(inclinacionActual)
-        if (pasoActual <= 0) return // desconectado
-        when (pasoActual) {
-            1 -> {
-                if (inclinacionActual <= 5.0) {
-                    tvInclinacion.setTextColor(ContextCompat.getColor(this, R.color.estado_listo))
-                    tvEstadoAngulo.text = "Moto recta, ya puedes calibrar"
-                    tvEstadoAngulo.setTextColor(ContextCompat.getColor(this, R.color.estado_listo))
-                } else {
-                    tvInclinacion.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurface))
-                    tvEstadoAngulo.text = "Endereza la moto"
-                    tvEstadoAngulo.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant))
-                }
-            }
-            2 -> {
-                if (inclinacionActual >= 15.0) {
-                    tvInclinacion.setTextColor(ContextCompat.getColor(this, R.color.estado_listo))
-                    tvEstadoAngulo.text = "Suficiente, ya puedes calibrar"
-                    tvEstadoAngulo.setTextColor(ContextCompat.getColor(this, R.color.estado_listo))
-                } else {
-                    tvInclinacion.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurface))
-                    tvEstadoAngulo.text = "Inclina más, mínimo 15°"
-                    tvEstadoAngulo.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant))
-                }
-            }
-            else -> {
-                tvInclinacion.setTextColor(ContextCompat.getColor(this, R.color.estado_listo))
-                tvEstadoAngulo.text = "Sensor calibrado correctamente"
-                tvEstadoAngulo.setTextColor(ContextCompat.getColor(this, R.color.estado_listo))
-            }
-        }
-    }
-
     private fun actualizarVistaPaso() {
         esperandoRespuesta = false
         btnAccion.isEnabled = true
         btnSecundario.isEnabled = true
+        guia.mostrar(if (pasoActual == 2) Postura.INCLINANDOSE else Postura.RECTA)
 
         when (pasoActual) {
             1 -> {
@@ -146,7 +115,6 @@ class CalibracionActivity : AppCompatActivity() {
                 btnSecundario.visibility = View.GONE
             }
         }
-        actualizarInclinacionEnVivo()
     }
 
     private fun ejecutarPasoActual() {
@@ -167,30 +135,27 @@ class CalibracionActivity : AppCompatActivity() {
         btnAccion.isEnabled = false
         btnAccion.text = "Guardando…"
         btnSecundario.isEnabled = false
+        if (pasoActual == 2) guia.mostrar(Postura.INCLINADA) // quieta, como tiene que estar la moto
 
         ConexionBle.enviarComando(comando)
 
         timeoutRunnable?.let { handler.removeCallbacks(it) }
-        val fallback = Runnable {
-            if (!esperandoRespuesta) return@Runnable
-            esperandoRespuesta = false
-            if (pasoActual == 1) {
-                pasoActual = 2
-                actualizarVistaPaso()
-            } else {
-                pasoActual = 3
-                actualizarVistaPaso()
-            }
-        }
-        timeoutRunnable = fallback
-        handler.postDelayed(fallback, 1500L)
+        val limite = Runnable { if (esperandoRespuesta) sinRespuesta() }
+        timeoutRunnable = limite
+        handler.postDelayed(limite, ESPERA_RESPUESTA_MS)
+    }
+
+    private fun sinRespuesta() {
+        actualizarVistaPaso()
+        tvAlerta.text = "El dispositivo no ha contestado, así que este paso no se ha guardado. Vuelve a intentarlo."
+        tvAlerta.visibility = View.VISIBLE
     }
 
     /** Si se pierde la conexión, se explica en la propia pantalla en vez de cerrarla de golpe. */
     private fun mostrarDesconectado() {
         timeoutRunnable?.let { handler.removeCallbacks(it) }
         esperandoRespuesta = false
-        tvAlerta.text = "Se ha perdido la conexión con el dispositivo. Vuelve a conectarlo desde Grabar para continuar."
+        tvAlerta.text = "Se ha perdido la conexión con el dispositivo. Sal y vuelve a conectarlo para calibrar."
         tvAlerta.visibility = View.VISIBLE
         btnAccion.isEnabled = false
         btnAccion.text = "Calibrar"
@@ -201,7 +166,8 @@ class CalibracionActivity : AppCompatActivity() {
     }
 
     private fun manejarEventoCalibracion(evento: String) {
-        if (!esperandoRespuesta) return
+        // Solo vale la respuesta del paso que se está haciendo
+        if (!esperandoRespuesta || !evento.endsWith("_$pasoActual")) return
         timeoutRunnable?.let { handler.removeCallbacks(it) }
         esperandoRespuesta = false
 

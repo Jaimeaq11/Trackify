@@ -6,9 +6,6 @@ import androidx.core.widget.TextViewCompat
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.R as M
 import android.Manifest
-import android.app.Activity
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -47,7 +44,6 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var tvEstado: TextView
     private lateinit var ivConectado: ImageView
     private lateinit var puntosEstado: PuntosAnimados
-    private var dialogoConexion: DialogoConexion? = null
     private var busquedaUbicacion: BusquedaUbicacion? = null
     private lateinit var tvAvisoParada: TextView
     private lateinit var tvInclinacion: TextView
@@ -72,6 +68,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private lateinit var cifraMaxIzquierda: View
     private lateinit var cifraDistancia: View
     private lateinit var cifraMaxDerecha: View
+    private lateinit var avisoCalibrar: View
     private lateinit var avisoBateria: View
     /** Cómo sigue el inicio de la ruta si vuelve del ajuste de batería habiéndolo cambiado. */
     private var alQuitarAhorro: (() -> Unit)? = null
@@ -84,26 +81,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     /** Con qué se va a empezar la ruta mientras se piden permisos. */
     private var origenPorEmpezar = Origen.DISPOSITIVO
 
-    // Los permisos se piden en contexto: al pulsar "Conectar dispositivo", no al abrir la app
-    private val pedirPermisosLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { resultado ->
-        if (resultado.values.all { it }) {
-            conectarDispositivo()
-        } else {
-            mostrarMensaje("Trackify necesita permiso de Bluetooth para conectar con el dispositivo")
-        }
-    }
-
-    private val activarBluetoothLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { resultado ->
-        if (resultado.resultCode == Activity.RESULT_OK) {
-            conectarDispositivo()
-        } else {
-            mostrarMensaje("Activa el Bluetooth para conectar con el dispositivo")
-        }
-    }
+    private val conector = ConectorDispositivo(
+        this,
+        contexto = { context },
+        avisar = { texto, accion, alPulsar -> mostrarMensaje(texto, accion, onAccion = alPulsar) }
+    )
 
     // Notificación de "Grabando ruta": si se deniega, la ruta se graba igual (solo no se ve el aviso)
     private val pedirNotificacionesLauncher = registerForActivityResult(
@@ -182,6 +164,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         cifraMaxIzquierda = view.findViewById(R.id.cifraMaxIzquierda)
         cifraDistancia = view.findViewById(R.id.cifraDistanciaActual)
         cifraMaxDerecha = view.findViewById(R.id.cifraMaxDerecha)
+        avisoCalibrar = view.findViewById(R.id.avisoCalibrar)
+        view.findViewById<View>(R.id.btnCalibrarGrabar).setOnClickListener {
+            startActivity(Intent(requireContext(), CalibracionActivity::class.java))
+        }
         avisoBateria = view.findViewById(R.id.avisoBateria)
         view.findViewById<View>(R.id.btnArreglarBateria).setOnClickListener { AhorroBateria.abrirAjuste(requireActivity()) }
         btnIniciar = view.findViewById(R.id.btnIniciar)
@@ -242,8 +228,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         Animaciones.latido(vPuntoGrabando, false)
         handler.removeCallbacks(relojCronometro)
         puntosEstado.parar()
-        dialogoConexion?.cerrar()
-        dialogoConexion = null
+        conector.cerrar()
         busquedaUbicacion?.cancelar()
         busquedaUbicacion = null
         ConexionBle.quitarObservador(this)
@@ -263,7 +248,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     override fun onEstado(estado: ConexionBle.Estado) {
         if (view == null) return
-        dialogoConexion?.pintar(estado)
+        conector.pintar(estado)
         actualizarPantalla()
     }
 
@@ -533,6 +518,15 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
         pintarMedida()
 
+        // Conectado y sin calibrar: se avisa donde está justo antes de salir, sin impedirle empezar
+        val sinCalibrar = !conMovil && conectado &&
+            ConexionBle.serieConectada?.let { !Calibrados.contiene(requireContext(), it) } == true
+        avisoCalibrar.visibility = when {
+            conRuta -> View.GONE
+            sinCalibrar -> View.VISIBLE
+            else -> View.INVISIBLE // su hueco se queda, como el de "Vincular dispositivo"
+        }
+
         // El pop up ya lo ha visto y ha preferido seguir: queda el aviso, sin estorbar
         val ahorro = AhorroBateria.activo(requireContext())
         if (!ahorro) Ajustes.guardarAhorroAceptado(requireContext(), false) // si vuelve a ponerlo, se pregunta otra vez
@@ -613,38 +607,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             }
             return
         }
-        if (!ConexionBle.tienePermisos(ctx)) {
-            pedirPermisosLauncher.launch(ConexionBle.permisos)
-            return
-        }
-        val adapter = (ctx.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
-        if (adapter == null) {
-            mostrarMensaje("Este móvil no tiene Bluetooth")
-            return
-        }
-        if (!adapter.isEnabled) {
-            activarBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
-            return
-        }
-        if (ConexionBle.faltaUbicacionActiva(ctx)) {
-            mostrarMensaje("Activa la ubicación del móvil para buscar tu Trackify", "Activar") {
-                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-            }
-            return
-        }
-        ConexionBle.conectar()
-        if (!GrabacionRuta.grabando) mostrarDialogoConexion()
-    }
-
-    /** El pop up que cuenta cómo va la conexión (si ya está abierto, al reintentar, se repinta solo). */
-    private fun mostrarDialogoConexion() {
-        if (dialogoConexion?.abierto == true) return
-        dialogoConexion = DialogoConexion(
-            requireContext(),
-            alReintentar = { conectarDispositivo() },
-            // Cancelar la búsqueda o cerrar el error: la pantalla vuelve a "Falta conectar"
-            alCerrar = { ConexionBle.desconectar() }
-        ).also { it.mostrar(ConexionBle.estado) }
+        conector.conectar()
     }
 
     // ---------- Grabación de ruta ----------

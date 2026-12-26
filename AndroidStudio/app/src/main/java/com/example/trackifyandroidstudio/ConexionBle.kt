@@ -187,9 +187,9 @@ object ConexionBle : FuenteTelemetria {
 
     /**
      * Busca los dispositivos Trackify vinculados a la cuenta y conecta con el primero que vea.
-     * Los de otras personas se ignoran. La pantalla ya ha pedido permisos y encendido el Bluetooth.
+     * Los de otras personas se ignoran; con [serie], también el resto de los suyos. La pantalla ya ha pedido permisos y encendido el Bluetooth.
      */
-    fun conectar() {
+    fun conectar(serie: String? = null) {
         handler.removeCallbacks(reintento)
         val adapter = (appContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
         if (adapter == null) {
@@ -206,7 +206,9 @@ object ConexionBle : FuenteTelemetria {
             return
         }
 
-        val propios = SessionManager(appContext).obtenerDispositivos().map { nombreBle(it) }.toSet()
+        val propios = SessionManager(appContext).obtenerDispositivos()
+            .filter { serie == null || it.equals(serie, ignoreCase = true) }
+            .map { nombreBle(it) }.toSet()
         if (propios.isEmpty()) {
             cambiarEstado(Estado.SIN_DISPOSITIVO)
             return
@@ -446,6 +448,7 @@ object ConexionBle : FuenteTelemetria {
     private fun procesarTrama(trama: String) {
         val mensaje = trama.trim()
         if (mensaje.startsWith("CAL_")) {
+            serieConectada?.let { Calibrados.apuntar(appContext, it, mensaje) }
             observadores.toList().forEach { (it as? Observador)?.onCalibracion(mensaje) }
             return
         }

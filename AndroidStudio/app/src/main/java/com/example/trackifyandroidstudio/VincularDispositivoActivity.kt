@@ -314,6 +314,7 @@ class VincularDispositivoActivity : AppCompatActivity() {
 
     private fun terminar(e: Encontrado, pin: String) {
         SessionManager(this).añadirDispositivo(e.serie)
+        Calibrados.quitar(this, e.serie) // en esta moto va montado de otra forma
         // Emparejar ahora con el PIN: así la conexión desde Grabar ya va cifrada y sin preguntar
         try {
             DispositivosBle.emparejar(this, e.device, pin)
