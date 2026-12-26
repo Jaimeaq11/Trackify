@@ -292,6 +292,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     override fun onEstado(estado: ConexionBle.Estado) {
         if (view == null) return
+        if (!ConexionBle.estaConectado) dispositivoConGps = false // al volver, que lo digan sus datos
         conector.pintar(estado)
         actualizarPantalla()
     }
@@ -303,11 +304,19 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         // El dispositivo no avisa al perder o recuperar la señal: se ve en sus datos
         if (telemetria.conGps != dispositivoConGps) {
             dispositivoConGps = telemetria.conGps
-            if (GrabacionRuta.grabando) actualizarPantalla()
+            actualizarPantalla()
+        }
+        val ahora = android.os.SystemClock.elapsedRealtime()
+        if (telemetria.conGps && zonaMapa.isVisible && isResumed && !isHidden && ahora - ultimaPosicionMs >= INTERVALO_MAPA_MS) {
+            ultimaPosicionMs = ahora
+            mapa.ponerPosicion(telemetria.latitud, telemetria.longitud, exacta = true)
         }
     }
 
     private var dispositivoConGps = false
+    /** El dispositivo manda 20 posiciones por segundo: al mapa le basta con una cada dos. */
+    private var ultimaPosicionMs = 0L
+    private val INTERVALO_MAPA_MS = 2_000L
 
     /** Cuándo se escribió por última vez el número (con el móvil llegan ~50 datos por segundo). */
     private var ultimoTextoMs = 0L
@@ -641,7 +650,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     // ---------- Mapa de antes de salir ----------
 
-    /** Antes de salir, el mapa con tu posición; con ruta, el medidor en su sitio y el GPS del mapa parado. */
+    /**
+     * Antes de salir, el mapa con tu posición; con ruta, el medidor en su sitio y el GPS del mapa parado.
+     * La posición es de lo elegido para grabar: con el dispositivo no hace falta la ubicación del móvil.
+     */
     private fun mostrarMapa(visible: Boolean) {
         zonaMapa.isVisible = visible
         zonaMedidor.isVisible = !visible
@@ -650,7 +662,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         if ((contenido.layoutParams as LinearLayout.LayoutParams).weight != peso) {
             contenido.updateLayoutParams<LinearLayout.LayoutParams> { weight = peso }
         }
-        if (visible && isResumed && !isHidden) posicion.empezar() else posicion.parar()
+        val conMovil = fuenteActual() == Origen.MOVIL
+        if (visible && conMovil && isResumed && !isHidden) posicion.empezar() else posicion.parar()
+        if (visible && !conMovil) pintarAvisoMapa(avisoDispositivo(ConexionBle.estaConectado, dispositivoConGps))
     }
 
     private fun pintarAvisoMapa(aviso: AvisoPosicion) {
@@ -658,9 +672,8 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         avisoPosicion = aviso
         v.findViewById<View>(R.id.avisoMapaGrabar).isVisible = aviso != AvisoPosicion.NINGUNO
         v.findViewById<View>(R.id.tvAtribucionGrabar).isVisible = aviso == AvisoPosicion.NINGUNO
-        v.findViewById<View>(R.id.btnActivarUbicacion).isVisible = aviso != AvisoPosicion.BUSCANDO
-        v.findViewById<TextView>(R.id.tvAvisoMapaGrabar).text =
-            if (aviso == AvisoPosicion.BUSCANDO) "Buscando tu posición…" else "Activa la ubicación para verte en el mapa"
+        v.findViewById<View>(R.id.btnActivarUbicacion).isVisible = aviso.seActiva
+        v.findViewById<TextView>(R.id.tvAvisoMapaGrabar).text = aviso.texto
     }
 
     private fun activarUbicacion() {

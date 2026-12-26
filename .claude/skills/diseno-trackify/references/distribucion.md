@@ -115,7 +115,7 @@ mucho, resumido en el otro.
 ## 4. Pantallas
 
 ### Grabar, antes de salir
-Arriba, a sangre, el mapa con el móvil en el centro; debajo, una hoja con todo lo demás, como el detalle de ruta.
+Arriba, a sangre, el mapa con tu posición en el centro; debajo, una hoja con todo lo demás, como el detalle de ruta.
 1. Estado como título, con una línea debajo: "Listo para salir", "Falta conectar", "Falta el dispositivo".
    Con el dispositivo conectado, icono de Bluetooth en azul. La búsqueda y sus fallos van en un pop up, no aquí.
    La línea de debajo solo dice lo que la app sabe: "Se graba con el GPS del móvil", no "GPS con señal" (la posición del
@@ -123,8 +123,9 @@ Arriba, a sangre, el mapa con el móvil en el centro; debajo, una hoja con todo 
 2. Mapa con tu posición (punto azul con halo), que no se mueve con el dedo. No hay medidor: antes de salir no hay nada que
    medir. Sin permiso o con la ubicación apagada, en su sitio "Activa la ubicación para verte en el mapa" y "Activar";
    mientras no se sabe nada, "Buscando tu posición…". Si solo hay una posición de hace rato, el mapa se centra pero sin
-   punto. Con el dispositivo elegido sigue siendo la posición del móvil. El GPS del mapa se para al salir de la pestaña,
-   al apagar la pantalla y al empezar la ruta.
+   punto. El GPS del mapa se para al salir de la pestaña, al apagar la pantalla y al empezar la ruta.
+   **Con el dispositivo elegido, la posición es la suya** y la ubicación del móvil ni se usa ni se pide: "Conecta el
+   dispositivo para verte en el mapa", "Esperando la señal GPS del dispositivo…" y, con señal, el punto.
 3. Selector Móvil / Dispositivo, con lo último usado. Dispositivo se puede elegir aunque no haya ninguno vinculado; esa
    elección no se recuerda, para que la app siga abriendo en Móvil. Al cambiar de opción **nada se mueve**: el hueco del
    texto y del enlace está reservado y solo aparecen o desaparecen.

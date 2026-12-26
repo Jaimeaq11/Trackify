@@ -152,11 +152,12 @@ class MapaRuta(
     }
 
     /**
-     * Dónde está el móvil ahora (Grabar, antes de salir), con el mapa siguiéndolo. Si no es exacta (es de hace rato)
+     * Dónde está el móvil o el dispositivo ahora (Grabar, antes de salir), con el mapa siguiéndolo. Si no es exacta (es de hace rato)
      * solo se centra: el punto diría "estás aquí" sin saberlo.
      */
     fun ponerPosicion(latitud: Double, longitud: Double, exacta: Boolean) = cuandoEsteListo { mapa, estilo ->
-        if (exacta) estilo.getSourceAs<GeoJsonSource>(POSICION)?.setGeoJson(Point.fromLngLat(longitud, latitud))
+        val punto = if (exacta) listOf(Feature.fromGeometry(Point.fromLngLat(longitud, latitud))) else emptyList()
+        estilo.getSourceAs<GeoJsonSource>(POSICION)?.setGeoJson(FeatureCollection.fromFeatures(punto))
         val cambio = CameraUpdateFactory.newLatLngZoom(LatLng(latitud, longitud), ZOOM_POSICION)
         if (mapa.cameraPosition.zoom < ZOOM_POSICION - 1) mapa.moveCamera(cambio) else mapa.animateCamera(cambio)
     }

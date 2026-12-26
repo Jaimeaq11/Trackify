@@ -11,7 +11,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Pantalla | Acción | Zona |
 |---|---|---|
 | Grabar, antes de salir | Elegir Móvil o Dispositivo | En su sección, encima del botón |
-| | Ver dónde estás; activar la ubicación si falta | Mapa de arriba; el botón «Activar», en el sitio del mapa |
+| | Ver dónde estás (el móvil o el dispositivo, según lo elegido); con Móvil, activar la ubicación si falta | Mapa de arriba; el botón «Activar», en el sitio del mapa |
 | | Vincular dispositivo, si se elige y no hay ninguno | Entre el selector y el botón; lleva a Perfil |
 | | Iniciar ruta, o Conectar dispositivo | Abajo |
 | | Ver cómo va la conexión, cancelarla o reintentar | Pop up al pulsar «Conectar dispositivo» |

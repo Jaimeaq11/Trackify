@@ -11,14 +11,28 @@ import android.os.Looper
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 
-/** Lo que se sabe de dónde está el móvil, para el mapa de Grabar antes de salir. */
-enum class AvisoPosicion { NINGUNO, BUSCANDO, SIN_PERMISO, UBICACION_APAGADA }
+/** Por qué no se ve la posición en el mapa de Grabar antes de salir (del móvil o del dispositivo). */
+enum class AvisoPosicion(val texto: String, val seActiva: Boolean = false) {
+    NINGUNO(""),
+    BUSCANDO("Buscando tu posición…"),
+    SIN_PERMISO("Activa la ubicación para verte en el mapa", true),
+    UBICACION_APAGADA("Activa la ubicación para verte en el mapa", true),
+    DISPOSITIVO_SIN_CONECTAR("Conecta el dispositivo para verte en el mapa"),
+    DISPOSITIVO_SIN_GPS("Esperando la señal GPS del dispositivo…")
+}
+
+/** Con el dispositivo elegido la posición es la suya: la ubicación del móvil ni se usa ni se pide. */
+fun avisoDispositivo(conectado: Boolean, conGps: Boolean): AvisoPosicion = when {
+    !conectado -> AvisoPosicion.DISPOSITIVO_SIN_CONECTAR
+    !conGps -> AvisoPosicion.DISPOSITIVO_SIN_GPS
+    else -> AvisoPosicion.NINGUNO
+}
 
 /** La red sitúa enseguida pero a bulto: solo cuenta mientras el GPS no haya dicho nada hace poco. */
 fun valePosicion(esGps: Boolean, msDesdeGps: Long?): Boolean = esGps || msDesdeGps == null || msDesdeGps > 15_000L
 
 /**
- * Dónde está el móvil ahora, solo para enseñarlo en el mapa de Grabar: no graba nada ni sale del móvil.
+ * Dónde está el móvil ahora, solo para enseñarlo en el mapa de Grabar (con Móvil elegido): no graba nada ni sale del móvil.
  * Va aparte de SensoresMovil, que es la fuente de la ruta. Quien lo usa lo para en cuanto el mapa no se ve.
  */
 @SuppressLint("MissingPermission")
@@ -52,8 +66,9 @@ class PosicionActual(
                 } catch (_: SecurityException) {
                 }
             }
-            ultimaConocida(proveedores)?.let {
-                situado = true
+            val ultima = ultimaConocida(proveedores)
+            situado = ultima != null
+            ultima?.let {
                 alMoverse(it.latitude, it.longitude, antiguedadMs(it) < RECIENTE_MS)
             }
         }

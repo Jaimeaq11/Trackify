@@ -183,15 +183,16 @@
   * Comprobado en el Xiaomi con la app de pruebas: teclado, aviso de batería, grabar, guardar y detalle, y apagar la ubicación en plena ruta. **Falta**, sin giróscopo, perder el GPS en plena ruta (en la tablet, al aire libre).
   * Detalles vistos y sin arreglar: con Android 8, títulos finos y sombra de la barra muy marcada; "Quitar filtros" parece activo sin filtros; una ruta sin GPS deja el minimapa vacío y pone "© OpenStreetMap" sin mapa; con el teclado abierto en Rutas la barra se sube encima; login cortado en horizontal.
 
-* **Mapa nuevo, OpenFreeMap con estilo propio** (26/12/2026, `commit 92`, rama `feature/mapa`, aún sin release): diseño y alternativas en `docs/superpowers/specs/2026-12-26-mapa-openfreemap-design.md`.
+* **Mapa nuevo, OpenFreeMap con estilo propio** (26/12/2026, `commit 92`, PR #14, aún sin release): diseño y alternativas en `docs/superpowers/specs/2026-12-26-mapa-openfreemap-design.md`.
   * Gratis y sin clave. Claro y oscuro, el mismo en la app y en la web; los colores se cambian en `herramientas/generar-estilo-mapa.py`, que genera los JSON de las dos.
   * App: MapLibre en vez de osmdroid (archivada). La APK pasa de unos 7,6 a unos 14,7 MB.
   * Probado en el navegador contra un servidor local en memoria: claro, oscuro, ancho de móvil, ruta con hueco sin GPS, ruta sin moverse y el mapa general. En el Xiaomi (claro, oscuro y letra al 130 %): detalle, mapa ampliado, gráfica con su punto en el mapa, ruta con hueco sin GPS, ruta sin moverse y Guardar ruta. En rutas largas la app pide un nivel más de detalle (`setTileLodZoomShift`): si no, no salían las carreteras locales. Sin internet se ve la trazada sobre fondo liso y el mapa aparece solo al volver la conexión. Pasan los tests.
 
-* **Grabar, antes de salir, con el mapa y tu posición** (26/12/2026, `commit 92`, rama `feature/mapa`, aún sin release): sustituye al semicírculo, que ahí nunca marcaba nada; en marcha sigue igual.
-  * `PosicionActual` (GPS y red del móvil, solo para el mapa; se para al salir de la pestaña, apagar la pantalla o empezar la ruta). Sin permiso o con la ubicación apagada, "Activar" en el sitio del mapa.
+* **Grabar, antes de salir, con el mapa y tu posición** (26/12/2026, `commit 92`, PR #14, aún sin release): sustituye al semicírculo, que ahí nunca marcaba nada; en marcha sigue igual.
+  * Con el dispositivo elegido, el punto sale de su GPS y no se pide la ubicación del móvil (`commit 93`): "Conecta el dispositivo…" y "Esperando la señal GPS del dispositivo…". Así se ve si ya tiene señal antes de salir.
+  * Con el móvil, `PosicionActual` (GPS y red del móvil, solo para el mapa; se para al salir de la pestaña, apagar la pantalla o empezar la ruta). Sin permiso o con la ubicación apagada, "Activar" en el sitio del mapa.
   * De paso, corregida la política de privacidad: decía que la ubicación del móvil solo era para el Bluetooth.
-  * Probado en el Xiaomi con GPS simulado: permiso, ubicación apagada, cambiar a Dispositivo, iniciar, minimizar y descartar. **Falta** verlo en la calle con GPS real, con el dispositivo conectado y comprobar que el GPS del mapa se para al apagar la pantalla.
+  * Probado en el Xiaomi con GPS simulado: permiso, ubicación apagada, cambiar a Dispositivo, iniciar, minimizar y descartar. Y en casa con GPS real: con el móvil (el del mapa se para al apagar la pantalla) y con el dispositivo, con la ubicación del móvil apagada.
 
 * **Trazada del login** (24/12/2026, `commit 86`, aún sin release): más gruesa, con curvas más marcadas y los colores en degradado (`TrazadaView.pintarDeAdorno`). Vista en el Xiaomi en claro, oscuro y con letra al 130 %.
 
@@ -263,7 +264,7 @@
     * Ya no hace falta probar la parada larga (con el móvil funcionó y con el dispositivo se da por buena) ni el GPS del dispositivo (bien en la salida al polígono).
   * Antes de salir: Trackify en "Sin restricciones" y el módulo GPS con la antena hacia arriba y viendo cielo, no en el fondo del baúl (sin GPS el ESP32 no calcula la inclinación). El 24/12/2026 cogió señal dentro de casa en unos 2 minutos, así que el módulo parece ir bien.
   * Después: Jaime avisa a Claude cuando estén guardadas y se miran en Supabase los ángulos, los cortes y la parada.
-  * Para la moto, la APK `firma/trackify-1.6-animacion-firmada.apk` (26/12/2026): lo de la anterior más los arreglos de calibrar y su animación; firmada e instalada en el Xiaomi, sin publicar. En "Acerca de" pone 1.6, igual que la publicada, que no lleva nada desde el `commit 84`. Si la prueba va bien, sacar la `v1.7` (versionCode 7).
+  * Para la moto, la APK `firma/trackify-1.6-mapa2-firmada.apk` (26/12/2026): lo de la anterior más el mapa nuevo y tu posición en Grabar (`commit 92` y `93`); firmada e instalada en el Xiaomi, sin publicar. En "Acerca de" pone 1.6, igual que la publicada, que no lleva nada desde el `commit 84`. Si la prueba va bien, sacar la `v1.7` (versionCode 7).
   * Leerse al sol: comprobado, se lee bien.
 * **Rediseño de la app, lo que queda** (está hecho en `feature/rediseno`, ver Hechas): ver en el móvil Calibrar, Vincular con un dispositivo delante y Recortar foto con el aspecto nuevo.
 * **Rediseño de la web:** hecho y fusionado en `master` (22/12/2026, `commit 73`, PR #12; diseño en `docs/superpowers/specs/2026-12-22-rediseno-web-design.md`, guías en la skill `diseno-web-trackify`). Mejoras que quedan, sin prisa: gráfica de km por mes en el Panel (necesita un dato nuevo en el backend; poco valor en web).

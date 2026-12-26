@@ -1,10 +1,20 @@
 package com.example.trackifyandroidstudio
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PosicionActualTest {
+
+    @Test
+    fun `con el dispositivo nunca se pide la ubicacion del movil`() {
+        assertEquals(AvisoPosicion.DISPOSITIVO_SIN_CONECTAR, avisoDispositivo(conectado = false, conGps = false))
+        assertEquals(AvisoPosicion.DISPOSITIVO_SIN_CONECTAR, avisoDispositivo(conectado = false, conGps = true))
+        assertEquals(AvisoPosicion.DISPOSITIVO_SIN_GPS, avisoDispositivo(conectado = true, conGps = false))
+        assertEquals(AvisoPosicion.NINGUNO, avisoDispositivo(conectado = true, conGps = true))
+        for (c in listOf(true, false)) for (g in listOf(true, false)) assertFalse(avisoDispositivo(c, g).seActiva)
+    }
 
     @Test
     fun `el gps vale siempre`() {
