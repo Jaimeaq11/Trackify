@@ -24,7 +24,6 @@ import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.snackbar.Snackbar
-import org.osmdroid.views.MapView
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -44,7 +43,7 @@ class RutaDetalleActivity : AppCompatActivity() {
     private lateinit var tvNombre: TextView
     private lateinit var tvFecha: TextView
     private lateinit var tvDescripcion: TextView
-    private lateinit var mapa: MapView
+    private lateinit var mapa: MapaRuta
     private lateinit var progressMapa: CircularProgressIndicator
     private lateinit var layoutMapaVacio: View
     private lateinit var tvMapaVacio: TextView
@@ -111,19 +110,18 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvFecha = findViewById(R.id.tvDetalleFecha)
         tvDescripcion = findViewById(R.id.tvDetalleDescripcion)
 
-        mapa = findViewById(R.id.mapaRuta)
         progressMapa = findViewById(R.id.progressMapa)
         layoutMapaVacio = findViewById(R.id.layoutMapaVacio)
         tvMapaVacio = findViewById(R.id.tvMapaVacio)
         btnReintentarMapa = findViewById(R.id.btnReintentarMapa)
-        MapaRutaHelper.prepararMapa(mapa, interactivo = false)
+        mapa = MapaRuta(findViewById(R.id.mapaRuta), this, interactivo = false)
         findViewById<View>(R.id.capaToqueMapa).setOnClickListener {
             startActivity(MapaRutaActivity.intent(this, ruta.id, ruta.nombre))
         }
         btnReintentarMapa.setOnClickListener { cargarTrazada() }
 
         grafica = findViewById(R.id.graficaRuta)
-        grafica.alElegir = { MapaRutaHelper.marcarPunto(mapa, it) }
+        grafica.alElegir = { mapa.marcarPunto(it) }
         findViewById<MaterialButtonToggleGroup>(R.id.selectorGrafica).addOnButtonCheckedListener { _, id, marcado ->
             if (marcado) {
                 grafica.mostrar(
@@ -141,21 +139,6 @@ class RutaDetalleActivity : AppCompatActivity() {
         mostrarDatosRuta()
         cargarTrazada()
         cargarFotos()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (::mapa.isInitialized) mapa.onResume()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        if (::mapa.isInitialized) mapa.onPause()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        if (::mapa.isInitialized) mapa.onDetach()
     }
 
     /** Pide los puntos GPS de la ruta y pinta con ellos la trazada y la gráfica. */
@@ -180,7 +163,7 @@ class RutaDetalleActivity : AppCompatActivity() {
                         return
                     }
                     // Todos los puntos (los sin GPS marcan los cortes) y con margen de sobra: al encoger, el mapa recorta
-                    MapaRutaHelper.pintarTrazada(mapa, puntos, margenDp = 80)
+                    mapa.pintarTrazada(puntos, margenDp = 80)
                     val recorrido = recorridoDe(puntos)
                     findViewById<View>(R.id.seccionGrafica).isVisible = recorrido.size > 1
                     grafica.pintar(recorrido)

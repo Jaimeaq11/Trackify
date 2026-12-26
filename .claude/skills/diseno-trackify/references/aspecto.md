@@ -104,7 +104,9 @@ Inclinación (los `tumbada_*`; los tramos no cambian): menos de 15°, 15–30°,
   fondo: se lee mejor en pequeño y no hay que cargar un mapa por fila.
 - **Trazada del login** (`TrazadaView.pintarDeAdorno`): es de adorno, no una ruta real. De 9dp y con los colores en degradado, verde
   en lo recto y rojo en la curva cerrada; los tonos vivos también en claro. En minimapas y mapas el color es un dato y va por tramos.
-- OpenStreetMap se apaga con un filtro de color (`MapaRutaHelper`); la atribución se queda visible.
+- Fondo de OpenFreeMap con estilo propio, claro y oscuro, el mismo en la app y en la web. Colores, grosores y nombres se cambian en
+  `herramientas/generar-estilo-mapa.py`, nunca en los JSON que genera. Todo en grises, con el verde y el agua muy apagados: el color es de
+  la trazada. Números de carretera (A-4132) siempre en horizontal. La atribución se queda visible.
 
 ## Gráficas
 

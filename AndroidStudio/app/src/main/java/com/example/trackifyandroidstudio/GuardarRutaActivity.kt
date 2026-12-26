@@ -24,7 +24,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import org.osmdroid.views.MapView
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -45,7 +44,6 @@ class GuardarRutaActivity : AppCompatActivity() {
     }
 
     private lateinit var rootView: View
-    private lateinit var mapa: MapView
     private lateinit var etNombre: TextInputEditText
     private lateinit var etDescripcion: TextInputEditText
     private lateinit var tilMoto: TextInputLayout
@@ -86,7 +84,6 @@ class GuardarRutaActivity : AppCompatActivity() {
         setContentView(R.layout.activity_guardar_ruta)
 
         rootView = findViewById(R.id.rootGuardar)
-        mapa = findViewById(R.id.mapaGuardar)
         etNombre = findViewById(R.id.etNombreRuta)
         etDescripcion = findViewById(R.id.etDescripcionRuta)
         tilMoto = findViewById(R.id.tilMotoRuta)
@@ -119,20 +116,9 @@ class GuardarRutaActivity : AppCompatActivity() {
         prepararMoto()
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (::mapa.isInitialized) mapa.onResume()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        if (::mapa.isInitialized) mapa.onPause()
-    }
-
     override fun onDestroy() {
         if (ocupada) espera.cerrar()
         super.onDestroy()
-        if (::mapa.isInitialized) mapa.onDetach()
     }
 
     // ---------- Resumen ----------
@@ -142,8 +128,8 @@ class GuardarRutaActivity : AppCompatActivity() {
         val puntos = MapaRutaHelper.puntosValidos(todos)
         findViewById<View>(R.id.tarjetaMapa).isVisible = puntos.size > 1
         if (puntos.size > 1) {
-            MapaRutaHelper.prepararMapa(mapa, interactivo = false)
-            MapaRutaHelper.pintarTrazada(mapa, todos) // los que no tienen GPS marcan los cortes
+            // Van todos los puntos: los que no tienen GPS marcan los cortes. El margen deja libre el texto de los autores
+            MapaRuta(findViewById(R.id.mapaGuardar), this, interactivo = false).pintarTrazada(todos, margenDp = 38)
         }
         val huboParadas = findViewById<View>(R.id.filaTiempos).pintarTiempos(GrabacionRuta.segundos, GrabacionRuta.segundosTotales)
         pintarCifras(

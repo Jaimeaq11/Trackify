@@ -63,7 +63,7 @@ no conviven.
 
 ## Mapas y gráficas en la web
 
-- Mapa Leaflet con el mismo tratamiento que OSMDroid: apagado y claro (oscuro en modo oscuro), trazada de 5–7px con borde
+- Mapa Leaflet con el mismo fondo que la app (OpenFreeMap, estilo propio claro u oscuro; ver `aspecto.md`), trazada de 5–7px con borde
   del color del fondo, salida con círculo hueco y llegada con círculo relleno. Botón redondo para ampliar y centrar.
 - Gráfica de la ruta (`ruta.js`) en **línea con ejes**, como la de la app: kilómetros abajo y grados o km/h a la izquierda,
   con unidad en cada número. Una cosa cada vez (selector Inclinación / Velocidad). Inclinación: "Izquierda" arriba y

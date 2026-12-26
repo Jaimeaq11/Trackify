@@ -74,8 +74,8 @@ Si la regla y lo que pide el usuario chocan, díselo; si lo mantiene, se hace co
   para el dispositivo.
 - Rendimiento primero (la web ya fue pesada en el portátil): nada de `backdrop-filter`, aurora ni sombras grandes animadas;
   animar solo `transform` y `opacity`; nada que se repinte en cada movimiento del ratón.
-- JS en `trackify.js` y específicos (`ruta.js`, `mapa.js`…); sin librerías nuevas sin avisar. Mapas con Leaflet y OSM
-  apagado con filtro, como en la app.
+- JS en `trackify.js` y específicos (`ruta.js`, `mapa.js`…); sin librerías nuevas sin avisar. Mapas con Leaflet y
+  de fondo el estilo propio de OpenFreeMap (`ponerFondo` en `mapa-comun.js`), el mismo que en la app.
 - Accesibilidad: foco visible, zonas pulsables de 44px o más, `aria-label` en todo icono que se pulse, contraste de texto
   de 4,5:1, `prefers-reduced-motion` respetado.
 - Responsive: de 1440 a ancho de móvil. La navegación y las tablas no se rompen en estrecho.

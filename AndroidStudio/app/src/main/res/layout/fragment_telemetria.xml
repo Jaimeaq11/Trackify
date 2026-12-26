@@ -15,6 +15,72 @@
         android:scrollbars="none">
 
         <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <!-- Solo antes de salir: dónde estás. Se queda con todo el alto que sobre -->
+        <FrameLayout
+            android:id="@+id/zonaMapaGrabar"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="?attr/colorSurfaceContainer"
+            android:minHeight="240dp">
+
+            <org.maplibre.android.maps.MapView
+                android:id="@+id/mapaGrabar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="noHideDescendants"
+                app:maplibre_renderTextureMode="true" />
+
+            <LinearLayout
+                android:id="@+id/avisoMapaGrabar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/colorSurfaceContainer"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="40dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvAvisoMapaGrabar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Activa la ubicación para verte en el mapa" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnActivarUbicacion"
+                    style="@style/Widget.Trackify.Button.Texto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Activar" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvAtribucionGrabar"
+                style="@style/Widget.Trackify.AtribucionMapa"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="26dp" />
+
+            <!-- Las esquinas de la hoja que sube por encima, como en el detalle de una ruta -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="20dp"
+                android:layout_gravity="bottom"
+                android:background="@drawable/bg_hoja"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <LinearLayout
             android:id="@+id/contenidoGrabar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -129,7 +195,9 @@
                 android:layout_height="16dp"
                 android:layout_weight="1" />
 
+            <!-- Solo con ruta: antes de salir no hay nada que medir y en su lugar va el mapa -->
             <FrameLayout
+                android:id="@+id/zonaMedidor"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -427,6 +495,7 @@
                 android:layout_height="wrap_content"
                 android:text="Finalizar ruta"
                 android:visibility="gone" />
+        </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

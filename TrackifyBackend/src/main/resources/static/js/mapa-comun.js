@@ -1,4 +1,4 @@
-/* Utilidades de mapa compartidas por el detalle de ruta y el mapa general (Leaflet + OpenStreetMap) */
+/* Utilidades de mapa compartidas por el detalle de ruta y el mapa general (Leaflet, con el fondo de MapLibre) */
 window.TrackifyMapa = (function () {
     "use strict";
 
@@ -22,23 +22,49 @@ window.TrackifyMapa = (function () {
         return COLORES[franja(grados)];
     }
 
-    /** Mapa oscuro (el filtro de color está en el CSS) centrado en España mientras carga. */
+    // La carpeta del estilo sale de este mismo script: así vale también si la web no cuelga de la raíz
+    const CARPETA_ESTILO = new URL("estilo-mapa/", document.currentScript.src);
+    const sistemaOscuro = window.matchMedia("(prefers-color-scheme: dark)");
+
+    /** El estilo del mapa que toca según el tema: el elegido en Ajustes o, si no, el del sistema. */
+    function urlEstilo() {
+        const tema = document.documentElement.getAttribute("data-tema");
+        const oscuro = tema === "oscuro" || (tema !== "claro" && sistemaOscuro.matches);
+        return new URL(oscuro ? "oscuro.json" : "claro.json", CARPETA_ESTILO).href;
+    }
+
     /**
+     * El fondo: datos de OpenFreeMap dibujados con nuestro estilo (herramientas/generar-estilo-mapa.py).
+     * Si el navegador no puede (sin WebGL), se queda el fondo liso con la trazada.
+     */
+    function ponerFondo(mapa) {
+        try {
+            const fondo = L.maplibreGL({
+                style: urlEstilo(),
+                attributionControl: { customAttribution:
+                    '<a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> · ' +
+                    '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>' }
+            }).addTo(mapa);
+            sistemaOscuro.addEventListener("change", () => fondo.getMaplibreMap().setStyle(urlEstilo()));
+        } catch (e) {
+            console.warn("No se pudo dibujar el fondo del mapa", e);
+        }
+    }
+
+    /**
+     * Mapa centrado en España mientras carga.
      * embebido = true: el mapa va dentro de una página con scroll, así que la rueda del ratón
      * solo hace zoom después de hacer clic en el mapa (y deja de hacerlo al salir de él).
      */
     function crearMapa(elemento, embebido) {
-        const mapa = L.map(elemento, { zoomControl: true, attributionControl: true, scrollWheelZoom: !embebido })
+        const mapa = L.map(elemento, { zoomControl: true, attributionControl: true, scrollWheelZoom: !embebido, maxZoom: 19 })
             .setView([40.0, -3.7], 6);
         if (embebido) {
             mapa.on("click", () => mapa.scrollWheelZoom.enable());
             mapa.on("mouseout", () => mapa.scrollWheelZoom.disable());
         }
         mapa.zoomControl.setPosition("bottomright");
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(mapa);
+        ponerFondo(mapa);
         return mapa;
     }
 

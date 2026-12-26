@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -17,6 +18,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class MainActivity : AppCompatActivity() {
@@ -54,6 +56,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        enableEdgeToEdge() // el mapa de Grabar llega hasta arriba, por detrás de la barra de estado
         setContentView(R.layout.activity_main)
 
         // Lista de dispositivos Trackify de la cuenta al día (la conexión BLE solo acepta esos)
@@ -64,9 +67,21 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(fragmentContainer) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.updatePadding(top = systemBars.top, bottom = systemBars.bottom)
+            view.updatePadding(bottom = systemBars.bottom)
             insets
         }
+        // Arriba, cada pestaña deja su hueco: en Grabar el mapa llega hasta el borde, por detrás de la barra de estado
+        supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentViewCreated(fm: FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?) {
+                if (f is TelemetriaFragment) return
+                ViewCompat.setOnApplyWindowInsetsListener(v) { view, insets ->
+                    val arriba = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top
+                    view.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = arriba }
+                    insets
+                }
+                ViewCompat.requestApplyInsets(v)
+            }
+        }, false)
 
         // La barra flota encima de los botones de Android; sin esto Material le sumaría su hueco por dentro
         ViewCompat.setOnApplyWindowInsetsListener(bottomNav) { _, insets -> insets }
