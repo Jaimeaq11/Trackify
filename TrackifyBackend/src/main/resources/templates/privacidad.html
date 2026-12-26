@@ -13,7 +13,7 @@
         <h2>Qué datos guardamos</h2>
         <ul>
             <li><strong>Cuenta:</strong> correo, nombre, país, biografía y foto de perfil (opcionales salvo el correo). La contraseña se guarda cifrada (BCrypt); si entras con Google, recibimos tu correo, nombre y foto de Google.</li>
-            <li><strong>Rutas:</strong> posición GPS, velocidad e inclinación que mide el dispositivo Trackify mientras grabas, con fecha, hora, nombre, notas y fotos que añadas.</li>
+            <li><strong>Rutas:</strong> posición GPS, velocidad e inclinación que miden el dispositivo Trackify o tu móvil mientras grabas, con fecha, hora, nombre, notas y fotos que añadas.</li>
             <li><strong>Motos y dispositivos:</strong> los datos de tus motos y el número de serie del dispositivo Trackify vinculado.</li>
         </ul>
 
@@ -21,10 +21,11 @@
         <p>Solo para que puedas grabar y consultar tus rutas y estadísticas en la app y en la web. No vendemos ni cedemos tus datos, no hay publicidad y tus rutas no son públicas.</p>
 
         <h2>Ubicación y Bluetooth en el móvil</h2>
-        <p>La app usa el Bluetooth para conectarse a tu dispositivo Trackify y mantiene un servicio en primer plano (con notificación visible) para seguir grabando con la pantalla apagada. La ubicación la mide el GPS del dispositivo Trackify; el permiso de ubicación del móvil lo pide Android para poder buscar dispositivos Bluetooth.</p>
+        <p>La app usa el Bluetooth para conectarse a tu dispositivo Trackify y mantiene un servicio en primer plano (con notificación visible) para seguir grabando con la pantalla apagada. La ubicación del móvil se usa cuando eliges grabar con él: para medir la ruta y para enseñarte en el mapa antes de salir; esa posición previa no se guarda ni se manda a nuestros servidores. Si grabas con el dispositivo Trackify, la posición es la de su GPS y no hace falta la del móvil. En Android 11 o anterior, el permiso de ubicación también hace falta para buscar dispositivos Bluetooth.</p>
 
         <h2>Dónde se guardan</h2>
         <p>En servidores en la Unión Europea: base de datos y fotos en Supabase (París) y la aplicación en Render. Las comunicaciones van cifradas (HTTPS).</p>
+        <p>El fondo de los mapas lo da OpenFreeMap: al abrir uno, tu móvil o navegador le pide los trozos de mapa de esa zona, así que recibe tu dirección IP. No le mandamos tu cuenta ni tus rutas.</p>
 
         <h2>Quién puede verlos</h2>
         <p>Solo tú. Los administradores de Trackify pueden acceder a las cuentas únicamente para dar soporte o moderar (por ejemplo, eliminar contenido inapropiado o bloquear un uso indebido).</p>

@@ -16,6 +16,18 @@ android {
         versionName = "1.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // El mapa trae código nativo para cada procesador: solo los de los móviles (los x86 son de emuladores)
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
+    }
+
+    // Comprimido dentro de la APK: se descarga de GitHub y pesa menos de la mitad
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 
     buildFeatures {
@@ -64,8 +76,9 @@ dependencies {
     // Carga de imágenes (foto de perfil de Google por URL y fotos locales)
     implementation("io.coil-kt:coil:2.7.0")
 
-    // Mapa OpenStreetMap para la trazada de la ruta (gratis, sin API key)
-    implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // Mapa de la trazada: MapLibre con datos de OpenFreeMap (gratis, sin clave). La variante OpenGL va también
+    // en móviles antiguos; la normal pide Vulkan
+    implementation("org.maplibre.gl:android-sdk-opengl:13.8.1")
 
     // Inicio de sesión con Google (Credential Manager)
     implementation("androidx.credentials:credentials:1.5.0")

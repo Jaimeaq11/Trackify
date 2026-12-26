@@ -14,14 +14,20 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.net.Uri
 import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
@@ -65,6 +71,13 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private var mirandoDispositivo = false
     private lateinit var layoutEnMarcha: View
     private lateinit var contenido: View
+    private lateinit var zonaMedidor: View
+    private lateinit var zonaMapa: View
+    private lateinit var mapa: MapaRuta
+    private lateinit var posicion: PosicionActual
+    private var avisoPosicion = AvisoPosicion.NINGUNO
+    /** Alto de la barra de estado: el mapa pasa por detrás; los datos en marcha, no. */
+    private var huecoArriba = 0
     private lateinit var cifraMaxIzquierda: View
     private lateinit var cifraDistancia: View
     private lateinit var cifraMaxDerecha: View
@@ -103,6 +116,20 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         }
     }
 
+    // Para el mapa de antes de salir ("Activar"): aquí no se empieza ninguna ruta
+    private val permisoMapaLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { dados ->
+        val sePuedeRepetir = SensoresMovil.permisos.any { shouldShowRequestPermissionRationale(it) }
+        // Si lo denegó para siempre, Android ya no pregunta: solo se arregla en los ajustes de la app
+        if (dados.isNotEmpty() && dados.values.none { it } && !sePuedeRepetir) {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", requireContext().packageName, null))
+            )
+        }
+        actualizarPantalla()
+    }
+
     private val guardarRutaLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { resultado -> alVolverDeGuardar(resultado.data) }
@@ -134,6 +161,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        MapaRutaHelper.inicializar(requireContext()) // antes de inflar el MapView
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -161,6 +193,16 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         layoutFuente = view.findViewById(R.id.layoutFuente)
         layoutEnMarcha = view.findViewById(R.id.layoutEnMarcha)
         contenido = view.findViewById(R.id.contenidoGrabar)
+        zonaMedidor = view.findViewById(R.id.zonaMedidor)
+        zonaMapa = view.findViewById(R.id.zonaMapaGrabar)
+        mapa = MapaRuta(view.findViewById(R.id.mapaGrabar), viewLifecycleOwner, interactivo = false)
+        posicion = PosicionActual(requireContext(), alMoverse = mapa::ponerPosicion, alCambiarAviso = ::pintarAvisoMapa)
+        view.findViewById<View>(R.id.btnActivarUbicacion).setOnClickListener { activarUbicacion() }
+        ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
+            huecoArriba = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top
+            actualizarPantalla()
+            insets
+        }
         cifraMaxIzquierda = view.findViewById(R.id.cifraMaxIzquierda)
         cifraDistancia = view.findViewById(R.id.cifraDistanciaActual)
         cifraMaxDerecha = view.findViewById(R.id.cifraMaxDerecha)
@@ -209,6 +251,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     override fun onPause() {
         super.onPause()
+        posicion.parar()
         Animaciones.latido(vPuntoGrabando, false) // nada animándose con la app en segundo plano
         puntosEstado.parar() // al volver, actualizarPantalla() los pone otra vez
     }
@@ -225,6 +268,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     }
 
     override fun onDestroyView() {
+        posicion.parar()
         Animaciones.latido(vPuntoGrabando, false)
         handler.removeCallbacks(relojCronometro)
         puntosEstado.parar()
@@ -248,6 +292,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     override fun onEstado(estado: ConexionBle.Estado) {
         if (view == null) return
+        if (!ConexionBle.estaConectado) dispositivoConGps = false // al volver, que lo digan sus datos
         conector.pintar(estado)
         actualizarPantalla()
     }
@@ -259,11 +304,19 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         // El dispositivo no avisa al perder o recuperar la señal: se ve en sus datos
         if (telemetria.conGps != dispositivoConGps) {
             dispositivoConGps = telemetria.conGps
-            if (GrabacionRuta.grabando) actualizarPantalla()
+            actualizarPantalla()
+        }
+        val ahora = android.os.SystemClock.elapsedRealtime()
+        if (telemetria.conGps && zonaMapa.isVisible && isResumed && !isHidden && ahora - ultimaPosicionMs >= INTERVALO_MAPA_MS) {
+            ultimaPosicionMs = ahora
+            mapa.ponerPosicion(telemetria.latitud, telemetria.longitud, exacta = true)
         }
     }
 
     private var dispositivoConGps = false
+    /** El dispositivo manda 20 posiciones por segundo: al mapa le basta con una cada dos. */
+    private var ultimaPosicionMs = 0L
+    private val INTERVALO_MAPA_MS = 2_000L
 
     /** Cuándo se escribió por última vez el número (con el móvil llegan ~50 datos por segundo). */
     private var ultimoTextoMs = 0L
@@ -468,7 +521,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             )
             grabando && fuente.esError -> mostrarEstado(fuente.textoEstado, R.color.md_theme_error)
             grabando -> mostrarEstado(fuente.textoEstado, R.color.md_theme_onSurfaceVariant)
-            conMovil -> mostrarEstado("Listo para salir", R.color.estado_listo, "Se graba con el GPS del móvil")
+            conMovil -> mostrarEstado(
+                "Listo para salir", R.color.estado_listo,
+                if (SensoresMovil.tieneGiroscopio) "Se graba con el GPS del móvil"
+                else "Sin inclinación: este móvil no tiene giróscopo"
+            )
             !tieneDispositivos() -> mostrarEstado(
                 "Falta el dispositivo", R.color.md_theme_onSurfaceVariant, "Va montado en la moto y se vincula una vez"
             )
@@ -505,7 +562,9 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         val conRuta = grabando || GrabacionRuta.pendiente || GrabacionRuta.subiendo
         (activity as? MainActivity)?.actualizarBarras()
         btnMinimizar.visibility = if (grabando) View.VISIBLE else View.GONE
+        mostrarMapa(!conRuta)
         contenido.updatePadding(
+            top = if (conRuta) huecoArriba + resources.getDimensionPixelSize(R.dimen.grabar_arriba) else 0,
             bottom = resources.getDimensionPixelSize(if (grabando) R.dimen.margen else R.dimen.hueco_barra)
         )
         Animaciones.mostrar(layoutEnMarcha, conRuta)
@@ -587,6 +646,39 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
         handler.removeCallbacks(relojCronometro)
         relojCronometro.run()
+    }
+
+    // ---------- Mapa de antes de salir ----------
+
+    /**
+     * Antes de salir, el mapa con tu posición; con ruta, el medidor en su sitio y el GPS del mapa parado.
+     * La posición es de lo elegido para grabar: con el dispositivo no hace falta la ubicación del móvil.
+     */
+    private fun mostrarMapa(visible: Boolean) {
+        zonaMapa.isVisible = visible
+        zonaMedidor.isVisible = !visible
+        // Con el mapa, lo de abajo ocupa lo justo; en marcha, toda la pantalla
+        val peso = if (visible) 0f else 1f
+        if ((contenido.layoutParams as LinearLayout.LayoutParams).weight != peso) {
+            contenido.updateLayoutParams<LinearLayout.LayoutParams> { weight = peso }
+        }
+        val conMovil = fuenteActual() == Origen.MOVIL
+        if (visible && conMovil && isResumed && !isHidden) posicion.empezar() else posicion.parar()
+        if (visible && !conMovil) pintarAvisoMapa(avisoDispositivo(ConexionBle.estaConectado, dispositivoConGps))
+    }
+
+    private fun pintarAvisoMapa(aviso: AvisoPosicion) {
+        val v = view ?: return
+        avisoPosicion = aviso
+        v.findViewById<View>(R.id.avisoMapaGrabar).isVisible = aviso != AvisoPosicion.NINGUNO
+        v.findViewById<View>(R.id.tvAtribucionGrabar).isVisible = aviso == AvisoPosicion.NINGUNO
+        v.findViewById<View>(R.id.btnActivarUbicacion).isVisible = aviso.seActiva
+        v.findViewById<TextView>(R.id.tvAvisoMapaGrabar).text = aviso.texto
+    }
+
+    private fun activarUbicacion() {
+        if (avisoPosicion == AvisoPosicion.SIN_PERMISO) permisoMapaLauncher.launch(SensoresMovil.permisos)
+        else startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
     }
 
     private fun actualizarCronometro() {

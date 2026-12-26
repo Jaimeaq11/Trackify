@@ -13,7 +13,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.google.android.material.progressindicator.CircularProgressIndicator
-import org.osmdroid.views.MapView
+import org.maplibre.android.maps.MapView
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -34,7 +34,7 @@ class MapaRutaActivity : AppCompatActivity() {
                 .putExtra(EXTRA_RUTA_NOMBRE, nombre)
     }
 
-    private lateinit var mapa: MapView
+    private lateinit var mapa: MapaRuta
     private lateinit var progress: CircularProgressIndicator
     private lateinit var layoutVacio: View
     private lateinit var btnCentrar: View
@@ -55,19 +55,23 @@ class MapaRutaActivity : AppCompatActivity() {
             return
         }
 
-        mapa = findViewById(R.id.mapaCompleto)
         progress = findViewById(R.id.progressMapaCompleto)
         layoutVacio = findViewById(R.id.layoutMapaCompletoVacio)
         btnCentrar = findViewById(R.id.btnCentrarRuta)
         cardLeyenda = findViewById(R.id.cardLeyendaMapa)
 
-        mapa.contentDescription = "Mapa de ${intent.getStringExtra(EXTRA_RUTA_NOMBRE).orEmpty()}"
+        val vistaMapa = findViewById<MapView>(R.id.mapaCompleto)
+        vistaMapa.contentDescription = "Mapa de ${intent.getStringExtra(EXTRA_RUTA_NOMBRE).orEmpty()}"
         findViewById<View>(R.id.btnVolverMapa).setOnClickListener { finish() }
 
         aplicarInsets()
 
-        MapaRutaHelper.prepararMapa(mapa, interactivo = true)
-        btnCentrar.setOnClickListener { MapaRutaHelper.centrarEnRuta(mapa, puntos) }
+        val panelInferior = findViewById<View>(R.id.panelInferiorMapa)
+        mapa = MapaRuta(vistaMapa, this, interactivo = true) {
+            // De la leyenda para abajo, con algo de aire
+            vistaMapa.height - panelInferior.top - cardLeyenda.top + (24 * resources.displayMetrics.density).toInt()
+        }
+        btnCentrar.setOnClickListener { mapa.centrarEnRuta(puntos) }
 
         cargarTrazada()
     }
@@ -89,21 +93,6 @@ class MapaRutaActivity : AppCompatActivity() {
             view.updatePadding(bottom = paddingInferior + barras.bottom)
             insets
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (::mapa.isInitialized) mapa.onResume()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        if (::mapa.isInitialized) mapa.onPause()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        if (::mapa.isInitialized) mapa.onDetach()
     }
 
     private fun cargarTrazada() {
@@ -129,7 +118,7 @@ class MapaRutaActivity : AppCompatActivity() {
                     }
                     cardLeyenda.visibility = View.VISIBLE
                     btnCentrar.isVisible = true
-                    MapaRutaHelper.pintarTrazada(mapa, recibidos)
+                    mapa.pintarTrazada(recibidos)
                 }
 
                 override fun onFailure(call: Call<List<PuntoResponse>>, t: Throwable) {

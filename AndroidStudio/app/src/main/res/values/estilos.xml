@@ -333,4 +333,14 @@
         <item name="android:activityCloseEnterAnimation">@anim/pantalla_volver_entrar</item>
         <item name="android:activityCloseExitAnimation">@anim/pantalla_volver_salir</item>
     </style>
+    <!-- De quién es el mapa: obligatorio a la vista en todos. En dp: con la letra grande no cabía en una línea -->
+    <style name="Widget.Trackify.AtribucionMapa" parent="Widget.AppCompat.TextView">
+        <item name="android:background">@drawable/bg_atribucion</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:text">OpenFreeMap © OpenMapTiles © OpenStreetMap</item>
+        <item name="android:textAppearance">@style/TextAppearance.Trackify.LabelSmall</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textSize">11dp</item>
+    </style>
 </resources>

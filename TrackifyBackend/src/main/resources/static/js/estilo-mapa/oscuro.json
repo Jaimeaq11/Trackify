@@ -1,0 +1,863 @@
+{
+ "version": 8,
+ "name": "Trackify oscuro",
+ "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+ "sources": {
+  "mapa": {
+   "type": "vector",
+   "url": "https://tiles.openfreemap.org/planet"
+  }
+ },
+ "layers": [
+  {
+   "id": "fondo",
+   "type": "background",
+   "paint": {
+    "background-color": "#141618"
+   }
+  },
+  {
+   "id": "pueblo",
+   "type": "fill",
+   "source": "mapa",
+   "source-layer": "landuse",
+   "minzoom": 9,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "residential",
+      "suburb",
+      "neighbourhood"
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#1B1E20"
+   }
+  },
+  {
+   "id": "bosque",
+   "type": "fill",
+   "source": "mapa",
+   "source-layer": "landcover",
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "wood"
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#191F1C"
+   }
+  },
+  {
+   "id": "agua",
+   "type": "fill",
+   "source": "mapa",
+   "source-layer": "water",
+   "paint": {
+    "fill-color": "#23404F"
+   }
+  },
+  {
+   "id": "rio",
+   "type": "line",
+   "source": "mapa",
+   "source-layer": "waterway",
+   "minzoom": 8,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "river",
+      "canal"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#23404F",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.6,
+     12,
+     1.2,
+     16,
+     3
+    ]
+   }
+  },
+  {
+   "id": "edificio",
+   "type": "fill",
+   "source": "mapa",
+   "source-layer": "building",
+   "minzoom": 14,
+   "paint": {
+    "fill-color": "#24282B"
+   }
+  },
+  {
+   "id": "limite",
+   "type": "line",
+   "source": "mapa",
+   "source-layer": "boundary",
+   "filter": [
+    "all",
+    [
+     "<=",
+     [
+      "get",
+      "admin_level"
+     ],
+     4
+    ],
+    [
+     "!=",
+     [
+      "get",
+      "maritime"
+     ],
+     1
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#44494D",
+    "line-width": 1,
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "tren",
+   "type": "line",
+   "source": "mapa",
+   "source-layer": "transportation",
+   "minzoom": 11,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "rail"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#33373A",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.4,
+     12,
+     0.8,
+     16,
+     2
+    ]
+   }
+  },
+  {
+   "id": "camino",
+   "type": "line",
+   "source": "mapa",
+   "source-layer": "transportation",
+   "minzoom": 14,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "track",
+      "path"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#4D5358",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.3,
+     12,
+     0.6,
+     16,
+     2
+    ]
+   }
+  },
+  {
+   "id": "calle",
+   "type": "line",
+   "source": "mapa",
+   "source-layer": "transportation",
+   "minzoom": 12,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "minor",
+      "service"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#4D5358",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.4,
+     12,
+     0.9,
+     16,
+     7
+    ]
+   }
+  },
+  {
+   "id": "carretera-local",
+   "type": "line",
+   "source": "mapa",
+   "source-layer": "transportation",
+   "minzoom": 8,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "tertiary"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#7B8187",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.8,
+     12,
+     1.8,
+     16,
+     9
+    ]
+   }
+  },
+  {
+   "id": "carretera",
+   "type": "line",
+   "source": "mapa",
+   "source-layer": "transportation",
+   "minzoom": 7,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "secondary"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#92989E",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     1.1,
+     12,
+     2.4,
+     16,
+     11
+    ]
+   }
+  },
+  {
+   "id": "carretera-principal",
+   "type": "line",
+   "source": "mapa",
+   "source-layer": "transportation",
+   "minzoom": 6,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "primary"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#A6ACB2",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     1.4,
+     12,
+     2.8,
+     16,
+     12
+    ]
+   }
+  },
+  {
+   "id": "autovia",
+   "type": "line",
+   "source": "mapa",
+   "source-layer": "transportation",
+   "minzoom": 4,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "trunk",
+      "motorway"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#A6ACB2",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     1.8,
+     12,
+     4,
+     16,
+     15
+    ]
+   }
+  },
+  {
+   "id": "nombre-calle",
+   "type": "symbol",
+   "source": "mapa",
+   "source-layer": "transportation_name",
+   "minzoom": 15,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "minor",
+      "service",
+      "tertiary"
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:es"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Regular"
+    ],
+    "text-size": 11,
+    "text-max-width": 8,
+    "symbol-placement": "line"
+   },
+   "paint": {
+    "text-color": "#9A9EA2",
+    "text-halo-color": "#141618",
+    "text-halo-width": 1.5
+   }
+  },
+  {
+   "id": "nombre-carretera",
+   "type": "symbol",
+   "source": "mapa",
+   "source-layer": "transportation_name",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "has",
+     "ref"
+    ],
+    [
+     "in",
+     [
+      "get",
+      "class"
+     ],
+     [
+      "literal",
+      [
+       "motorway",
+       "trunk",
+       "primary",
+       "secondary",
+       "tertiary"
+      ]
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "get",
+     "ref"
+    ],
+    "text-font": [
+     "Noto Sans Bold"
+    ],
+    "text-size": 11,
+    "text-max-width": 8,
+    "symbol-placement": "line",
+    "text-rotation-alignment": "viewport",
+    "text-pitch-alignment": "viewport",
+    "symbol-spacing": 260,
+    "text-max-angle": 180
+   },
+   "paint": {
+    "text-color": "#9A9EA2",
+    "text-halo-color": "#141618",
+    "text-halo-width": 1.5
+   }
+  },
+  {
+   "id": "aldea",
+   "type": "symbol",
+   "source": "mapa",
+   "source-layer": "place",
+   "minzoom": 13,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "hamlet",
+      "suburb",
+      "neighbourhood",
+      "isolated_dwelling"
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:es"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Regular"
+    ],
+    "text-size": 11,
+    "text-max-width": 8,
+    "symbol-sort-key": [
+     "coalesce",
+     [
+      "get",
+      "rank"
+     ],
+     99
+    ]
+   },
+   "paint": {
+    "text-color": "#9A9EA2",
+    "text-halo-color": "#141618",
+    "text-halo-width": 1.5
+   }
+  },
+  {
+   "id": "villa",
+   "type": "symbol",
+   "source": "mapa",
+   "source-layer": "place",
+   "minzoom": 9,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "village"
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:es"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Regular"
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     9,
+     11,
+     14,
+     15
+    ],
+    "text-max-width": 8,
+    "symbol-sort-key": [
+     "coalesce",
+     [
+      "get",
+      "rank"
+     ],
+     99
+    ]
+   },
+   "paint": {
+    "text-color": "#D0D3D5",
+    "text-halo-color": "#141618",
+    "text-halo-width": 1.5
+   }
+  },
+  {
+   "id": "ciudad-pequena",
+   "type": "symbol",
+   "source": "mapa",
+   "source-layer": "place",
+   "minzoom": 7,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "town"
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:es"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Bold"
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     7,
+     11,
+     14,
+     18
+    ],
+    "text-max-width": 8,
+    "symbol-sort-key": [
+     "coalesce",
+     [
+      "get",
+      "rank"
+     ],
+     99
+    ]
+   },
+   "paint": {
+    "text-color": "#D0D3D5",
+    "text-halo-color": "#141618",
+    "text-halo-width": 1.5
+   }
+  },
+  {
+   "id": "ciudad",
+   "type": "symbol",
+   "source": "mapa",
+   "source-layer": "place",
+   "minzoom": 4,
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "city"
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:es"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Bold"
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     11,
+     12,
+     20
+    ],
+    "text-max-width": 8,
+    "symbol-sort-key": [
+     "coalesce",
+     [
+      "get",
+      "rank"
+     ],
+     99
+    ]
+   },
+   "paint": {
+    "text-color": "#D0D3D5",
+    "text-halo-color": "#141618",
+    "text-halo-width": 1.5
+   }
+  },
+  {
+   "id": "pais",
+   "type": "symbol",
+   "source": "mapa",
+   "source-layer": "place",
+   "filter": [
+    "in",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "literal",
+     [
+      "country"
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:es"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Bold"
+    ],
+    "text-size": 13,
+    "text-max-width": 8,
+    "symbol-sort-key": [
+     "coalesce",
+     [
+      "get",
+      "rank"
+     ],
+     99
+    ]
+   },
+   "paint": {
+    "text-color": "#9A9EA2",
+    "text-halo-color": "#141618",
+    "text-halo-width": 1.5
+   },
+   "maxzoom": 6
+  }
+ ]
+}

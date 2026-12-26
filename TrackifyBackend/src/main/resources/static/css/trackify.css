@@ -29,7 +29,7 @@
     --t-alta: #EA580C;
     --t-extrema: #DC2626;
 
-    --mapa-fondo: #E9E9E6;
+    --mapa-fondo: #F6F6F5;
     --sombra: 0 8px 24px -8px rgba(0, 0, 0, .18);
 
     --radio: 20px;
@@ -61,7 +61,7 @@
         --t-media: #FACC15;
         --t-alta: #FB923C;
         --t-extrema: #F87171;
-        --mapa-fondo: #14171A;
+        --mapa-fondo: #141618;
         --sombra: 0 8px 24px -8px rgba(0, 0, 0, .6);
     }
 }
@@ -84,7 +84,7 @@
     --t-media: #FACC15;
     --t-alta: #FB923C;
     --t-extrema: #F87171;
-    --mapa-fondo: #14171A;
+    --mapa-fondo: #141618;
     --sombra: 0 8px 24px -8px rgba(0, 0, 0, .6);
 }
 
@@ -436,13 +436,8 @@ select.entrada { appearance: none; padding-right: 44px; cursor: pointer;
 .mapa-general .mapa { height: 100%; }
 .mapa-general .zona-mapa { position: relative; min-height: 0; }
 
-/* Leaflet: apagado y claro; en oscuro, el mismo filtro que la app */
+/* Leaflet; los colores del mapa salen de js/estilo-mapa/*.json */
 .mapa.leaflet-container { background: var(--mapa-fondo); font-family: var(--fuente); }
-.mapa .leaflet-tile-pane { filter: grayscale(.85) brightness(1.04) contrast(.88); }
-:root[data-tema="oscuro"] .mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.5); }
-@media (prefers-color-scheme: dark) {
-    :root:not([data-tema="claro"]) .mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.5); }
-}
 .mapa .leaflet-control-attribution { background: color-mix(in srgb, var(--fondo) 80%, transparent) !important; color: var(--texto-2) !important; font-size: 11px !important; }
 .mapa .leaflet-control-attribution a { color: var(--texto-2) !important; }
 .mapa .leaflet-bar a { background: var(--fondo) !important; color: var(--texto) !important; border-color: var(--linea) !important; }

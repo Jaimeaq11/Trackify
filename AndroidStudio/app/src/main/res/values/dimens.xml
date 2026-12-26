@@ -17,4 +17,6 @@
     <dimen name="moto_sin_foto">200dp</dimen>
     <!-- Las tarjetas, a esto del borde y con esto por dentro -->
     <dimen name="margen_tarjeta">16dp</dimen>
+    <!-- Grabar con ruta: aire encima de la línea de estado -->
+    <dimen name="grabar_arriba">20dp</dimen>
 </resources>
