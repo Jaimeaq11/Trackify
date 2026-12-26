@@ -33,8 +33,7 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
         SOLO_APROXIMADA("Trackify necesita tu ubicación precisa para grabar con el móvil", true),
         UBICACION_APAGADA("Activa la ubicación del móvil para grabar", true),
         ESPERANDO_GPS("Esperando señal GPS…"),
-        LISTO("Midiendo con el móvil"),
-        SIN_GIROSCOPIO("Este móvil no tiene giróscopo: se graba sin inclinación", true)
+        LISTO("Midiendo con el móvil")
     }
 
     private const val INTERVALO_GPS_MS = 1_000L
@@ -101,7 +100,8 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     // ---------- FuenteTelemetria ----------
 
     override val origen = Origen.MOVIL
-    override val lista: Boolean get() = midiendo && gpsVigente(SystemClock.elapsedRealtime())
+    // Con la ubicación apagada, no: la última posición aún vale unos segundos y la pantalla se quedaba en "Grabando"
+    override val lista: Boolean get() = midiendo && !apagada && gpsVigente(SystemClock.elapsedRealtime())
     override val conGps: Boolean get() = lista
     override val textoEstado: String get() = estado.texto
     override val esError: Boolean get() = estado.esError
@@ -157,7 +157,6 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
 
     private fun estadoMidiendo(): Estado = when {
         ubicacionApagada(appContext) -> Estado.UBICACION_APAGADA
-        !tieneGiroscopio -> Estado.SIN_GIROSCOPIO
         !gpsVigente(SystemClock.elapsedRealtime()) -> Estado.ESPERANDO_GPS
         else -> Estado.LISTO
     }
@@ -180,8 +179,6 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
         estimador.gps(if (location.hasBearing()) location.bearing.toDouble() else null, velocidadMs, ahora)
         paradoDesdeMs = if (velocidadMs < PARADO_MS) (paradoDesdeMs ?: ahora) else null
         cambiarEstado(estadoMidiendo())
-        // Sin giróscopo solo hay datos al ritmo del GPS
-        if (!tieneGiroscopio) emitir(0.0, ahora)
     }
 
     // En Android 10 o inferior estos métodos no tienen implementación por defecto
@@ -204,6 +201,11 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
             Sensor.TYPE_ACCELEROMETER -> {
                 val ahora = SystemClock.elapsedRealtime()
                 for (i in 0..2) gravedad[i] = filtrosAcelerometro[i].filtrar(event.values[i].toDouble(), ahora, TAU_GRAVEDAD_S).toFloat()
+                // Sin giróscopo, el acelerómetro marca el ritmo: así también se nota que se ha perdido el GPS
+                if (!tieneGiroscopio) {
+                    revisarGps(ahora)
+                    emitir(0.0, ahora)
+                }
             }
             Sensor.TYPE_GYROSCOPE -> alGirar(event.values)
         }
@@ -214,13 +216,17 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
     private fun alGirar(valores: FloatArray) {
         val ahora = SystemClock.elapsedRealtime()
         val giro = floatArrayOf(valores[0], valores[1], valores[2])
-        // Sin posición nueva (túnel, garaje…) se vuelve a "Esperando señal GPS"; con la siguiente, a "Midiendo"
-        if (estado == Estado.LISTO && !gpsVigente(ahora)) cambiarEstado(estadoMidiendo())
+        revisarGps(ahora)
         val desde = paradoDesdeMs
         correccion.muestra(giro, parado = desde != null && ahora - desde >= PARADO_MIN_MS && gpsVigente(ahora))
         val giroVertical = CalculoTumbada.giroVertical(correccion.corregir(giro), gravedad)
         val velocidad = if (gpsVigente(ahora)) velocidadMs else 0.0
         emitir(estimador.giro(giroVertical, velocidad, ahora), ahora)
+    }
+
+    /** Sin posición nueva (túnel, garaje…) se vuelve a "Esperando señal GPS"; con la siguiente, a "Midiendo". */
+    private fun revisarGps(ahora: Long) {
+        if (estado == Estado.LISTO && !gpsVigente(ahora)) cambiarEstado(estadoMidiendo())
     }
 
     private fun gpsVigente(ahora: Long) = ultimoFixMs != 0L && ahora - ultimoFixMs < GPS_CADUCADO_MS

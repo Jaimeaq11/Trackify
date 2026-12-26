@@ -151,7 +151,7 @@ class GuardarRutaActivity : AppCompatActivity() {
             listOfNotNull(
                 "Distancia" to Formato.distancia(GrabacionRuta.distanciaKm()),
                 ("En marcha" to Formato.duracionCorta(GrabacionRuta.segundos)).takeIf { !huboParadas },
-                "Máxima" to Formato.inclinacion(inclinacionMaxima())
+                "Máxima" to Formato.maxima(inclinacionMaxima())
             )
         )
     }

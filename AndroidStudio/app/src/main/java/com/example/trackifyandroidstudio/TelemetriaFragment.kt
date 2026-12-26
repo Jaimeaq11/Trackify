@@ -292,14 +292,19 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         val conMovil = grabando && GrabacionRuta.origen == Origen.MOVIL
         val sinDatos = if (conMovil) !SensoresMovil.lista else !ConexionBle.estaConectado
         val lenta = sinDatos || ultimaVelocidadKmh < CalculoTumbada.VELOCIDAD_MIN_MS * 3.6
-        val sinMedida = !grabando || lenta
+        val sinGiroscopio = fuenteActual() == Origen.MOVIL && !SensoresMovil.tieneGiroscopio
+        val sinMedida = !grabando || lenta || sinGiroscopio
         medidor.apagado = sinMedida
         layoutSinMedida.visibility = if (sinMedida) View.VISIBLE else View.GONE
         // INVISIBLE y no GONE: la altura del medidor no cambia al cruzar los 10 km/h
         layoutNumero.visibility = if (sinMedida) View.INVISIBLE else View.VISIBLE
         tvSinMedidaTitulo.visibility = if (grabando) View.GONE else View.VISIBLE
-        tvSinMedidaTexto.text =
-            if (grabando) "Mide desde 10 km/h" else "Se mide en marcha, a partir de 10 km/h"
+        tvSinMedidaTexto.text = when {
+            sinGiroscopio && grabando -> "Sin inclinación"
+            sinGiroscopio -> "Este móvil no puede medirla: no tiene giróscopo"
+            grabando -> "Mide desde 10 km/h"
+            else -> "Se mide en marcha, a partir de 10 km/h"
+        }
     }
 
     /** Grados enteros (con signo) que se ven ahora en el número. */
@@ -591,9 +596,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         tvTiempoTotal.visibility = if (GrabacionRuta.hayRuta && GrabacionRuta.huboParadas) View.VISIBLE else View.GONE
         val maximos = GrabacionRuta.maximos
         medidor.marcarMaximas(maximos.izquierda, maximos.derecha)
-        cifraMaxIzquierda.pintarCifra("Máx. izquierda", Formato.gradosEnteros(maximos.izquierda))
+        val sinGiroscopio = fuenteActual() == Origen.MOVIL && !SensoresMovil.tieneGiroscopio
+        fun maxima(grados: Double) = if (sinGiroscopio) "—" else Formato.gradosEnteros(grados)
+        cifraMaxIzquierda.pintarCifra("Máx. izquierda", maxima(maximos.izquierda))
         cifraDistancia.pintarCifra("Distancia", Formato.distancia(GrabacionRuta.distanciaKm()), View.TEXT_ALIGNMENT_CENTER)
-        cifraMaxDerecha.pintarCifra("Máx. derecha", Formato.gradosEnteros(maximos.derecha), View.TEXT_ALIGNMENT_VIEW_END)
+        cifraMaxDerecha.pintarCifra("Máx. derecha", maxima(maximos.derecha), View.TEXT_ALIGNMENT_VIEW_END)
     }
 
     // ---------- Bluetooth ----------

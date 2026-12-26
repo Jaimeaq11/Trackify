@@ -20,6 +20,8 @@ class FormatoTest {
         assertEquals("1.240,5 km", Formato.distancia(1240.5))
         assertEquals("112 km/h", Formato.velocidad(112.3))
         assertEquals("42,5°", Formato.inclinacion(42.47))
+        assertEquals("42,5°", Formato.maxima(42.47))
+        assertEquals("—", Formato.maxima(0.0)) // no se midió: un 0,0° parecería un dato
     }
 
     @Test

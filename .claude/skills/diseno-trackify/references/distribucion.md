@@ -83,6 +83,7 @@ mucho, resumido en el otro.
 - Finalizar no borra nada: lleva a guardar, y desde ahí se puede seguir grabando.
 
 **Contenido**
+- Una máxima que no se ha medido sale como "—", nunca "0,0°".
 - De arriba abajo: qué es → lo importante → el detalle → lo opcional.
 - Datos del mismo rango, mismo tamaño y en la misma rejilla (2 o 3 columnas). Ninguno descolgado debajo en pequeño.
 - Izquierda y derecha siempre en su lado de la pantalla, nunca al revés ni una encima de otra.
@@ -119,6 +120,7 @@ mucho, resumido en el otro.
    La línea de debajo solo dice lo que la app sabe: antes de grabar el GPS del móvil no está encendido, así que no
    pone "GPS con señal" sino "Se graba con el GPS del móvil".
 2. Medidor apagado, sin número ni punto: "Se mide en marcha, a partir de 10 km/h". Un 0° enorme parecía una medida.
+   Con el móvil elegido y sin giróscopo: "Este móvil no puede medirla: no tiene giróscopo".
 3. Selector Móvil / Dispositivo, con lo último usado. Dispositivo se puede elegir aunque no haya ninguno vinculado; esa
    elección no se recuerda, para que la app siga abriendo en Móvil. Al cambiar de opción **nada se mueve**: el hueco del
    texto y del enlace está reservado y solo aparecen o desaparecen.
@@ -127,7 +129,8 @@ mucho, resumido en el otro.
 5. Al iniciar sin señal GPS, pop up "Buscando ubicación…": con señal la ruta empieza sola; "Empezar sin GPS" es para salir de
    un garaje. El tiempo no cuenta mientras se busca.
 6. Con el ahorro de batería del móvil puesto, antes de todo eso sale "Tu ruta se puede cortar", con "Cambiar ajuste" y
-   "Empezar igualmente". Si elige lo segundo no se repite: queda una línea encima del botón con "Arreglar".
+   "Empezar igualmente". Si elige lo segundo no se repite: queda una línea encima del botón con "Arreglar". Lleva a donde se quita en ese móvil (en Android 11 o inferior, menos Xiaomi, la lista
+   de Android, con los pasos en un aviso breve).
 
 7. Con el dispositivo conectado y sin calibrar, una línea bajo el selector: "Dispositivo sin calibrar", con "Calibrar". No
    impide empezar, se quita al calibrar y su hueco está reservado (el mismo de "Vincular dispositivo").
@@ -136,8 +139,8 @@ No va aquí: recalibrar, motos, ajustes ni estadísticas. Iniciar ruta nunca pid
 
 ### Grabar, en marcha
 1. Arriba: flecha para minimizar, punto rojo "Grabando" y tiempo. Con el dispositivo, su icono de Bluetooth; si se
-   pierde, "Reconectando…" en gris, sin pop up. Sin señal, "Esperando señal GPS…", también en gris.
-2. Centro: inclinación enorme, con arco y lado. Por debajo de 10 km/h, "Mide desde 10 km/h" en vez de un número.
+   pierde, "Reconectando…" en gris, sin pop up. Sin señal, "Esperando señal GPS…", también en gris; con la ubicación del móvil apagada, "Activa la ubicación del móvil para grabar".
+2. Centro: inclinación enorme, con arco y lado. Por debajo de 10 km/h, "Mide desde 10 km/h" en vez de un número. Sin giróscopo, "Sin inclinación".
 3. Debajo: velocidad (el segundo dato más grande), distancia y máximas de cada lado.
 4. Abajo: "Finalizar ruta", solo, y sin azul.
 

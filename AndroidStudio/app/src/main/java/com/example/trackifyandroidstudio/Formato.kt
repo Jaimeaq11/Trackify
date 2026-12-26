@@ -70,6 +70,9 @@ object Formato {
     /** 42.47 → "42,5°" */
     fun inclinacion(grados: Double): String = String.format(localeEs, "%.1f°", grados)
 
+    /** Máxima de una ruta o moto: un 0 exacto es que no se midió (sin giróscopo, o sin llegar a 10 km/h). */
+    fun maxima(grados: Double): String = if (grados > 0) inclinacion(grados) else "—"
+
     /** 42.47 → "42°", para leerlo de un vistazo */
     fun gradosEnteros(grados: Double): String = "${grados.roundToInt()}°"
 

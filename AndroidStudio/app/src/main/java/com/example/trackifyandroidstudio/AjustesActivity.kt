@@ -23,7 +23,11 @@ class AjustesActivity : AppCompatActivity() {
         prepararInterruptor(R.id.rowPantallaEncendida, R.id.switchPantallaEncendida, Ajustes.pantallaEncendida(this)) {
             Ajustes.guardarPantallaEncendida(this, it)
         }
-        findViewById<View>(R.id.rowPermisos).setOnClickListener { AhorroBateria.abrirAjustesApp(this) }
+        findViewById<View>(R.id.rowPermisos).setOnClickListener {
+            // Si está en rojo y en la ficha de la app no se puede quitar, se va a donde sí
+            if (AhorroBateria.activo(this) && AhorroBateria.seQuitaEnLista) AhorroBateria.abrirAjuste(this)
+            else AhorroBateria.abrirAjustesApp(this)
+        }
         abrirCon(R.id.rowCuenta) { Intent(this, CuentaActivity::class.java) }
         abrirCon(R.id.rowAcercaDe) { Intent(this, AcercaDeActivity::class.java) }
         findViewById<TextView>(R.id.tvResumenAcercaDe).text = "Versión ${BuildConfig.VERSION_NAME} y privacidad"

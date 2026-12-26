@@ -227,8 +227,8 @@ class RutaDetalleActivity : AppCompatActivity() {
                 ("En marcha" to Formato.duracionCorta(ruta.duracionSegundos)).takeIf { !huboParadas },
                 "Vel. máxima" to Formato.velocidad(ruta.velocidadMaxima),
                 media.takeIf { huboParadas },
-                "Máx. izquierda" to Formato.inclinacion(ruta.inclinacionMaxIzquierda),
-                "Máx. derecha" to Formato.inclinacion(ruta.inclinacionMaxDerecha),
+                "Máx. izquierda" to Formato.maxima(ruta.inclinacionMaxIzquierda),
+                "Máx. derecha" to Formato.maxima(ruta.inclinacionMaxDerecha),
                 media.takeIf { !huboParadas }
             )
         )

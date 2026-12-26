@@ -198,8 +198,8 @@ class MotoDetalleActivity : AppCompatActivity() {
         findViewById<View>(R.id.cifraTiempo).pintarCifra("En marcha", Formato.tiempoTotal(e.segundos))
         findViewById<View>(R.id.cifraVelocidad).pintarCifra("Vel. máxima", Formato.velocidad(e.velocidadMaxima))
         findViewById<View>(R.id.cifraIzquierda)
-            .pintarCifra("Máx. izquierda", Formato.inclinacion(e.inclinacionMaxIzquierda))
-        findViewById<View>(R.id.cifraDerecha).pintarCifra("Máx. derecha", Formato.inclinacion(e.inclinacionMaxDerecha))
+            .pintarCifra("Máx. izquierda", Formato.maxima(e.inclinacionMaxIzquierda))
+        findViewById<View>(R.id.cifraDerecha).pintarCifra("Máx. derecha", Formato.maxima(e.inclinacionMaxDerecha))
 
         // Se mantiene la lista local al día (conectar solo a dispositivos propios)
         m.dispositivoSerie?.let { SessionManager(this).añadirDispositivo(it) }
