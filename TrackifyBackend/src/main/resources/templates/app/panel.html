@@ -50,6 +50,20 @@
             </div>
         </div></div>
 
+        <!-- Como la gráfica de Datos en la app. Sin salidas en el último año no hay nada que comparar -->
+        <section class="tarjeta km-mes" th:if="${#lists.size(kmPorMes.?[km > 0]) > 0}">
+            <h2>Kilómetros por mes</h2>
+            <ul class="barras">
+                <li class="barra" th:each="m : ${kmPorMes}" th:title="${m.nombre} + ': ' + ${@formato.distancia(m.km)}">
+                    <span class="barra-n" th:if="${m.km > 0}" aria-hidden="true" th:text="${@formato.numero(m.km, 0)}">0</span>
+                    <span class="barra-relleno" th:classappend="${m.km == 0} ? 'vacia'" aria-hidden="true"
+                          th:style="'height:' + ${m.pct * 0.7} + '%'"></span>
+                    <span class="barra-mes" aria-hidden="true" th:text="${m.mes}">ene</span>
+                    <span class="sr-only" th:text="${m.nombre} + ': ' + ${@formato.distancia(m.km)}"></span>
+                </li>
+            </ul>
+        </section>
+
         <div class="panel-rejilla">
             <section class="grupo">
                 <div class="tarjeta-cabecera">

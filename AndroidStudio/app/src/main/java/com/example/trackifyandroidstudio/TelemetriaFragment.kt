@@ -419,7 +419,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
                 val motos = response.body()
                 val c = context
                 if (response.isSuccessful && motos != null && c != null) {
-                    SessionManager(c).guardarMotos(motos.map { it.id })
+                    SessionManager(c).guardarMotos(motos)
                     SessionManager(c).guardarDispositivos(motos.mapNotNull { it.dispositivoSerie }.toSet())
                 }
                 if (isAdded) {

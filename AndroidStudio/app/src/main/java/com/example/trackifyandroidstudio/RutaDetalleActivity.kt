@@ -75,6 +75,9 @@ class RutaDetalleActivity : AppCompatActivity() {
             Snackbar.make(rootView, "Cambios guardados", Snackbar.LENGTH_SHORT).show()
         }
     }
+    private val añadirMoto = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) ponerMotoNueva()
+    }
     private val elegirUnaFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         alElegirFotos(listOfNotNull(uri))
     }
@@ -136,9 +139,65 @@ class RutaDetalleActivity : AppCompatActivity() {
         btnAnadirFoto = findViewById(R.id.btnAnadirFoto)
         btnAnadirFoto.setOnClickListener { elegirFotos() }
 
+        findViewById<View>(R.id.btnAvisoMotoAnadir).setOnClickListener {
+            añadirMoto.launch(Intent(this, MotoFormActivity::class.java))
+        }
+        findViewById<View>(R.id.btnAvisoMotoCerrar).setOnClickListener {
+            Ajustes.cerrarAvisoMoto(this, SessionManager(this).obtenerEmail())
+            AvisoMoto.quitar(this)
+            pintarAvisoMoto()
+        }
+
         mostrarDatosRuta()
         cargarTrazada()
         cargarFotos()
+    }
+
+    // ---------- Aviso de moto ----------
+
+    private fun pintarAvisoMoto() {
+        val sesion = SessionManager(this)
+        findViewById<View>(R.id.avisoMoto).isVisible =
+            AvisoMoto.saleEnRuta(ruta.motoId, sesion.obtenerMotos(), Ajustes.avisoMotoCerrado(this, sesion.obtenerEmail()))
+    }
+
+    /** La moto recién añadida se le pone a esta ruta, que es por la que se ha preguntado. */
+    private fun ponerMotoNueva() {
+        val fallo = "Moto añadida, pero no se pudo poner en esta ruta"
+        RetrofitClient.api.obtenerMotos(token).enqueue(object : Callback<List<MotoResponse>> {
+            override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
+                val motos = response.body()
+                if (motos != null) SessionManager(this@RutaDetalleActivity).guardarMotos(motos)
+                if (isFinishing || isDestroyed) return
+                pintarAvisoMoto()
+                val moto = motos?.maxByOrNull { it.id }
+                if (moto == null) {
+                    Snackbar.make(rootView, fallo, Snackbar.LENGTH_LONG).show()
+                    return
+                }
+                val cambios = ActualizarRutaRequest(ruta.nombre, ruta.descripcion.orEmpty(), moto.id)
+                RetrofitClient.api.actualizarRuta(token, ruta.id, cambios).enqueue(object : Callback<RutaResponse> {
+                    override fun onResponse(call: Call<RutaResponse>, response: Response<RutaResponse>) {
+                        if (isFinishing || isDestroyed) return
+                        val editada = response.body()
+                        if (editada != null) {
+                            ruta = editada
+                            mostrarDatosRuta()
+                            setResult(Activity.RESULT_OK)
+                        }
+                        Snackbar.make(rootView, if (editada != null) "Moto añadida a la ruta" else fallo, Snackbar.LENGTH_LONG).show()
+                    }
+
+                    override fun onFailure(call: Call<RutaResponse>, t: Throwable) {
+                        if (!isFinishing && !isDestroyed) Snackbar.make(rootView, fallo, Snackbar.LENGTH_LONG).show()
+                    }
+                })
+            }
+
+            override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) {
+                if (!isFinishing && !isDestroyed) Snackbar.make(rootView, fallo, Snackbar.LENGTH_LONG).show()
+            }
+        })
     }
 
     /** Pide los puntos GPS de la ruta y pinta con ellos la trazada y la gráfica. */
@@ -199,6 +258,7 @@ class RutaDetalleActivity : AppCompatActivity() {
             ruta.motoNombre?.takeIf { it.isNotBlank() }
         ).joinToString("\n")
 
+        pintarAvisoMoto()
         tvDescripcion.text = ruta.descripcion
         findViewById<View>(R.id.seccionDescripcion).isVisible = !ruta.descripcion.isNullOrBlank()
 

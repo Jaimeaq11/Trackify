@@ -87,7 +87,9 @@ data class NuevaRutaRequest(
     val puntos: List<PuntoRequest>,
     /** Serie del dispositivo con el que se grabó: el servidor asocia la ruta a su moto. */
     val dispositivoSerie: String? = null,
-    val motoId: Long? = null
+    val motoId: Long? = null,
+    /** La misma en cada reintento: el servidor reconoce la ruta y no la guarda dos veces. */
+    val claveSubida: String? = null
 )
 
 

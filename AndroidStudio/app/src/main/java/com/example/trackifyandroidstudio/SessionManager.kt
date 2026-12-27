@@ -1,6 +1,7 @@
 package com.example.trackifyandroidstudio
 
 import android.content.Context
+import com.google.gson.Gson
 
 class SessionManager(context: Context) {
 
@@ -72,9 +73,19 @@ class SessionManager(context: Context) {
 
     // ---------- Motos de la cuenta (para saber si hay que pedir una antes de grabar) ----------
 
-    /** Ids de las motos, en el orden de la lista del servidor. */
-    fun guardarMotos(ids: List<Long>) {
-        prefs.edit().putString("MOTOS", ids.joinToString(",")).apply()
+    /** En el orden de la lista del servidor. Con los nombres se puede elegir moto también sin conexión. */
+    fun guardarMotos(motos: List<MotoResponse>) {
+        prefs.edit()
+            .putString("MOTOS", motos.joinToString(",") { it.id.toString() })
+            .putString("MOTOS_NOMBRES", Gson().toJson(motos.map { it.nombre.ifBlank { "${it.marca} ${it.modelo}" } }))
+            .apply()
+    }
+
+    /** Id y nombre de cada una; null si no se han cargado nunca. */
+    fun obtenerMotosConNombre(): List<Pair<Long, String>>? {
+        val ids = obtenerMotos() ?: return null
+        val nombres = Gson().fromJson(prefs.getString("MOTOS_NOMBRES", "[]"), Array<String>::class.java)
+        return ids.mapIndexed { i, id -> id to (nombres.getOrNull(i) ?: "Moto ${i + 1}") }
     }
 
     /** null si todavía no se han cargado nunca (p. ej. sin red desde que se inició sesión). */

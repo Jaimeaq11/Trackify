@@ -117,7 +117,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
                 }
                 // De paso se refrescan los dispositivos propios (para conectar solo a ellos)
                 sesion.guardarDispositivos(lista.mapNotNull { it.dispositivoSerie }.toSet())
-                sesion.guardarMotos(lista.map { it.id })
+                sesion.guardarMotos(lista)
                 pintarMotos(lista)
             }
 

@@ -17,7 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "ruta")
+@Table(name = "ruta", uniqueConstraints =
+    @UniqueConstraint(name = "ruta_clave_subida_unica", columnNames = {"usuario_id", "clave_subida"}))
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -46,6 +47,11 @@ public class Ruta {
     /** El recorrido reducido para dibujarlo en el listado (ver Trazada); vacío si no hubo GPS. */
     @Column(columnDefinition = "text")
     private String trazada;
+
+    /** La pone la app: si reintenta una subida que sí había llegado, se reconoce y no se duplica. */
+    @Column(name = "clave_subida", length = 36)
+    @JsonIgnore
+    private String claveSubida;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

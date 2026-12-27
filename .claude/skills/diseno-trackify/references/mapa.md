@@ -27,12 +27,15 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Saber que no hay que cerrar la app y que la pantalla se puede apagar | En la misma notificación |
 | | Saber que la grabación se ha parado por cerrar la app | Otra notificación; al tocarla, la ruta sigue |
 | | Saber que la ruta lleva 3 min sin GPS («Sin señal GPS desde las 18:22») y qué hacer | Otra notificación, con sonido una vez; se quita sola al volver la señal |
+| | Añadir la moto, si no tiene ninguna | Otra notificación, una sola vez, al día siguiente del registro por la tarde |
 | | Volver a la app | Tocarla |
 | Pestañita (ruta minimizada) | Volver a la ruta | Flecha a la izquierda |
 | | Descartar la ruta | Papelera a la derecha, con confirmación |
 | Rutas | Buscar; filtrar y ordenar | Arriba (el filtro abre una hoja) |
 | | Saber con qué se grabó (icono de móvil o de chip) y, si hay rutas de más de una moto, con cuál | En la tarjeta, junto a la fecha |
 | | Abrir una ruta | Tocar la tarjeta |
+| | Saber que hay rutas sin subir y subirlas ya | Aviso fijo encima de la lista, con «Subir» |
+| | Ver cuáles son y borrar alguna | Tocar ese aviso (abre una hoja); papelera en cada una, con confirmación |
 | | Recargar | Deslizar hacia abajo |
 | Datos | Cambiar entre Resumen y Récords | Arriba del todo |
 | | Elegir periodo (cada apartado, el suyo) | Arriba, bajo el selector |
@@ -48,9 +51,10 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Guardar ruta | Seguir grabando | Arriba a la izquierda |
 | | Nombre, moto, descripción y fotos | En su sección |
 | | Guardar ruta | Abajo |
-| | Ver cómo va la subida de la ruta y las fotos | Pop up sin botones, al pulsar «Guardar ruta» |
+| | Ver cómo va la subida de la ruta y las fotos; si tarda más de 10 s, «Subir más tarde» | Pop up al pulsar «Guardar ruta» |
 | | Descartar ruta | Debajo de Guardar, en rojo |
 | Detalle de ruta | Ampliar el mapa; abrir una foto | Tocarlos |
+| | Añadir la moto, si la ruta no tiene y la cuenta tampoco | Tarjeta bajo el título, con «Añadir» y ✕ (no vuelve). Nunca al iniciar una ruta |
 | | Cambiar la gráfica | Encima de la gráfica |
 | | Ver un punto; ampliar un tramo | Un dedo en la gráfica; tiradores debajo (o dos dedos y doble toque) |
 | | Añadir fotos | En Fotos |
@@ -59,7 +63,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Visor de fotos | Eliminar foto | Arriba a la derecha |
 | Moto | Vincular, calibrar (lo conecta si hace falta) o desvincular el dispositivo | En Dispositivo |
 | | Editar; eliminar | ⋯ |
-| Vincular dispositivo | Elegir dispositivo | Tocar la fila |
+| Vincular dispositivo | Elegir dispositivo | Tocar su tarjeta |
 | | Buscar de nuevo | Abajo |
 | Calibrar | El paso que toca | Abajo |
 | | Cómo poner la moto (dibujo animado, visto desde atrás) | Entre las instrucciones y el botón |
@@ -101,7 +105,6 @@ Ejemplos resueltos con las preguntas de `distribucion.md`. No son funciones apro
 |---|---|---|
 | Compartir o exportar una ruta | ⋯ de esa ruta | Se hace con una sola ruta |
 | Borrar varias rutas | Rutas, manteniendo pulsada una fila | Se hace con varias rutas |
-| Rutas sin subir por falta de cobertura | Aviso fijo encima de la lista, con "Subir" | Es un estado de las rutas, y dura |
 | Kilómetros o millas | Ajustes, en un grupo "Unidades" | Cambia toda la app y se toca una vez |
 | Aviso sonoro al pasar de unos grados | Ajustes › Grabación | Se configura una vez; en marcha no se toca |
 | Comparar dos motos | Datos | Compara varias salidas |

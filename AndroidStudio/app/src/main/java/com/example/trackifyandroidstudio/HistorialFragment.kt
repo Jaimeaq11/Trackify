@@ -12,6 +12,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.work.WorkInfo
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.button.MaterialButton
@@ -45,6 +46,11 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
     private var pintadas: List<RutaResponse> = emptyList()
     private var porAnimar = true
 
+    private lateinit var avisoPendientes: View
+    private var hojaPendientes: HojaPendientes? = null
+    private var cuantasPendientes = 0
+    private var subiendo = false
+
     private var todas: List<RutaResponse> = emptyList()
     private var filtro = FiltroRutas()
 
@@ -75,8 +81,43 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         @Suppress("DEPRECATION")
         (savedInstanceState?.getSerializable(CLAVE_FILTRO) as? FiltroRutas)?.let { filtro = it }
         prepararFiltros(view)
+        prepararPendientes(view)
 
         cargarRutas()
+    }
+
+    // ---------- Rutas sin subir ----------
+
+    private fun prepararPendientes(view: View) {
+        avisoPendientes = view.findViewById(R.id.avisoPendientes)
+        avisoPendientes.setOnClickListener {
+            hojaPendientes = HojaPendientes(requireContext(), alCambiar = ::pintarPendientes).also { it.abrir() }
+        }
+        view.findViewById<View>(R.id.btnSubirPendientes).setOnClickListener {
+            RutasPendientes.subir(requireContext())
+            if (!RutasPendientes.hayInternet(requireContext())) {
+                Snackbar.make(rootView, "No hay internet. En cuanto vuelva, se sube sola.", Snackbar.LENGTH_LONG)
+                    .encimaDeLaBarra(activity).show()
+            }
+        }
+        RutasPendientes.estado(requireContext()).observe(viewLifecycleOwner) { trabajos ->
+            subiendo = trabajos.any { it.state == WorkInfo.State.RUNNING }
+            val antes = cuantasPendientes
+            pintarPendientes()
+            hojaPendientes?.pintar()
+            if (cuantasPendientes < antes) cargarRutas() // la que se ha subido ya sale en la lista
+        }
+    }
+
+    private fun pintarPendientes() {
+        val rutas = RutasPendientes.lista(context ?: return)
+        cuantasPendientes = rutas.size
+        val textos = textoPendientes(rutas)
+        avisoPendientes.isVisible = textos != null
+        if (textos == null) return
+        avisoPendientes.findViewById<TextView>(R.id.tvPendientesTitulo).text = textos.first
+        avisoPendientes.findViewById<TextView>(R.id.tvPendientesTexto).text = if (subiendo) "Subiendo…" else textos.second
+        avisoPendientes.findViewById<View>(R.id.btnSubirPendientes).isVisible = !subiendo && rutas.any { !it.rechazada }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -163,6 +204,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
 
     fun recargarSiExiste() {
         if (isAdded) {
+            if (view != null) pintarPendientes()
             cargarRutas()
         }
     }

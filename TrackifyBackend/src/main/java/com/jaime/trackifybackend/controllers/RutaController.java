@@ -9,6 +9,7 @@ import com.jaime.trackifybackend.repositories.DispositivoRepository;
 import com.jaime.trackifybackend.repositories.MotoRepository;
 import com.jaime.trackifybackend.services.ErrorUsuario;
 import com.jaime.trackifybackend.services.RutaService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -56,7 +57,14 @@ public class RutaController {
             return ResponseEntity.badRequest().body("Usuario no encontrado");
         }
 
+        String clave = dto.getClaveSubida() == null || dto.getClaveSubida().isBlank() ? null : dto.getClaveSubida();
+        if (clave != null) {
+            Ruta yaGuardada = rutaRepository.findByUsuarioAndClaveSubida(usuario, clave).orElse(null);
+            if (yaGuardada != null) return ResponseEntity.ok(yaGuardada.getId());
+        }
+
         Ruta ruta = new Ruta();
+        ruta.setClaveSubida(clave);
         ruta.setNombre(dto.getNombre());
         ruta.setDescripcion(dto.getDescripcion());
         ruta.setFecha(dto.getFecha());
@@ -73,8 +81,14 @@ public class RutaController {
         ruta.setUsuario(usuario);
         ruta.setMoto(motoDeLaRuta(dto, usuario));
 
-        Ruta guardada = rutaService.guardar(ruta, dto.getPuntos() == null ? List.of() : dto.getPuntos());
-        return ResponseEntity.ok(guardada.getId());
+        try {
+            Ruta guardada = rutaService.guardar(ruta, dto.getPuntos() == null ? List.of() : dto.getPuntos());
+            return ResponseEntity.ok(guardada.getId());
+        } catch (DataIntegrityViolationException e) {
+            // El primer intento seguía guardándose cuando llegó este: vale el suyo
+            if (clave == null) throw e;
+            return ResponseEntity.ok(rutaRepository.findByUsuarioAndClaveSubida(usuario, clave).orElseThrow(() -> e).getId());
+        }
     }
 
     /**

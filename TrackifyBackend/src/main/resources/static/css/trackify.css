@@ -556,6 +556,13 @@ dialog.dialogo[open] { animation: aparecer .18s ease-out; }
 .barra-relleno { width: 100%; max-width: 44px; border-radius: 8px 8px 4px 4px; background: var(--azul); }
 .barra-n { font-size: 14px; font-weight: 700; }
 .barra-mes { font-size: 13px; color: var(--texto-2); text-transform: capitalize; }
+.km-mes { margin-top: 12px; }
+.km-mes .barras { list-style: none; margin: 16px 0 0; padding: 0; }
+.km-mes .barra { min-width: 0; }
+.km-mes .barra-relleno { min-height: 4px; }
+.barra-relleno.vacia { height: 4px !important; background: var(--linea); }
+/* Doce meses en un móvil: las etiquetas no caben a tamaño normal */
+@media (max-width: 640px) { .km-mes .barras { gap: 4px; } .km-mes .barra-n, .km-mes .barra-mes { font-size: 11px; } }
 
 .form-linea { display: grid; grid-template-columns: 1fr 1fr 2fr auto; gap: 14px; align-items: end; }
 .form-linea .campo + .campo { margin-top: 0; }

@@ -269,6 +269,8 @@ class OnboardingActivity : AppCompatActivity() {
             onboardingCompletado = true
         )
 
+        if (motoGuardada == null) AvisoMoto.programar(this)
+
         val token = session.obtenerToken()
         if (!token.isNullOrEmpty()) {
             val nombre = nombreInput.trim()

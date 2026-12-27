@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -41,6 +43,7 @@ class GuardarRutaActivity : AppCompatActivity() {
         /** La ruta recién guardada, para poder abrirla desde ese mensaje. */
         const val EXTRA_RUTA = "extra_ruta"
         private const val MAX_FOTOS = 5
+        private const val ESPERA_MAS_TARDE_MS = 10_000L
     }
 
     private lateinit var rootView: View
@@ -60,10 +63,11 @@ class GuardarRutaActivity : AppCompatActivity() {
 
     private var motoElegida: Long? = null
     /** Con el móvil hay que saber a qué moto va la ruta; con el dispositivo lo sabe el servidor por su serie. */
-    private var motoResuelta = false
     private var fotos: List<Uri> = emptyList()
     /** De pulsar Guardar a cerrar la pantalla: ruta y fotos subiéndose. */
     private var ocupada = false
+    private val handler = Handler(Looper.getMainLooper())
+    private var masTarde = Runnable {}
     private val espera by lazy { DialogoEspera(this, R.drawable.ic_routes, conOndas = false) }
 
     private val elegirUnaFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) {
@@ -117,6 +121,7 @@ class GuardarRutaActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(masTarde)
         if (ocupada) espera.cerrar()
         super.onDestroy()
     }
@@ -151,51 +156,35 @@ class GuardarRutaActivity : AppCompatActivity() {
 
     // ---------- Moto ----------
 
-    private fun prepararMoto(alTerminar: (() -> Unit)? = null) {
-        if (GrabacionRuta.origen != Origen.MOVIL) {
-            motoResuelta = true
-            return
-        }
+    private fun prepararMoto() {
+        if (GrabacionRuta.origen != Origen.MOVIL) return
+        // Las guardadas en el móvil valen ya, sin esperar al servidor; si contesta, se ponen al día
+        SessionManager(this).obtenerMotosConNombre()?.let { elegirMoto(it) }
         RetrofitClient.api.obtenerMotos(token).enqueue(object : Callback<List<MotoResponse>> {
             override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
-                if (isFinishing || isDestroyed) return
-                val motos = response.body()?.takeIf { response.isSuccessful }
-                if (motos == null) sinListaDeMotos() else ponerMotos(motos)
-                alTerminar?.invoke()
+                val motos = response.body() ?: return
+                SessionManager(applicationContext).guardarMotos(motos)
+                // Con la ruta ya guardándose o el campo a la vista (puede haber elegido) no se toca nada
+                if (isFinishing || isDestroyed || ocupada || tilMoto.isVisible) return
+                elegirMoto(motos.map { it.id to it.nombre.ifBlank { "${it.marca} ${it.modelo}" } })
             }
 
-            override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) {
-                if (isFinishing || isDestroyed) return
-                sinListaDeMotos()
-                alTerminar?.invoke()
-            }
+            override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) = Unit
         })
     }
 
-    private fun ponerMotos(motos: List<MotoResponse>) {
-        if (motoResuelta && tilMoto.isVisible) return // ya puede haber elegido
-        val sesion = SessionManager(this)
-        sesion.guardarMotos(motos.map { it.id })
-        motoResuelta = true
-        when (val decision = EleccionFuente.motoAlGuardar(motos.map { it.id }, sesion.obtenerUltimaMotoMovil())) {
+    private fun elegirMoto(motos: List<Pair<Long, String>>) {
+        when (val decision = EleccionFuente.motoAlGuardar(motos.map { it.first }, SessionManager(this).obtenerUltimaMotoMovil())) {
             is MotoAlGuardar.Directa -> motoElegida = decision.id
             MotoAlGuardar.Ninguna -> motoElegida = null
             is MotoAlGuardar.Elegir -> {
                 motoElegida = decision.preseleccion
-                val nombres = motos.map { it.nombre.ifBlank { "${it.marca} ${it.modelo}" } }
-                acMoto.setSimpleItems(nombres.toTypedArray())
-                acMoto.setText(nombres[motos.indexOfFirst { it.id == decision.preseleccion }.coerceAtLeast(0)], false)
-                acMoto.setOnItemClickListener { _, _, posicion, _ -> motoElegida = motos[posicion].id }
+                acMoto.setSimpleItems(motos.map { it.second }.toTypedArray())
+                acMoto.setText((motos.firstOrNull { it.first == decision.preseleccion } ?: motos.first()).second, false)
+                acMoto.setOnItemClickListener { _, _, posicion, _ -> motoElegida = motos[posicion].first }
                 tilMoto.isVisible = true
             }
         }
-    }
-
-    /** Sin red: con una sola moto en la caché se sabe cuál es; si no, habrá que volver a preguntar al guardar. */
-    private fun sinListaDeMotos() {
-        val unica = SessionManager(this).obtenerMotos()?.singleOrNull() ?: return
-        motoElegida = unica
-        motoResuelta = true
     }
 
     // ---------- Fotos ----------
@@ -263,24 +252,7 @@ class GuardarRutaActivity : AppCompatActivity() {
     private fun guardar() {
         if (ocupada || GrabacionRuta.subiendo) return
         ocupar()
-        if (motoResuelta) {
-            subirRuta()
-            return
-        }
-        // Sin saber la moto no se guarda a ciegas: sin red la subida tampoco saldría
-        prepararMoto {
-            when {
-                !motoResuelta -> {
-                    desocupar()
-                    avisar("Hace falta conexión para guardar la ruta. No se pierde: sigue en el móvil.")
-                }
-                tilMoto.isVisible -> { // acaba de aparecer el campo: que la elija
-                    desocupar()
-                    avisar("Elige con qué moto has hecho la ruta")
-                }
-                else -> subirRuta()
-            }
-        }
+        subirRuta()
     }
 
     private fun subirRuta() {
@@ -305,64 +277,108 @@ class GuardarRutaActivity : AppCompatActivity() {
             origen = (GrabacionRuta.origen ?: Origen.DISPOSITIVO).name,
             puntos = puntos,
             dispositivoSerie = serieDeLaRuta(GrabacionRuta.origen, GrabacionRuta.serie, ConexionBle.serieConectada),
-            motoId = moto
+            motoId = moto,
+            claveSubida = GrabacionRuta.claveDeSubida(SessionManager(this).obtenerEmail())
         )
         val sesion = SessionManager(applicationContext)
-        RetrofitClient.api.guardarRuta(token, ruta).enqueue(object : Callback<Long> {
+        moto?.let { sesion.guardarUltimaMotoMovil(it) }
+        val subida = RetrofitClient.api.guardarRuta(token, ruta)
+        ofrecerMasTarde("Guardando ruta", subida)
+        subida.enqueue(object : Callback<Long> {
             override fun onResponse(call: Call<Long>, response: Response<Long>) {
-                GrabacionRuta.subiendo = false
-                if (!response.isSuccessful) {
-                    falloAlGuardar()
-                    return
-                }
-                moto?.let { sesion.guardarUltimaMotoMovil(it) }
-                // Ya está en el servidor: se borra del móvil aunque esta pantalla ya no exista
-                GrabacionRuta.terminar()
-                if (isFinishing || isDestroyed) return
                 val id = response.body()
-                if (id == null) cerrarCon("Ruta guardada") else subirFotos(ruta.guardadaComo(id))
+                if (response.isSuccessful && id != null) {
+                    // Ya está en el servidor: se borra del móvil aunque esta pantalla ya no exista
+                    GrabacionRuta.subiendo = false
+                    GrabacionRuta.terminar()
+                    if (!isFinishing && !isDestroyed) subirFotos(ruta, id)
+                } else if (Respuesta.de(response.code()) == Respuesta.Rechazada) {
+                    GrabacionRuta.subiendo = false
+                    fallo("El servidor no ha aceptado la ruta. No se pierde: sigue en el móvil.")
+                } else dejarParaLuego(ruta)
             }
 
-            override fun onFailure(call: Call<Long>, t: Throwable) {
-                GrabacionRuta.subiendo = false
-                falloAlGuardar()
-            }
+            override fun onFailure(call: Call<Long>, t: Throwable) = dejarParaLuego(ruta)
         })
     }
 
-    private fun falloAlGuardar() {
-        if (isFinishing || isDestroyed) return
-        desocupar()
-        avisar("No se pudo guardar la ruta. Revisa tu conexión: no se pierde, sigue en el móvil.")
+    /** Sin conexión: la ruta queda en el móvil, se sube sola cuando vuelva, y ya se puede empezar otra. */
+    private fun dejarParaLuego(ruta: NuevaRutaRequest) {
+        handler.removeCallbacks(masTarde)
+        RutasPendientes.guardar(this, ruta, fotos) { ilegibles ->
+            GrabacionRuta.subiendo = false
+            if (ilegibles == null) {
+                fallo("No se pudo guardar la ruta. Comprueba que queda espacio en el móvil.")
+                return@guardar
+            }
+            GrabacionRuta.terminar()
+            if (isFinishing || isDestroyed) return@guardar
+            cerrarCon("Ruta guardada en el móvil. Se subirá sola con internet." + avisoIlegibles(ilegibles))
+        }
     }
 
-    /** La ruta ya está guardada: si falla alguna foto, se dice al volver y se puede añadir desde su detalle. */
-    private fun subirFotos(ruta: RutaResponse, posicion: Int = 0, falladas: Int = 0) {
+    private fun avisoIlegibles(cuantas: Int) = when (cuantas) {
+        0 -> ""
+        1 -> " No se pudo leer 1 foto."
+        else -> " No se pudieron leer $cuantas fotos."
+    }
+
+    private fun fallo(texto: String) {
+        if (isFinishing || isDestroyed) return
+        desocupar()
+        avisar(texto)
+    }
+
+    /** Con mala cobertura puede tardar minutos: a los 10 s se puede dejar para luego y seguir. */
+    private fun ofrecerMasTarde(titulo: String, llamada: Call<*>) {
+        handler.removeCallbacks(masTarde)
+        espera.esperando(titulo)
+        masTarde = Runnable {
+            espera.esperando(
+                titulo, "Está tardando. Puedes dejarla en el móvil y se subirá sola.",
+                secundario = DialogoEspera.Boton("Subir más tarde") { llamada.cancel() }
+            )
+        }
+        handler.postDelayed(masTarde, ESPERA_MAS_TARDE_MS)
+    }
+
+    /** La ruta ya está guardada. Si falla una foto por la conexión, esa y las que quedan se suben solas después. */
+    private fun subirFotos(ruta: NuevaRutaRequest, id: Long, posicion: Int = 0, subidas: Int = 0) {
+        handler.removeCallbacks(masTarde)
         if (isFinishing || isDestroyed) return
         if (posicion == fotos.size) {
-            cerrarCon(
-                when (falladas) {
-                    0 -> "Ruta guardada"
-                    1 -> "Ruta guardada, pero no se pudo subir 1 foto"
-                    else -> "Ruta guardada, pero no se pudieron subir $falladas fotos"
-                },
-                ruta
-            )
+            cerrarCon("Ruta guardada." + avisoIlegibles(fotos.size - subidas), ruta.guardadaComo(id))
             return
         }
-        espera.esperando(if (fotos.size == 1) "Subiendo foto" else "Subiendo foto ${posicion + 1} de ${fotos.size}")
+        val titulo = if (fotos.size == 1) "Subiendo foto" else "Subiendo foto ${posicion + 1} de ${fotos.size}"
+        espera.esperando(titulo)
         SubidaFotos.preparar(this, fotos[posicion]) { parte ->
             if (parte == null) {
-                subirFotos(ruta, posicion + 1, falladas + 1)
+                subirFotos(ruta, id, posicion + 1, subidas)
                 return@preparar
             }
-            RetrofitClient.api.subirFotoRuta(token, ruta.id, parte).enqueue(object : Callback<FotoRutaResponse> {
-                override fun onResponse(call: Call<FotoRutaResponse>, response: Response<FotoRutaResponse>) =
-                    subirFotos(ruta, posicion + 1, if (response.isSuccessful) falladas else falladas + 1)
+            val subida = RetrofitClient.api.subirFotoRuta(token, id, parte)
+            if (!isFinishing && !isDestroyed) ofrecerMasTarde(titulo, subida)
+            subida.enqueue(object : Callback<FotoRutaResponse> {
+                override fun onResponse(call: Call<FotoRutaResponse>, response: Response<FotoRutaResponse>) {
+                    if (response.isSuccessful) subirFotos(ruta, id, posicion + 1, subidas + 1)
+                    else fotosParaLuego(ruta, id, posicion, subidas)
+                }
 
-                override fun onFailure(call: Call<FotoRutaResponse>, t: Throwable) =
-                    subirFotos(ruta, posicion + 1, falladas + 1)
+                override fun onFailure(call: Call<FotoRutaResponse>, t: Throwable) = fotosParaLuego(ruta, id, posicion, subidas)
             })
+        }
+    }
+
+    private fun fotosParaLuego(ruta: NuevaRutaRequest, id: Long, desde: Int, subidas: Int) {
+        handler.removeCallbacks(masTarde)
+        RutasPendientes.guardar(this, ruta, fotos.drop(desde), id, subidas) { ilegibles ->
+            if (isFinishing || isDestroyed) return@guardar
+            cerrarCon(
+                if (ilegibles == null) "Ruta guardada, pero faltan fotos por subir"
+                else "Ruta guardada. Las fotos que faltan se subirán solas.",
+                ruta.guardadaComo(id)
+            )
         }
     }
 

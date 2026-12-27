@@ -4,6 +4,7 @@ import com.jaime.trackifybackend.models.Lado;
 import com.jaime.trackifybackend.models.Origen;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -46,6 +47,10 @@ public class NuevaRutaDTO {
 
     /** Dispositivo con el que se grabó, ej. "A1B2C3" (opcional): manda sobre motoId. */
     private String dispositivoSerie;
+
+    /** La misma en cada reintento, para no guardar la ruta dos veces (opcional: las apps antiguas no la mandan). */
+    @Size(max = 36)
+    private String claveSubida;
 
     @Data
     public static class PuntoDTO {

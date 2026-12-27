@@ -64,6 +64,11 @@ class MotoFormActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (SessionManager(this).obtenerToken() == null) { // desde la notificación, tras cerrar sesión
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
         setContentView(R.layout.activity_moto_form)
 
         motoOriginal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -229,6 +234,7 @@ class MotoFormActivity : AppCompatActivity() {
     }
 
     private fun terminar(moto: MotoResponse) {
+        AvisoMoto.quitar(this)
         val mensaje = if (intent.hasExtra(EXTRA_MOTO)) "Moto actualizada" else "Moto «${moto.nombre}» añadida"
         setResult(Activity.RESULT_OK, Intent().putExtra(MotoDetalleActivity.EXTRA_MENSAJE, mensaje))
         finish()

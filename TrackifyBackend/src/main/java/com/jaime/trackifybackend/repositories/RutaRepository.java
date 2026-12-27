@@ -25,6 +25,9 @@ public interface RutaRepository extends JpaRepository<Ruta, Long> {
     /** Una ruta solo si pertenece al usuario (así nadie ve rutas ajenas cambiando el id de la URL). */
     Optional<Ruta> findByIdAndUsuario(Long id, Usuario usuario);
 
+    /** La ruta que ya se guardó con esa clave, si la app está repitiendo la subida. */
+    Optional<Ruta> findByUsuarioAndClaveSubida(Usuario usuario, String claveSubida);
+
     @EntityGraph(attributePaths = "fotos")
     List<Ruta> findByMotoOrderByFechaDescHoraInicioDesc(Moto moto);
 
