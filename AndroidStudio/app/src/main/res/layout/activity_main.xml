@@ -33,7 +33,7 @@
         android:layout_marginBottom="@dimen/barra_margen"
         app:cardBackgroundColor="@color/barra_fondo"
         app:cardCornerRadius="34dp"
-        app:cardElevation="8dp"
+        app:cardElevation="@dimen/barra_sombra"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

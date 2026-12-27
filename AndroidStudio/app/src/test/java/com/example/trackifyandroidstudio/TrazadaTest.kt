@@ -15,6 +15,14 @@ class TrazadaTest {
     }
 
     @Test
+    fun dosSeparadoresSeguidosSonUnCorte() {
+        assertEquals(
+            listOf(false, true, false),
+            leerTrazada("37.12,-6.50,12;;37.13,-6.50,41;37.14,-6.50,5").map { it.corte }
+        )
+    }
+
+    @Test
     fun sinTrazadaOConTextoRaroNoFalla() {
         assertEquals(emptyList<PuntoTrazada>(), leerTrazada(null))
         assertEquals(emptyList<PuntoTrazada>(), leerTrazada(""))

@@ -14,12 +14,22 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** Un punto de la trazada reducida que manda el servidor con cada ruta. */
-data class PuntoTrazada(val latitud: Double, val longitud: Double, val inclinacion: Double)
+data class PuntoTrazada(
+    val latitud: Double,
+    val longitud: Double,
+    val inclinacion: Double,
+    /** No se une con el anterior: entre los dos no hubo GPS. */
+    val corte: Boolean = false
+)
 
-/** "37.12345,-6.54321,12;…" → puntos. Lo que no se entienda se salta. */
-fun leerTrazada(texto: String?): List<PuntoTrazada> = texto.orEmpty().split(';').mapNotNull { punto ->
-    val partes = punto.split(',').mapNotNull { it.toDoubleOrNull() }
-    if (partes.size == 3) PuntoTrazada(partes[0], partes[1], partes[2]) else null
+/** "37.12345,-6.54321,12;…" → puntos. Dos ";" seguidos son un corte. Lo que no se entienda se salta. */
+fun leerTrazada(texto: String?): List<PuntoTrazada> {
+    var corte = false
+    return texto.orEmpty().split(';').mapNotNull { punto ->
+        if (punto.isEmpty()) corte = true
+        val partes = punto.split(',').mapNotNull { it.toDoubleOrNull() }
+        if (partes.size == 3) PuntoTrazada(partes[0], partes[1], partes[2], corte).also { corte = false } else null
+    }
 }
 
 /** La forma de una ruta, sin mapa: cada tramo con el color de su inclinación. */
@@ -49,7 +59,10 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (puntos.size < 2) return
+        if (puntos.size < 2) {
+            if (!degradado) pintarSinRecorrido(canvas)
+            return
+        }
         // Un grado de longitud mide menos cuanto más lejos del ecuador: sin esto saldría estirada
         val estrecho = cos(Math.toRadians(puntos[0].latitud))
         val xs = puntos.map { it.longitud * estrecho }
@@ -79,6 +92,13 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         camino.moveTo(x(0), y(0))
         var color = 0
         for (i in 1 until puntos.size) {
+            if (puntos[i].corte) {
+                if (color != 0) trazar(canvas, color)
+                color = 0
+                camino.reset()
+                camino.moveTo(x(i), y(i))
+                continue
+            }
             val nuevo = MapaRutaHelper.colorPorTumbada(puntos[i].inclinacion)
             if (color != 0 && nuevo != color) {
                 trazar(canvas, color)
@@ -88,7 +108,16 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
             color = nuevo
             camino.lineTo(x(i), y(i))
         }
-        trazar(canvas, color)
+        if (color != 0) trazar(canvas, color)
+    }
+
+    /** Una ruta sin GPS: un icono en vez del hueco vacío, como en la web. */
+    private fun pintarSinRecorrido(canvas: Canvas) {
+        val icono = ContextCompat.getDrawable(context, R.drawable.ic_routes)?.mutate() ?: return
+        icono.setTint(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant))
+        val mitad = (14 * resources.displayMetrics.density).toInt()
+        icono.setBounds(width / 2 - mitad, height / 2 - mitad, width / 2 + mitad, height / 2 + mitad)
+        icono.draw(canvas)
     }
 
     private fun trazar(canvas: Canvas, color: Int) {

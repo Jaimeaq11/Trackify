@@ -99,6 +99,7 @@ class MapaRutaActivity : AppCompatActivity() {
         val token = SessionManager(this).obtenerToken() ?: ""
         progress.visibility = View.VISIBLE
         layoutVacio.visibility = View.GONE
+        findViewById<View>(R.id.tvAtribucionCompleto).isVisible = true
         btnCentrar.isVisible = false
 
         RetrofitClient.api.obtenerPuntosRuta("Bearer $token", rutaId)
@@ -131,6 +132,7 @@ class MapaRutaActivity : AppCompatActivity() {
 
     private fun mostrarVacio(mensaje: String, reintentar: Boolean) {
         cardLeyenda.visibility = View.GONE
+        findViewById<View>(R.id.tvAtribucionCompleto).isVisible = false // no se ve ningún mapa
         if (reintentar) {
             layoutVacio.pintarEstado(R.drawable.ic_cloud_off, mensaje, "Comprueba tu conexión a internet.", "Reintentar") { cargarTrazada() }
         } else {

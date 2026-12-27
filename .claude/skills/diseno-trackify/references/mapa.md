@@ -26,6 +26,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Notificación (también con el móvil bloqueado) | Ver el estado y el tiempo total; en una parada, además el tiempo en marcha | Fija mientras se graba |
 | | Saber que no hay que cerrar la app y que la pantalla se puede apagar | En la misma notificación |
 | | Saber que la grabación se ha parado por cerrar la app | Otra notificación; al tocarla, la ruta sigue |
+| | Saber que la ruta lleva 3 min sin GPS («Sin señal GPS desde las 18:22») y qué hacer | Otra notificación, con sonido una vez; se quita sola al volver la señal |
 | | Volver a la app | Tocarla |
 | Pestañita (ruta minimizada) | Volver a la ruta | Flecha a la izquierda |
 | | Descartar la ruta | Papelera a la derecha, con confirmación |

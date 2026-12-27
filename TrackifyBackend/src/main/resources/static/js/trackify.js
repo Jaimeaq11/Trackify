@@ -325,13 +325,20 @@
         pedir();
     }
 
-    // Minimapas de las listas de rutas: la trazada reducida ("lat,lon,inclinación;…"), coloreada por inclinación
+    // Minimapas de las listas de rutas: la trazada reducida ("lat,lon,inclinación;…"), coloreada por inclinación.
+    // Un hueco entre dos ";" es un corte: ahí no hubo GPS y no se dibuja línea
     document.querySelectorAll(".minimapa[data-trazada]").forEach((caja) => {
-        const puntos = (caja.dataset.trazada || "").split(";").filter(Boolean).map((t) => t.split(",").map(Number));
+        const puntos = [];
+        let corte = false;
+        (caja.dataset.trazada || "").split(";").forEach((t) => {
+            if (!t) { corte = true; return; }
+            puntos.push([...t.split(",").map(Number), corte]);
+            corte = false;
+        });
         if (puntos.length < 2) return; // sin GPS se queda el icono
         const lat0 = puntos.reduce((a, p) => a + p[0], 0) / puntos.length;
         const kx = Math.cos(lat0 * Math.PI / 180);
-        const xy = puntos.map((p) => [p[1] * kx, -p[0], p[2]]);
+        const xy = puntos.map((p) => [p[1] * kx, -p[0], p[2], p[3]]);
         const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
         const x0 = Math.min(...xs), y0 = Math.min(...ys);
         const ancho = Math.max(Math.max(...xs) - x0, 1e-6), alto = Math.max(Math.max(...ys) - y0, 1e-6);
@@ -344,7 +351,7 @@
         svg.setAttribute("viewBox", "0 0 100 100");
         svg.setAttribute("aria-hidden", "true");
         // Cada tramo toma el color de la inclinación del punto al que llega; los vecinos del mismo color se juntan
-        let d = "M" + px(xy[0]) + " " + py(xy[0]), color = franja(xy[1][2]);
+        let d = "M" + px(xy[0]) + " " + py(xy[0]), color = null;
         const trazo = (c, dd) => {
             const path = document.createElementNS(ns, "path");
             path.setAttribute("d", dd);
@@ -356,11 +363,17 @@
             svg.appendChild(path);
         };
         for (let i = 1; i < xy.length; i++) {
+            if (xy[i][3]) {
+                if (color) trazo(color, d);
+                d = "M" + px(xy[i]) + " " + py(xy[i]); color = null;
+                continue;
+            }
             const c = franja(xy[i][2]);
-            if (c !== color) { trazo(color, d); d = "M" + px(xy[i - 1]) + " " + py(xy[i - 1]); color = c; }
+            if (color && c !== color) { trazo(color, d); d = "M" + px(xy[i - 1]) + " " + py(xy[i - 1]); }
+            color = c;
             d += "L" + px(xy[i]) + " " + py(xy[i]);
         }
-        trazo(color, d);
+        if (color) trazo(color, d);
         caja.replaceChildren(svg);
     });
 

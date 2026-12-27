@@ -87,6 +87,7 @@
 
             <!-- Fuera del mapa para que no se mueva a medias con él: siempre en su borde de abajo -->
             <TextView
+                android:id="@+id/tvAtribucionDetalle"
                 style="@style/Widget.Trackify.AtribucionMapa"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

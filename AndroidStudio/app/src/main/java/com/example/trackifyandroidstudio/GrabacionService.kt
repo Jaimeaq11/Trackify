@@ -29,6 +29,8 @@ class GrabacionService : Service(), ObservadorFuente {
         private const val ID_NOTIFICACION = 1
         private const val CANAL_PARADA = "grabacion_parada"
         private const val ID_NOTIFICACION_PARADA = 2
+        private const val CANAL_SIN_GPS = "grabacion_sin_gps"
+        private const val ID_NOTIFICACION_SIN_GPS = 3
         private const val ESPERA_CIERRE_MS = 1_000L
 
         fun arrancar(context: Context) {
@@ -54,7 +56,10 @@ class GrabacionService : Service(), ObservadorFuente {
         val canalParada = NotificationChannel(CANAL_PARADA, "Grabación parada", NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "Aviso si Android para la grabación de una ruta con el móvil"
         }
-        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(canal, canalParada))
+        val canalSinGps = NotificationChannel(CANAL_SIN_GPS, "Sin señal GPS", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "Aviso si la ruta lleva varios minutos sin señal GPS"
+        }
+        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(canal, canalParada, canalSinGps))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -94,6 +99,7 @@ class GrabacionService : Service(), ObservadorFuente {
 
         quitarAvisoParada() // vuelve a grabar: el aviso de un cierre anterior ya no vale
         GrabacionRuta.alCambiarParada = { GrabacionRuta.fuente?.let { onEstadoFuente(it) } }
+        GrabacionRuta.alCambiarSinGps = { avisarSinGps() }
         GrabacionRuta.fuente?.añadirObservador(this)
         GrabacionRuta.reconectarSiHaceFalta()
         return START_STICKY
@@ -113,6 +119,8 @@ class GrabacionService : Service(), ObservadorFuente {
 
     override fun onDestroy() {
         GrabacionRuta.alCambiarParada = null
+        GrabacionRuta.alCambiarSinGps = null
+        getSystemService(NotificationManager::class.java).cancel(ID_NOTIFICACION_SIN_GPS)
         dejarDormir()
         GrabacionRuta.fuente?.quitarObservador(this)
         // La fuente ya puede ser null al terminar la ruta: se quita de las dos por si acaso
@@ -160,6 +168,30 @@ class GrabacionService : Service(), ObservadorFuente {
             getSystemService(NotificationManager::class.java).notify(ID_NOTIFICACION_PARADA, notificacion)
         } catch (_: SecurityException) {
             // Sin permiso de notificaciones no se puede avisar; la ruta sigue en disco igualmente
+        }
+    }
+
+    /** Suena una vez, para enterarse antes de volver con media ruta sin mapa; al volver la señal se quita solo. */
+    private fun avisarSinGps() {
+        val avisos = getSystemService(NotificationManager::class.java)
+        val desde = GrabacionRuta.sinGpsDesdeMs
+        if (desde == null) {
+            avisos.cancel(ID_NOTIFICACION_SIN_GPS)
+            return
+        }
+        val texto = textoSinGps(GrabacionRuta.origen, ubicacionApagada = GrabacionRuta.fuente?.apagada == true)
+        val notificacion = NotificationCompat.Builder(this, CANAL_SIN_GPS)
+            .setSmallIcon(R.drawable.ic_telemetry)
+            .setContentTitle(tituloSinGps(desde))
+            .setContentText(texto)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
+            .setContentIntent(abrirAppIntent())
+            .setAutoCancel(true)
+            .build()
+        try {
+            avisos.notify(ID_NOTIFICACION_SIN_GPS, notificacion)
+        } catch (_: SecurityException) {
+            // Sin permiso de notificaciones: en la pantalla de la ruta también sale "Esperando señal GPS…"
         }
     }
 

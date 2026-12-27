@@ -19,4 +19,6 @@
     <dimen name="margen_tarjeta">16dp</dimen>
     <!-- Grabar con ruta: aire encima de la línea de estado -->
     <dimen name="grabar_arriba">20dp</dimen>
+    <!-- Sombra de lo que flota abajo. En Android 8 sale mucho más oscura, por eso es menor; desde Android 9, values-v28 -->
+    <dimen name="barra_sombra">2dp</dimen>
 </resources>

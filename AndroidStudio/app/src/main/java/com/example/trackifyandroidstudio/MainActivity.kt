@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
 
     /** La última pestaña que no era Grabar: a ella se va al minimizar la ruta. */
     private var ultimaPestana = R.id.nav_rutas
+    private var tecladoAbierto = false
     private val handler = Handler(Looper.getMainLooper())
     private val relojMiniRuta = object : Runnable {
         override fun run() {
@@ -68,6 +69,12 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(fragmentContainer) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.updatePadding(bottom = systemBars.bottom)
+            // Con el teclado abierto (buscar en Rutas) la barra se le subía encima
+            val teclado = insets.isVisible(WindowInsetsCompat.Type.ime())
+            if (teclado != tecladoAbierto) {
+                tecladoAbierto = teclado
+                view.post { actualizarBarras() }
+            }
             insets
         }
         // Arriba, cada pestaña deja su hueco: en Grabar el mapa llega hasta el borde, por detrás de la barra de estado
@@ -187,12 +194,12 @@ class MainActivity : AppCompatActivity() {
     fun actualizarBarras() {
         val enGrabar = fragmentActivo === telemetriaFragment
         val grabando = GrabacionRuta.grabando
-        findViewById<View>(R.id.barraPestanas).isVisible = !(grabando && enGrabar)
+        findViewById<View>(R.id.barraPestanas).isVisible = !(grabando && enGrabar) && !tecladoAbierto
 
         val enPausa = GrabacionRuta.enParada && GrabacionRuta.fuente?.apagada == false
         val estado = estadoMiniRuta(grabando, GrabacionRuta.pendiente, GrabacionRuta.subiendo, enPausa, enGrabar)
         val mini = findViewById<View>(R.id.miniRuta)
-        mini.isVisible = estado != null
+        mini.isVisible = estado != null && !tecladoAbierto
         // En las otras pestañas también se respeta "Mantener la pantalla encendida"
         mini.keepScreenOn = grabando && Ajustes.pantallaEncendida(this)
         dejarHueco(estado != null)

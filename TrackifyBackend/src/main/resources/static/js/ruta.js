@@ -12,8 +12,8 @@
     let limites = null;
     let cursor = null;
 
-    // Índices: p = [lat, lon, velocidad, inclinación (sin signo), "hh:mm:ss", "IZQUIERDA" | "DERECHA" | null]
-    const LAT = 0, LON = 1, VEL = 2, INC = 3, HORA = 4, LADO = 5;
+    // Índices: p = [lat, lon, velocidad, inclinación (sin signo), "hh:mm:ss", "IZQUIERDA" | "DERECHA" | null, corte (no se une al anterior: sin GPS)]
+    const LAT = 0, LON = 1, VEL = 2, INC = 3, HORA = 4, LADO = 5, CORTE = 6;
 
     function cargar() {
         M.cargando(elEstado, "Cargando trazada…");
@@ -36,16 +36,25 @@
     /**
      * Cada tramo entre dos puntos toma el color de la tumbada máxima de sus extremos;
      * los tramos seguidos del mismo color se juntan en una sola línea (como en la app).
+     * Donde no hubo GPS, la línea se corta.
      */
     function pintarTrazada(puntos) {
         const latlngs = puntos.map((p) => [p[LAT], p[LON]]);
 
         // Borde del color del fondo debajo para que la trazada destaque sobre el mapa
-        L.polyline(latlngs, { color: M.css("--fondo"), weight: 9, opacity: 1, interactive: false }).addTo(mapa);
+        const seguidos = [];
+        puntos.forEach((p, i) => { if (i === 0 || p[CORTE]) seguidos.push([]); seguidos[seguidos.length - 1].push(latlngs[i]); });
+        L.polyline(seguidos, { color: M.css("--fondo"), weight: 9, opacity: 1, interactive: false }).addTo(mapa);
 
         let tramo = [latlngs[0]];
         let colorActual = null;
         for (let i = 1; i < puntos.length; i++) {
+            if (puntos[i][CORTE]) {
+                if (colorActual) linea(tramo, colorActual);
+                colorActual = null;
+                tramo = [latlngs[i]];
+                continue;
+            }
             const color = M.colorTumbada(Math.max(Math.abs(puntos[i - 1][INC]), Math.abs(puntos[i][INC])));
             if (colorActual && color !== colorActual) {
                 linea(tramo, colorActual);
@@ -98,18 +107,17 @@
     let kmTotal = 0, conLado = false, desde = 0, hasta = 1;     // ventana visible, en proporción 0..1 de la ruta
     const fmt = (v, d) => v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-    /** Kilómetros acumulados de cada punto; un salto de más de 1 km entre dos puntos seguidos corta la línea (sin GPS). */
+    /** Kilómetros acumulados de cada punto; los huecos sin GPS cortan la línea y no suman. */
     function conKilometros(puntos) {
         const R = 6371, rad = Math.PI / 180;
         let km = 0;
         return puntos.map((p, i) => {
-            let corte = false;
-            if (i > 0) {
+            const corte = i > 0 && !!p[CORTE];
+            if (i > 0 && !corte) {
                 const q = puntos[i - 1];
                 const a = Math.sin((p[LAT] - q[LAT]) * rad / 2) ** 2 +
                           Math.cos(q[LAT] * rad) * Math.cos(p[LAT] * rad) * Math.sin((p[LON] - q[LON]) * rad / 2) ** 2;
-                const d = 2 * R * Math.asin(Math.sqrt(a));
-                if (d > 1) corte = true; else km += d;
+                km += 2 * R * Math.asin(Math.sqrt(a));
             }
             return { km, corte, p };
         });

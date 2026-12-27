@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.isInvisible
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -103,7 +104,8 @@ class HojaFiltros(
     private fun pintarBotones() {
         val quedan = filtro.aplicar(rutas).size
         btnVer.text = if (quedan == 1) "Ver 1 ruta" else "Ver $quedan rutas"
-        btnQuitar.isEnabled = filtro.puestos > 0
+        // Sin filtros no hay nada que quitar: se esconde guardando su hueco, para que nada se mueva
+        btnQuitar.isInvisible = filtro.puestos == 0
     }
 
     private fun <T> grupo(titulo: String, opciones: List<Pair<T, String>>, elegida: T, alElegir: (T) -> Unit) {

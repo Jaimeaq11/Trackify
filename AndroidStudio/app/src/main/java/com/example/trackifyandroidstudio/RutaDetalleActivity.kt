@@ -146,6 +146,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         val token = SessionManager(this).obtenerToken() ?: ""
         progressMapa.visibility = View.VISIBLE
         layoutMapaVacio.visibility = View.GONE
+        findViewById<View>(R.id.tvAtribucionDetalle).isVisible = true
 
         RetrofitClient.api.obtenerPuntosRuta("Bearer $token", ruta.id)
             .enqueue(object : Callback<List<PuntoResponse>> {
@@ -181,6 +182,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvMapaVacio.text = mensaje
         btnReintentarMapa.visibility = if (reintentar) View.VISIBLE else View.GONE
         layoutMapaVacio.visibility = View.VISIBLE
+        findViewById<View>(R.id.tvAtribucionDetalle).isVisible = false // no se ve ningún mapa
     }
 
     private fun mostrarDatosRuta() {

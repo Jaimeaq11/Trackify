@@ -97,6 +97,31 @@ class DetalleRutaWebTest {
                 .andExpect(jsonPath("$[2][5]").value(nullValue()));
     }
 
+    @Test
+    void losMapasSeCortanDondeNoHuboGps() throws Exception {
+        Usuario admin = admin();
+        long id = ruta(admin, null);
+        punto(id, 37.2, -6.9);
+        punto(id, 37.2001, -6.9);
+        punto(id, 0, 0);
+        punto(id, 37.201, -6.9);
+
+        mockMvc.perform(get("/rutas/" + id + "/trazada").with(user(admin.getEmail()).roles("ADMIN")))
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0][6]").value(false))
+                .andExpect(jsonPath("$[1][6]").value(false))
+                .andExpect(jsonPath("$[2][6]").value(true));
+        mockMvc.perform(get("/mapa/trazadas").with(user(admin.getEmail()).roles("ADMIN")))
+                .andExpect(jsonPath("$[0].tramos.length()").value(2))
+                .andExpect(jsonPath("$[0].tramos[0].length()").value(2))
+                .andExpect(jsonPath("$[0].tramos[1].length()").value(1));
+    }
+
+    private void punto(long rutaId, double latitud, double longitud) {
+        jdbc.update("insert into datos (ruta_id, latitud, longitud, velocidad, inclinacion) values (?, ?, ?, 60, 10)",
+                rutaId, latitud, longitud);
+    }
+
     private void punto(long rutaId, double inclinacion, Lado lado) {
         jdbc.update("insert into datos (ruta_id, latitud, longitud, velocidad, inclinacion, lado) values (?, 37.2, -6.9, 60, ?, ?)",
                 rutaId, inclinacion, lado == null ? null : lado.name());

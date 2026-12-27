@@ -81,7 +81,7 @@
 
         const [d0, d1] = periodo();
         const visibles = rutas.filter((r) => r.fecha && (!d0 || r.fecha >= d0) && (!d1 || r.fecha <= d1));
-        const conGps = visibles.filter((r) => r.puntos.length > 0);
+        const conGps = visibles.filter((r) => r.tramos.length > 0);
 
         if (visibles.length === 0) {
             resumen.textContent = "Ninguna ruta en esas fechas.";
@@ -95,9 +95,10 @@
             const color = M.colorTumbada(ruta.inclinacionMaxima);
             const boton = crearBoton(ruta, color);
             lista.appendChild(boton);
-            if (ruta.puntos.length === 0) return;
+            if (ruta.tramos.length === 0) return;
 
-            const linea = L.polyline(ruta.puntos, { color, weight: 4, opacity: 0.85, lineCap: "round", lineJoin: "round" })
+            // Varios tramos: donde no hubo GPS la línea se corta
+            const linea = L.polyline(ruta.tramos, { color, weight: 4, opacity: 0.85, lineCap: "round", lineJoin: "round" })
                 .addTo(mapa)
                 .bindPopup(popup(ruta));
             linea.on("mouseover", () => linea.setStyle({ weight: 7, opacity: 1 }));
@@ -111,7 +112,7 @@
             return;
         }
         M.estado(elEstado, null);
-        todas = L.latLngBounds(conGps.flatMap((r) => r.puntos));
+        todas = L.latLngBounds(conGps.flatMap((r) => r.tramos.flat()));
         verTodas(false);
     }
 
@@ -136,7 +137,7 @@
         meta.className = "meta";
         meta.textContent = fechaCorta(ruta.fecha) + " · " + fmt(ruta.distanciaKm, 1) + " km · " + fmt(ruta.inclinacionMaxima, 1) + "°";
         texto.append(nombre, meta);
-        if (ruta.puntos.length === 0) {
+        if (ruta.tramos.length === 0) {
             const aviso = document.createElement("div");
             aviso.className = "sin-gps";
             aviso.textContent = "Sin datos GPS";
@@ -144,7 +145,7 @@
         }
         boton.append(barra, texto);
         boton.addEventListener("click", () => {
-            if (ruta.puntos.length === 0) window.location.href = elMapa.dataset.detalle + ruta.id;
+            if (ruta.tramos.length === 0) window.location.href = elMapa.dataset.detalle + ruta.id;
             else seleccionar(ruta.id, true);
         });
         return boton;

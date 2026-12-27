@@ -43,6 +43,7 @@ Inclinación (los `tumbada_*`; los tramos no cambian): menos de 15°, 15–30°,
 
 **Figtree** (Google Fonts, licencia OFL), en lugar de Space Grotesk y Roboto. Una sola familia. En la app,
 `@font/figtree` para todo y `@font/figtree_grande` (800) para títulos y números grandes; nunca poner otra fuente.
+En Android 8 los grosores salen de archivos sueltos (`font/`); desde Android 9, del variable (`font-v28/`): si se toca uno, tocar los dos.
 
 | Uso | Tamaño | Peso |
 |---|---|---|
@@ -73,7 +74,8 @@ Inclinación (los `tumbada_*`; los tramos no cambian): menos de 15°, 15–30°,
 - Sigue prohibido el patrón antiguo: tarjeta gris azulada con borde de 1dp.
 - Esquinas: botón principal y barra, redondos del todo; mapas y fotos, 20dp; miniaturas y chips, 12–16dp; hojas
   inferiores, 24dp arriba.
-- Sombra solo en lo que flota: barra de pestañas y botones sobre el mapa.
+- Sombra solo en lo que flota: barra de pestañas y botones sobre el mapa. La de la barra va en `@dimen/barra_sombra` (menor en Android 8, que la
+  pinta mucho más oscura).
 
 ## Piezas
 

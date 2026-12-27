@@ -46,6 +46,9 @@ object GrabacionRuta : ObservadorFuente {
     /** Lo usa el servicio para cambiar la notificación al empezar o terminar una parada. */
     var alCambiarParada: (() -> Unit)? = null
 
+    /** Lo usa el servicio para avisar de que falta el GPS, o quitar el aviso. */
+    var alCambiarSinGps: (() -> Unit)? = null
+
     var grabando = false
         private set
     /** Parada pero todavía sin guardar en el servidor (diálogo abierto, subida fallida o recuperada). */
@@ -103,6 +106,9 @@ object GrabacionRuta : ObservadorFuente {
     private val picoEntrePuntos = PicoEntrePuntos()
 
     private val paradas = DetectorParadas()
+    private val avisoSinGps = AvisoSinGps()
+    /** Desde cuándo falta el GPS, si ya toca avisar. */
+    val sinGpsDesdeMs: Long? get() = avisoSinGps.desdeMs
     private val handler by lazy { Handler(Looper.getMainLooper()) }
     /** Con el dispositivo sin corriente no llega ningún dato: hay que mirarlo cada poco. */
     private val revisionParada = object : Runnable {
@@ -169,6 +175,7 @@ object GrabacionRuta : ObservadorFuente {
         inicioMs = inicioTramoMs
         finMs = 0L
         paradas.iniciar(inicioTramoMs, origen)
+        avisoSinGps.reiniciar()
         grabando = true
         pendiente = false
         guardarEstado()
@@ -197,6 +204,7 @@ object GrabacionRuta : ObservadorFuente {
         if (!pendiente) return
         inicioTramoMs = System.currentTimeMillis()
         paradas.reanudar(inicioTramoMs)
+        avisoSinGps.reiniciar()
         finMs = 0L
         grabando = true
         pendiente = false
@@ -265,6 +273,7 @@ object GrabacionRuta : ObservadorFuente {
         picoEntrePuntos.registrar(telemetria)
         val ahora = System.currentTimeMillis()
         if (paradas.dato(ahora, telemetria.velocidad, telemetria.conGps)) alCambiarDeParada()
+        if (avisoSinGps.dato(ahora, telemetria.conGps, enParada)) alCambiarSinGps?.invoke()
         // Se registra 1 punto cada 2 s (1 por minuto en las paradas) con el pico de inclinación desde el anterior
         val intervalo = if (enParada) INTERVALO_PUNTO_PARADO_MS else INTERVALO_PUNTO_MS
         if (ultimoPuntoMs != 0L && ahora - ultimoPuntoMs < intervalo) return

@@ -7,6 +7,7 @@ import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.repositories.DatosRepository;
 import com.jaime.trackifybackend.repositories.RutaRepository;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
+import com.jaime.trackifybackend.services.Trazada;
 import com.jaime.trackifybackend.models.FotoRuta;
 import com.jaime.trackifybackend.repositories.MotoRepository;
 import com.jaime.trackifybackend.services.ErrorUsuario;
@@ -114,17 +115,24 @@ public class RutasController {
         return "redirect:/rutas/" + id + "#fotos";
     }
 
-    /** Puntos de la trazada en formato compacto: [lat, lon, velocidad, inclinación, "hh:mm:ss", lado]. */
+    /** Puntos de la trazada en formato compacto: [lat, lon, velocidad, inclinación, "hh:mm:ss", lado, corte]. Con corte, no se une al anterior. */
     @GetMapping("/rutas/{id}/trazada")
     @ResponseBody
     public List<Object[]> trazada(@PathVariable Long id, Authentication auth) {
         Ruta ruta = rutaDelUsuario(id, auth);
         List<Object[]> puntos = new ArrayList<>();
+        Datos anterior = null; // null también tras un hueco sin GPS
         for (Datos d : datosRepository.findByRutaOrderByIdAsc(ruta)) {
-            if (!gpsValido(d.getLatitud(), d.getLongitud())) continue;
+            if (!Trazada.conGps(d.getLatitud(), d.getLongitud())) {
+                anterior = null;
+                continue;
+            }
+            boolean corte = !puntos.isEmpty() && (anterior == null || Trazada.haySalto(
+                    anterior.getLatitud(), anterior.getLongitud(), d.getLatitud(), d.getLongitud()));
+            anterior = d;
             puntos.add(new Object[]{
                     d.getLatitud(), d.getLongitud(), d.getVelocidad(), d.getInclinacion(),
-                    d.getHora() == null ? "" : d.getHora().toString(), d.getLado()
+                    d.getHora() == null ? "" : d.getHora().toString(), d.getLado(), corte
             });
         }
         return puntos;
@@ -178,17 +186,25 @@ public class RutasController {
     public List<Map<String, Object>> trazadas(Authentication auth) {
         Usuario usuario = usuarioObligatorio(auth);
 
-        Map<Long, List<double[]>> coordenadas = new HashMap<>();
+        // Cada ruta, partida en tramos donde no hubo GPS o hay un salto imposible
+        Map<Long, List<List<double[]>>> tramosPorRuta = new HashMap<>();
+        Map<Long, double[]> anteriores = new HashMap<>();
         for (Object[] fila : datosRepository.coordenadasDeUsuario(usuario)) {
             double lat = ((Number) fila[1]).doubleValue();
             double lon = ((Number) fila[2]).doubleValue();
-            if (!gpsValido(lat, lon)) continue;
-            coordenadas.computeIfAbsent((Long) fila[0], k -> new ArrayList<>()).add(new double[]{lat, lon});
+            Long rutaId = (Long) fila[0];
+            if (!Trazada.conGps(lat, lon)) {
+                anteriores.remove(rutaId);
+                continue;
+            }
+            List<List<double[]>> tramos = tramosPorRuta.computeIfAbsent(rutaId, k -> new ArrayList<>());
+            double[] anterior = anteriores.put(rutaId, new double[]{lat, lon});
+            if (anterior == null || Trazada.haySalto(anterior[0], anterior[1], lat, lon)) tramos.add(new ArrayList<>());
+            tramos.get(tramos.size() - 1).add(new double[]{lat, lon});
         }
 
         List<Map<String, Object>> resultado = new ArrayList<>();
         for (Ruta ruta : rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario)) {
-            List<double[]> puntos = coordenadas.getOrDefault(ruta.getId(), List.of());
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("id", ruta.getId());
             item.put("nombre", ruta.getNombre());
@@ -196,7 +212,7 @@ public class RutasController {
             item.put("distanciaKm", ruta.getDistanciaKm());
             item.put("duracionSegundos", ruta.getDuracionSegundos());
             item.put("inclinacionMaxima", Math.abs(ruta.getInclinacionMaxima()));
-            item.put("puntos", simplificar(puntos));
+            item.put("tramos", simplificar(tramosPorRuta.getOrDefault(ruta.getId(), List.of())));
             resultado.add(item);
         }
         return resultado;
@@ -215,18 +231,18 @@ public class RutasController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ruta no encontrada"));
     }
 
-    /** El ESP32 manda 0,0 mientras el GPS no tiene señal: esos puntos no se pintan. */
-    private static boolean gpsValido(double lat, double lon) {
-        return Math.abs(lat) > 0.0001 || Math.abs(lon) > 0.0001;
-    }
-
-    /** Se queda con 1 de cada N puntos (siempre con el primero y el último). */
-    private static List<double[]> simplificar(List<double[]> puntos) {
-        if (puntos.size() <= PUNTOS_MAX_MAPA_GENERAL) return puntos;
-        int paso = (int) Math.ceil(puntos.size() / (double) PUNTOS_MAX_MAPA_GENERAL);
-        List<double[]> resultado = new ArrayList<>();
-        for (int i = 0; i < puntos.size(); i += paso) resultado.add(puntos.get(i));
-        resultado.add(puntos.get(puntos.size() - 1));
+    /** Se queda con 1 de cada N puntos de la ruta (siempre con el primero y el último de cada tramo). */
+    private static List<List<double[]>> simplificar(List<List<double[]>> tramos) {
+        int total = tramos.stream().mapToInt(List::size).sum();
+        if (total <= PUNTOS_MAX_MAPA_GENERAL) return tramos;
+        int paso = (int) Math.ceil(total / (double) PUNTOS_MAX_MAPA_GENERAL);
+        List<List<double[]>> resultado = new ArrayList<>();
+        for (List<double[]> puntos : tramos) {
+            List<double[]> tramo = new ArrayList<>();
+            for (int i = 0; i < puntos.size(); i += paso) tramo.add(puntos.get(i));
+            tramo.add(puntos.get(puntos.size() - 1));
+            resultado.add(tramo);
+        }
         return resultado;
     }
 }

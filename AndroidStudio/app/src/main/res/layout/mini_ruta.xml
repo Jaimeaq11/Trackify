@@ -7,7 +7,7 @@
     android:layout_height="@dimen/mini_alto"
     app:cardBackgroundColor="@color/barra_fondo"
     app:cardCornerRadius="34dp"
-    app:cardElevation="8dp"
+    app:cardElevation="@dimen/barra_sombra"
     app:strokeWidth="0dp">
 
     <LinearLayout

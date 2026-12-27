@@ -104,6 +104,8 @@ mucho, resumido en el otro.
 - Esperas que bloquean y pueden alargarse (conectar, buscar ubicación, guardar la ruta): pop up (`DialogoEspera`) con qué está
   haciendo y, si falla, por qué. Las cortas se ven en su sitio (el botón o la barra de carga): un pop up sería un parpadeo.
   En marcha, ninguno.
+- Sin GPS un buen rato en marcha (3 min; un túnel no llega): notificación que suena una vez, con la hora en que se perdió. No
+  sale si la señal se pierde con la moto ya parada.
 - Avisos de algo que ya ha pasado: snackbar. Estados que duran (grabando, sin señal): fijos en pantalla.
 
 **Textos**
@@ -227,7 +229,8 @@ apagar"), con una ayuda corta y sin punto final.
 Una cosa por pantalla en la bienvenida (nombre, moto, foto, país, descripción y, al final, los permisos con su motivo; todo
 se puede dejar para luego: lo que falte se pide al iniciar la ruta), con progreso
 arriba y "Continuar" fijo abajo. En el login: logo, correo,
-contraseña, botón principal y Google debajo.
+contraseña, botón principal y Google debajo. En horizontal, dos columnas: trazada y nombre a la izquierda, formulario a la
+derecha (`layout-land/activity_login.xml`, con los mismos ids: si se cambia uno, cambiar el otro).
 
 ## 5. De dónde sale
 

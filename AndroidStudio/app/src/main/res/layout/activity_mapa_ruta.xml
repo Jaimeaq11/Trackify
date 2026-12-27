@@ -140,7 +140,8 @@
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
-                style="@style/Widget.Trackify.AtribucionMapa"
+            android:id="@+id/tvAtribucionCompleto"
+            style="@style/Widget.Trackify.AtribucionMapa"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp" />
