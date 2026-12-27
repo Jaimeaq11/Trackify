@@ -235,6 +235,53 @@ class RutaControllerTest extends ApiTestBase {
                 .andExpect(status().isUnauthorized());
     }
 
+    // ---------- Subidas repetidas (la app reintenta si se corta la conexión) ----------
+
+    private static String rutaConClave(String nombre, String clave) {
+        return rutaJson(nombre).replaceFirst("\\{", "{ \"claveSubida\": \"" + clave + "\",");
+    }
+
+    @Test
+    void subirDosVecesLaMismaRutaNoLaDuplica() throws Exception {
+        String token = registrarNuevo();
+        String clave = java.util.UUID.randomUUID().toString();
+        String primera = postRuta(token, rutaConClave("Sin cobertura", clave))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String segunda = postRuta(token, rutaConClave("Sin cobertura", clave))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        assertThat(segunda).isEqualTo(primera);
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].claveSubida").doesNotExist());
+        mockMvc.perform(get("/api/rutas/{id}/puntos", primera).header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$", hasSize(3)));
+    }
+
+    @Test
+    void laClaveDeOtroUsuarioNoDevuelveSuRuta() throws Exception {
+        String clave = java.util.UUID.randomUUID().toString();
+        String mia = postRuta(registrarNuevo(), rutaConClave("Mía", clave))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String suya = postRuta(registrarNuevo(), rutaConClave("Suya", clave))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(suya).isNotEqualTo(mia);
+    }
+
+    @Test
+    void sinClaveCadaSubidaEsUnaRuta() throws Exception {
+        String token = registrarNuevo(); // la v1.6 no la manda
+        guardarRuta(token, "Una");
+        guardarRuta(token, "Una");
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$", hasSize(2)));
+    }
+
+    @Test
+    void unaClaveDemasiadoLargaDa400() throws Exception {
+        postRuta(registrarNuevo(), rutaConClave("Larga", "x".repeat(37))).andExpect(status().isBadRequest());
+    }
+
     // ---------- Origen y lado de la tumbada ----------
 
     /** Ruta base sin origen ni lados, más los campos que se le pasen. */

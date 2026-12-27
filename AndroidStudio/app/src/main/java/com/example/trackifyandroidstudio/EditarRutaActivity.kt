@@ -94,7 +94,7 @@ class EditarRutaActivity : AppCompatActivity() {
             override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
                 val motos = response.body()
                 if (isFinishing || isDestroyed || !response.isSuccessful || motos == null) return
-                SessionManager(this@EditarRutaActivity).guardarMotos(motos.map { it.id })
+                SessionManager(this@EditarRutaActivity).guardarMotos(motos)
                 if (reciente) motos.maxByOrNull { it.id }?.let { motoElegida = it.id }
                 pintarMotos(motos)
             }

@@ -49,7 +49,11 @@ class CuentaActivity : AppCompatActivity() {
         }
         MaterialAlertDialogBuilder(this)
             .setTitle("¿Cerrar sesión?")
-            .setMessage("Tendrás que volver a iniciar sesión para registrar y ver tus rutas.")
+            .setMessage(
+                "Tendrás que volver a iniciar sesión para registrar y ver tus rutas." +
+                    if (RutasPendientes.lista(this).isEmpty()) "" else
+                        "\n\nTienes rutas sin subir: se quedan en este móvil y se subirán cuando vuelvas a entrar con esta cuenta."
+            )
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Cerrar sesión") { _, _ ->
                 sessionManager.cerrarSesion()
@@ -167,6 +171,8 @@ class CuentaActivity : AppCompatActivity() {
     private fun salirTrasEliminar() {
         val ctx = this
         ctx.filesDir.listFiles { f -> f.name.startsWith("avatar_") }?.forEach { it.delete() }
+        RutasPendientes.borrarDe(ctx, sessionManager.obtenerEmail())
+        AvisoMoto.quitar(ctx)
         sessionManager.cerrarSesion()
 
         Toast.makeText(ctx, "Cuenta eliminada", Toast.LENGTH_LONG).show()

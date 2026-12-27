@@ -20,6 +20,60 @@
             android:text="Rutas"
             android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
 
+        <!-- Rutas guardadas sin conexión. Al tocarlo se ve cuáles son -->
+        <LinearLayout
+            android:id="@+id/avisoPendientes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen_tarjeta"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_tarjeta_pulsable"
+            android:gravity="center_vertical"
+            android:minHeight="64dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="4dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_cloud_off"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:id="@+id/tvPendientesTitulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                    tools:text="1 ruta sin subir" />
+
+                <TextView
+                    android:id="@+id/tvPendientesTexto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+                    tools:text="Se subirá sola con internet" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSubirPendientes"
+                style="@style/Widget.Trackify.Button.Texto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Subir" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/layoutFiltros"
             android:layout_width="match_parent"

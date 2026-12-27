@@ -62,6 +62,7 @@ class MainActivity : AppCompatActivity() {
 
         // Lista de dispositivos Trackify de la cuenta al día (la conexión BLE solo acepta esos)
         DispositivosBle.sincronizar(this)
+        if (savedInstanceState == null) RutasPendientes.subirSiHay(this)
 
         val fragmentContainer = findViewById<View>(R.id.fragmentContainer)
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigation)

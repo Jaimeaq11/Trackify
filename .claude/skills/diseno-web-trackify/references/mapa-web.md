@@ -7,7 +7,7 @@ actualiza la fila en el mismo commit. Lo que existe también en la app va en el 
 Zonas: **cabecera** (barra fija de arriba), **⋯** (menú arriba a la derecha de lo que afecta), **sobre la lista** (buscador
 y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un formulario o de la página).
 
-> Estado (22/12/2026): la web ya cumple este mapa (rama `feature/rediseno-web`), con el azul y las tarjetas de la app. La foto de perfil se encuadra en un diálogo (círculo fijo, se arrastra y amplía). El Panel enseña resumen, rutas recientes y récords en una sola página (hay sitio), sin pestañas Resumen / Récords; la gráfica de km por mes necesitaría backend y queda como mejora.
+> Estado (22/12/2026): la web ya cumple este mapa (rama `feature/rediseno-web`), con el azul y las tarjetas de la app. La foto de perfil se encuadra en un diálogo (círculo fijo, se arrastra y amplía). El Panel enseña resumen, km por mes, rutas recientes y récords en una sola página (hay sitio), sin pestañas Resumen / Récords.
 
 ## Parte pública
 
@@ -37,7 +37,7 @@ y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un
 | | Mi perfil, Ajustes, Administración (solo admin), Cerrar sesión | Menú de la cuenta, a la derecha |
 | Panel | Mis rutas | Arriba a la derecha, botón principal |
 | | Ver mapa | Arriba a la derecha, secundario |
-| | Elegir periodo | Encima de la gráfica |
+| | Ver los km de cada uno de los 12 últimos meses | En su sección, solo lectura (no se elige periodo) |
 | | Abrir la ruta de un récord o una reciente | Clic en la tarjeta |
 | Rutas | Buscar; filtrar (fechas, moto, grabada con); ordenar | Sobre la lista |
 | | Abrir una ruta | Clic en la tarjeta |

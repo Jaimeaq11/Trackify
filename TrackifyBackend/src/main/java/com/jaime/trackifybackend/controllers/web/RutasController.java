@@ -1,6 +1,8 @@
 package com.jaime.trackifybackend.controllers.web;
 
 import com.jaime.trackifybackend.DTO.Estadisticas;
+import com.jaime.trackifybackend.DTO.KmMes;
+import java.time.LocalDate;
 import com.jaime.trackifybackend.models.Datos;
 import com.jaime.trackifybackend.models.Ruta;
 import com.jaime.trackifybackend.models.Usuario;
@@ -61,6 +63,7 @@ public class RutasController {
         List<Ruta> rutas = rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario);
         model.addAttribute("stats", Estadisticas.de(rutas));
         model.addAttribute("recientes", rutas.stream().limit(5).toList());
+        model.addAttribute("kmPorMes", KmMes.ultimos12(rutas, LocalDate.now()));
         return "app/panel";
     }
 

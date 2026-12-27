@@ -215,7 +215,10 @@ object GrabacionRuta : ObservadorFuente {
         notificar()
     }
 
-    /** Tras guardar la ruta en el servidor o descartarla. */
+    /** Con la ruta ya parada (ver la función del mismo nombre en AlmacenRutas). */
+    fun claveDeSubida(email: String): String = claveDeSubida(email, inicioMs, finMs, puntos.size)
+
+    /** Tras guardar la ruta (en el servidor o a la espera de internet) o descartarla. */
     fun terminar() {
         grabando = false
         pendiente = false

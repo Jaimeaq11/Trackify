@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copia de seguridad de Google y paso a un móvil nuevo en Android 12+; en anteriores manda backup_rules.xml.
-     Fuera la sesión (al reinstalar se vuelve a entrar) y la ruta a medias. Los ajustes sí se copian. -->
+     Fuera la sesión (al reinstalar se vuelve a entrar), la ruta a medias y las que faltan por subir. Los ajustes sí se copian. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="trackify_prefs.xml" />
         <exclude domain="sharedpref" path="ruta_en_curso.xml" />
         <exclude domain="file" path="ruta_en_curso.jsonl" />
+        <exclude domain="file" path="rutas_pendientes" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="trackify_prefs.xml" />
         <exclude domain="sharedpref" path="ruta_en_curso.xml" />
         <exclude domain="file" path="ruta_en_curso.jsonl" />
+        <exclude domain="file" path="rutas_pendientes" />
     </device-transfer>
 </data-extraction-rules>

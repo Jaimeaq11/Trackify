@@ -17,6 +17,7 @@ object Ajustes {
 
     private const val ORIGEN_ELEGIDO = "origen_elegido"
     private const val AHORRO_ACEPTADO = "ahorro_aceptado"
+    private const val AVISO_MOTO_CERRADO = "aviso_moto_cerrado"
 
     private fun prefs(context: Context) = context.getSharedPreferences("trackify_ajustes", Context.MODE_PRIVATE)
 
@@ -47,6 +48,15 @@ object Ajustes {
 
     fun guardarAhorroAceptado(context: Context, aceptado: Boolean) {
         prefs(context).edit().putBoolean(AHORRO_ACEPTADO, aceptado).apply()
+    }
+
+    /** Ha cerrado el aviso de añadir la moto: no vuelve a salir en esa cuenta. */
+    fun avisoMotoCerrado(context: Context, email: String): Boolean =
+        email in prefs(context).getStringSet(AVISO_MOTO_CERRADO, emptySet()).orEmpty()
+
+    fun cerrarAvisoMoto(context: Context, email: String) {
+        val cuentas = prefs(context).getStringSet(AVISO_MOTO_CERRADO, emptySet()).orEmpty()
+        prefs(context).edit().putStringSet(AVISO_MOTO_CERRADO, cuentas + email).apply()
     }
 
     fun aplicarTema(context: Context) {

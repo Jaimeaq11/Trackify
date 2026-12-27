@@ -80,6 +80,9 @@ dependencies {
     // en móviles antiguos; la normal pide Vulkan
     implementation("org.maplibre.gl:android-sdk-opengl:13.8.1")
 
+    // Subir las rutas guardadas sin conexión cuando vuelva internet, también con la app cerrada
+    implementation("androidx.work:work-runtime:2.10.5")
+
     // Inicio de sesión con Google (Credential Manager)
     implementation("androidx.credentials:credentials:1.5.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")

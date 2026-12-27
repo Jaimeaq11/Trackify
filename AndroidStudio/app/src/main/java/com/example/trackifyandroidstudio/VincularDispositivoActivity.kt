@@ -243,7 +243,9 @@ class VincularDispositivoActivity : AppCompatActivity() {
             helperText = "Viene con el dispositivo"
         }
         val etPin = TextInputEditText(tilPin.context).apply {
+            val letra = typeface
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            typeface = letra // Android pone letra de máquina de escribir en los campos de contraseña
             filters = arrayOf(InputFilter.LengthFilter(6))
         }
         tilPin.addView(etPin)

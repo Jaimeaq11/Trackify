@@ -46,7 +46,8 @@ object SubidaFotos {
         }
     }
 
-    private fun comprimir(context: Context, uri: Uri): ByteArray? {
+    /** El JPEG listo para subir, o null si no se pudo leer. Llamar en otro hilo. */
+    fun comprimir(context: Context, uri: Uri): ByteArray? {
         val foto = leer(context, uri, LADO_MAX_PX) ?: return null
         return ByteArrayOutputStream().use { salida ->
             foto.compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, salida)
