@@ -54,6 +54,9 @@ class RutaDetalleActivity : AppCompatActivity() {
     private lateinit var tvFotosVacio: TextView
     private lateinit var btnAnadirFoto: MaterialButton
 
+    /** Los puntos de la ruta; null mientras se cargan o si no se han podido cargar. */
+    private var puntos: List<PuntoResponse>? = null
+
     private var fotos: List<FotoRutaResponse> = emptyList()
     private val token by lazy { "Bearer " + (SessionManager(this).obtenerToken() ?: "") }
 
@@ -217,6 +220,7 @@ class RutaDetalleActivity : AppCompatActivity() {
                         mostrarMapaVacio("No se pudo cargar el mapa", reintentar = true)
                         return
                     }
+                    this@RutaDetalleActivity.puntos = puntos
                     val validos = MapaRutaHelper.puntosValidos(puntos)
                     if (validos.isEmpty()) {
                         mostrarMapaVacio("Esta ruta no tiene datos GPS", reintentar = false)
@@ -284,6 +288,8 @@ class RutaDetalleActivity : AppCompatActivity() {
             inflate(R.menu.menu_ruta_detalle)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
+                    R.id.accion_compartir_imagen -> conRecorrido(::abrirCompartirImagen)
+                    R.id.accion_exportar_gpx -> conRecorrido(::avisarAntesDeExportar)
                     R.id.accion_editar_ruta -> editarRuta.launch(EditarRutaActivity.intent(this@RutaDetalleActivity, ruta))
                     R.id.accion_eliminar_ruta -> mostrarDialogoBorrar()
                 }
@@ -291,6 +297,42 @@ class RutaDetalleActivity : AppCompatActivity() {
             }
             show()
         }
+    }
+
+    // ---------- Compartir ----------
+
+    /** Sin recorrido no hay nada que compartir: se dice por qué. */
+    private fun conRecorrido(accion: (List<PuntoResponse>) -> Unit) {
+        val puntos = puntos
+        when {
+            puntos == null && progressMapa.isVisible ->
+                Snackbar.make(rootView, "El recorrido se está cargando. Prueba en unos segundos.", Snackbar.LENGTH_LONG).show()
+            puntos == null -> errorDeRed("No se pudo cargar el recorrido") { cargarTrazada() }
+            MapaRutaHelper.puntosValidos(puntos).isEmpty() ->
+                Snackbar.make(rootView, "Esta ruta no tiene datos GPS", Snackbar.LENGTH_LONG).show()
+            else -> accion(puntos)
+        }
+    }
+
+    private fun abrirCompartirImagen(puntos: List<PuntoResponse>) {
+        HojaCompartir(this, ruta, puntos, ::falloAlCompartir) {
+            Snackbar.make(rootView, "Imagen guardada en la galería", Snackbar.LENGTH_LONG).show()
+        }.abrir()
+    }
+
+    private fun avisarAntesDeExportar(puntos: List<PuntoResponse>) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("El GPX lleva el recorrido exacto")
+            .setMessage(
+                "Quien lo reciba verá dónde empieza y dónde acaba la ruta. Si has salido desde casa, sabrá dónde vives."
+            )
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Exportar GPX") { _, _ -> CompartirRuta.gpx(this, ruta, puntos, ::falloAlCompartir) }
+            .show()
+    }
+
+    private fun falloAlCompartir() {
+        Snackbar.make(rootView, "No se pudo crear el archivo. Revisa el espacio libre del móvil.", Snackbar.LENGTH_LONG).show()
     }
 
     private fun mostrarDialogoBorrar() {

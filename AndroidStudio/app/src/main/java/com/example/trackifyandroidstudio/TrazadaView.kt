@@ -45,6 +45,17 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         strokeJoin = Paint.Join.ROUND
     }
 
+    /** Grosor de la línea; de serie, el de los minimapas. */
+    var grosorDp = 3.5f
+        set(valor) {
+            field = valor
+            pinta.strokeWidth = valor * resources.displayMetrics.density
+            invalidate()
+        }
+
+    /** Un borde oscuro alrededor, para que se vea encima de cualquier foto. */
+    var conBorde = false
+
     fun pintar(nuevos: List<PuntoTrazada>) {
         puntos = nuevos
         invalidate()
@@ -53,7 +64,7 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     /** De adorno (iniciar sesión): más gruesa y pasando de un color a otro poco a poco, sin cortes. */
     fun pintarDeAdorno(nuevos: List<PuntoTrazada>) {
         degradado = true
-        pinta.strokeWidth = 9f * resources.displayMetrics.density
+        grosorDp = 9f
         pintar(nuevos)
     }
 
@@ -87,7 +98,18 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
             return
         }
 
-        // Los tramos seguidos del mismo color van en un solo trazo
+        if (conBorde) {
+            pinta.strokeWidth = (grosorDp + 2f) * resources.displayMetrics.density
+            pintarTramos(canvas, ::x, ::y) { COLOR_BORDE }
+            pinta.strokeWidth = grosorDp * resources.displayMetrics.density
+        }
+        pintarTramos(canvas, ::x, ::y) {
+            ContextCompat.getColor(context, MapaRutaHelper.colorPorTumbada(puntos[it].inclinacion))
+        }
+    }
+
+    /** Los tramos seguidos del mismo color van en un solo trazo. */
+    private fun pintarTramos(canvas: Canvas, x: (Int) -> Float, y: (Int) -> Float, colorDe: (Int) -> Int) {
         camino.reset()
         camino.moveTo(x(0), y(0))
         var color = 0
@@ -99,7 +121,7 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 camino.moveTo(x(i), y(i))
                 continue
             }
-            val nuevo = MapaRutaHelper.colorPorTumbada(puntos[i].inclinacion)
+            val nuevo = colorDe(i)
             if (color != 0 && nuevo != color) {
                 trazar(canvas, color)
                 camino.reset()
@@ -121,7 +143,11 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     }
 
     private fun trazar(canvas: Canvas, color: Int) {
-        pinta.color = ContextCompat.getColor(context, color)
+        pinta.color = color
         canvas.drawPath(camino, pinta)
+    }
+
+    private companion object {
+        const val COLOR_BORDE = 0x66000000
     }
 }

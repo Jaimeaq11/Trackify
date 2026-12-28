@@ -132,6 +132,16 @@
             android:name=".GrabacionService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
+        <!-- Pasar a otra app la imagen o el GPX de una ruta: solo ese archivo y solo a la app elegida -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/archivos_compartidos" />
+        </provider>
     </application>
 
 </manifest>

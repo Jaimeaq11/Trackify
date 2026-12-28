@@ -58,6 +58,8 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Cambiar la gráfica | Encima de la gráfica |
 | | Ver un punto; ampliar un tramo | Un dedo en la gráfica; tiradores debajo (o dos dedos y doble toque) |
 | | Añadir fotos | En Fotos |
+| | Compartir una imagen con la trazada y los datos; exportar el GPX, con aviso de que lleva el recorrido exacto | ⋯, encima de Editar |
+| | Elegir la imagen sin fondo o con fondo, verla, compartirla o guardarla en la galería | Hoja que abre «Compartir imagen» |
 | | Editar; eliminar | ⋯ |
 | Mapa ampliado | Centrar la ruta | Botón redondo, abajo a la derecha |
 | Visor de fotos | Eliminar foto | Arriba a la derecha |
@@ -103,7 +105,6 @@ Ejemplos resueltos con las preguntas de `distribucion.md`. No son funciones apro
 
 | Si se añade… | Va en | Por qué |
 |---|---|---|
-| Compartir o exportar una ruta | ⋯ de esa ruta | Se hace con una sola ruta |
 | Borrar varias rutas | Rutas, manteniendo pulsada una fila | Se hace con varias rutas |
 | Kilómetros o millas | Ajustes, en un grupo "Unidades" | Cambia toda la app y se toca una vez |
 | Aviso sonoro al pasar de unos grados | Ajustes › Grabación | Se configura una vez; en marcha no se toca |

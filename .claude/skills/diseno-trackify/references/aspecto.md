@@ -81,7 +81,8 @@ En Android 8 los grosores salen de archivos sueltos (`font/`); desde Android 9, 
 
 - **Botón principal:** 60dp de alto, a lo ancho, redondo, azul, 17sp. "Finalizar ruta" igual pero negro (blanco en
   oscuro): el rojo queda para borrar.
-- **Botón secundario:** 52dp, relleno gris o solo texto. Desactivado, gris y con el motivo escrito.
+- **Los botones no cambian** de sitio, texto ni color según lo que se elija en la pantalla.
+- **Botón secundario:** 52dp, relleno gris o solo texto. En «Compartir imagen», 60dp como el principal: valen lo mismo. Desactivado, gris y con el motivo escrito.
 - **Selector de dos opciones:** la elegida, con fondo azul suave y texto azul; la otra, en gris y siempre pulsable. Una opción
   que no se puede usar se deja elegir y se explica; apagada parecía simplemente "no elegida".
 - **Interruptor:** encendido, azul; apagado, solo contorno del color del texto, para que no parezca bloqueado.
@@ -104,6 +105,11 @@ En Android 8 los grosores salen de archivos sueltos (`font/`); desde Android 9, 
 - Donde no hubo GPS, o hay un salto imposible, la trazada se corta: no se une con una recta ni suma kilómetros.
 - **Minimapa de la lista:** cuadrado de 78dp con el gris de dentro de tarjeta, esquinas de 14dp y solo la trazada, de 3,5dp. Sin mapa de
   fondo: se lee mejor en pequeño y no hay que cargar un mapa por fila.
+- **Imagen para compartir** (`ImagenRuta`, `imagen_ruta.xml`): 1080 × 1350, siempre en oscuro y con la misma letra, sea cual sea el móvil.
+  Nombre, fecha, trazada de 5dp sin mapa y cuatro datos.
+- **Imagen sin fondo** (`imagen_ruta_sin_fondo.xml`), la que sale elegida: para ponerla encima de una foto propia, como en Strava. Datos centrados
+  en blanco con sombra, trazada de 7dp con borde oscuro y "Trackify" debajo; el alto se ajusta a la forma de la ruta. La vista previa va sobre
+  cuadros oscuros en los dos modos, porque las letras son blancas.
 - **Trazada del login** (`TrazadaView.pintarDeAdorno`): es de adorno, no una ruta real. De 9dp y con los colores en degradado, verde
   en lo recto y rojo en la curva cerrada; los tonos vivos también en claro. En minimapas y mapas el color es un dato y va por tramos.
 - Fondo de OpenFreeMap con estilo propio, claro y oscuro, el mismo en la app y en la web. Colores, grosores y nombres se cambian en
