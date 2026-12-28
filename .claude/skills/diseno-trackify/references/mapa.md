@@ -57,6 +57,9 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Añadir la moto, si la ruta no tiene y la cuenta tampoco | Tarjeta bajo el título, con «Añadir» y ✕ (no vuelve). Nunca al iniciar una ruta |
 | | Cambiar la gráfica | Encima de la gráfica |
 | | Ver un punto; ampliar un tramo | Un dedo en la gráfica; tiradores debajo (o dos dedos y doble toque) |
+| | Saber cuántas curvas hay a cada lado y la más inclinada | Tarjeta «Curvas», bajo la gráfica |
+| | Ver todas las curvas con su velocidad y kilómetro, por orden o por inclinación | «Ver las 22 curvas», en esa tarjeta (abre una hoja) |
+| | Ir a una curva | Tocarla en la hoja: sale ampliada en la gráfica y marcada en el mapa |
 | | Añadir fotos | En Fotos |
 | | Compartir una imagen con la trazada y los datos; exportar el GPX, con aviso de que lleva el recorrido exacto | ⋯, encima de Editar |
 | | Elegir la imagen sin fondo o con fondo, verla, compartirla o guardarla en la galería | Hoja que abre «Compartir imagen» |

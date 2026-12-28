@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="24dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:paddingHorizontal="@dimen/margen"
+        android:text="Curvas"
+        android:textAppearance="@style/TextAppearance.Trackify.HeadlineMedium"
+        android:textColor="?attr/colorOnSurface" />
+
+    <com.example.trackifyandroidstudio.Segmentos
+        android:id="@+id/selectorOrden"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/margen"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_dentro_28"
+        android:padding="4dp"
+        app:checkedButton="@id/btnPorOrden"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPorOrden"
+            style="@style/Widget.Trackify.Button.Segmento"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Por orden" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnMasInclinadas"
+            style="@style/Widget.Trackify.Button.Segmento"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Más inclinadas" />
+    </com.example.trackifyandroidstudio.Segmentos>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/listaCurvas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
+</LinearLayout>

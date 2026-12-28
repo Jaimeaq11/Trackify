@@ -17,6 +17,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.card.MaterialCardView
@@ -231,6 +233,7 @@ class RutaDetalleActivity : AppCompatActivity() {
                     val recorrido = recorridoDe(puntos)
                     findViewById<View>(R.id.seccionGrafica).isVisible = recorrido.size > 1
                     grafica.pintar(recorrido)
+                    pintarCurvas(recorrido)
                 }
 
                 override fun onFailure(call: Call<List<PuntoResponse>>, t: Throwable) {
@@ -239,6 +242,44 @@ class RutaDetalleActivity : AppCompatActivity() {
                     mostrarMapaVacio("No se pudo cargar el mapa. Revisa tu conexión.", reintentar = true)
                 }
             })
+    }
+
+    // ---------- Curvas ----------
+
+    private fun pintarCurvas(recorrido: List<PuntoKm>) {
+        // Las rutas antiguas no guardan el lado: sin él no se sabe dónde acaba una curva y empieza la siguiente
+        findViewById<View>(R.id.seccionCurvas).isVisible = recorrido.any { it.punto.lado != null }
+        val curvas = curvasDe(recorrido)
+        findViewById<View>(R.id.filaCurvas).isVisible = curvas.isNotEmpty()
+        findViewById<View>(R.id.tvSinCurvas).isVisible = curvas.isEmpty()
+        pintarCifras(
+            listOf(findViewById(R.id.curvasIzquierda), findViewById(R.id.curvasDerecha)),
+            curvas.partition { it.izquierda }.let { (izquierda, derecha) ->
+                listOf("Izquierda" to cuantas(izquierda), "Derecha" to cuantas(derecha))
+            }
+        )
+        findViewById<TextView>(R.id.tvMasInclinada).apply {
+            val curva = curvas.maxByOrNull { it.grados }
+            isVisible = curva != null
+            text = curva?.let {
+                "La más inclinada: ${Formato.gradosEnteros(it.grados)} a la ${if (it.izquierda) "izquierda" else "derecha"}"
+            }
+        }
+        findViewById<MaterialButton>(R.id.btnVerCurvas).apply {
+            isVisible = curvas.isNotEmpty()
+            text = if (curvas.size == 1) "Ver la curva" else "Ver las ${curvas.size} curvas"
+            setOnClickListener { HojaCurvas(this@RutaDetalleActivity, curvas, ::irACurva).abrir() }
+        }
+    }
+
+    private fun cuantas(curvas: List<Curva>) = if (curvas.size == 1) "1 curva" else "${curvas.size} curvas"
+
+    /** Sube hasta la gráfica, con el mapa encogido encima, para que se vea la curva en los dos. */
+    private fun irACurva(curva: Curva) {
+        findViewById<MaterialButtonToggleGroup>(R.id.selectorGrafica).check(R.id.btnGraficaInclinacion)
+        grafica.mostrarCurva(curva)
+        findViewById<AppBarLayout>(R.id.cabeceraMapa).setExpanded(false)
+        findViewById<NestedScrollView>(R.id.scrollDetalle).smoothScrollTo(0, findViewById<View>(R.id.seccionGrafica).top)
     }
 
     private fun mostrarMapaVacio(mensaje: String, reintentar: Boolean) {

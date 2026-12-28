@@ -142,6 +142,15 @@ class GraficaRuta @JvmOverloads constructor(context: Context, attrs: AttributeSe
         invalidate()
     }
 
+    /** Amplía [curva], con un poco de lo de antes y lo de después, y la deja elegida. */
+    fun mostrarCurva(curva: Curva) {
+        val margen = max(MARGEN_CURVA_KM, curva.hasta - curva.desde)
+        val nuevoAncho = (curva.hasta - curva.desde + 2 * margen).coerceIn(minimo, total)
+        ver((curva.desde + curva.hasta - nuevoAncho) / 2, nuevoAncho)
+        elegido = curva.maximo
+        alElegir?.invoke(curva.maximo.punto)
+    }
+
     /** Con signo: a la derecha, negativa (hacia abajo). */
     private fun valor(p: PuntoKm) = when {
         dato == Dato.VELOCIDAD -> p.punto.velocidad
@@ -403,6 +412,7 @@ class GraficaRuta @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     private companion object {
         const val PUNTOS_MINIMOS = 40
+        const val MARGEN_CURVA_KM = 0.3
         const val ALTO_BARRA = 28
         const val RADIO_TIRADOR = 10
         const val MARGEN_TOQUE = 8

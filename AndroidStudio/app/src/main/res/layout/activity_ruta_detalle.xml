@@ -306,6 +306,72 @@
             </com.example.trackifyandroidstudio.Tarjeta>
 
             <com.example.trackifyandroidstudio.Tarjeta
+                android:id="@+id/seccionCurvas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="@dimen/margen_tarjeta"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Curvas"
+                android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+            <LinearLayout
+                android:id="@+id/filaCurvas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/curvasIzquierda"
+                    layout="@layout/item_cifra"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/curvasDerecha"
+                    layout="@layout/item_cifra"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvMasInclinada"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="La más inclinada: 32° a la izquierda" />
+
+            <TextView
+                android:id="@+id/tvSinCurvas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="En ninguna te has inclinado 15° o más."
+                android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVerCurvas"
+                style="@style/Widget.Trackify.Button.Tonal.EnTarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                tools:text="Ver las 21 curvas" />
+            </com.example.trackifyandroidstudio.Tarjeta>
+
+            <com.example.trackifyandroidstudio.Tarjeta
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
