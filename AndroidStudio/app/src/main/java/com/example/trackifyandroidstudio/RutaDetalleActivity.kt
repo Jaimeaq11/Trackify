@@ -330,7 +330,7 @@ class RutaDetalleActivity : AppCompatActivity() {
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     R.id.accion_compartir_imagen -> conRecorrido(::abrirCompartirImagen)
-                    R.id.accion_exportar_gpx -> conRecorrido(::avisarAntesDeExportar)
+                    R.id.accion_exportar_gpx -> conRecorrido(::exportarGpx)
                     R.id.accion_editar_ruta -> editarRuta.launch(EditarRutaActivity.intent(this@RutaDetalleActivity, ruta))
                     R.id.accion_eliminar_ruta -> mostrarDialogoBorrar()
                 }
@@ -361,14 +361,22 @@ class RutaDetalleActivity : AppCompatActivity() {
         }.abrir()
     }
 
-    private fun avisarAntesDeExportar(puntos: List<PuntoResponse>) {
+    /** El aviso sale hasta que exporta una vez; si cancela, volverá a salir. */
+    private fun exportarGpx(puntos: List<PuntoResponse>) {
+        if (Ajustes.avisoGpxVisto(this)) {
+            CompartirRuta.gpx(this, ruta, puntos, ::falloAlCompartir)
+            return
+        }
         MaterialAlertDialogBuilder(this)
             .setTitle("El GPX lleva el recorrido exacto")
             .setMessage(
                 "Quien lo reciba verá dónde empieza y dónde acaba la ruta. Si has salido desde casa, sabrá dónde vives."
             )
             .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Exportar GPX") { _, _ -> CompartirRuta.gpx(this, ruta, puntos, ::falloAlCompartir) }
+            .setPositiveButton("Exportar GPX") { _, _ ->
+                Ajustes.guardarAvisoGpxVisto(this)
+                CompartirRuta.gpx(this, ruta, puntos, ::falloAlCompartir)
+            }
             .show()
     }
 

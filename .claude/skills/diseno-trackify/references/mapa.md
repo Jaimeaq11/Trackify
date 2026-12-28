@@ -61,7 +61,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Ver todas las curvas con su velocidad y kilómetro, por orden o por inclinación | «Ver las 22 curvas», en esa tarjeta (abre una hoja) |
 | | Ir a una curva | Tocarla en la hoja: sale ampliada en la gráfica y marcada en el mapa |
 | | Añadir fotos | En Fotos |
-| | Compartir una imagen con la trazada y los datos; exportar el GPX, con aviso de que lleva el recorrido exacto | ⋯, encima de Editar |
+| | Compartir una imagen con la trazada y los datos; exportar el GPX, con aviso la primera vez de que lleva el recorrido exacto | ⋯, encima de Editar |
 | | Elegir la imagen sin fondo o con fondo, verla, compartirla o guardarla en la galería | Hoja que abre «Compartir imagen» |
 | | Editar; eliminar | ⋯ |
 | Mapa ampliado | Centrar la ruta | Botón redondo, abajo a la derecha |

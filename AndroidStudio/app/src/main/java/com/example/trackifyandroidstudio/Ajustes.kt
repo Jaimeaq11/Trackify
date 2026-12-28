@@ -18,6 +18,7 @@ object Ajustes {
     private const val ORIGEN_ELEGIDO = "origen_elegido"
     private const val AHORRO_ACEPTADO = "ahorro_aceptado"
     private const val AVISO_MOTO_CERRADO = "aviso_moto_cerrado"
+    private const val AVISO_GPX_VISTO = "aviso_gpx_visto"
 
     private fun prefs(context: Context) = context.getSharedPreferences("trackify_ajustes", Context.MODE_PRIVATE)
 
@@ -57,6 +58,13 @@ object Ajustes {
     fun cerrarAvisoMoto(context: Context, email: String) {
         val cuentas = prefs(context).getStringSet(AVISO_MOTO_CERRADO, emptySet()).orEmpty()
         prefs(context).edit().putStringSet(AVISO_MOTO_CERRADO, cuentas + email).apply()
+    }
+
+    /** Ya ha exportado un GPX sabiendo que lleva el recorrido exacto: no se le vuelve a avisar. */
+    fun avisoGpxVisto(context: Context): Boolean = prefs(context).getBoolean(AVISO_GPX_VISTO, false)
+
+    fun guardarAvisoGpxVisto(context: Context) {
+        prefs(context).edit().putBoolean(AVISO_GPX_VISTO, true).apply()
     }
 
     fun aplicarTema(context: Context) {

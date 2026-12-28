@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Solo en debug: el nombre bajo el icono sale de build.gradle.kts, según el equipo -->
+    <application
+        android:label="${nombreApp}"
+        tools:replace="android:label" />
+
+</manifest>

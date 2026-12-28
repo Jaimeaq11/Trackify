@@ -43,6 +43,11 @@ android {
                 else -> "192.168.1.45" // sobremesa
             }
             buildConfigField("String", "URL_SERVIDOR", "\"http://$ipServidor:8080/\"")
+            // Nombre bajo el icono, para no confundirla con la release (se pone en src/debug/AndroidManifest.xml)
+            manifestPlaceholders["nombreApp"] = when (System.getenv("COMPUTERNAME")) {
+                "LENOVOJAIME" -> "Pruebas portátil"
+                else -> "Pruebas PC"
+            }
         }
         // Release (GitHub Releases y Play Store): servidor de Render
         release {
