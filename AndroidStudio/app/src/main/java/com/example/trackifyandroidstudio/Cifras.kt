@@ -8,7 +8,7 @@ import android.widget.TextView
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 
-private val UNIDADES = Regex("""(?<= )(km/h|km|min|h|s|cc|CV)(?= |$)""")
+private val UNIDADES = Regex("""(?<= )(km/h|km|min|h|s|cc|CV|curvas?)(?= |$)""")
 
 /** El número manda: las unidades van a la mitad de tamaño ("84,6 km", "1 h 32 min"). */
 fun conUnidadPequena(valor: String): CharSequence = SpannableString(valor).apply {

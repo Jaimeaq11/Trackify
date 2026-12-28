@@ -181,7 +181,7 @@ Caben unas cinco por pantalla. Elegido por Jaime frente al mapa a lo ancho.
 3. Tarjeta con seis datos en 3 × 2: distancia, en marcha, velocidad máxima / máxima izquierda, máxima derecha, media. Con
    paradas: los tres tiempos, una línea fina y distancia, velocidad máxima, media / máxima izquierda, máxima derecha.
 4. Tarjeta con el selector y la gráfica de línea; al arrastrar, el punto se mueve en el mapa, y los tiradores de abajo amplían.
-5. Tarjeta de fotos. 6. Tarjeta de descripción, si la hay.
+5. Tarjeta de curvas: cuántas a cada lado, la más inclinada (solo los grados y el lado) y el botón de la lista, que lleva lo demás. 6. Tarjeta de fotos. 7. Tarjeta de descripción, si la hay.
 
 ### Datos
 Dos apartados, con un selector **Resumen / Récords** arriba del todo y debajo el periodo (Todo, Año, Mes). **Cada apartado recuerda su propio periodo** y los dos empiezan en Todo.
