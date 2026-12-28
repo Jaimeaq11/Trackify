@@ -19,15 +19,17 @@ class EstimadorTumbadaTest {
             real.zip(medida).drop(desdeS * 50).map { (r, m) -> abs(r - m) }.average()
     }
 
-    /** [real] y [golpe] (°/s) en función del segundo; [errorGiro] en °/s. */
+    /** [real] y [golpe] (°/s) en función del segundo; [errorGiro] en °/s; [errorRumbo] (°) y [retrasoMs] (lo que tarda en llegar) de cada dato del GPS. */
     private fun simular(
         segundos: Int, kmh: Double, errorGiro: Double = 0.0, ruido: Double = 0.0,
-        golpe: (Double) -> Double = { 0.0 }, conGps: Boolean = true, real: (Double) -> Double
+        golpe: (Double) -> Double = { 0.0 }, conGps: Boolean = true,
+        errorRumbo: (Int) -> Double = { 0.0 }, retrasoMs: (Int) -> Long = { 0 }, real: (Double) -> Double
     ): Resultado {
         val azar = Random(1)
         val v = kmh / 3.6
         val e = EstimadorTumbada()
         val rumbos = mutableListOf(350.0) // cruza el norte
+        val pendientes = mutableListOf<Triple<Long, Double, Long>>() // llega, rumbo, medido
         val medidas = mutableListOf<Double>()
         val reales = mutableListOf<Double>()
         for (i in 0 until segundos * 50) {
@@ -35,7 +37,14 @@ class EstimadorTumbadaTest {
             val tumbada = Math.toRadians(real(s))
             val giro = CalculoTumbada.G * tan(tumbada) / v // rad/s, a la derecha
             rumbos += (rumbos.last() + Math.toDegrees(giro) / 50 + 360) % 360
-            if (conGps && i % 50 == 0) e.gps(rumbos[maxOf(0, i - 50)], v, i * 20L)
+            if (conGps && i % 50 == 0) {
+                val rumbo = (rumbos[maxOf(0, i - 50)] + errorRumbo(i / 50) + 360) % 360
+                pendientes += Triple(i * 20L + retrasoMs(i / 50), rumbo, i * 20L)
+            }
+            while (pendientes.isNotEmpty() && pendientes.first().first <= i * 20L) {
+                val (llega, rumbo, medido) = pendientes.removeAt(0)
+                e.gps(rumbo, v, llega, medido)
+            }
             val sucio = errorGiro + ruido * azar.nextGaussian() + golpe(s)
             medidas += e.giro(-giro * cos(tumbada) + Math.toRadians(sucio), v, i * 20L)
             reales += real(s)
@@ -48,6 +57,15 @@ class EstimadorTumbadaTest {
         // Un golpe fuerte (60 °/s, 0,15 s) cada 3 s a 125 km/h: antes esto daba 90°
         val r = simular(60, 125.0, ruido = 8.0, golpe = { if (it % 3 < 0.15) 60.0 else 0.0 }) { 0.0 }
         assertTrue("máxima ${r.max(5)}", r.max(5) < 10.0)
+    }
+
+    @Test
+    fun dosDatosDelGpsQueLleganJuntosNoSubenElTope() {
+        // Ruta 74: 46,8° en recta a 111 km/h. Si el móvil se atasca, el dato del segundo 13 llega casi a la vez
+        // que el del 14, y 1° de ruido en el rumbo parece un curvón mientras el móvil también se mueve
+        val r = simular(30, 111.0, golpe = { if (it in 10.0..16.0) (if (it % 4 < 2) 40.0 else -40.0) else 0.0 },
+            errorRumbo = { if (it == 13) 1.0 else 0.0 }, retrasoMs = { if (it == 13) 920 else 0 }) { 0.0 }
+        assertTrue("máxima ${r.max()}", r.max() < 20.0)
     }
 
     @Test

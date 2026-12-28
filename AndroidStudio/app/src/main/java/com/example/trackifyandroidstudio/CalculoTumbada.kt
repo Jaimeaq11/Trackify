@@ -90,10 +90,13 @@ class EstimadorTumbada {
     private var tumbadasGps = emptyList<Double>()
     private var tumbadaGpsMs = 0L
 
-    /** Dato del GPS (1 por segundo). [rumboGrados] null si no lo da. */
-    fun gps(rumboGrados: Double?, velocidadMs: Double, ahoraMs: Long) {
+    /**
+     * Dato del GPS (1 por segundo). [rumboGrados] null si no lo da. El giro se saca con la hora de la medida
+     * ([medidoMs]), no con la de llegada: si el móvil se atasca llegan dos casi juntos y 1° parecería un curvón.
+     */
+    fun gps(rumboGrados: Double?, velocidadMs: Double, ahoraMs: Long, medidoMs: Long = ahoraMs) {
         val anterior = rumboAnterior
-        val segundos = (ahoraMs - rumboAnteriorMs) / 1000.0
+        val segundos = (medidoMs - rumboAnteriorMs) / 1000.0
         val giroMedio = if (muestrasGiro > 0) sumaGiro / muestrasGiro else null
         sumaGiro = 0.0
         muestrasGiro = 0
@@ -103,7 +106,7 @@ class EstimadorTumbada {
             return
         }
         rumboAnterior = rumboGrados
-        rumboAnteriorMs = ahoraMs
+        rumboAnteriorMs = medidoMs
         if (anterior == null || segundos <= 0.0 || segundos > RUMBO_CADUCADO_MS / 1000.0) return
 
         val cambio = ((rumboGrados - anterior + 540.0) % 360.0) - 180.0

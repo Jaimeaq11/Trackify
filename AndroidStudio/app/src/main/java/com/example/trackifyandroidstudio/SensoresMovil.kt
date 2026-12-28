@@ -176,7 +176,8 @@ object SensoresMovil : FuenteTelemetria, SensorEventListener, LocationListener {
         longitud = location.longitude
         velocidadMs = if (location.hasSpeed()) location.speed.toDouble() else 0.0
         ultimoFixMs = ahora
-        estimador.gps(if (location.hasBearing()) location.bearing.toDouble() else null, velocidadMs, ahora)
+        estimador.gps(if (location.hasBearing()) location.bearing.toDouble() else null, velocidadMs, ahora,
+            medidoMs = location.elapsedRealtimeNanos / 1_000_000)
         paradoDesdeMs = if (velocidadMs < PARADO_MS) (paradoDesdeMs ?: ahora) else null
         cambiarEstado(estadoMidiendo())
     }
