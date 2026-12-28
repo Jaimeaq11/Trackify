@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
+        android:id="@+id/accion_compartir_imagen"
+        android:title="Compartir imagen" />
+
+    <item
+        android:id="@+id/accion_exportar_gpx"
+        android:title="Exportar GPX" />
+
+    <item
         android:id="@+id/accion_editar_ruta"
         android:title="Editar ruta" />
 

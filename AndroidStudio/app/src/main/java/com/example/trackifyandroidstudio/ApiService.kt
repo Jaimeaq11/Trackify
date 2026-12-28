@@ -136,7 +136,9 @@ data class PuntoResponse(
     val velocidad: Double,
     val inclinacion: Double,
     /** IZQUIERDA o DERECHA; null si iba recto o en las rutas de antes de guardarlo. */
-    val lado: String? = null
+    val lado: String? = null,
+    /** "10:15:30". Solo hace falta para exportar la ruta. */
+    val hora: String? = null
 )
 
 data class ActualizarRutaRequest(
