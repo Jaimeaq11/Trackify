@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silueta de la lista de rutas mientras carga (item_ruta) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/margen_tarjeta">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="12dp"
+        android:orientation="horizontal">
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            app:esquina="26dp" />
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="8dp"
+            app:esquina="26dp" />
+    </LinearLayout>
+    <com.example.trackifyandroidstudio.Tarjeta
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp"
+        android:padding="12dp">
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            app:esquina="14dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp">
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="150dp"
+                android:layout_height="16sp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="110dp"
+                android:layout_height="12sp"
+                android:layout_marginTop="10dp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="130dp"
+                android:layout_height="14sp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </com.example.trackifyandroidstudio.Tarjeta>
+    <com.example.trackifyandroidstudio.Tarjeta
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp"
+        android:padding="12dp">
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            app:esquina="14dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp">
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="150dp"
+                android:layout_height="16sp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="110dp"
+                android:layout_height="12sp"
+                android:layout_marginTop="10dp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="130dp"
+                android:layout_height="14sp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </com.example.trackifyandroidstudio.Tarjeta>
+    <com.example.trackifyandroidstudio.Tarjeta
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp"
+        android:padding="12dp">
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            app:esquina="14dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp">
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="150dp"
+                android:layout_height="16sp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="110dp"
+                android:layout_height="12sp"
+                android:layout_marginTop="10dp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="130dp"
+                android:layout_height="14sp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </com.example.trackifyandroidstudio.Tarjeta>
+    <com.example.trackifyandroidstudio.Tarjeta
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp"
+        android:padding="12dp">
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            app:esquina="14dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp">
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="150dp"
+                android:layout_height="16sp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="110dp"
+                android:layout_height="12sp"
+                android:layout_marginTop="10dp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="130dp"
+                android:layout_height="14sp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </com.example.trackifyandroidstudio.Tarjeta>
+    <com.example.trackifyandroidstudio.Tarjeta
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp"
+        android:padding="12dp">
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            app:esquina="14dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp">
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="150dp"
+                android:layout_height="16sp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="110dp"
+                android:layout_height="12sp"
+                android:layout_marginTop="10dp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="130dp"
+                android:layout_height="14sp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </com.example.trackifyandroidstudio.Tarjeta>
+    <com.example.trackifyandroidstudio.Tarjeta
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp"
+        android:padding="12dp">
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            app:esquina="14dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp">
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="150dp"
+                android:layout_height="16sp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="110dp"
+                android:layout_height="12sp"
+                android:layout_marginTop="10dp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="130dp"
+                android:layout_height="14sp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </com.example.trackifyandroidstudio.Tarjeta>
+    <com.example.trackifyandroidstudio.Tarjeta
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp"
+        android:padding="12dp">
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            app:esquina="14dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp">
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="150dp"
+                android:layout_height="16sp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="110dp"
+                android:layout_height="12sp"
+                android:layout_marginTop="10dp" />
+            <com.example.trackifyandroidstudio.Bloque
+                android:layout_width="130dp"
+                android:layout_height="14sp"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </com.example.trackifyandroidstudio.Tarjeta>
+</LinearLayout>

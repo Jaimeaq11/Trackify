@@ -19,7 +19,7 @@
                 <th:block th:if="${r.horaInicio != null}"> · <span th:text="${@formato.hora(r.horaInicio)}"></span></th:block>
             </span>
             <span class="meta num" style="display:block">
-                <span th:text="${@formato.distancia(r.distanciaKm)}">0 km</span> · <span th:text="${@formato.duracion(r.duracionSegundos)}">00:00</span>
+                <span th:text="${@formato.distancia(r.distanciaKm)}">0 km</span> · <span th:text="${@formato.duracionCorta(r.duracionSegundos)}">0 min</span>
             </span>
         </span>
         <!-- Una foto pequeña con el contador de las demás, en un hueco a un lado -->
@@ -30,13 +30,6 @@
         <svg class="i chevron"><use href="#i-chevron-der"/></svg>
     </a>
 </li>
-
-<!-- En marcha, parado y total, encima de los demás datos (panel y detalle). Solo si hubo paradas -->
-<div th:fragment="tiempos(t)" class="stats stats-tres">
-    <div class="stat"><div class="lbl">En marcha</div><div class="val" th:text="${t[0]}">1 h 32</div></div>
-    <div class="stat"><div class="lbl">Parado</div><div class="val" th:text="${t[1]}">1 h 38</div></div>
-    <div class="stat"><div class="lbl">Total</div><div class="val" th:text="${t[2]}">3 h 10</div></div>
-</div>
 
 <!-- Estado vacío cuando aún no hay rutas -->
 <div th:fragment="vacio" class="vacio">

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Los datos de una ruta, de una moto o de todas, como en la app: tarjetas Recorrido e Inclinación máxima -->
+
+<!-- Un dato con su nombre; la unidad va en pequeño -->
+<div th:fragment="dato(nombre, valor)" class="dato">
+    <small th:text="${nombre}">Total</small>
+    <b><th:block th:each="t : ${@formato.trozos(valor)}"><i th:if="${t.unidad}" th:text="${t.texto}">km</i><th:block th:unless="${t.unidad}" th:text="${t.texto}">0</th:block> </th:block></b>
+</div>
+
+<!-- Fila Tiempo; el total, solo si hubo paradas -->
+<div th:fragment="tiempo(enMarcha, total)" class="rec-fila" th:with="conParadas=${@formato.totalCorto(enMarcha, total)}">
+    <span class="tema">Tiempo</span>
+    <div th:replace="~{fragments/datos :: dato('En marcha', ${@formato.duracionCorta(enMarcha)})}"></div>
+    <th:block th:if="${conParadas != null}"><div th:replace="~{fragments/datos :: dato('Total', ${conParadas})}"></div></th:block>
+</div>
+
+<!-- Las dos motos, inclinadas a sus grados. rutaIzq y rutaDer: dónde se hizo cada máxima (null si no hace falta decirlo) -->
+<section th:fragment="inclinacion(izquierda, derecha, rutaIzq, rutaDer)" class="tarjeta">
+    <h2>Inclinación máxima</h2>
+    <div class="lados-moto">
+        <div th:replace="~{fragments/datos :: lado('Izquierda', ${izquierda}, true, ${rutaIzq})}"></div>
+        <div th:replace="~{fragments/datos :: lado('Derecha', ${derecha}, false, ${rutaDer})}"></div>
+    </div>
+</section>
+
+<!-- Sin medir (0), la moto sale recta y apagada -->
+<div th:fragment="lado(nombre, grados, izq, ruta)">
+    <svg class="moto-lado" viewBox="0 0 204 206" aria-hidden="true" th:classappend="${grados == 0} ? 'sin-medir'">
+        <g th:attr="transform=${'translate(' + @formato.pieMoto(grados, izq) + ' 199)'}">
+            <path class="angulo" th:attr="d=${@formato.anguloMoto(grados, izq)}" th:classappend="${'t-' + @formato.franja(grados)}"/>
+            <path class="vertical" d="M0 0V-186"/>
+            <g class="moto" th:attr="transform=${'rotate(' + @formato.giroMoto(grados, izq) + ')'}"><use class="moto-contorno" href="#moto-silueta"/><use href="#moto-piezas"/></g>
+        </g>
+        <path class="suelo" d="M4 200H200"/>
+    </svg>
+    <b th:text="${@formato.maxima(grados)}">0°</b>
+    <span th:text="${nombre}">Izquierda</span>
+    <a th:if="${ruta != null}" th:href="@{/rutas/{id}(id=${ruta.id}, ver=${izq ? 'izquierda' : 'derecha'})}" th:text="${ruta.nombre}">Ruta</a>
+</div>
+
+<!-- Un récord: abre la ruta donde se hizo; con ver (null si no), el mapa señala el punto (irAlMaximo en ruta.js) -->
+<li th:fragment="record(nombre, valor, ruta, ver)" th:if="${ruta != null}">
+    <a class="fila-dato" th:href="${ver != null} ? @{/rutas/{id}(id=${ruta.id}, ver=${ver})} : @{/rutas/{id}(id=${ruta.id})}">
+        <span class="fila-texto">
+            <div th:replace="~{fragments/datos :: dato(${nombre}, ${valor})}"></div>
+            <small th:text="${ruta.nombre} + ', ' + ${@formato.fecha(ruta.fecha)}">Ruta, fecha</small>
+        </span>
+        <svg class="i"><use href="#i-chevron-der"/></svg>
+    </a>
+</li>
+
+<!--
+    El dibujo de la moto, el mismo que DibujoMoto.kt en la app; va una vez en cada página que enseñe motos.
+    El (0, 0) es donde la rueda toca el suelo y mide unas 110 x 200. Los colores, en trackify.css (m-...).
+-->
+<svg th:fragment="dibujo" xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sprite" aria-hidden="true">
+    <defs>
+        <g id="moto-silueta">
+            <path d="M0-124L20-126L40-124L52-120L52-114L40-117L20-119L0-117Z"/><path transform="scale(-1 1)" d="M0-124L20-126L40-124L52-120L52-114L40-117L20-119L0-117Z"/>
+            <path d="M39-126L55-122L55-112L39-117Z"/><path transform="scale(-1 1)" d="M39-126L55-122L55-112L39-117Z"/>
+            <path d="M41-125L45-126L52-143L49-144Z"/><path transform="scale(-1 1)" d="M41-125L45-126L52-143L49-144Z"/>
+            <path d="M44-146C50-152 62-152 67-147C67-141 61-137 53-138C48-139 45-142 44-146Z"/><path transform="scale(-1 1)" d="M44-146C50-152 62-152 67-147C67-141 61-137 53-138C48-139 45-142 44-146Z"/>
+            <path d="M49-146C53-149 60-149 63-146C62-143 58-141 54-141C51-142 50-144 49-146Z"/><path transform="scale(-1 1)" d="M49-146C53-149 60-149 63-146C62-143 58-141 54-141C51-142 50-144 49-146Z"/>
+            <path d="M0-80C9-80 13-76 13-68L13-13C13-5 8 0 0 0Z"/><path transform="scale(-1 1)" d="M0-80C9-80 13-76 13-68L13-13C13-5 8 0 0 0Z"/>
+            <path d="M3-74L10-66L10-62L3-69ZM3-60L11-51L11-47L3-55ZM3-45L11-36L11-32L3-40ZM3-30L11-21L11-17L3-25ZM3-15L10-8L8-5L3-10Z"/><path transform="scale(-1 1)" d="M3-74L10-66L10-62L3-69ZM3-60L11-51L11-47L3-55ZM3-45L11-36L11-32L3-40ZM3-30L11-21L11-17L3-25ZM3-15L10-8L8-5L3-10Z"/>
+            <path d="M14-62L19-62L21-33L15-31L14-36Z"/><path transform="scale(-1 1)" d="M14-62L19-62L21-33L15-31L14-36Z"/>
+            <path d="M15-42L25-41L25-35L15-34Z"/><path transform="scale(-1 1)" d="M15-42L25-41L25-35L15-34Z"/>
+            <path d="M0-118L15-118C23-112 26-102 23-92L17-80L0-78Z"/><path transform="scale(-1 1)" d="M0-118L15-118C23-112 26-102 23-92L17-80L0-78Z"/>
+            <path d="M20-70L29-79L38-74L33-55L24-50L18-56Z"/>
+            <path d="M22-68L30-76L33-74L25-53L20-57Z"/>
+            <path d="M18-56L24-50L30-53L26-60L20-60Z"/>
+            <path d="M17-52L33-50L33-46L17-47Z"/><path transform="scale(-1 1)" d="M17-52L33-50L33-46L17-47Z"/>
+            <path d="M8-104L20-106C30-102 38-94 39-86C39-81 36-76 33-74L22-78L15-90Z"/><path transform="scale(-1 1)" d="M8-104L20-106C30-102 38-94 39-86C39-81 36-76 33-74L22-78L15-90Z"/>
+            <path d="M27-88C33-90 39-88 39-83C39-76 36-66 33-58L22-60C22-68 23-80 27-88Z"/><path transform="scale(-1 1)" d="M27-88C33-90 39-88 39-83C39-76 36-66 33-58L22-60C22-68 23-80 27-88Z"/>
+            <path d="M30-87C35-89 38-86 38-82L36-74L30-75Z"/><path transform="scale(-1 1)" d="M30-87C35-89 38-86 38-82L36-74L30-75Z"/>
+            <path d="M22-64L34-62L35-50L37-43L21-43L21-50Z"/><path transform="scale(-1 1)" d="M22-64L34-62L35-50L37-43L21-43L21-50Z"/>
+            <path d="M23-58L33-56L33-54L23-56Z"/><path transform="scale(-1 1)" d="M23-58L33-56L33-54L23-56Z"/>
+            <path d="M0-108L14-106C18-102 19-98 17-94L8-79L0-77Z"/><path transform="scale(-1 1)" d="M0-108L14-106C18-102 19-98 17-94L8-79L0-77Z"/>
+            <path d="M0-108L14-106C17-103 17-101 16-99L0-102Z"/><path transform="scale(-1 1)" d="M0-108L14-106C17-103 17-101 16-99L0-102Z"/>
+            <path d="M0-94L13-97L10-91L0-88Z"/><path transform="scale(-1 1)" d="M0-94L13-97L10-91L0-88Z"/>
+            <path d="M0-79L6-79L5-70L0-70Z"/><path transform="scale(-1 1)" d="M0-79L6-79L5-70L0-70Z"/>
+            <path d="M0-72L9-72L8-60L0-60Z"/><path transform="scale(-1 1)" d="M0-72L9-72L8-60L0-60Z"/>
+            <path d="M6-78L19-81L20-78L7-75Z"/><path transform="scale(-1 1)" d="M6-78L19-81L20-78L7-75Z"/>
+            <path d="M18-83L25-84L25-77L19-77Z"/><path transform="scale(-1 1)" d="M18-83L25-84L25-77L19-77Z"/>
+            <path d="M22-153C32-154 39-147 44-136L48-128L40-120L31-126L24-138Z"/><path transform="scale(-1 1)" d="M22-153C32-154 39-147 44-136L48-128L40-120L31-126L24-138Z"/>
+            <path d="M38-133C43-138 50-134 51-127L52-115L43-114L38-122Z"/><path transform="scale(-1 1)" d="M38-133C43-138 50-134 51-127L52-115L43-114L38-122Z"/>
+            <path d="M42-123L54-121L55-111L43-111Z"/><path transform="scale(-1 1)" d="M42-123L54-121L55-111L43-111Z"/>
+            <path d="M0-162L10-161C20-159 29-155 31-148C31-138 25-126 20-104L0-101Z"/><path transform="scale(-1 1)" d="M0-162L10-161C20-159 29-155 31-148C31-138 25-126 20-104L0-101Z"/>
+            <path d="M20-157C26-155 31-152 31-147C30-138 26-128 23-118L18-122C22-134 23-146 20-157Z"/><path transform="scale(-1 1)" d="M20-157C26-155 31-152 31-147C30-138 26-128 23-118L18-122C22-134 23-146 20-157Z"/>
+            <path d="M0-156L7-156C9-148 8-138 5-128L0-126Z"/><path transform="scale(-1 1)" d="M0-156L7-156C9-148 8-138 5-128L0-126Z"/>
+            <path d="M0-122L4-122L3-108L0-108Z"/><path transform="scale(-1 1)" d="M0-122L4-122L3-108L0-108Z"/>
+            <path d="M0-168L11-167L13-158L0-155Z"/><path transform="scale(-1 1)" d="M0-168L11-167L13-158L0-155Z"/>
+            <path d="M0-197C11-197 18-189 18-179C18-171 15-165 11-161L0-159Z"/><path transform="scale(-1 1)" d="M0-197C11-197 18-189 18-179C18-171 15-165 11-161L0-159Z"/>
+            <path d="M0-197C4-197 5-190 5-180L4-163L0-162Z"/><path transform="scale(-1 1)" d="M0-197C4-197 5-190 5-180L4-163L0-162Z"/>
+            <path d="M8-194C15-190 18-184 18-178L16-170C15-179 13-187 8-194Z"/><path transform="scale(-1 1)" d="M8-194C15-190 18-184 18-178L16-170C15-179 13-187 8-194Z"/>
+            <path d="M0-168L13-169L11-162L0-160Z"/><path transform="scale(-1 1)" d="M0-168L13-169L11-162L0-160Z"/>
+        </g>
+        <g id="moto-piezas">
+            <path class="m-metal" d="M0-124L20-126L40-124L52-120L52-114L40-117L20-119L0-117Z"/><path transform="scale(-1 1)" class="m-metal" d="M0-124L20-126L40-124L52-120L52-114L40-117L20-119L0-117Z"/>
+            <path class="m-negro" d="M39-126L55-122L55-112L39-117Z"/><path transform="scale(-1 1)" class="m-negro" d="M39-126L55-122L55-112L39-117Z"/>
+            <path class="m-metal" d="M41-125L45-126L52-143L49-144Z"/><path transform="scale(-1 1)" class="m-metal" d="M41-125L45-126L52-143L49-144Z"/>
+            <path class="m-negro" d="M44-146C50-152 62-152 67-147C67-141 61-137 53-138C48-139 45-142 44-146Z"/><path transform="scale(-1 1)" class="m-negro" d="M44-146C50-152 62-152 67-147C67-141 61-137 53-138C48-139 45-142 44-146Z"/>
+            <path class="m-claro" d="M49-146C53-149 60-149 63-146C62-143 58-141 54-141C51-142 50-144 49-146Z"/><path transform="scale(-1 1)" class="m-claro" d="M49-146C53-149 60-149 63-146C62-143 58-141 54-141C51-142 50-144 49-146Z"/>
+            <path class="m-negro" d="M0-80C9-80 13-76 13-68L13-13C13-5 8 0 0 0Z"/><path transform="scale(-1 1)" class="m-negro" d="M0-80C9-80 13-76 13-68L13-13C13-5 8 0 0 0Z"/>
+            <path class="m-claro" d="M3-74L10-66L10-62L3-69ZM3-60L11-51L11-47L3-55ZM3-45L11-36L11-32L3-40ZM3-30L11-21L11-17L3-25ZM3-15L10-8L8-5L3-10Z"/><path transform="scale(-1 1)" class="m-claro" d="M3-74L10-66L10-62L3-69ZM3-60L11-51L11-47L3-55ZM3-45L11-36L11-32L3-40ZM3-30L11-21L11-17L3-25ZM3-15L10-8L8-5L3-10Z"/>
+            <path class="m-medio" d="M14-62L19-62L21-33L15-31L14-36Z"/><path transform="scale(-1 1)" class="m-medio" d="M14-62L19-62L21-33L15-31L14-36Z"/>
+            <path class="m-metal" d="M15-42L25-41L25-35L15-34Z"/><path transform="scale(-1 1)" class="m-metal" d="M15-42L25-41L25-35L15-34Z"/>
+            <path class="m-metal" d="M0-118L15-118C23-112 26-102 23-92L17-80L0-78Z"/><path transform="scale(-1 1)" class="m-metal" d="M0-118L15-118C23-112 26-102 23-92L17-80L0-78Z"/>
+            <path class="m-medio" d="M20-70L29-79L38-74L33-55L24-50L18-56Z"/>
+            <path class="m-brillo" d="M22-68L30-76L33-74L25-53L20-57Z"/>
+            <path class="m-negro" d="M18-56L24-50L30-53L26-60L20-60Z"/>
+            <path class="m-metal" d="M17-52L33-50L33-46L17-47Z"/><path transform="scale(-1 1)" class="m-metal" d="M17-52L33-50L33-46L17-47Z"/>
+            <path class="m-ropa" d="M8-104L20-106C30-102 38-94 39-86C39-81 36-76 33-74L22-78L15-90Z"/><path transform="scale(-1 1)" class="m-ropa" d="M8-104L20-106C30-102 38-94 39-86C39-81 36-76 33-74L22-78L15-90Z"/>
+            <path class="m-ropa-sombra" d="M27-88C33-90 39-88 39-83C39-76 36-66 33-58L22-60C22-68 23-80 27-88Z"/><path transform="scale(-1 1)" class="m-ropa-sombra" d="M27-88C33-90 39-88 39-83C39-76 36-66 33-58L22-60C22-68 23-80 27-88Z"/>
+            <path class="m-medio" d="M30-87C35-89 38-86 38-82L36-74L30-75Z"/><path transform="scale(-1 1)" class="m-medio" d="M30-87C35-89 38-86 38-82L36-74L30-75Z"/>
+            <path class="m-negro" d="M22-64L34-62L35-50L37-43L21-43L21-50Z"/><path transform="scale(-1 1)" class="m-negro" d="M22-64L34-62L35-50L37-43L21-43L21-50Z"/>
+            <path class="m-claro" d="M23-58L33-56L33-54L23-56Z"/><path transform="scale(-1 1)" class="m-claro" d="M23-58L33-56L33-54L23-56Z"/>
+            <path class="m-carenado" d="M0-108L14-106C18-102 19-98 17-94L8-79L0-77Z"/><path transform="scale(-1 1)" class="m-carenado" d="M0-108L14-106C18-102 19-98 17-94L8-79L0-77Z"/>
+            <path class="m-medio" d="M0-108L14-106C17-103 17-101 16-99L0-102Z"/><path transform="scale(-1 1)" class="m-medio" d="M0-108L14-106C17-103 17-101 16-99L0-102Z"/>
+            <path class="m-piloto" d="M0-94L13-97L10-91L0-88Z"/><path transform="scale(-1 1)" class="m-piloto" d="M0-94L13-97L10-91L0-88Z"/>
+            <path class="m-metal" d="M0-79L6-79L5-70L0-70Z"/><path transform="scale(-1 1)" class="m-metal" d="M0-79L6-79L5-70L0-70Z"/>
+            <path class="m-brillo" d="M0-72L9-72L8-60L0-60Z"/><path transform="scale(-1 1)" class="m-brillo" d="M0-72L9-72L8-60L0-60Z"/>
+            <path class="m-metal" d="M6-78L19-81L20-78L7-75Z"/><path transform="scale(-1 1)" class="m-metal" d="M6-78L19-81L20-78L7-75Z"/>
+            <path class="m-intermitente" d="M18-83L25-84L25-77L19-77Z"/><path transform="scale(-1 1)" class="m-intermitente" d="M18-83L25-84L25-77L19-77Z"/>
+            <path class="m-ropa-sombra" d="M22-153C32-154 39-147 44-136L48-128L40-120L31-126L24-138Z"/><path transform="scale(-1 1)" class="m-ropa-sombra" d="M22-153C32-154 39-147 44-136L48-128L40-120L31-126L24-138Z"/>
+            <path class="m-ropa" d="M38-133C43-138 50-134 51-127L52-115L43-114L38-122Z"/><path transform="scale(-1 1)" class="m-ropa" d="M38-133C43-138 50-134 51-127L52-115L43-114L38-122Z"/>
+            <path class="m-negro" d="M42-123L54-121L55-111L43-111Z"/><path transform="scale(-1 1)" class="m-negro" d="M42-123L54-121L55-111L43-111Z"/>
+            <path class="m-ropa" d="M0-162L10-161C20-159 29-155 31-148C31-138 25-126 20-104L0-101Z"/><path transform="scale(-1 1)" class="m-ropa" d="M0-162L10-161C20-159 29-155 31-148C31-138 25-126 20-104L0-101Z"/>
+            <path class="m-ropa-sombra" d="M20-157C26-155 31-152 31-147C30-138 26-128 23-118L18-122C22-134 23-146 20-157Z"/><path transform="scale(-1 1)" class="m-ropa-sombra" d="M20-157C26-155 31-152 31-147C30-138 26-128 23-118L18-122C22-134 23-146 20-157Z"/>
+            <path class="m-claro" d="M0-156L7-156C9-148 8-138 5-128L0-126Z"/><path transform="scale(-1 1)" class="m-claro" d="M0-156L7-156C9-148 8-138 5-128L0-126Z"/>
+            <path class="m-ropa-sombra" d="M0-122L4-122L3-108L0-108Z"/><path transform="scale(-1 1)" class="m-ropa-sombra" d="M0-122L4-122L3-108L0-108Z"/>
+            <path class="m-negro" d="M0-168L11-167L13-158L0-155Z"/><path transform="scale(-1 1)" class="m-negro" d="M0-168L11-167L13-158L0-155Z"/>
+            <path class="m-carenado" d="M0-197C11-197 18-189 18-179C18-171 15-165 11-161L0-159Z"/><path transform="scale(-1 1)" class="m-carenado" d="M0-197C11-197 18-189 18-179C18-171 15-165 11-161L0-159Z"/>
+            <path class="m-claro" d="M0-197C4-197 5-190 5-180L4-163L0-162Z"/><path transform="scale(-1 1)" class="m-claro" d="M0-197C4-197 5-190 5-180L4-163L0-162Z"/>
+            <path class="m-medio" d="M8-194C15-190 18-184 18-178L16-170C15-179 13-187 8-194Z"/><path transform="scale(-1 1)" class="m-medio" d="M8-194C15-190 18-184 18-178L16-170C15-179 13-187 8-194Z"/>
+            <path class="m-negro" d="M0-168L13-169L11-162L0-160Z"/><path transform="scale(-1 1)" class="m-negro" d="M0-168L13-169L11-162L0-160Z"/>
+        </g>
+    </defs>
+</svg>
+</body>
+</html>

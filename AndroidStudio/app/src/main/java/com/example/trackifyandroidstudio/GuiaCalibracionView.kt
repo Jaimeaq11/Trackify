@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
+import androidx.core.content.ContextCompat
 import com.google.android.material.R as M
 import com.google.android.material.color.MaterialColors
 import kotlin.math.min
@@ -35,36 +36,16 @@ class GuiaCalibracionView @JvmOverloads constructor(context: Context, attrs: Att
     private var angulo = 0f
     private var animador: ValueAnimator? = null
 
-    private val fondo = MaterialColors.getColor(this, M.attr.colorSurface)
-    private val oscuro = relleno(MaterialColors.getColor(this, M.attr.colorOnSurface))
-    private val medio = relleno(MaterialColors.getColor(this, M.attr.colorOnSurfaceVariant))
-    private val piloto = relleno(LUZ_TRASERA)
-    private val hueco = relleno(fondo)
-    private val franja = relleno(MaterialColors.getColor(this, M.attr.colorPrimary)).apply { alpha = 60 }
-    private val miembro = trazo(medio.color, 13f)
-    private val borde = trazo(fondo, 3f)
-    private val bordeMiembro = trazo(fondo, 18f)
-    private val suelo = trazo(medio.color, 2f)
-    private val vertical = trazo(medio.color, 1.5f).apply { pathEffect = DashPathEffect(floatArrayOf(4f, 6f), 0f) }
+    private val gris = MaterialColors.getColor(this, M.attr.colorOnSurfaceVariant)
+    private val moto = DibujoMoto(context)
+    private val franja = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.azul_texto)
+        alpha = 70
+    }
+    private val suelo = trazo(2f)
+    private val vertical = trazo(1.5f).apply { pathEffect = DashPathEffect(floatArrayOf(4f, 6f), 0f) }
 
     // Medidas en unidades del dibujo: el (0, 0) es donde la rueda toca el suelo y la y negativa va hacia arriba
-    private val brazos = Path().apply {
-        moveTo(-23f, -134f); lineTo(-42f, -114f); lineTo(-45f, -98f)
-        moveTo(23f, -134f); lineTo(42f, -114f); lineTo(45f, -98f)
-    }
-    private val piernas = Path().apply {
-        moveTo(-14f, -84f); lineTo(-32f, -64f); lineTo(-24f, -33f)
-        moveTo(14f, -84f); lineTo(32f, -64f); lineTo(24f, -33f)
-    }
-    private val torso = Path().apply {
-        moveTo(-30f, -136f)
-        quadTo(-26f, -147f, -11f, -149f); lineTo(11f, -149f); quadTo(26f, -147f, 30f, -136f)
-        lineTo(20f, -84f); lineTo(-20f, -84f); close()
-    }
-    private val colin = Path().apply {
-        moveTo(-22f, -90f); quadTo(0f, -96f, 22f, -90f)
-        lineTo(13f, -61f); quadTo(0f, -56f, -13f, -61f); close()
-    }
     private val zonaBuena = Path().apply {
         moveTo(0f, 0f)
         // Android mide los ángulos desde la derecha: -90 es la vertical
@@ -125,56 +106,17 @@ class GuiaCalibracionView @JvmOverloads constructor(context: Context, attrs: Att
         canvas.scale(escala, escala)
         if (postura != Postura.RECTA) canvas.drawPath(zonaBuena, franja)
         canvas.drawLine(0f, 0f, 0f, -ALTO, vertical)
-        canvas.drawLine(-90f, 1f, 90f, 1f, suelo)
+        canvas.drawLine(-104f, 1f, 104f, 1f, suelo)
         canvas.rotate(angulo)
-        pintarMoto(canvas)
+        moto.pintar(canvas)
         canvas.restore()
     }
 
-    private fun pintarMoto(canvas: Canvas) {
-        // Manillar y retrovisores
-        canvas.drawRoundRect(-58f, -102f, 58f, -94f, 4f, 4f, oscuro)
-        for (lado in intArrayOf(-1, 1)) {
-            canvas.drawLine(lado * 48f, -98f, lado * 56f, -116f, trazoRetrovisor)
-            canvas.drawOval(lado * 58f - 9f, -124f, lado * 58f + 9f, -113f, oscuro)
-        }
-        // Rueda, con su banda de rodadura
-        canvas.drawRoundRect(-11f, -64f, 11f, 0f, 10f, 10f, oscuro)
-        canvas.drawLine(0f, -46f, 0f, -5f, borde)
-        // Piernas y estriberas, por delante de la rueda
-        canvas.drawPath(piernas, bordeMiembro)
-        canvas.drawPath(piernas, miembro)
-        canvas.drawRoundRect(-33f, -34f, -14f, -26f, 4f, 4f, oscuro)
-        canvas.drawRoundRect(14f, -34f, 33f, -26f, 4f, 4f, oscuro)
-        // Piloto
-        canvas.drawPath(brazos, bordeMiembro)
-        canvas.drawPath(brazos, miembro)
-        conBorde(canvas, torso, medio)
-        canvas.drawCircle(0f, -166f, 22f, hueco)
-        canvas.drawCircle(0f, -166f, 19.5f, oscuro)
-        // Franja del casco: una raya horizontal parecía una boca y que el piloto miraba de frente
-        canvas.drawLine(0f, -181f, 0f, -153f, borde)
-        // Colín, con la luz y la matrícula
-        conBorde(canvas, colin, oscuro)
-        canvas.drawRoundRect(-12f, -84f, 12f, -77f, 3.5f, 3.5f, piloto)
-        canvas.drawRoundRect(-8f, -72f, 8f, -63f, 1.5f, 1.5f, hueco)
-    }
-
-    private val trazoRetrovisor = trazo(oscuro.color, 3f)
-
-    private fun conBorde(canvas: Canvas, forma: Path, pincel: Paint) {
-        canvas.drawPath(forma, borde)
-        canvas.drawPath(forma, pincel)
-    }
-
-    private fun relleno(tono: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tono }
-
-    private fun trazo(tono: Int, grosor: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = tono
+    private fun trazo(grosor: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = gris
         style = Paint.Style.STROKE
         strokeWidth = grosor
         strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
     }
 
     internal companion object {
@@ -190,11 +132,10 @@ class GuiaCalibracionView @JvmOverloads constructor(context: Context, attrs: Att
         private const val FIN_INCLINAR = 0.45f
         private const val FIN_QUIETA = 0.8f
 
-        private const val ALTO = 205f
-        private const val ANCHO_DIBUJO = 212f
-        private const val ALTO_DIBUJO = 215f
-        private const val MARGEN_SUELO = 5f
-        private val LUZ_TRASERA = 0xFFE24B4A.toInt()
+        private const val ALTO = 216f
+        private const val ANCHO_DIBUJO = 260f
+        private const val ALTO_DIBUJO = 231f
+        private const val MARGEN_SUELO = 7f
 
         /** Inclinación del dibujo en cada momento del ciclo (0 a 1), arrancando y frenando con suavidad. */
         fun anguloEn(ciclo: Float): Float {

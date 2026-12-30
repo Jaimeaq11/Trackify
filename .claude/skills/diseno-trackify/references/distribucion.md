@@ -10,7 +10,7 @@ Se decide por lo que está haciendo el motero, no por el hueco que quede libre.
 | En marcha | Mira un instante y no toca | Inclinación y velocidad | Dos datos enormes, sin navegación ni decisiones |
 | En una parada | Baja de la moto, guarda el móvil | Saber que no se pierde nada | Estado "en pausa" claro; sigue sola, sin pedirle nada |
 | Al terminar | Cansado, quiere irse | Guardar sin pensar | Nombre ya puesto, lo demás opcional |
-| En casa | Sentado, con tiempo | Revivir la ruta | Mapa, datos, gráfica y fotos, con detalle |
+| En casa | Sentado, con tiempo | Revivir la ruta | Mapa, datos, curvas y fotos, con detalle |
 | Mantenimiento | De vez en cuando | Encontrarlo | Todo en Perfil y Ajustes, con nombres claros |
 
 En marcha se diseña para **miradas de menos de 2 segundos** (límite por mirada de las guías de distracción de la
@@ -49,19 +49,19 @@ app real, se le propone al usuario un sitio con el motivo y, cuando lo apruebe, 
 | Inclinación y velocidad del momento | Sí | | | | |
 | Distancia | Sí | Sí | Sí | Total, media por ruta y récord | Total |
 | Tiempo en marcha | Sí | Sí | Sí | Total y récord | Total |
-| Tiempo total, con las paradas | Si ha habido alguna | | Si hubo alguna | Suma | |
+| Tiempo total, con las paradas | Si ha habido alguna | | Si hubo alguna | | |
 | Máxima de inclinación | Cada lado | | Cada lado | Récord de cada lado | Récord de cada lado |
 | Velocidad máxima | | | Sí | Récord | Récord |
 | Velocidad media | | | Sí | | |
-| Gráfica de la ruta, fotos, descripción | | Una foto | Sí | | |
+| Curvas, fotos, descripción | | Una foto | Sí | | |
 | Número de rutas y evolución de km | | | | Sí | Número |
 | Con qué se grabó | | Icono | | | |
 | Moto | | Si hay más de una | Sí | | |
 
-Si hubo paradas, los tiempos van en una fila propia de tres datos iguales, **En marcha, Parado y Total**, encima de los demás
-(detalle, guardar y Datos), y "En marcha" deja su casilla de siempre; sin paradas no sale la fila, porque son iguales. Nunca
-"35 min / 1 h": parece un progreso. Grabando, en cambio, el total va en pequeño bajo el tiempo: se mira de un vistazo. La
-velocidad media, los récords y el orden usan el tiempo en marcha.
+Los datos van por temas, uno por fila (Tiempo, Velocidad, Rutas), con los kilómetros en grande encima. Si hubo paradas, junto
+a "En marcha" sale "Total"; si no, solo "En marcha", porque son iguales. **El tiempo parado no se enseña** (quitado por Jaime el
+30/12/2026; la web lo mantiene). Nunca "35 min / 1 h": parece un progreso. Grabando, el total va en pequeño bajo el tiempo: se
+mira de un vistazo. La velocidad media, los récords y el orden usan el tiempo en marcha.
 
 La excepción es la notificación: solo cabe un cronómetro y es siempre el total, para que no salte al empezar o acabar una
 parada. En la parada, el tiempo en marcha va en el texto.
@@ -103,6 +103,9 @@ mucho, resumido en el otro.
 - Filtros y elecciones cortas: hoja inferior. Confirmaciones: diálogo. Más de dos campos: pantalla completa.
 - Esperas que bloquean y pueden alargarse (conectar, buscar ubicación, guardar la ruta): pop up (`DialogoEspera`) con qué está
   haciendo y, si falla, por qué. Las cortas se ven en su sitio (el botón o la barra de carga): un pop up sería un parpadeo.
+- **Cargar datos de una pantalla: su silueta** (`Esqueleto`, `esqueleto_*.xml`), con los huecos donde irá cada dato y un brillo de
+  izquierda a derecha. Sale solo si tarda más de 0,25 s y nunca encima de datos que ya se ven. Nada de pantallas a medias con
+  ceros o motos rectas.
   En marcha, ninguno.
 - Sin GPS un buen rato en marcha (3 min; un túnel no llega): notificación que suena una vez, con la hora en que se perdió. No
   sale si la señal se pierde con la moto ya parada.
@@ -160,9 +163,13 @@ medio, papelera a la derecha. Lo que rompería la ruta (cerrar sesión, eliminar
 de que hay una ruta sin terminar.
 
 ### Guardar ruta
-1. Resumen: trazada, distancia, tiempo en marcha (o los tres tiempos si hubo paradas) y máxima.
-2. Nombre (ya propuesto), moto (la última usada), descripción y fotos, opcionales.
-3. Abajo: "Guardar ruta". Arriba a la izquierda, "Seguir grabando". "Descartar ruta", en rojo y al final.
+Lo importante es el nombre: es lo único que hay que decidir, y no hay más campos a la vista.
+1. "Seguir grabando", arriba a la izquierda.
+2. El nombre haciendo de título, ya propuesto, con su etiqueta, una línea azul debajo y un lápiz. Al tocarlo se selecciona entero.
+3. Mapa con la trazada y tres datos: distancia, en marcha y total (sin paradas, la inclinación máxima).
+4. Tarjeta con una fila por cosa opcional: moto (solo si hay varias; sale la última usada), "Añadir descripción" y "Añadir
+   fotos". El campo solo está mientras se escribe: al cerrar el teclado, la fila enseña el texto y se toca para cambiarlo.
+5. Abajo: "Guardar ruta" y, debajo, "Descartar ruta" en rojo.
 
 ### Rutas
 1. Buscador y un botón de filtros con el número de filtros puestos (hoja inferior: fechas, moto, grabada con, orden).
@@ -175,41 +182,47 @@ de que hay una ruta sin terminar.
 Caben unas cinco por pantalla. Elegido por Jaime frente al mapa a lo ancho.
 
 ### Detalle de ruta
-1. Mapa a sangre con la trazada coloreada; flecha atrás y ⋯ encima. Tocar el mapa lo amplía. **Al bajar, el mapa encoge**
-   hasta tres cuartos de su alto y ahí se queda, para que al tocar la gráfica se vea a la vez el punto en el mapa.
+1. Mapa a sangre con la trazada coloreada; flecha atrás y ⋯ encima. Tocar el mapa lo amplía. Al bajar se va con lo demás.
 2. Nombre, fecha y moto.
-3. Tarjeta con seis datos en 3 × 2: distancia, en marcha, velocidad máxima / máxima izquierda, máxima derecha, media. Con
-   paradas: los tres tiempos, una línea fina y distancia, velocidad máxima, media / máxima izquierda, máxima derecha.
-4. Tarjeta con el selector y la gráfica de línea; al arrastrar, el punto se mueve en el mapa, y los tiradores de abajo amplían.
-5. Tarjeta de curvas: cuántas a cada lado, la más inclinada (solo los grados y el lado) y el botón de la lista, que lleva lo demás. 6. Tarjeta de fotos. 7. Tarjeta de descripción, si la hay.
+3. Tarjeta "Recorrido": kilómetros en grande, fila de tiempo y fila de velocidad (media y máxima).
+4. Tarjeta "Inclinación máxima": una moto por lado, inclinada justo los grados que pone debajo. Sin medir, recta, gris y "—".
+5. Tarjeta "Curvas": cuántas hay, las tres más inclinadas y el botón de la lista. 6. Fotos. 7. Descripción, si la hay.
+
+No hay gráfica en la app (quitada por Jaime el 30/12/2026 hasta que se eche en falta); en la web sigue.
+
+### Mapa ampliado
+1. La ruta entera, sin nada encima. Llevaba los grados de las curvas y se quitaron (Jaime, 30/12/2026): mareaban y tapaban el mapa.
+2. Al tocar un punto, una ficha cerca, sin tapar la ruta, con la velocidad, la inclinación con su lado y el kilómetro. Hasta entonces, abajo, "Toca
+   cualquier punto de la ruta".
+3. Abajo, la leyenda de colores y el botón de volver a centrar.
 
 ### Datos
 Dos apartados, con un selector **Resumen / Récords** arriba del todo y debajo el periodo (Todo, Año, Mes). **Cada apartado recuerda su propio periodo** y los dos empiezan en Todo.
 Maquetas "Datos B" del lienzo del 22/12/2026.
 
 **Resumen**
-1. Tarjeta de kilómetros: la cifra en grande y su gráfica de barras con escala; la barra elegida en azul y su valor escrito.
-2. Tres tarjetas en fila: rutas, en marcha y media por ruta, cada una con su icono. Con paradas, antes va una tarjeta con
-   los tres tiempos y en la fila quedan rutas y media.
+1. Tarjeta "Recorrido": kilómetros en grande, fila de rutas (total y media) y fila de tiempo (en marcha).
+2. Tarjeta "Kilómetros por mes": barras con escala; la elegida en azul y su valor escrito. Empieza en el primer mes con rutas
+   (los 12 últimos como mucho). Con un mes elegido, o rutas en uno solo, van por días.
 
 **Récords**
-1. Tarjeta de máxima inclinación: un arco con los colores de inclinación hasta el récord de cada lado, izquierda y derecha, y el
-   nombre de su ruta, que se toca para abrirla.
-2. Una tarjeta por récord (velocidad máxima, ruta más larga, más tiempo en marcha) con la trazada de su ruta, el valor, el nombre
-   y la fecha, y una flecha.
+1. Tarjeta "Inclinación máxima", con las dos motos del detalle y el nombre de su ruta en azul, que se toca para abrirla.
+2. Tarjeta "Otros récords": una fila para cada uno (velocidad máxima, ruta más larga, más tiempo en marcha) con el valor, el
+   nombre de la ruta, la fecha y una flecha.
 
 ### Perfil
 1. Foto, nombre, país y descripción, si la hay. Lápiz para editar y rueda de Ajustes, arriba a la derecha.
 2. Mis motos, una tarjeta por moto con su foto y si lleva dispositivo. "Añadir moto" al final de la lista.
 
 ### Moto
-1. Foto, nombre y tarjeta con la ficha, un dato por línea.
-2. Tarjeta con sus números: rutas, distancia, en marcha, velocidad máxima y récord de cada lado.
+1. Foto y nombre; si tiene apodo, debajo la marca y el modelo.
+2. Tarjetas "Recorrido" (rutas, en marcha y velocidad máxima) e "Inclinación máxima", como en el detalle de ruta.
 3. Tarjeta del dispositivo: su nombre, estado, **calibrar** y desvincular; si no tiene, la explicación y "Vincular dispositivo"
    (sin línea de "Sin dispositivo"). Calibrar va aquí, y no en
    Ajustes, porque es de ese aparato y de esa moto. El botón está siempre activo: si no está conectado, lo conecta con el
    pop up de siempre y abre la calibración. En Calibrar, un dibujo enseña cómo poner la moto, siempre visto desde atrás
-   (de frente, la derecha sale al revés).
+   (de frente, la derecha sale al revés) y con la misma moto que la inclinación máxima.
+4. Tarjeta "Ficha": año, cilindrada, potencia y color, un dato por línea.
 
 ⋯ para editar y eliminar la moto.
 

@@ -483,7 +483,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private fun iconoConectado(): Drawable {
         val lado = (16 * resources.displayMetrics.density).toInt()
         return AppCompatResources.getDrawable(requireContext(), R.drawable.ic_bluetooth)!!.mutate().apply {
-            setTint(MaterialColors.getColor(tvSubestado, M.attr.colorPrimary))
+            setTint(ContextCompat.getColor(requireContext(), R.color.azul_texto))
             setBounds(0, 0, lado, lado)
         }
     }
@@ -572,7 +572,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         // En marcha con el dispositivo: azul conectado, gris mientras se reconecta
         ivConectado.visibility = if (grabando && !conMovil) View.VISIBLE else View.GONE
         ivConectado.imageTintList = ColorStateList.valueOf(
-            MaterialColors.getColor(ivConectado, if (conectado) M.attr.colorPrimary else M.attr.colorOnSurfaceVariant)
+            ContextCompat.getColor(requireContext(), if (conectado) R.color.azul_texto else R.color.md_theme_onSurfaceVariant)
         )
         ivConectado.contentDescription = if (conectado) "Dispositivo conectado" else "Dispositivo sin conexión"
 
@@ -833,6 +833,19 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     /** Para el tiempo y abre Guardar ruta; desde ahí se puede seguir grabando. */
     private fun finalizarRuta() {
+        if (GrabacionRuta.grabando && esRutaCorta(GrabacionRuta.segundosTotales)) {
+            // Seguramente se ha iniciado sin querer. Mientras decide, sigue grabando
+            preguntarRutaCorta(
+                requireContext(), GrabacionRuta.segundosTotales, alGuardar = ::abrirGuardar,
+                alDescartar = {
+                    GrabacionRuta.terminar()
+                    mostrarMensaje("Ruta descartada")
+                }
+            )
+        } else abrirGuardar()
+    }
+
+    private fun abrirGuardar() {
         GrabacionRuta.pausar()
         guardarRutaLauncher.launch(Intent(requireContext(), GuardarRutaActivity::class.java))
     }

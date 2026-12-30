@@ -15,7 +15,6 @@ class MotoFormatoTest {
     fun fichaConTodosLosDatos() {
         assertEquals(
             listOf(
-                "Marca y modelo" to "Honda CBR600RR",
                 "Año" to "2019",
                 "Cilindrada" to "600 cc",
                 "Potencia" to "120 CV",
@@ -28,7 +27,13 @@ class MotoFormatoTest {
     @Test
     fun fichaSinLosDatosQueFaltan() {
         val basica = MotoResponse(id = 2, marca = "Yamaha", modelo = "MT-07", color = " ")
-        assertEquals(listOf("Marca y modelo" to "Yamaha MT-07"), MotoFormato.datos(basica))
+        assertEquals(emptyList<Pair<String, String>>(), MotoFormato.datos(basica))
+    }
+
+    @Test
+    fun conApodoLaMarcaYElModeloVanDebajoDelTitulo() {
+        assertEquals("Honda CBR600RR", MotoFormato.subtitulo(completa))
+        assertEquals(null, MotoFormato.subtitulo(completa.copy(apodo = null)))
     }
 
     @Test

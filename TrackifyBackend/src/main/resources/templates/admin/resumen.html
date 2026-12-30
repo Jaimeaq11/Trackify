@@ -68,7 +68,7 @@
         <section class="tarjeta" style="margin-top:20px">
             <div class="tarjeta-cabecera"><h2>Últimas rutas</h2><a class="enlace-suave" th:href="@{/admin/rutas}">Ver todas</a></div>
             <table class="tabla">
-                <thead><tr><th>Ruta</th><th>Piloto</th><th class="dcha">Distancia</th><th class="dcha">Tumbada</th></tr></thead>
+                <thead><tr><th>Ruta</th><th>Piloto</th><th class="dcha">Distancia</th><th class="dcha">Inclinación</th></tr></thead>
                 <tbody>
                 <tr th:each="r : ${ultimasRutas}">
                     <td><a th:href="@{/admin/rutas/{id}(id=${r.id})}" th:text="${r.nombre}">Ruta</a>

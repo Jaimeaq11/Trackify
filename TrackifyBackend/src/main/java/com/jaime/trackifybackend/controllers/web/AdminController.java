@@ -195,7 +195,7 @@ public class AdminController {
         return accion(redirect, "/admin/rutas/" + id, "Ruta actualizada", () -> {
             Ruta ruta = ruta(id);
             if (nombre.isBlank() || nombre.trim().length() > 100) throw ErrorUsuario.datos("El nombre es obligatorio (máximo 100 caracteres)");
-            if (descripcion.trim().length() > 255) throw ErrorUsuario.datos("Las notas no pueden pasar de 255 caracteres");
+            if (descripcion.trim().length() > 255) throw ErrorUsuario.datos("La descripción no puede pasar de 255 caracteres");
             ruta.setNombre(nombre.trim());
             ruta.setDescripcion(descripcion.trim());
             rutaRepository.save(ruta);

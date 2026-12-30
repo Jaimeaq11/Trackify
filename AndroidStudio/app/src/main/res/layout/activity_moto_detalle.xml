@@ -57,6 +57,26 @@
                 android:paddingTop="24dp"
                 android:paddingBottom="32dp">
 
+                <com.example.trackifyandroidstudio.Esqueleto
+                    android:id="@+id/esqueletoMoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+                    <include layout="@layout/esqueleto_moto_detalle" />
+                </com.example.trackifyandroidstudio.Esqueleto>
+
+                <include
+                    android:id="@+id/estadoMoto"
+                    layout="@layout/estado_vacio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <LinearLayout
+                    android:id="@+id/contenidoMoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
                 <TextView
                     android:id="@+id/tvMotoDetalleNombre"
                     android:paddingHorizontal="8dp"
@@ -68,95 +88,30 @@
                     tools:text="La Negra"
                     android:textColor="?attr/colorOnSurface" />
 
-                <com.example.trackifyandroidstudio.Tarjeta
-                    android:id="@+id/tarjetaMotoFicha"
+                <TextView
+                    android:id="@+id/tvMotoDetalleModelo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="@dimen/margen_tarjeta"
-                    android:paddingVertical="10dp">
+                    android:paddingHorizontal="8dp"
+                    android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:text="Yamaha MT-07"
+                    tools:visibility="visible" />
 
-                    <LinearLayout
-                        android:id="@+id/contenedorMotoDatos"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-                </com.example.trackifyandroidstudio.Tarjeta>
-
-                <com.example.trackifyandroidstudio.Tarjeta
+                <include
+                    android:id="@+id/tarjetaRecorrido"
+                    layout="@layout/tarjeta_recorrido"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="vertical"
-                    android:padding="@dimen/margen_tarjeta">
+                    android:layout_marginTop="16dp" />
 
-                <LinearLayout
-                    android:layout_marginTop="0dp"
+                <include
+                    android:id="@+id/tarjetaInclinacion"
+                    layout="@layout/tarjeta_inclinacion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:baselineAligned="false">
-
-                    <include
-                        android:id="@+id/cifraRutas"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        layout="@layout/item_cifra" />
-
-                    <include
-                        android:id="@+id/cifraDistancia"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        layout="@layout/item_cifra" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_marginTop="20dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:baselineAligned="false">
-
-                    <include
-                        android:id="@+id/cifraTiempo"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        layout="@layout/item_cifra" />
-
-                    <include
-                        android:id="@+id/cifraVelocidad"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        layout="@layout/item_cifra" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_marginTop="20dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:baselineAligned="false">
-
-                    <include
-                        android:id="@+id/cifraIzquierda"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        layout="@layout/item_cifra" />
-
-                    <include
-                        android:id="@+id/cifraDerecha"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        layout="@layout/item_cifra" />
-                </LinearLayout>
-                </com.example.trackifyandroidstudio.Tarjeta>
+                    android:layout_marginTop="12dp" />
 
                 <com.example.trackifyandroidstudio.Tarjeta
                     android:layout_width="match_parent"
@@ -218,6 +173,32 @@
                     android:visibility="gone"
                     android:text="Desvincular" />
                 </com.example.trackifyandroidstudio.Tarjeta>
+
+                <com.example.trackifyandroidstudio.Tarjeta
+                    android:id="@+id/tarjetaMotoFicha"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/margen_tarjeta"
+                    android:paddingTop="@dimen/margen_tarjeta"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:accessibilityHeading="true"
+                        android:text="Ficha"
+                        android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+                    <LinearLayout
+                        android:id="@+id/contenedorMotoDatos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </com.example.trackifyandroidstudio.Tarjeta>
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
@@ -226,12 +207,4 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         layout="@layout/barra_flotante" />
-
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/progressMotoDetalle"
-        android:layout_gravity="bottom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:indeterminate="true"
-        android:visibility="gone" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

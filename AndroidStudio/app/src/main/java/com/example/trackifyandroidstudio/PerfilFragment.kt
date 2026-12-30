@@ -107,6 +107,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     private fun cargarMotos() {
         val sesion = sessionManager
         val token = sesion.obtenerToken() ?: return
+        if (contenedorMotos.childCount == 0) ponerEsqueleto(sesion.obtenerMotos().orEmpty().size)
         RetrofitClient.api.obtenerMotos("Bearer $token").enqueue(object : Callback<List<MotoResponse>> {
             override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
                 if (view == null) return
@@ -151,8 +152,21 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         }
     }
 
+    /** La silueta de las motos que había la última vez; sin ninguna, nada que guardar. */
+    private fun ponerEsqueleto(cuantas: Int) {
+        tvMotosVacio.isVisible = false
+        btnReintentar.isVisible = false
+        repeat(cuantas) {
+            val esqueleto = Esqueleto(requireContext())
+            layoutInflater.inflate(R.layout.esqueleto_moto, esqueleto)
+            contenedorMotos.addView(esqueleto)
+            esqueleto.mostrar()
+        }
+    }
+
     /** Si ya hay motos en pantalla se dejan como están. */
     private fun errorMotos() {
+        if (contenedorMotos.getChildAt(0) is Esqueleto) contenedorMotos.removeAllViews()
         if (contenedorMotos.childCount > 0) return
         tvMotosVacio.text = "No se pudieron cargar tus motos. Revisa tu conexión."
         tvMotosVacio.isVisible = true

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un lado de la inclinación máxima. En Récords, además, la ruta donde se hizo -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <com.example.trackifyandroidstudio.MotoInclinadaView
+        android:id="@+id/motoLado"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/tvLadoGrados"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Trackify.Pantalla"
+        android:textSize="36sp"
+        tools:text="35,3°" />
+
+    <TextView
+        android:id="@+id/tvLadoNombre"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Izquierda" />
+
+    <TextView
+        android:id="@+id/tvLadoRuta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingVertical="6dp"
+        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+        android:textColor="@color/azul_texto"
+        android:visibility="gone"
+        tools:text="Subida a Berrocal"
+        tools:visibility="visible" />
+</LinearLayout>

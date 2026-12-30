@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Una curva en la hoja «Curvas»: a qué lado y cuánto, a qué velocidad y dónde -->
+<!-- Una curva, en el detalle y en la hoja «Curvas». Se rellena con pintarCurva() -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="56dp"
+    android:minHeight="60dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/margen">
+    android:paddingVertical="8dp">
 
     <View
         android:id="@+id/puntoCurva"
@@ -19,31 +20,41 @@
 
     <TextView
         android:id="@+id/tvCurvaGrados"
-        android:layout_width="0dp"
+        android:layout_width="52sp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
+        android:layout_marginEnd="12dp"
         android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Trackify.Seccion"
-        tools:text="← 32°" />
+        android:textAppearance="@style/TextAppearance.Trackify.Dato"
+        tools:text="41°" />
 
-    <TextView
-        android:id="@+id/tvCurvaVelocidad"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:gravity="end"
-        android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
-        android:textColor="?attr/colorOnSurface"
-        tools:text="68 km/h" />
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tvCurvaKm"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="end"
-        android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
-        tools:text="km 12,4" />
+        <TextView
+            android:id="@+id/tvCurvaLado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Derecha" />
+
+        <TextView
+            android:id="@+id/tvCurvaDatos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="14sp"
+            tools:text="62 km/h, en el km 4,8" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

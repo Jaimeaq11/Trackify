@@ -7,8 +7,7 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
-import com.google.android.material.R as M
-import com.google.android.material.color.MaterialColors
+import androidx.core.content.ContextCompat
 import kotlin.math.min
 
 /**
@@ -18,7 +17,7 @@ import kotlin.math.min
 class OndasView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     private val pincel = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = MaterialColors.getColor(this@OndasView, M.attr.colorPrimary)
+        color = ContextCompat.getColor(context, R.color.azul_texto)
     }
     private val animador = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = CICLO_MS

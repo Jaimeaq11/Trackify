@@ -161,7 +161,8 @@
             <LinearLayout
                 android:id="@+id/contenedorMotos"
                 android:layout_marginTop="12dp"
-                android:layout_marginHorizontal="-8dp"
+                android:layout_marginStart="-8dp"
+                android:layout_marginEnd="-8dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
@@ -170,6 +171,8 @@
                 android:id="@+id/btnAnadirMoto"
                 style="@style/Widget.Trackify.Button.Tonal"
                 android:layout_marginTop="2dp"
+                android:layout_marginStart="-8dp"
+                android:layout_marginEnd="-8dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:icon="@drawable/ic_add"

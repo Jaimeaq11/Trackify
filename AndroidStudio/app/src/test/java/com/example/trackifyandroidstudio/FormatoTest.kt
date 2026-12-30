@@ -47,17 +47,19 @@ class FormatoTest {
     }
 
     @Test
-    fun losTresTiemposSoloSalenSiHuboParadas() {
-        assertEquals(listOf("1 h 00", "2 h 10", "3 h 10"), Formato.tiemposConParadas(3600, 11400))
-        assertEquals(null, Formato.tiemposConParadas(3600, 3600))
-        assertEquals(null, Formato.tiemposConParadas(3600, 3630))
-        assertEquals(null, Formato.tiemposConParadas(3600, null))
+    fun elTotalSoloSaleSiHuboParadas() {
+        assertEquals("3 h 10", Formato.totalConParadas(3600, 11400))
+        assertEquals(null, Formato.totalConParadas(3600, 3600))
+        assertEquals(null, Formato.totalConParadas(3600, 3630))
+        assertEquals(null, Formato.totalConParadas(3600, null))
     }
 
     @Test
-    fun loParadoCuadraConLosOtrosDosTiempos() {
-        // 35:50 en marcha y 1:00:10 en total: se ven 35 min y 1 h 00, así que parado son 25 min y no 24
-        assertEquals(listOf("35 min", "25 min", "1 h 00"), Formato.tiemposConParadas(2150, 3610))
+    fun gradosConSuLado() {
+        assertEquals("32° izquierda", Formato.gradosConLado(32.4, "IZQUIERDA"))
+        assertEquals("8° derecha", Formato.gradosConLado(8.0, "DERECHA"))
+        assertEquals("0°", Formato.gradosConLado(0.3, "DERECHA"))
+        assertEquals("12°", Formato.gradosConLado(12.0, null))
     }
 
     @Test

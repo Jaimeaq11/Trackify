@@ -17,7 +17,6 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import retrofit2.Call
 import retrofit2.Callback
@@ -38,7 +37,9 @@ class MotoDetalleActivity : AppCompatActivity() {
     private var moto: MotoResponse? = null
     private lateinit var rootView: View
     private lateinit var btnMas: View
-    private lateinit var progress: LinearProgressIndicator
+    private lateinit var esqueleto: Esqueleto
+    private lateinit var contenido: View
+    private lateinit var estado: View
     private lateinit var ivFoto: ImageView
     private lateinit var ivPlaceholder: ImageView
     private lateinit var tvNombre: TextView
@@ -100,7 +101,9 @@ class MotoDetalleActivity : AppCompatActivity() {
         btnMas = findViewById(R.id.btnMas)
         btnMas.setOnClickListener { abrirMenu() }
 
-        progress = findViewById(R.id.progressMotoDetalle)
+        esqueleto = findViewById(R.id.esqueletoMoto)
+        contenido = findViewById(R.id.contenidoMoto)
+        estado = findViewById(R.id.estadoMoto)
         ivFoto = findViewById(R.id.ivMotoDetalleFoto)
         ivPlaceholder = findViewById(R.id.ivMotoDetallePlaceholder)
         tvNombre = findViewById(R.id.tvMotoDetalleNombre)
@@ -167,24 +170,41 @@ class MotoDetalleActivity : AppCompatActivity() {
                 } else if (response.code() == 404) {
                     finish()
                 } else {
-                    errorDeRed("No se pudo cargar la moto") { cargarMoto() }
+                    errorAlCargar()
                 }
             }
 
             override fun onFailure(call: Call<MotoDetalleResponse>, t: Throwable) {
                 if (isFinishing || isDestroyed) return
                 setCargando(false)
-                errorDeRed("No se pudo cargar la moto. Revisa tu conexión.") { cargarMoto() }
+                errorAlCargar()
             }
         })
     }
 
+    /** Si ya se veía la moto, se deja y solo se avisa. */
+    private fun errorAlCargar() {
+        if (contenido.isVisible) {
+            errorDeRed("No se pudo actualizar la moto. Revisa tu conexión.") { cargarMoto() }
+            return
+        }
+        estado.pintarEstado(
+            R.drawable.ic_cloud_off, "No se pudo cargar la moto",
+            "Comprueba tu conexión a internet e inténtalo de nuevo.", "Reintentar"
+        ) { cargarMoto() }
+    }
+
     private fun mostrar(detalle: MotoDetalleResponse) {
+        Animaciones.mostrar(contenido, true)
         val m = detalle.moto
         moto = m
         btnMas.isEnabled = true
         tituloBarraFlotante(m.nombre)
         tvNombre.text = m.nombre
+        findViewById<TextView>(R.id.tvMotoDetalleModelo).apply {
+            text = MotoFormato.subtitulo(m)
+            isVisible = text.isNotEmpty()
+        }
         pintarDatos(m)
         MotoFormato.cargarFoto(ivFoto, ivPlaceholder, m.fotoURL)
         // Sin foto, el hueco es más bajo: no hay nada que enseñar
@@ -193,13 +213,15 @@ class MotoDetalleActivity : AppCompatActivity() {
         }
 
         val e = detalle.estadisticas
-        findViewById<View>(R.id.cifraRutas).pintarCifra("Rutas", e.rutas.toString())
-        findViewById<View>(R.id.cifraDistancia).pintarCifra("Distancia", Formato.distancia(e.distanciaKm))
-        findViewById<View>(R.id.cifraTiempo).pintarCifra("En marcha", Formato.tiempoTotal(e.segundos))
-        findViewById<View>(R.id.cifraVelocidad).pintarCifra("Vel. máxima", Formato.velocidad(e.velocidadMaxima))
-        findViewById<View>(R.id.cifraIzquierda)
-            .pintarCifra("Máx. izquierda", Formato.maxima(e.inclinacionMaxIzquierda))
-        findViewById<View>(R.id.cifraDerecha).pintarCifra("Máx. derecha", Formato.maxima(e.inclinacionMaxDerecha))
+        findViewById<View>(R.id.tarjetaRecorrido).pintarRecorrido(
+            e.distanciaKm,
+            listOf(
+                FilaRecorrido("Rutas", "Total" to e.rutas.toString()),
+                filaTiempo(e.segundos, total = null),
+                FilaRecorrido("Velocidad", "Máxima" to Formato.velocidad(e.velocidadMaxima))
+            )
+        )
+        findViewById<View>(R.id.tarjetaInclinacion).pintarInclinacion(e.inclinacionMaxIzquierda, e.inclinacionMaxDerecha)
 
         // Se mantiene la lista local al día (conectar solo a dispositivos propios)
         m.dispositivoSerie?.let { SessionManager(this).añadirDispositivo(it) }
@@ -352,7 +374,12 @@ class MotoDetalleActivity : AppCompatActivity() {
     }
 
     private fun setCargando(cargando: Boolean) {
-        progress.visibility = if (cargando) View.VISIBLE else View.GONE
+        if (cargando && !contenido.isVisible) {
+            estado.isVisible = false
+            esqueleto.mostrar()
+        } else {
+            esqueleto.ocultar()
+        }
         btnVincular.isEnabled = !cargando
         btnDesvincular.isEnabled = !cargando
     }

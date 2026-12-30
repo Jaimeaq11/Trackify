@@ -36,6 +36,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
 
     private lateinit var rootView: View
     private lateinit var recargar: SwipeRefreshLayout
+    private lateinit var esqueleto: Esqueleto
     private lateinit var rvRutas: RecyclerView
     private lateinit var estado: View
     private lateinit var layoutFiltros: View
@@ -70,6 +71,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
 
         rootView = view.findViewById(R.id.rootHistorial)
         recargar = view.findViewById(R.id.recargarRutas)
+        esqueleto = view.findViewById(R.id.esqueletoRutas)
         rvRutas = view.findViewById(R.id.rvRutas)
         estado = view.findViewById(R.id.estadoRutas)
 
@@ -213,14 +215,19 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         val ctx = context ?: return
         val token = SessionManager(ctx).obtenerToken() ?: ""
 
-        // Estado: cargando (la lista anterior se mantiene visible mientras tanto)
-        recargar.isRefreshing = true
-        if (rvRutas.adapter == null) estado.isVisible = false
+        // Sin lista que enseñar, la silueta; si ya hay una, se queda a la vista mientras tanto
+        if (rvRutas.adapter == null) {
+            estado.isVisible = false
+            esqueleto.mostrar()
+        } else {
+            recargar.isRefreshing = true
+        }
 
         RetrofitClient.api.obtenerMisRutas("Bearer $token").enqueue(object : Callback<List<RutaResponse>> {
             override fun onResponse(call: Call<List<RutaResponse>>, response: Response<List<RutaResponse>>) {
                 if (!isAdded) return
                 recargar.isRefreshing = false
+                esqueleto.ocultar()
 
                 val lista = response.body()
                 when {
@@ -233,6 +240,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
             override fun onFailure(call: Call<List<RutaResponse>>, t: Throwable) {
                 if (!isAdded) return
                 recargar.isRefreshing = false
+                esqueleto.ocultar()
                 mostrarError()
             }
         })

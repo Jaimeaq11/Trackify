@@ -31,6 +31,21 @@ fun confirmarDescartarRuta(context: Context, alDescartar: () -> Unit) {
         .marcarDestructivo()
 }
 
+/** Con menos tiempo que esto, al finalizar se pregunta si la ruta se descarta. */
+private const val SEGUNDOS_RUTA_CORTA = 30L
+
+fun esRutaCorta(segundos: Long) = segundos < SEGUNDOS_RUTA_CORTA
+
+fun preguntarRutaCorta(context: Context, segundos: Long, alGuardar: () -> Unit, alDescartar: () -> Unit) {
+    MaterialAlertDialogBuilder(context)
+        .setTitle("¿Descartar la ruta?")
+        .setMessage("Solo dura ${Formato.enMarcha(segundos)}.")
+        .setNegativeButton("Guardar") { _, _ -> alGuardar() }
+        .setPositiveButton("Descartar") { _, _ -> alDescartar() }
+        .show()
+        .marcarDestructivo()
+}
+
 /** Con una ruta sin terminar hay cosas que no se pueden hacer: aquí se dice cuál y por qué. */
 fun avisarRutaSinTerminar(context: Context, motivo: String) {
     MaterialAlertDialogBuilder(context)

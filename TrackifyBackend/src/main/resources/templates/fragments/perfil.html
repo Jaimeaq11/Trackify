@@ -27,7 +27,7 @@
         </select>
     </div>
     <div class="campo">
-        <label for="biografia">Sobre ti <span class="tenue">(opcional)</span></label>
+        <label for="biografia">Descripción <span class="tenue">(opcional)</span></label>
         <textarea class="entrada" id="biografia" name="biografia" maxlength="250" data-contador="cont-bio"
                   placeholder="Tu moto, tus carreteras favoritas…"
                   th:text="${param.biografia != null} ? ${param.biografia[0]} : ${usuario.biografia}"></textarea>

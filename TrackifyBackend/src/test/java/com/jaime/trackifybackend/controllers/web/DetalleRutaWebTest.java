@@ -43,10 +43,10 @@ class DetalleRutaWebTest {
         long conParadas = ruta(admin, 11400L), antigua = ruta(admin, null);
         assertThat(pagina(admin, "/admin/rutas/" + conParadas)).contains("1:00:00").contains("Total 3 h 10 min");
         assertThat(pagina(admin, "/admin/rutas/" + antigua)).contains("1:00:00").doesNotContain("Total ");
-        assertThat(pagina(admin, "/rutas/" + conParadas)).contains("Parado", "1 h 00", "2 h 10", "3 h 10").doesNotContain("1:00:00");
-        assertThat(pagina(admin, "/rutas/" + antigua)).contains("1:00:00").doesNotContain("Parado");
+        assertThat(textos(admin, "/rutas/" + conParadas)).contains("En marcha 1 h 00 Total 3 h 10").doesNotContain("Parado");
+        assertThat(textos(admin, "/rutas/" + antigua)).contains("En marcha 1 h 00").doesNotContain("Total ");
         // en el Panel, la suma de las dos: 2 h en marcha y 2 h 10 de paradas
-        assertThat(pagina(admin, "/panel")).contains("Parado", "2 h 00", "2 h 10", "4 h 10");
+        assertThat(textos(admin, "/panel")).contains("En marcha 2 h 00 Total 4 h 10").doesNotContain("Parado");
     }
 
     @Test
@@ -75,10 +75,12 @@ class DetalleRutaWebTest {
         ruta.setInclinacionMaxIzquierda(41.5);
         rutaRepository.save(ruta);
 
-        assertThat(pagina(admin, "/panel")).contains("Tumbada izquierda", "41,5°", "Tumbada derecha", "Sin datos todavía");
+        // la izquierda, con su moto inclinada y su ruta; la derecha no se midió
+        assertThat(pagina(admin, "/panel")).contains("rotate(-41.5)", "sin-medir", "/rutas/" + ruta.getId());
+        assertThat(textos(admin, "/panel")).contains("Inclinación máxima 41,5° Izquierda Salida — Derecha");
+        assertThat(textos(admin, "/rutas/" + ruta.getId())).contains("Inclinación máxima 41,5° Izquierda — Derecha");
         // las estadísticas viven en el Panel (el perfil ya no las repite)
-        assertThat(pagina(admin, "/perfil")).doesNotContain("Tumbada derecha");
-        assertThat(pagina(admin, "/rutas/" + ruta.getId())).contains("41,5°", "Tumbada derecha");
+        assertThat(textos(admin, "/perfil")).doesNotContain("Inclinación máxima");
     }
 
     @Test
@@ -141,6 +143,11 @@ class DetalleRutaWebTest {
     private String pagina(Usuario u, String url) throws Exception {
         return mockMvc.perform(get(url).with(user(u.getEmail()).roles("ADMIN")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    }
+
+    /** Lo que se lee en la página, sin etiquetas. */
+    private String textos(Usuario u, String url) throws Exception {
+        return pagina(u, url).replaceAll("(?s)<!--.*?-->|<[^>]*>", " ").replaceAll("\\s+", " ");
     }
 
     private long ruta(Usuario u, Long total) {

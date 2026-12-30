@@ -57,7 +57,7 @@ public class MotosController {
     public String crear(@ModelAttribute("form") MotoDTO form, Authentication auth, Model model, RedirectAttributes redirect) {
         try {
             Moto moto = motoService.crear(usuario(auth), form);
-            redirect.addFlashAttribute("aviso", "Moto añadida a tu garaje");
+            redirect.addFlashAttribute("aviso", "Moto añadida");
             return "redirect:/motos/" + moto.getId();
         } catch (ErrorUsuario e) {
             model.addAttribute("error", e.getMessage());

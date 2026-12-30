@@ -137,7 +137,7 @@
                     android:contentDescription="Dispositivo conectado"
                     android:src="@drawable/ic_bluetooth"
                     android:visibility="gone"
-                    app:tint="?attr/colorPrimary"
+                    app:tint="@color/azul_texto"
                     tools:visibility="visible" />
 
                 <LinearLayout

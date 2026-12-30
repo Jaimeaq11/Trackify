@@ -22,10 +22,11 @@ class RevisionFinalTest {
     }
 
     @Test
-    fun conElDispositivoCuentaElPicoDelFirmware() {
+    fun elPicoDeDosSegundosDelDispositivoNoVaALosPuntos() {
+        // Con un punto por segundo saldría en varios seguidos; para la máxima de la ruta sí cuenta
         val pico = PicoEntrePuntos()
         pico.registrar(Telemetria(0.0, 0.0, 50.0, inclinacion = 20.0, maxInclinacion2s = 44.0))
-        assertEquals(44.0, pico.tomar(), 0.0)
+        assertEquals(20.0, pico.tomar(), 0.0)
     }
 
     @Test

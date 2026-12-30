@@ -38,6 +38,9 @@ class EstadisticasTest {
         assertThat(stats.inclinacionMaxima()).isEqualTo(48.0);
         assertThat(stats.velocidadMaxima()).isEqualTo(140.0);
         assertThat(stats.rutaMasLarga()).isSameAs(larga);
+        assertThat(stats.rutaMasRapida()).isSameAs(larga);
+        assertThat(stats.rutaMasTiempo()).isSameAs(larga);
+        assertThat(stats.mediaKm()).isCloseTo(56.833, within(0.001));
     }
 
     @Test
@@ -64,6 +67,9 @@ class EstadisticasTest {
         assertThat(stats.rutaMayorIzquierda()).isNull();
         assertThat(stats.rutaMayorDerecha()).isNull();
         assertThat(stats.rutaMasLarga()).isNull();
+        assertThat(stats.rutaMasRapida()).isNull();
+        assertThat(stats.rutaMasTiempo()).isNull();
+        assertThat(stats.mediaKm()).isZero();
     }
 
     private static Ruta conLados(double izquierda, double derecha) {

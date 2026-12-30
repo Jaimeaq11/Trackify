@@ -63,7 +63,7 @@ public class RutasController {
         List<Ruta> rutas = rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario);
         model.addAttribute("stats", Estadisticas.de(rutas));
         model.addAttribute("recientes", rutas.stream().limit(5).toList());
-        model.addAttribute("kmPorMes", KmMes.ultimos12(rutas, LocalDate.now()));
+        model.addAttribute("kmPorMes", KmMes.desdeLaPrimera(rutas, LocalDate.now()));
         return "app/panel";
     }
 
@@ -154,7 +154,7 @@ public class RutasController {
         if (nombreLimpio.isEmpty() || nombreLimpio.length() > 100) {
             redirect.addFlashAttribute("error", "El nombre es obligatorio (máximo 100 caracteres)");
         } else if (descripcionLimpia.length() > 255) {
-            redirect.addFlashAttribute("error", "Las notas no pueden pasar de 255 caracteres");
+            redirect.addFlashAttribute("error", "La descripción no puede pasar de 255 caracteres");
         } else {
             ruta.setNombre(nombreLimpio);
             ruta.setDescripcion(descripcionLimpia);

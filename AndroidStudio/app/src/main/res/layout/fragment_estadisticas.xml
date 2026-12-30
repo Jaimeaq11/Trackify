@@ -86,6 +86,15 @@
                 android:text="Mes" />
         </LinearLayout>
 
+        <com.example.trackifyandroidstudio.Esqueleto
+            android:id="@+id/esqueletoDatos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone">
+            <include layout="@layout/esqueleto_datos" />
+        </com.example.trackifyandroidstudio.Esqueleto>
+
         <androidx.core.widget.NestedScrollView
             android:id="@+id/scrollEstadisticas"
             android:layout_width="match_parent"
@@ -110,134 +119,41 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
+                    <include
+                        android:id="@+id/tarjetaRecorrido"
+                        layout="@layout/tarjeta_recorrido" />
+
                     <com.example.trackifyandroidstudio.Tarjeta
+                        android:id="@+id/seccionGrafica"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:orientation="vertical"
                         android:padding="@dimen/margen_tarjeta">
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tvGraficaTitulo"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Distancia recorrida"
-                            android:textAppearance="@style/TextAppearance.Trackify.Etiqueta" />
+                            android:accessibilityHeading="true"
+                            android:textAppearance="@style/TextAppearance.Trackify.Seccion"
+                            tools:text="Kilómetros por mes" />
 
                         <TextView
-                            android:id="@+id/tvKmTotal"
+                            android:id="@+id/tvGraficaValor"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:maxLines="1"
-                            android:textAppearance="@style/TextAppearance.Trackify.Pantalla"
-                            android:textSize="44sp"
-                            app:autoSizeMaxTextSize="44sp"
-                            app:autoSizeMinTextSize="28sp"
-                            app:autoSizeTextType="uniform"
-                            tools:text="2.418 km" />
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="Octubre 2026: 412 km" />
 
-                        <LinearLayout
-                            android:id="@+id/seccionGrafica"
+                        <com.example.trackifyandroidstudio.GraficaKm
+                            android:id="@+id/graficaKm"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tvGraficaValor"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.Trackify.TitleSmall"
-                                android:textColor="@color/azul_texto"
-                                tools:text="Octubre 2026 · 412 km" />
-
-                            <com.example.trackifyandroidstudio.GraficaKm
-                                android:id="@+id/graficaKm"
-                                android:layout_width="match_parent"
-                                android:layout_height="168dp"
-                                android:layout_marginTop="8dp" />
-                        </LinearLayout>
+                            android:layout_height="176dp"
+                            android:layout_marginTop="12dp" />
                     </com.example.trackifyandroidstudio.Tarjeta>
-
-                    <!-- Solo si hubo paradas; entonces sobra la tarjeta de En marcha -->
-                    <com.example.trackifyandroidstudio.Tarjeta
-                        android:id="@+id/tarjetaTiempos"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="vertical"
-                        android:padding="@dimen/margen_tarjeta"
-                        android:visibility="gone">
-
-                        <ImageView
-                            android:src="@drawable/ic_reloj"
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:layout_marginBottom="10dp"
-                            android:importantForAccessibility="no"
-                            app:tint="@color/azul_texto" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:baselineAligned="false"
-                            android:orientation="horizontal">
-
-                            <include
-                                android:id="@+id/tiempoEnMarcha"
-                                layout="@layout/item_tiempo"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1" />
-
-                            <include
-                                android:id="@+id/tiempoParado"
-                                layout="@layout/item_tiempo"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="10dp"
-                                android:layout_weight="1" />
-
-                            <include
-                                android:id="@+id/tiempoTotal"
-                                layout="@layout/item_tiempo"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="10dp"
-                                android:layout_weight="1" />
-                        </LinearLayout>
-                    </com.example.trackifyandroidstudio.Tarjeta>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <include
-                            android:id="@+id/cifraRutas"
-                            layout="@layout/item_total"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="0dp"
-                            android:layout_weight="1" />
-
-                        <include
-                            android:id="@+id/cifraTiempo"
-                            layout="@layout/item_total"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1" />
-
-                        <include
-                            android:id="@+id/cifraMedia"
-                            layout="@layout/item_total"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1" />
-                    </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
@@ -247,54 +163,34 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
+                    <include
+                        android:id="@+id/tarjetaInclinacion"
+                        layout="@layout/tarjeta_inclinacion" />
+
                     <com.example.trackifyandroidstudio.Tarjeta
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:orientation="vertical"
-                        android:padding="@dimen/margen_tarjeta">
+                        android:paddingHorizontal="@dimen/margen_tarjeta"
+                        android:paddingTop="@dimen/margen_tarjeta"
+                        android:paddingBottom="4dp">
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Máxima inclinación"
+                            android:accessibilityHeading="true"
+                            android:text="Otros récords"
                             android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
 
-                        <com.example.trackifyandroidstudio.ArcoRecords
-                            android:id="@+id/arcoRecords"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:importantForAccessibility="no" />
-
                         <LinearLayout
+                            android:id="@+id/contenedorRecords"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:baselineAligned="false"
-                            android:orientation="horizontal">
-
-                            <include
-                                android:id="@+id/recordIzquierda"
-                                layout="@layout/item_record_lado"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1" />
-
-                            <include
-                                android:id="@+id/recordDerecha"
-                                layout="@layout/item_record_lado"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="20dp"
-                                android:layout_weight="1" />
-                        </LinearLayout>
+                            android:divider="@drawable/linea_fina"
+                            android:orientation="vertical"
+                            android:showDividers="middle" />
                     </com.example.trackifyandroidstudio.Tarjeta>
-
-                    <LinearLayout
-                        android:id="@+id/contenedorRecords"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
