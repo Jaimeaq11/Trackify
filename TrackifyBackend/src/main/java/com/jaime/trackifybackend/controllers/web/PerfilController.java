@@ -3,6 +3,7 @@ package com.jaime.trackifybackend.controllers.web;
 import com.jaime.trackifybackend.DTO.Estadisticas;
 import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.repositories.RutaRepository;
+import com.jaime.trackifybackend.services.ErrorUsuario;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
 import com.jaime.trackifybackend.services.ISubirArchivosService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -99,6 +100,9 @@ public class PerfilController {
                 String url = subirArchivosService.subir(foto, "perfiles");
                 subirArchivosService.borrar(usuario.getFotoURL());
                 usuario.setFotoURL(url);
+            } catch (ErrorUsuario e) {
+                model.addAttribute("error", e.getMessage());
+                return vista;
             } catch (IOException e) {
                 model.addAttribute("error", "No se pudo guardar la foto. Inténtalo de nuevo.");
                 return vista;

@@ -19,6 +19,7 @@ object Ajustes {
     private const val AHORRO_ACEPTADO = "ahorro_aceptado"
     private const val AVISO_MOTO_CERRADO = "aviso_moto_cerrado"
     private const val AVISO_GPX_VISTO = "aviso_gpx_visto"
+    private const val ENSENAR_INCLINACION = "ensenar_inclinacion"
 
     private fun prefs(context: Context) = context.getSharedPreferences("trackify_ajustes", Context.MODE_PRIVATE)
 
@@ -65,6 +66,13 @@ object Ajustes {
 
     fun guardarAvisoGpxVisto(context: Context) {
         prefs(context).edit().putBoolean(AVISO_GPX_VISTO, true).apply()
+    }
+
+    /** Lo último que eligió al publicar una ruta. */
+    fun ensenarInclinacion(context: Context): Boolean = prefs(context).getBoolean(ENSENAR_INCLINACION, true)
+
+    fun guardarEnsenarInclinacion(context: Context, ensenar: Boolean) {
+        prefs(context).edit().putBoolean(ENSENAR_INCLINACION, ensenar).apply()
     }
 
     fun aplicarTema(context: Context) {

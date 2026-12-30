@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Normas de la comunidad')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+<main class="principal">
+    <div class="contenedor legal">
+        <a class="marca" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt="">Trackify</a>
+        <h1>Normas de la comunidad</h1>
+        <p class="tenue">Última actualización: diciembre de 2026</p>
+        <p>La comunidad de Trackify sirve para seguir a otros moteros y ver las rutas que quieran enseñar. Para entrar hay que aceptar estas normas.</p>
+
+        <h2>Quién puede entrar</h2>
+        <p>Tienes que tener <strong>16 años o más</strong>. Usa una cuenta tuya y no te hagas pasar por otra persona.</p>
+
+        <h2>Esto no es una competición</h2>
+        <p>Trackify <strong>no es una competición</strong>. No hay clasificaciones y la velocidad no se enseña nunca. No uses la comunidad para retar a nadie a ir más rápido o a inclinarse más.</p>
+        <p>La inclinación que ves es una medida aproximada. No sirve para saber si una curva es segura ni a cuánto se puede tomar.</p>
+
+        <h2>Cada uno responde de cómo conduce</h2>
+        <p>Respeta las normas de tráfico y adapta la conducción a la carretera, al tiempo y a tu experiencia. Que alguien haya publicado una ruta no quiere decir que sea segura ni que esté abierta. No uses el móvil mientras conduces.</p>
+
+        <h2>Qué no se puede publicar</h2>
+        <ul>
+            <li>Carreras ilegales, conducción peligrosa o cualquier cosa que anime a ello.</li>
+            <li>Fotos o textos que enseñen a qué velocidad ibas.</li>
+            <li>Insultos, amenazas, acoso u odio hacia nadie.</li>
+            <li>Contenido sexual o violento.</li>
+            <li>Datos de otras personas sin su permiso: su cara, su matrícula o dónde viven.</li>
+            <li>Fotos o textos que no sean tuyos y no puedas usar.</li>
+            <li>Publicidad, spam y engaños.</li>
+        </ul>
+
+        <h2>Cuida tu privacidad</h2>
+        <p>Marca tu casa en <em>Ajustes › Comunidad › Sitios ocultos</em> para que los demás no vean tus rutas cerca de ella. Antes de publicar, mira que las fotos no enseñen tu casa ni tu matrícula. En la <a th:href="@{/privacidad(_)}">política de privacidad</a> explicamos quién ve cada cosa.</p>
+
+        <h2>Si ves algo que no debería estar</h2>
+        <p>Puedes denunciar una publicación o una cuenta desde su menú. No le decimos a esa persona quién la ha denunciado. También puedes bloquear a alguien: dejaréis de veros.</p>
+
+        <h2>Qué pasa si no se cumplen</h2>
+        <p>Una persona del equipo revisa cada denuncia. Según lo que haya pasado, podemos retirar la publicación, suspender a esa persona de la comunidad o bloquear su cuenta. Con la suspensión puede seguir grabando y viendo sus rutas.</p>
+        <p>Si crees que nos hemos equivocado, escríbenos a <a th:if="${contacto}" th:href="'mailto:' + ${contacto}" th:text="${contacto}">contacto</a><th:block th:unless="${contacto}">nuestro correo de contacto</th:block>.</p>
+
+        <h2>Si cambian estas normas</h2>
+        <p>Te las volveremos a enseñar y tendrás que aceptarlas para seguir en la comunidad. Puedes salir cuando quieras desde <em>Ajustes › Comunidad</em>.</p>
+
+        <p style="margin-top:32px"><a class="btn btn-secundario" th:href="@{/}"><svg class="i"><use href="#i-atras"/></svg>Volver</a></p>
+    </div>
+</main>
+</body>
+</html>

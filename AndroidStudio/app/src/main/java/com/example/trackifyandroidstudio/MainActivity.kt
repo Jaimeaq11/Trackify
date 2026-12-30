@@ -27,6 +27,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var telemetriaFragment: TelemetriaFragment
     private lateinit var historialFragment: HistorialFragment
+    private lateinit var comunidadFragment: ComunidadFragment
     private lateinit var estadisticasFragment: EstadisticasFragment
     private lateinit var perfilFragment: PerfilFragment
     private lateinit var fragmentActivo: Fragment
@@ -62,6 +63,7 @@ class MainActivity : AppCompatActivity() {
 
         // Lista de dispositivos Trackify de la cuenta al día (la conexión BLE solo acepta esos)
         DispositivosBle.sincronizar(this)
+        Comunidad.sincronizar(this)
         if (savedInstanceState == null) RutasPendientes.subirSiHay(this)
 
         val fragmentContainer = findViewById<View>(R.id.fragmentContainer)
@@ -103,6 +105,7 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             telemetriaFragment = TelemetriaFragment()
             historialFragment = HistorialFragment()
+            comunidadFragment = ComunidadFragment()
             estadisticasFragment = EstadisticasFragment()
             perfilFragment = PerfilFragment()
             fragmentActivo = telemetriaFragment
@@ -110,6 +113,7 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager.beginTransaction()
                 .add(R.id.fragmentContainer, perfilFragment, "PERFIL").hide(perfilFragment)
                 .add(R.id.fragmentContainer, estadisticasFragment, "ESTADISTICAS").hide(estadisticasFragment)
+                .add(R.id.fragmentContainer, comunidadFragment, "COMUNIDAD").hide(comunidadFragment)
                 .add(R.id.fragmentContainer, historialFragment, "HISTORIAL").hide(historialFragment)
                 .add(R.id.fragmentContainer, telemetriaFragment, "TELEMETRIA")
                 .commit()
@@ -118,6 +122,8 @@ class MainActivity : AppCompatActivity() {
                 ?: TelemetriaFragment()
             historialFragment = (supportFragmentManager.findFragmentByTag("HISTORIAL") as? HistorialFragment)
                 ?: HistorialFragment()
+            comunidadFragment = (supportFragmentManager.findFragmentByTag("COMUNIDAD") as? ComunidadFragment)
+                ?: ComunidadFragment()
             estadisticasFragment =
                 (supportFragmentManager.findFragmentByTag("ESTADISTICAS") as? EstadisticasFragment)
                     ?: EstadisticasFragment()
@@ -126,13 +132,19 @@ class MainActivity : AppCompatActivity() {
 
             // Al rehacerse la pantalla (cambio de tema, giro) la barra aún no ha recuperado su pestaña:
             // la activa es la que no estaba oculta
-            fragmentActivo = listOf(historialFragment, estadisticasFragment, perfilFragment)
+            fragmentActivo = listOf(historialFragment, comunidadFragment, estadisticasFragment, perfilFragment)
                 .firstOrNull { it.isAdded && !it.isHidden } ?: telemetriaFragment
         }
 
         // Al colocarse la barra (primera vez, giro, volver de en marcha) el fondo va a su pestaña sin animar
         bottomNav.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             bottomNav.post { moverIndicador(bottomNav, bottomNav.selectedItemId, animar = false) }
+        }
+
+        // Alguien quiere seguirte
+        Comunidad.solicitudes.observe(this) { cuantas ->
+            if (cuantas == 0) bottomNav.removeBadge(R.id.nav_comunidad)
+            else bottomNav.getOrCreateBadge(R.id.nav_comunidad).setContentDescriptionNumberless("Tienes solicitudes pendientes")
         }
 
         findViewById<View>(R.id.btnMiniAmpliar).setOnClickListener { irAGrabar() }
@@ -151,6 +163,7 @@ class MainActivity : AppCompatActivity() {
                     historialFragment.recargarSiExiste()
                     historialFragment
                 }
+                R.id.nav_comunidad -> comunidadFragment
                 R.id.nav_estadisticas -> estadisticasFragment
                 R.id.nav_perfil -> perfilFragment
                 else -> return@setOnItemSelectedListener false
@@ -237,7 +250,7 @@ class MainActivity : AppCompatActivity() {
         val menu = pestana.parent as View
         if (pestana.width == 0) return
         val indicador = findViewById<View>(R.id.indicadorPestana)
-        val margen = (6 * resources.displayMetrics.density).toInt()
+        val margen = (2 * resources.displayMetrics.density).toInt()
         val ancho = pestana.width - 2 * margen
         if (indicador.layoutParams.width != ancho) indicador.updateLayoutParams { width = ancho }
         val x = (menu.left + pestana.left + margen).toFloat()
@@ -251,7 +264,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun cambiarFragment(destino: Fragment) {
         if (destino === fragmentActivo) return
-        val orden = listOf(telemetriaFragment, historialFragment, estadisticasFragment, perfilFragment)
+        val orden = listOf(telemetriaFragment, historialFragment, comunidadFragment, estadisticasFragment, perfilFragment)
         val entrada = if (orden.indexOf(destino) > orden.indexOf(fragmentActivo)) R.anim.pestana_entrar_derecha
         else R.anim.pestana_entrar_izquierda
         supportFragmentManager.beginTransaction()

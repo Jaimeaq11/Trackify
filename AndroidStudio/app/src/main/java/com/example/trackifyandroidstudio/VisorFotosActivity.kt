@@ -33,6 +33,11 @@ class VisorFotosActivity : AppCompatActivity() {
         private const val EXTRA_RUTA_ID = "extra_ruta_id"
         private const val EXTRA_FOTOS = "extra_fotos"
         private const val EXTRA_POSICION = "extra_posicion"
+        private const val SOLO_VER = -2L
+
+        /** Fotos de la ruta de otro: sin la papelera. */
+        fun soloVer(context: Context, urls: List<String>, posicion: Int): Intent =
+            intent(context, SOLO_VER, urls.mapIndexed { i, url -> FotoRutaResponse(i.toLong(), url) }, posicion)
 
         /** Devuelve RESULT_OK si se ha eliminado alguna. */
         fun intent(context: Context, rutaId: Long, fotos: List<FotoRutaResponse>, posicion: Int): Intent =
@@ -87,6 +92,7 @@ class VisorFotosActivity : AppCompatActivity() {
         }
 
         findViewById<MaterialButton>(R.id.btnVolverVisor).setOnClickListener { finish() }
+        btnEliminar.isVisible = rutaId != SOLO_VER
         btnEliminar.setOnClickListener { confirmarEliminar(fotos[paginas.currentItem]) }
 
         paginas.adapter = FotosAdapter()

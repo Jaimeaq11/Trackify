@@ -110,6 +110,33 @@
             android:name=".AjustesActivity"
             android:exported="false" />
         <activity
+            android:name=".AjustesComunidadActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SitiosOcultosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".EntrarComunidadActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".SitioOcultoActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".PublicarRutaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PublicacionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PerfilMoteroActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ListaMoterosActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name=".CuentaActivity"
             android:exported="false" />
         <activity

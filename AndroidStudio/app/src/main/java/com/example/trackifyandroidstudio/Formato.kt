@@ -52,6 +52,9 @@ object Formato {
     /** 32.456 → "32,5 km"; 1240.5 → "1.240,5 km" */
     fun distancia(km: Double): String = String.format(localeEs, "%,.1f km", km)
 
+    /** Lo que se oculta alrededor de un sitio: 500 → "500 m", 1500 → "1,5 km" */
+    fun alrededor(metros: Int): String = if (metros < 1000) "$metros m" else "${numero(metros / 1000.0)} km"
+
     /** Punto de la ruta: 4.83 → "4,8", siempre con un decimal */
     fun kilometro(km: Double): String = String.format(localeEs, "%.1f", km)
 
@@ -109,6 +112,9 @@ object Formato {
         }
         return if (horaApi.isNullOrBlank()) cerca else "$cerca, ${hora(horaApi).removePrefix("0")}"
     }
+
+    /** "1.240" */
+    fun miles(numero: Long): String = String.format(localeEs, "%,d", numero)
 
     /** "10:15:30" → "10:15" */
     fun hora(horaApi: String): String = horaApi.take(5)

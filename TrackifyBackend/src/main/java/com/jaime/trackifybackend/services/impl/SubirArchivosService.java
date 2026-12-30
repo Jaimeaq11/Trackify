@@ -1,6 +1,7 @@
 package com.jaime.trackifybackend.services.impl;
 
 import com.jaime.trackifybackend.services.ISubirArchivosService;
+import com.jaime.trackifybackend.services.LimpiaFotos;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,6 +17,7 @@ import java.util.UUID;
 /**
  * Guarda las fotos en Supabase Storage (bucket público "fotos"), así no se pierden
  * cuando Render reinicia o redespliega el servidor (su disco es efímero).
+ * Sus enlaces son públicos, así que ninguna se guarda sin pasar antes por {@link LimpiaFotos}.
  * El nombre del archivo lo genera el servidor, nunca se usa el que manda el cliente.
  */
 @Service
@@ -54,7 +56,7 @@ public class SubirArchivosService implements ISubirArchivosService {
                 .header("apikey", clave)
                 .header("Content-Type", tipo.startsWith("image/") ? tipo : "image/jpeg")
                 .header("Cache-Control", "max-age=31536000")
-                .POST(HttpRequest.BodyPublishers.ofByteArray(datos))
+                .POST(HttpRequest.BodyPublishers.ofByteArray(LimpiaFotos.limpiar(datos)))
                 .build();
         try {
             HttpResponse<String> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofString());
@@ -66,6 +68,20 @@ public class SubirArchivosService implements ISubirArchivosService {
             throw new IOException("Subida interrumpida", e);
         }
         return prefijoPublico() + ruta;
+    }
+
+    @Override
+    public byte[] descargar(String url) throws IOException {
+        if (!esNuestra(url) || url.contains("..")) throw new IOException("No es una foto nuestra");
+        HttpRequest peticion = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(60)).GET().build();
+        try {
+            HttpResponse<byte[]> respuesta = http.send(peticion, HttpResponse.BodyHandlers.ofByteArray());
+            if (respuesta.statusCode() >= 300) throw new IOException("Supabase Storage respondió " + respuesta.statusCode());
+            return respuesta.body();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Descarga interrumpida", e);
+        }
     }
 
     @Override
@@ -94,7 +110,7 @@ public class SubirArchivosService implements ISubirArchivosService {
         return url != null && url.startsWith(prefijoPublico());
     }
 
-    private String prefijoPublico() {
+    String prefijoPublico() {
         return supabaseUrl + "/storage/v1/object/public/" + bucket + "/";
     }
 }

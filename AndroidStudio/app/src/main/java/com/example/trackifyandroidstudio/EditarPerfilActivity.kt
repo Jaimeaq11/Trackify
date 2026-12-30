@@ -6,6 +6,7 @@ import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -35,11 +36,15 @@ class EditarPerfilActivity : AppCompatActivity() {
     private lateinit var tvIniciales: TextView
     private lateinit var tilNombre: TextInputLayout
     private lateinit var etNombre: TextInputEditText
+    private lateinit var tilUsuario: TextInputLayout
+    private lateinit var etUsuario: TextInputEditText
     private lateinit var actvPais: MaterialAutoCompleteTextView
     private lateinit var etBio: TextInputEditText
 
     private var fotoUri = ""
     private var guardando = false
+    /** El @usuario que tiene ahora; null si no está en la comunidad, y entonces su campo no sale. */
+    private var nombreUsuario: String? = null
 
     private val selectorFoto = SelectorFotoPerfil(this) { foto ->
         fotoUri = foto
@@ -60,6 +65,8 @@ class EditarPerfilActivity : AppCompatActivity() {
         tvIniciales = findViewById(R.id.tvInicialesEditar)
         tilNombre = findViewById(R.id.tilNombreEditar)
         etNombre = findViewById(R.id.etNombreEditar)
+        tilUsuario = findViewById(R.id.tilUsuarioEditar)
+        etUsuario = findViewById(R.id.etUsuarioEditar)
         actvPais = findViewById(R.id.actvPaisEditar)
         etBio = findViewById(R.id.etBioEditar)
 
@@ -72,10 +79,23 @@ class EditarPerfilActivity : AppCompatActivity() {
         mostrarFoto()
 
         etNombre.doAfterTextChanged { tilNombre.error = null }
+        etUsuario.doAfterTextChanged { tilUsuario.error = null }
+        cargarNombreUsuario()
 
         val abrirGaleria = View.OnClickListener { selectorFoto.abrir() }
         findViewById<MaterialCardView>(R.id.cardFotoEditar).setOnClickListener(abrirGaleria)
         findViewById<MaterialButton>(R.id.btnCambiarFoto).setOnClickListener(abrirGaleria)
+    }
+
+    /** Solo para quien está en la comunidad. Si no se puede cargar, el resto del perfil se edita igual. */
+    private fun cargarNombreUsuario() {
+        if (!sessionManager.enComunidad()) return
+        RetrofitClient.comunidad.estado().responder(this, alFallar = {}) { estado ->
+            if (estado?.activo != true) return@responder
+            nombreUsuario = estado.nombreUsuario
+            if (etUsuario.text.isNullOrEmpty()) etUsuario.setText(estado.nombreUsuario)
+            tilUsuario.isVisible = true
+        }
     }
 
     private fun mostrarFoto() {
@@ -99,7 +119,10 @@ class EditarPerfilActivity : AppCompatActivity() {
     private fun pais() = actvPais.text?.toString()?.trim().orEmpty()
     private fun bio() = etBio.text?.toString()?.trim().orEmpty()
 
-    private fun hayCambios(): Boolean =
+    private fun usuario() = etUsuario.text?.toString()?.trim()?.lowercase().orEmpty()
+    private fun cambiaUsuario() = nombreUsuario != null && usuario() != nombreUsuario
+
+    private fun hayCambios(): Boolean = cambiaUsuario() ||
         nombre() != sessionManager.obtenerNombre() ||
             pais() != sessionManager.obtenerPais() ||
             bio() != sessionManager.obtenerBiografia() ||
@@ -121,7 +144,28 @@ class EditarPerfilActivity : AppCompatActivity() {
             finish()
             return
         }
+        if (cambiaUsuario()) guardarUsuario() else guardarPerfil()
+    }
 
+    /** Lo primero, porque es lo único que puede no valer: si está cogido, no se guarda nada más hasta cambiarlo. */
+    private fun guardarUsuario() {
+        errorNombreUsuario(usuario())?.let {
+            tilUsuario.error = it
+            etUsuario.requestFocus()
+            return
+        }
+        setGuardando(true)
+        val nuevo = usuario()
+        RetrofitClient.comunidad.cambiarNombre(NombreUsuario(nuevo)).responder(this, alFallar = { motivo ->
+            setGuardando(false)
+            if (esDelNombreUsuario(motivo)) tilUsuario.error = motivo else errorAlGuardar(motivo)
+        }) {
+            nombreUsuario = nuevo
+            guardarPerfil()
+        }
+    }
+
+    private fun guardarPerfil() {
         val token = sessionManager.obtenerToken() ?: return
         setGuardando(true)
 

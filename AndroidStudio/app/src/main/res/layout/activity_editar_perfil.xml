@@ -114,6 +114,26 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilUsuarioEditar"
+                    style="@style/Widget.Trackify.Campo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:prefixText="\@"
+                    app:prefixTextAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                    android:hint="Nombre de usuario"
+                    android:visibility="gone">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etUsuarioEditar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text|textNoSuggestions|textVisiblePassword"
+                        android:maxLength="20"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilPaisEditar"
                     style="@style/Widget.Trackify.Campo.Desplegable"
                     android:layout_marginTop="12dp"

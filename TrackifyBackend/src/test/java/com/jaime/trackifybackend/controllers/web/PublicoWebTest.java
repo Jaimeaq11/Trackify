@@ -7,6 +7,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -41,5 +44,22 @@ class PublicoWebTest {
     @Test
     void privacidadEsPublica() throws Exception {
         mockMvc.perform(get("/privacidad")).andExpect(status().isOk());
+    }
+
+    @Test
+    void lasNormasSonPublicasYEstanEnlazadas() throws Exception {
+        mockMvc.perform(get("/normas")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("16 años")))
+                .andExpect(content().string(containsString("no es una competición")));
+        mockMvc.perform(get("/")).andExpect(content().string(containsString("href=\"/normas\"")));
+    }
+
+    @Test
+    void laPrivacidadCuentaLoDeLaComunidad() throws Exception {
+        mockMvc.perform(get("/privacidad"))
+                .andExpect(content().string(not(containsString("tus rutas no son públicas"))))
+                .andExpect(content().string(not(containsString("<p>Solo tú."))))
+                .andExpect(content().string(containsString("sitios ocultos")))
+                .andExpect(content().string(containsString("denuncia")));
     }
 }

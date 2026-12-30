@@ -92,7 +92,7 @@ mucho, resumido en el otro.
 - Una sección vacía dice qué saldrá ahí y cómo llenarla, o no sale.
 
 **Navegación**
-- Cuatro pestañas fijas: **Grabar, Rutas, Datos, Perfil**. Android recomienda de 3 a 5 y del mismo nivel: Ajustes y
+- Cinco pestañas fijas: **Grabar, Rutas, Comunidad, Datos, Perfil**. La app se abre siempre en Grabar. Android recomienda de 3 a 5 y del mismo nivel: Ajustes y
   Mis motos no son pestañas.
 - La barra desaparece en la pantalla de grabar en marcha, en los detalles y en los formularios. Grabando se puede
   minimizar: vuelven las pestañas y encima sale la pestañita de la ruta.
@@ -158,7 +158,7 @@ En una parada, la línea de estado pasa a "Ruta en pausa" y dice qué no hay que
 fuera por ahora (solo está antes de salir): gasta batería y compite con la inclinación.
 
 ### Grabando, minimizada
-Pestañita encima de la barra, solo en las cuatro pestañas: flecha para volver a la izquierda, estado, tiempo y km en
+Pestañita encima de la barra, solo en las cinco pestañas: flecha para volver a la izquierda, estado, tiempo y km en
 medio, papelera a la derecha. Lo que rompería la ruta (cerrar sesión, eliminar la cuenta o tocar la moto que graba) avisa
 de que hay una ruta sin terminar.
 
@@ -214,6 +214,16 @@ Maquetas "Datos B" del lienzo del 22/12/2026.
 1. Foto, nombre, país y descripción, si la hay. Lápiz para editar y rueda de Ajustes, arriba a la derecha.
 2. Mis motos, una tarjeta por moto con su foto y si lleva dispositivo. "Añadir moto" al final de la lista.
 
+### Comunidad
+Se abre parado, para ver por dónde han ido otros. Lo importante es la ruta de cada tarjeta: quién, recorrido y foto, nombre, día y moto, y
+abajo km, inclinación (si la enseña) y corazón. El recorrido va liso, en azul: los colores dirían en qué curva se inclinó. **Nunca** salen la velocidad,
+la duración, la hora ni las curvas, ni hay rankings. Los "me gusta" son un número pequeño; quién los da solo lo ve el autor.
+Buscar y solicitudes son iconos arriba, porque se usan de vez en cuando.
+
+### Perfil de otro
+Foto, nombre, @usuario y descripción; rutas, km, seguidores y seguidos; y Seguir. Debajo, sus rutas, o por qué no se ven (cuenta privada,
+solicitud pendiente o ninguna publicada). Lo que ya no se puede ver "no está disponible", sin decir el motivo: así no se sabe si te han bloqueado.
+
 ### Moto
 1. Foto y nombre; si tiene apodo, debajo la marca y el modelo.
 2. Tarjetas "Recorrido" (rutas, en marcha y velocidad máxima) e "Inclinación máxima", como en el detalle de ruta.
@@ -232,8 +242,9 @@ de, igual:
 1. Apariencia: modo oscuro.
 2. Grabación: mantener la pantalla encendida; permisos y batería, que avisa en rojo si Android restringe la batería. Solo se
    afirma lo que la app puede leer.
-3. Cuenta y aplicación: Cuenta y Acerca de, cada una en su pantalla. Cuenta: correo, cambiar contraseña, cerrar sesión y, al final y en rojo,
-   eliminar cuenta. Acerca de: versión y privacidad.
+3. Cuenta y aplicación: Comunidad, Cuenta y Acerca de, cada una en su pantalla. Comunidad: cuenta pública, sitios ocultos, personas
+   bloqueadas y, en rojo, salir. Cuenta: correo, cambiar contraseña, cerrar sesión y, al final y en rojo,
+   eliminar cuenta. Acerca de: versión, privacidad y normas de uso.
 
 Interruptor en lo de sí o no; flecha en lo que abre otra pantalla. Las opciones se llaman en positivo ("Mantener", no "No
 apagar"), con una ayuda corta y sin punto final.

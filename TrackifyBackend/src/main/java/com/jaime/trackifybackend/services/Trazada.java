@@ -18,7 +18,7 @@ public final class Trazada {
     /** Entre dos puntos seguidos no se avanza tanto: es un hueco o un salto del GPS (igual que en la app, Tramos.kt). */
     static final double SALTO_KM = 0.5;
 
-    record Punto(double latitud, double longitud, double inclinacion) {
+    public record Punto(double latitud, double longitud, double inclinacion) {
     }
 
     private Trazada() {
@@ -30,15 +30,23 @@ public final class Trazada {
     }
 
     public static boolean haySalto(double lat1, double lon1, double lat2, double lon2) {
+        return distanciaKm(lat1, lon1, lat2, lon2) > SALTO_KM;
+    }
+
+    public static double distanciaKm(double lat1, double lon1, double lat2, double lon2) {
         double dLat = Math.toRadians(lat2 - lat1);
         double dLon = Math.toRadians(lon2 - lon1);
         double a = Math.pow(Math.sin(dLat / 2), 2)
                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.pow(Math.sin(dLon / 2), 2);
-        return 6371.0 * 2 * Math.asin(Math.sqrt(a)) > SALTO_KM;
+        return 6371.0 * 2 * Math.asin(Math.sqrt(a));
     }
 
     /** Vacía si la ruta no tiene puntos con GPS. */
     static String de(List<Punto> puntos) {
+        return de(puntos, MAX_PUNTOS);
+    }
+
+    public static String de(List<Punto> puntos, int maximo) {
         List<Punto> validos = new ArrayList<>();
         BitSet cortes = new BitSet(); // puntos en los que la línea vuelve a empezar
         boolean hueco = false;
@@ -59,7 +67,7 @@ public final class Trazada {
 
         // Repartidos por igual, con la salida y la llegada siempre dentro, y los dos lados de cada corte
         int n = validos.size();
-        int tramos = Math.min(n, MAX_PUNTOS);
+        int tramos = Math.min(n, maximo);
         TreeSet<Integer> elegidos = new TreeSet<>();
         for (int i = 0; i < tramos; i++) elegidos.add(tramos == 1 ? 0 : (int) Math.round(i * (n - 1.0) / (tramos - 1)));
         cortes.stream().forEach(c -> {

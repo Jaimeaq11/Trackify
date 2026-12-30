@@ -1,6 +1,7 @@
 package com.example.trackifyandroidstudio
 
 import androidx.appcompat.content.res.AppCompatResources
+import android.app.Activity
 import android.graphics.drawable.Drawable
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.color.MaterialColors
@@ -133,6 +134,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private val guardarRutaLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { resultado -> alVolverDeGuardar(resultado.data) }
+
+    private val publicarRutaLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { if (it.resultCode == Activity.RESULT_OK) mostrarMensaje("Ruta publicada") }
 
     /** Datos y estado de los sensores del móvil (solo cuando la ruta se graba con él). */
     private val observadorMovil = object : ObservadorFuente {
@@ -854,8 +859,14 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         val mensaje = datos?.getStringExtra(GuardarRutaActivity.EXTRA_MENSAJE) ?: return
         @Suppress("DEPRECATION")
         val ruta = datos.getSerializableExtra(GuardarRutaActivity.EXTRA_RUTA) as? RutaResponse
-        if (ruta == null) mostrarMensaje(mensaje) else mostrarMensaje(mensaje, accion = "Ver ruta") {
-            startActivity(Intent(requireContext(), RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, ruta))
+        when {
+            ruta == null -> mostrarMensaje(mensaje) // aún sin subir: no se puede publicar
+            SessionManager(requireContext()).enComunidad() -> mostrarMensaje(mensaje, accion = "Publicar") {
+                publicarRutaLauncher.launch(PublicarRutaActivity.intent(requireContext(), ruta.id))
+            }
+            else -> mostrarMensaje(mensaje, accion = "Ver ruta") {
+                startActivity(Intent(requireContext(), RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, ruta))
+            }
         }
     }
 

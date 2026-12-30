@@ -71,6 +71,18 @@ class SessionManager(context: Context) {
 
     fun quitarDispositivo(serie: String) = guardarDispositivos(obtenerDispositivos() - serie.uppercase())
 
+    // ---------- Comunidad ----------
+
+    /** Lo último que ha dicho el servidor: solo para decidir qué se ofrece. Quien manda es él. */
+    fun guardarEnComunidad(dentro: Boolean, nombreUsuario: String? = null) {
+        prefs.edit().putBoolean("EN_COMUNIDAD", dentro).putString("NOMBRE_USUARIO", nombreUsuario).apply()
+    }
+
+    /** Sin la @; null si no está en la comunidad. */
+    fun nombreUsuario(): String? = prefs.getString("NOMBRE_USUARIO", null).takeIf { enComunidad() }
+
+    fun enComunidad(): Boolean = prefs.getBoolean("EN_COMUNIDAD", false)
+
     // ---------- Motos de la cuenta (para saber si hay que pedir una antes de grabar) ----------
 
     /** En el orden de la lista del servidor. Con los nombres se puede elegir moto también sin conexión. */
@@ -101,5 +113,6 @@ class SessionManager(context: Context) {
 
     fun cerrarSesion() {
         prefs.edit().clear().apply()
+        Comunidad.olvidar()
     }
 }

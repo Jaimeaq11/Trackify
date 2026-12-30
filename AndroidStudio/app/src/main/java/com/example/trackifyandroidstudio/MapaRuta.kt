@@ -2,6 +2,7 @@ package com.example.trackifyandroidstudio
 
 import android.annotation.SuppressLint
 import android.graphics.Color
+import android.graphics.PointF
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -191,6 +192,23 @@ class MapaRuta(
         }
     }
 
+    /**
+     * El recorrido de una ruta publicada (tramosPublicos), en un solo color: a los demás no se les dice dónde se inclinó. Sin salida
+     * ni llegada: donde empieza la línea puede ser el borde de un sitio oculto.
+     */
+    fun pintarTramos(tramos: List<List<PuntoResponse>>, margenDp: Int? = null) {
+        if (tramos.isEmpty()) return
+        val lineas = tramos.filter { it.size > 1 }.map { tramo ->
+            val datos = propiedades(RELLENO to R.color.acento_mapa).apply { addProperty(ORDEN, 0) }
+            Feature.fromGeometry(LineString.fromLngLats(tramo.map { it.enMapa() }), datos)
+        }
+        cuandoEsteListo { mapa, estilo ->
+            estilo.getSourceAs<GeoJsonSource>(TRAZADA)?.setGeoJson(FeatureCollection.fromFeatures(lineas))
+            estilo.getSourceAs<GeoJsonSource>(MARCAS)?.setGeoJson(FeatureCollection.fromFeatures(emptyList<Feature>()))
+            encuadrar(mapa, tramos.flatten(), margenDp, animar = false)
+        }
+    }
+
     /** Vuelve a encuadrar la ruta entera (botón "centrar" del mapa grande). */
     fun centrarEnRuta(puntos: List<PuntoResponse>) {
         if (puntos.isNotEmpty()) cuandoEsteListo { mapa, _ -> encuadrar(mapa, puntos, null, animar = true) }
@@ -208,6 +226,43 @@ class MapaRuta(
         vista.post {
             if (!cerrado) mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(punto.latitud, punto.longitud), ZOOM_CURVA))
         }
+    }
+
+    /**
+     * Para elegir un sitio: lo elegido es siempre el centro del mapa, así que el zoom con los dedos no lo mueve. [alMover] recibe el
+     * centro cada vez que cambia y cuántos píxeles mide un metro, para dibujar la distancia encima; dedo = false si lo ha movido la app.
+     */
+    fun elegirCentro(alMover: (latitud: Double, longitud: Double, zoom: Double, pixelesPorMetro: Float, dedo: Boolean) -> Unit) =
+        cuandoEsteListo { mapa, _ ->
+            var dedo = false
+            fun avisar() {
+                val centro = mapa.cameraPosition.target ?: return
+                // Cuánto ocupa un kilómetro hacia el norte: así no depende de la densidad de la pantalla
+                val norte = LatLng(centro.latitude + 1 / KM_POR_GRADO, centro.longitude)
+                val km = mapa.projection.toScreenLocation(centro).y - mapa.projection.toScreenLocation(norte).y
+                alMover(centro.latitude, centro.longitude, mapa.cameraPosition.zoom, km / 1000, dedo)
+            }
+            fun fijarZoom() {
+                mapa.uiSettings.focalPoint = PointF(vista.width / 2f, vista.height / 2f)
+            }
+            fijarZoom()
+            vista.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                fijarZoom()
+                avisar()
+            }
+            mapa.addOnCameraMoveStartedListener { motivo ->
+                dedo = motivo == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE
+            }
+            mapa.addOnCameraMoveListener { avisar() }
+            mapa.addOnCameraIdleListener {
+                avisar()
+                dedo = false
+            }
+            avisar()
+        }
+
+    fun centrarEn(latitud: Double, longitud: Double, zoom: Double) = cuandoEsteListo { mapa, _ ->
+        mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitud, longitud), zoom))
     }
 
     /** Avisa de cada toque, en píxeles de la vista. */
@@ -274,6 +329,7 @@ class MapaRuta(
         const val ZOOM_POSICION = 14.2
         /** Se ve la curva con el tramo de antes y el de después, para saber en qué parte de la ruta está. */
         const val ZOOM_CURVA = 13.5
+        const val KM_POR_GRADO = 111.2
         const val RELLENO = "relleno"
         const val BORDE = "borde"
         const val ORDEN = "orden"

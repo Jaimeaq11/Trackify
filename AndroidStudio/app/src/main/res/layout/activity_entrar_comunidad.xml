@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Entrar en la comunidad, un paso cada vez -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootEntrar"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:id="@+id/contenidoEntrar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            layout="@layout/barra_titulo" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progresoEntrar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="4dp"
+            app:indicatorColor="?attr/colorOnSurface"
+            app:trackColor="?attr/colorSurfaceContainerHigh"
+            app:trackCornerRadius="2dp"
+            app:trackThickness="4dp" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollEntrar"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/margen"
+                android:paddingTop="24dp"
+                android:paddingBottom="16dp">
+
+                <LinearLayout
+                    android:id="@+id/pasoQueEs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="Comunidad"
+                        android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Sigue a otros moteros y enséñales las rutas que tú elijas."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="Ninguna ruta se publica sola"
+                        android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Las eliges una a una y puedes dejar de publicarlas cuando quieras."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="Nunca se ve a qué velocidad ibas"
+                        android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Tampoco cuánto tardaste ni a qué hora saliste."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="Tu cuenta empieza privada"
+                        android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Tus rutas solo las ve quien tú aceptes. Se cambia en Ajustes."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="Te podrán encontrar"
+                        android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Quien esté en la comunidad verá tu nombre, foto, país y descripción."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/pasoNombre"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="Tu nombre de usuario"
+                        android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Con él te encuentran los demás. Se puede cambiar."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilUsuario"
+                        style="@style/Widget.Trackify.Campo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp"
+                        app:helperText="Letras sin tilde, números, puntos y guiones bajos"
+                        app:prefixText="\@"
+                        app:prefixTextAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:hint="Nombre de usuario">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etUsuario"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="text|textNoSuggestions|textVisiblePassword"
+                            android:imeOptions="actionNext"
+                            android:maxLength="20"
+                            android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/pasoNormas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvTituloNormas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="Las normas"
+                        android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
+
+                    <TextView
+                        android:id="@+id/tvTextoNormas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Trackify no es una competición: nada de retos, ni de rutas en las que se vea conducir de forma peligrosa."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLeerNormas"
+                        style="@style/Widget.Trackify.Button.Texto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="0dp"
+                        android:text="Leer las normas de uso" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLeerPrivacidad"
+                        style="@style/Widget.Trackify.Button.Texto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="0dp"
+                        android:text="Leer la política de privacidad" />
+
+                    <com.google.android.material.checkbox.MaterialCheckBox
+                        android:id="@+id/cbEdad"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:minHeight="48dp"
+                        android:text="Tengo 16 años o más"
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.checkbox.MaterialCheckBox
+                        android:id="@+id/cbNormas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:minHeight="48dp"
+                        android:text="He leído y acepto las normas de uso"
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/tvFaltaMarcar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:visibility="gone"
+                        android:text="Marca las dos casillas para entrar"
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                        android:textColor="?attr/colorError" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/pasoCasa"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="Ya estás dentro. Oculta tu casa"
+                        android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Márcala en el mapa y los demás no verán tus rutas cerca de ella. El sitio se guarda en tu cuenta y no se enseña a nadie."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="Si no la marcas, se verá dónde empiezan y acaban las rutas que publiques."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSeguir"
+            style="@style/Widget.Trackify.Button.Principal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            android:text="Continuar" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAhoraNo"
+            style="@style/Widget.Trackify.Button.Texto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="0dp"
+            android:layout_marginBottom="16dp"
+            android:text="Ahora no"
+            android:visibility="gone" />
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

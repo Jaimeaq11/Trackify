@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Denuncias · Admin')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<header th:replace="~{fragments/layout :: cabecera('admin')}"></header>
+
+<main class="principal">
+    <div class="contenedor">
+        <div class="cabecera-pagina">
+            <div>
+                <h1>Administración</h1>
+                <p class="sub">Nada se retira solo: aquí decides qué hacer con cada denuncia.</p>
+            </div>
+        </div>
+        <nav th:replace="~{fragments/layout :: admin-nav('denuncias')}"></nav>
+
+        <section class="tarjeta" th:if="${filas.isEmpty()}">
+            <div class="vacio">
+                <div class="ico"><svg class="i"><use href="#i-ok"/></svg></div>
+                <h3>No hay denuncias pendientes</h3>
+                <p>Cuando llegue una, te avisaremos por correo.</p>
+            </div>
+        </section>
+
+        <div class="denuncias" th:unless="${filas.isEmpty()}">
+            <article class="tarjeta denuncia" th:each="f : ${filas}" th:with="d=${f.denuncia}">
+                <div class="denuncia-cabecera">
+                    <h2 th:text="${d.motivo.texto}">Motivo</h2>
+                    <span class="tenue" th:text="${#temporals.format(d.fecha, 'dd/MM/yyyy HH:mm')}">fecha</span>
+                </div>
+                <p class="tenue">
+                    <th:block th:text="${d.publicacionId == null ? 'Cuenta de ' : 'Publicación de '}">Cuenta de </th:block><a
+                        th:if="${f.hayCuenta}" th:href="@{/admin/usuarios/{id}(id=${d.denunciadoId})}" th:text="'@' + ${d.nombreDenunciado}">@usuario</a><strong
+                        th:unless="${f.hayCuenta}" th:text="'@' + ${d.nombreDenunciado} + ' (cuenta eliminada)'">@usuario</strong>
+                </p>
+                <p class="denuncia-texto" th:text="${d.texto}">Texto denunciado</p>
+                <p th:if="${d.comentario != null}"><strong>Quien denuncia dice:</strong> <span th:text="${d.comentario}">comentario</span></p>
+                <p class="tenue" th:if="${d.publicacionId != null and f.rutaId == null}">Ya no está publicada.</p>
+                <div class="denuncia-acciones">
+                    <a class="btn btn-fantasma" th:if="${f.rutaId != null}" th:href="@{/admin/rutas/{id}(id=${f.rutaId})}">Ver la ruta</a>
+                    <form th:action="@{/admin/denuncias/{id}/desestimar(id=${d.id})}" method="post">
+                        <button class="btn btn-secundario" type="submit">Desestimar</button>
+                    </form>
+                    <form th:if="${f.hayCuenta}" th:action="@{/admin/denuncias/{id}/suspender(id=${d.id})}" method="post"
+                          th:attr="data-confirma='Suspender a @' + ${d.nombreDenunciado} + '|No podrá entrar en la comunidad ni nadie verá lo que publicó. Sigue teniendo su cuenta y sus rutas.|Suspender'">
+                        <button class="btn btn-peligro-borde" type="submit">Suspender</button>
+                    </form>
+                    <form th:if="${f.rutaId != null}" th:action="@{/admin/denuncias/{id}/retirar(id=${d.id})}" method="post"
+                          data-confirma="Retirar la publicación|Dejará de verse en la comunidad. La ruta no se borra y su dueño puede volver a publicarla.|Retirar">
+                        <button class="btn btn-peligro-borde" type="submit">Retirar</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: avisos}"></th:block>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

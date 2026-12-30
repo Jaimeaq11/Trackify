@@ -393,20 +393,30 @@ object RetrofitClient {
         respuesta
     }
 
-    val api: TrackifyApi by lazy {
-        Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(
-                OkHttpClient.Builder()
-                    .addInterceptor(interceptorSesion)
-                    // Render (plan gratis) duerme el servidor y tarda hasta ~1 min en despertar
-                    .connectTimeout(60, TimeUnit.SECONDS)
-                    .readTimeout(60, TimeUnit.SECONDS)
-                    .writeTimeout(60, TimeUnit.SECONDS)
-                    .build()
-            )
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(TrackifyApi::class.java)
+    private val cliente = OkHttpClient.Builder()
+        .addInterceptor(interceptorSesion)
+        // Render (plan gratis) duerme el servidor y tarda hasta ~1 min en despertar
+        .connectTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(60, TimeUnit.SECONDS)
+        .build()
+
+    private fun retrofit(cliente: OkHttpClient) = Retrofit.Builder()
+        .baseUrl(BASE_URL)
+        .client(cliente)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    val api: TrackifyApi by lazy { retrofit(cliente).create(TrackifyApi::class.java) }
+
+    /** Todas sus llamadas llevan el token: se pone aquí, antes del interceptor que mira si ha caducado. */
+    val comunidad: ComunidadApi by lazy {
+        val conToken = cliente.newBuilder().apply {
+            interceptors().add(0, Interceptor { chain ->
+                val token = TrackifyApp.token().orEmpty()
+                chain.proceed(chain.request().newBuilder().header("Authorization", "Bearer $token").build())
+            })
+        }.build()
+        retrofit(conToken).create(ComunidadApi::class.java)
     }
 }

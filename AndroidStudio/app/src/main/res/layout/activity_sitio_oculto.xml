@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Elegir en el mapa un sitio y cuánto ocultar alrededor -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootSitio"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:id="@+id/contenidoFormulario"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCerrar"
+            style="@style/Widget.Trackify.Button.Icono"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:contentDescription="Cerrar sin guardar"
+            app:icon="@drawable/ic_close"
+            app:iconTint="?attr/colorOnSurface" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginBottom="12dp"
+            android:text="Ocultar un sitio"
+            android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="@dimen/margen_tarjeta"
+            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <org.maplibre.android.maps.MapView
+                android:id="@+id/mapaSitio"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Mapa para elegir el sitio. Lo elegido es el centro"
+                app:maplibre_renderTextureMode="true" />
+
+            <com.example.trackifyandroidstudio.CirculoSitioView
+                android:id="@+id/circuloSitio"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:visibility="invisible" />
+
+            <TextView
+                android:id="@+id/tvAvisoSitio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_margin="12dp"
+                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_etiqueta_mapa"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleSmall"
+                android:textColor="?attr/colorOnSurface" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMiUbicacion"
+                style="@style/Widget.Trackify.Button.Tonal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="32dp"
+                android:minHeight="48dp"
+                android:text="Usar mi ubicación actual"
+                app:backgroundTint="?attr/colorSurface" />
+
+            <TextView
+                style="@style/Widget.Trackify.AtribucionMapa"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="8dp" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/tvDistanciaSitio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/sliderDistancia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:contentDescription="Distancia que se oculta"
+            android:stepSize="500"
+            android:value="1500"
+            android:valueFrom="500"
+            android:valueTo="3000" />
+
+        <TextView
+            android:id="@+id/tvAyudaDistancia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:text="El círculo real queda algo desplazado a propósito, para que nadie calcule el centro."
+            android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilNombreSitio"
+            style="@style/Widget.Trackify.Campo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="12dp"
+            android:hint="Nombre, solo para ti">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etNombreSitio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences"
+                android:maxLength="40"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGuardar"
+            style="@style/Widget.Trackify.Button.Principal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            android:text="Guardar sitio" />
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

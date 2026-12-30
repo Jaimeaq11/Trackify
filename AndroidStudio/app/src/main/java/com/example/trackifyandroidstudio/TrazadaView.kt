@@ -37,6 +37,7 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     private var puntos: List<PuntoTrazada> = emptyList()
     private var degradado = false
+    private var lisa = false
     private val camino = Path()
     private val pinta = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -57,7 +58,17 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     var conBorde = false
 
     fun pintar(nuevos: List<PuntoTrazada>) {
+        lisa = false
         puntos = nuevos
+        invalidate()
+    }
+
+    /** Una ruta publicada (tramosPublicos): en un solo color, porque a los demás no se les dice dónde se inclinó. */
+    fun pintarLisa(trazada: String?) {
+        lisa = true
+        puntos = tramosPublicos(trazada).flatMapIndexed { t, tramo ->
+            tramo.mapIndexed { i, p -> PuntoTrazada(p.latitud, p.longitud, 0.0, corte = t > 0 && i == 0) }
+        }
         invalidate()
     }
 
@@ -104,7 +115,7 @@ class TrazadaView @JvmOverloads constructor(context: Context, attrs: AttributeSe
             pinta.strokeWidth = grosorDp * resources.displayMetrics.density
         }
         pintarTramos(canvas, ::x, ::y) {
-            ContextCompat.getColor(context, MapaRutaHelper.colorPorTumbada(puntos[it].inclinacion))
+            ContextCompat.getColor(context, if (lisa) R.color.acento_mapa else MapaRutaHelper.colorPorTumbada(puntos[it].inclinacion))
         }
     }
 

@@ -31,6 +31,11 @@ public class FotoRuta {
     @JsonIgnore
     private String miniUrl;
 
+    /** Se sabe que no lleva dentro la ubicación; las de antes se limpian al publicar la ruta. */
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    @JsonIgnore
+    private boolean limpia = false;
+
     private LocalDateTime fecha;
 
     @ManyToOne(fetch = FetchType.LAZY)

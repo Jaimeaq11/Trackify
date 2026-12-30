@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silueta de la vista previa de Publicar ruta -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/margen_tarjeta"
+    android:paddingTop="8dp"
+    android:orientation="vertical">
+
+    <com.example.trackifyandroidstudio.Bloque
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        app:esquina="20dp" />
+
+    <com.example.trackifyandroidstudio.Bloque
+        android:layout_width="200dp"
+        android:layout_height="20sp"
+        android:layout_marginTop="20dp" />
+
+    <com.example.trackifyandroidstudio.Bloque
+        android:layout_width="240dp"
+        android:layout_height="14sp"
+        android:layout_marginTop="10dp" />
+
+    <com.example.trackifyandroidstudio.Bloque
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:layout_marginTop="24dp"
+        app:esquina="20dp" />
+</LinearLayout>

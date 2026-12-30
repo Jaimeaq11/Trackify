@@ -20,7 +20,7 @@ import java.util.Map;
 /**
  * Descarga de la app Android: /descargar lleva a la última APK publicada (GitHub Releases)
  * y /descargar/qr.svg es el QR de esa misma dirección, para escanearlo desde el móvil.
- * También la página de privacidad, con el correo de contacto.
+ * También las páginas de privacidad y normas, con el correo de contacto.
  */
 @Controller
 public class DescargaController {
@@ -65,5 +65,12 @@ public class DescargaController {
     public String privacidad(Model model) {
         model.addAttribute("contacto", contacto.isBlank() ? null : contacto);
         return "privacidad";
+    }
+
+    /** Si cambian de verdad, subir MiembroService.VERSION_NORMAS para que se vuelvan a aceptar. */
+    @GetMapping("/normas")
+    public String normas(Model model) {
+        model.addAttribute("contacto", contacto.isBlank() ? null : contacto);
+        return "normas";
     }
 }

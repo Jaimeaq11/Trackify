@@ -1,6 +1,6 @@
 # Documento de Traspaso: El TumbóMetro / Trackify (TFG)
 
-> Última actualización: 30/12/2026 (**`v1.7` publicada**, con todo lo fusionado hasta el `commit 99`; detalle, Datos, Moto, Guardar y Calibrar nuevos en la app y en la web, fusionados (PR #18), sin release de la app todavía; curvas de cada ruta (PR #17) y compartir la ruta como imagen y GPX (PR #16), fusionados; rutas sin conexión, aviso de moto y km por mes en la web fusionados y desplegados (PR #15); **dispositivo probado en moto el 28/12/2026, sin cortes y con la inclinación creíble**, ver "Salida a Berrocal del 28/12/2026"; moverse por la app mientras se graba; PR #3 del giróscopo fusionado y releases `v1.5` y `v1.6` publicadas, con el error de medición, arreglado después en el `commit 89`; rediseño de la web fusionado (PR #12); rediseño de la app fusionado (PR #10 y #11); bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría fusionado (PR #6); bloque 2, paradas, fusionado y desplegado (PR #7); bloque 3, rutas y estadísticas, fusionado y desplegado (PR #8); bloque 4, recorte de foto, fusionado (PR #9); modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; giróscopo del ESP32: tras los 90° de la primera salida lleva un control con el rumbo del GPS y un tope de 55°, sin probar en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
+> Última actualización: 30/12/2026 (**comunidad terminada en `feature/comunidad`, `commit 102`, con PR abierto y sin fusionar**; **`v1.7` publicada**, con todo lo fusionado hasta el `commit 99`; detalle, Datos, Moto, Guardar y Calibrar nuevos en la app y en la web, fusionados (PR #18), sin release de la app todavía; curvas de cada ruta (PR #17) y compartir la ruta como imagen y GPX (PR #16), fusionados; rutas sin conexión, aviso de moto y km por mes en la web fusionados y desplegados (PR #15); **dispositivo probado en moto el 28/12/2026, sin cortes y con la inclinación creíble**, ver "Salida a Berrocal del 28/12/2026"; moverse por la app mientras se graba; PR #3 del giróscopo fusionado y releases `v1.5` y `v1.6` publicadas, con el error de medición, arreglado después en el `commit 89`; rediseño de la web fusionado (PR #12); rediseño de la app fusionado (PR #10 y #11); bloque 1 de mejoras de la app fusionado (PR #5); selector Móvil / Dispositivo en Telemetría fusionado (PR #6); bloque 2, paradas, fusionado y desplegado (PR #7); bloque 3, rutas y estadísticas, fusionado y desplegado (PR #8); bloque 4, recorte de foto, fusionado (PR #9); modo claro y Ajustes fusionados (PR #4) y publicados en la release `v1.4`; giróscopo del ESP32: tras los 90° de la primera salida lleva un control con el rumbo del GPS y un tope de 55°, sin probar en moto; RLS activado en todas las tablas de Supabase tras el aviso de vulnerabilidad; flujo de ramas y PRs con tests del backend en GitHub Actions; commit 31: cambiar la contraseña cierra las sesiones, ya probado en el móvil; modo móvil de captura fusionado en `master` (PR #1) y publicado en la release `v1.2`; arreglos menores del modo móvil fusionados (PR #2) y publicados en la release `v1.3`; falta la prueba en moto; aviso de 10 km/h con el móvil, número en directo suavizado y en grados enteros, y envío BLE del ESP32 a 50 ms, probados parados en el Xiaomi; falta verlos en moto).
 
 ## 1. Idea de la app, objetivos, usuarios y alcance
 
@@ -21,7 +21,7 @@
   * **Varias motos por usuario**, con **un dispositivo Trackify por moto** vinculado a la cuenta del usuario (identificado por la MAC del ESP32 y protegido con PIN BLE).
   * **Administradores** que gestionan usuarios, rutas y dispositivos desde la web, sin tocar la base de datos.
   * Hardware: por ahora el prototipo montado y cableado a mano (una PCB propia o una placa integrada queda para más adelante).
-  * Uso privado de los datos (sin funciones de red social ni compartición pública); el acceso del admin se justifica como soporte y moderación.
+  * Datos privados por defecto. **Desde el 30/12/2026 entra en el alcance la comunidad** (seguir a otros moteros y ver las rutas que publiquen), siempre voluntaria; ver Pendientes. El acceso del admin se justifica como soporte y moderación.
   * Desarrollo realizado íntegramente desde casa.
 
 ---
@@ -324,6 +324,17 @@
   3. **Repasar los mensajes de la app** (30/12/2026): a Jaime algunos le suenan raros por cómo están escritos. Verlos todos juntos y reescribirlos más naturales.
   4. **Rediseño del detalle, Datos, Moto, Guardar y Calibrar:** hecho y fusionado (ver Hechas).
      * Rutas con inclinación falsa: borradas la 52, la 53 (con sus 2 fotos), la 68 y la 69 (30/12/2026). Copia de las cuatro (puntos y fotos), para la memoria, en `OneDrive/Trackify-copias/rutas-borradas-2026-12-30`, fuera del repo.
+* **Comunidad** (diseño aprobado por Jaime el 30/12/2026; hecha en la rama `feature/comunidad`, `commit 102`, con PR abierto; **sin fusionar ni desplegar**, a la espera del OK de Jaime): seguir a otros moteros y un feed con sus rutas. Diseño en `docs/superpowers/specs/2026-12-30-comunidad-design.md` y plan de 14 tareas en `docs/superpowers/plans/2026-12-30-comunidad.md`.
+  * Cuenta privada (por defecto) o pública, como Instagram. Los demás nunca ven la velocidad ni la duración; la inclinación máxima, si cada uno quiere y sin decir en qué curva.
+  * Se oculta la ruta cerca de tu casa, como en Strava (1,5 km por defecto, 500 m como mínimo).
+  * **Servidor hecho** (paquete `comunidad`, `/api/comunidad`): entrar, sitios ocultos, seguir, publicar, feed, "me gusta", bloquear y denunciar. Pasan los tests (215), solo con H2: **falta** probarlo contra Postgres. No arrancar esta rama contra Supabase sin activar después el RLS de las seis tablas nuevas (`publicacion`, `sitio_oculto`, `seguimiento`, `me_gusta`, `bloqueo`, `denuncia`).
+  * **Web hecha:** `/normas`, privacidad y Denuncias en el admin (retirar, suspender, desestimar; Readmitir en el usuario). Una publicación retirada se puede volver a publicar: para impedirlo, suspender. **Falta** que Jaime lea las normas y la privacidad.
+  * **App hecha y probada en el Xiaomi** contra un servidor local en memoria, con tres cuentas: quinta pestaña Comunidad (rutas, buscador y solicitudes), perfiles, seguir, "me gusta", publicar, sitios ocultos, bloquear y denunciar. Visto en oscuro; perfil, rutas, publicación, buscador y denuncia, también en claro y con letra al 130 %; además, sin conexión, con fotos y sin GPS. Pasan los tests (225). De denunciar a una persona solo se ha abierto la hoja; enviarla lo cubren los tests del servidor.
+  * La `v1.7` graba, guarda, lista y abre rutas contra el servidor nuevo: quien no actualice sigue igual.
+  * **Al fusionar** (Render despliega solo): activar al momento el RLS de las seis tablas y comprobar que arranca con Postgres. Después, probarla con dos o tres amigos antes de sacar la versión.
+  * Primero en la app; web, comentarios y notificaciones, si sale bien.
+  * **Fotos con la ubicación dentro:** arreglado en la rama para las que se suban (`LimpiaFotos`), sin desplegar; hasta entonces, las de rutas y motos subidas desde la web pueden llevarla y su enlace es público. Las ya guardadas se limpiarán al publicar su ruta (tarea 6); las demás siguen igual.
+  * Antes de abrirla a cualquiera: comprobar la edad mínima legal (en trámite subirla a 16 años), que alguien que sepa lea las normas y rehacer los formularios de Play.
 * **Acceso a producción en Play Console:** identidad verificada (10/12/2026) y la app `com.jaimeaq.trackify` ("Trackify: rutas en moto") en **prueba cerrada**. Falta la prueba cerrada con al menos 12 testers durante 14 días seguidos para pedir producción; ya se puede empezar (el modo móvil está publicado); antes hay que subir el `versionCode 4` a Play y declarar el servicio de ubicación. **Decidido el 27/12/2026: Play Store se deja para después del TFG**, con la app más avanzada.
 * **Pruebas reales en moto** del flujo completo con los dos modos (grabación en segundo plano, reconexión BLE, subida a Render), con la `v1.7`.
 * **Hardware y montaje final:** caja estanca en la moto alimentada desde la batería (12V–14.5V) con fusible de 2A y convertidor Buck DC-DC a 5.0V (preferiblemente bajo llave de contacto).
@@ -368,7 +379,7 @@
 
 ### Descartadas (fuera del alcance del TFG)
 
-* **Red social y comunidad:** rutas públicas, feeds, seguidores o rankings.
+* **Rankings y récords entre usuarios**, y enseñar la velocidad a otros: animan a picarse. (La comunidad estuvo descartada hasta el 30/12/2026; ahora está en Pendientes.)
 * **Web como interfaz principal:** la interfaz principal sigue siendo el móvil; la web es un complemento para consultar las rutas desde el ordenador (aunque ya está completa).
 * **Modificación del Anexo II y trabajo desde la red de la UHU.**
 
@@ -395,6 +406,7 @@
 * **`dispositivo` (`Dispositivo`):** `id`, `serie` (única, 6 hex), `pinHash` (BCrypt), `notas`, `fechaAlta`, `fechaVinculacion`, `usuario` y `moto` (nulos si está libre).
 * **`foto_ruta` (`FotoRuta`):** `id`, `url`, `miniUrl` (opcional), `fecha`, `@ManyToOne` con `Ruta` (máx. 5 por ruta).
 * **`token_recuperacion` (`TokenRecuperacion`) y `token_verificacion` (`TokenVerificacion`):** `tokenHash`, `caduca`, `usado`, `usuario`.
+* **Comunidad** (en la rama, sin desplegar): `publicacion`, `sitio_oculto`, `seguimiento`, `me_gusta`, `bloqueo` y `denuncia`; `usuarios` suma el @usuario, si la cuenta es pública y si está suspendida, y `foto_ruta`, si ya está limpia.
 * `usuarios` suma `bloqueado`, `verificado` (por defecto `true`) y `fechaRegistro`; `ruta` suma `moto` (opcional) y sus fotos.
 
 ---
@@ -412,7 +424,7 @@
   * **Seguridad de la BD en Supabase (16/12/2026):** todas las tablas de `public` tienen RLS activado, sin políticas y sin permisos para `anon` ni `authenticated`, así que solo se accede a través del backend (entra como `postgres`, que se salta el RLS) o con la clave `service_role`. El aviso "RLS Enabled No Policy" (nivel INFO) es intencionado. Los permisos por defecto de `public` ya no dan acceso a `anon`/`authenticated` en las tablas que cree Hibernate, pero el RLS no se activa solo: **cada tabla nueva hay que activarle el RLS a mano** (`alter table public.<tabla> enable row level security;`) o Supabase volverá a mandar el correo de vulnerabilidad.
 
 * **App Móvil:**
-  * Compila y funciona en el Xiaomi de pruebas. La versión publicada es la `v1.7` (contra Render). Para instalar por USB, el Xiaomi necesita "Instalar vía USB" en Opciones de desarrollador (ya activado).
+  * Compila y funciona en el Xiaomi de pruebas. **Desde el 30/12/2026 el Xiaomi solo lleva la app de pruebas del portátil** (decidido por Jaime): la firmada se instala cuando termine el próximo cambio grande, y hace falta antes de salir en moto. La versión publicada es la `v1.7` (contra Render). Para instalar por USB, el Xiaomi necesita "Instalar vía USB" en Opciones de desarrollador (ya activado).
   * **Probar en local:** arrancar el servidor en el PC desde el que se compila, móvil en la misma wifi y ▶ en Android Studio. El cortafuegos de Windows tiene que dejar entrar al puerto 8080 en redes privadas (en el portátil, regla `TrackifyServidorLocal`). El `.env` local tiene `APP_URL` de Render para que los enlaces de los correos abran la app (la BD es la misma, así que el servidor local valida el token). Ojo: por eso los enlaces de verificar y de restablecer la contraseña siempre los procesa **Render**, aunque pruebes en local, así que lo que cambie en esos flujos solo se nota cuando Render tiene el commit desplegado. Si cambia la IP del PC, actualizarla en `build.gradle.kts` y en el `network_security_config.xml` de debug. Pasar de la APK de GitHub/Play a la de Android Studio (o al revés) obliga a desinstalar, por la firma distinta.
   * La carpeta `build` de Gradle va a `C:/AndroidBuilds/Trackify` para evitar bloqueos con OneDrive.
   * **Nombre bajo el icono:** las compiladas en debug se llaman "Pruebas PC" (sobremesa) o "Pruebas portátil"; la release, "Trackify". La del portátil no cambia hasta que se compile otra vez desde allí.
@@ -430,6 +442,7 @@
     * **`6E4CC8`: falso contacto por localizar** (29/12/2026, en mesa por USB y con golpecitos). El GPS contesta (0 satélites, dentro de casa) y el MPU no falló ninguna lectura, pero el USB se cortó 3 veces en unos 2 min sin que Jaime desenchufara nada, y el LED del MPU parpadea al tocarlo. En un corte la placa siguió encendida; en otro apareció reiniciada.
       * **Mañana:** con otro cable y otro puerto, mover solo el cable y después tocar solo el MPU, mirando si se apaga solo su LED (repasar sus soldaduras de VCC y GND) o los de toda la placa (cable, conector o alimentación).
       * El error del giróscopo que tiene guardado (-0,01 en los tres ejes) parece de una lectura fallida; se corrige al dejarla quieta con señal GPS.
+    * **Las dos a la vez en mesa por USB** (30/12/2026, 2 min quietas): ni cortes ni reinicios, y contestan el MPU y el GPS de ambas (también el de la `B4786C`, que el día anterior no mandaba nada). Las dos con 0 satélites. **Falta** saber si el GPS de la `B4786C` sigue quemando, moverlas para buscar el falso contacto de la `6E4CC8` y ver si cogen satélites con cielo.
     * **Para fijarla:** silicona neutra en los cables y las soldaduras (sin tapar antenas, USB ni botones), brida en el ESP32 si va en tiras hembra y separadores a la caja. El convertidor LM2596, el condensador y el fusible, después.
 
 * **Memoria del TFG:** solo existe el borrador del Anexo II; avance de la memoria **por confirmar**.
@@ -446,6 +459,7 @@
 
 ### Siguientes pasos recomendados
 
+* **Comunidad:** que Jaime lea `/normas` y `/privacidad` y dé el OK al PR; al fusionar, activar el RLS (ver Pendientes).
 0. **Arreglar las dos placas** (30/12/2026): el GPS de la `B4786C`, que quema, y el falso contacto de la `6E4CC8`. Pasos en "Hardware ESP32". Sin una de las dos no hay prueba en moto con el dispositivo.
 1. **Repetir en moto el mismo tramo con curvas**, una vez con el dispositivo y otra con el móvil, con la `v1.7` (ya instalada en el Xiaomi): sirve para comparar los dos modos y ver si el arreglo de los 46,8° funciona. De paso, el enlace del correo y recuperar la contraseña en Render con la APK firmada.
 2. **Repasar en `docs/defensa/estudio-defensa.md` los puntos nuevos del modo móvil** (39 a 44) y los de la inclinación con giróscopo (P9–P12), y los de los bloques de mejoras (P17–P25: modo claro, ajustes, paradas, filtros, miniaturas y recorte de foto).

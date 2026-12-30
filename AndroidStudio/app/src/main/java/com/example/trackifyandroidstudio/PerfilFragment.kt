@@ -78,6 +78,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         view.findViewById<View>(R.id.btnAnadirMoto).setOnClickListener {
             motoLauncher.launch(Intent(requireContext(), MotoFormActivity::class.java))
         }
+        cargarComunidad()
         cargarMotos() // aunque aún no se vea: al entrar la primera vez ya están
     }
 
@@ -85,8 +86,37 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         super.onHiddenChanged(hidden)
         if (!hidden) view?.let(::animarEntrada)
         if (!hidden && view != null) {
+            cargarComunidad()
             refrescarDatosEnPantalla()
             cargarMotos()
+        }
+    }
+
+    /** También al volver de una lista de seguidores o de Ajustes, donde se puede entrar o salir. */
+    override fun onResume() {
+        super.onResume()
+        if (!isHidden) cargarComunidad()
+    }
+
+    // ---------- Comunidad ----------
+
+    /** Solo para quien está en la comunidad. Si no se puede cargar, se queda lo que hubiera: no es lo principal de Perfil. */
+    private fun cargarComunidad() {
+        val vista = view ?: return
+        val fila = vista.findViewById<View>(R.id.filaComunidad)
+        val nombreUsuario = sessionManager.nombreUsuario()
+        vista.findViewById<TextView>(R.id.tvUsuarioPiloto).apply {
+            isVisible = nombreUsuario != null
+            text = "@$nombreUsuario"
+        }
+        if (nombreUsuario == null) {
+            fila.isVisible = false
+            return
+        }
+        RetrofitClient.comunidad.perfil(nombreUsuario).responder(requireActivity(), alFallar = {}) { perfil ->
+            if (perfil == null || view == null) return@responder
+            fila.isVisible = true
+            fila.pintarComunidad(perfil) { startActivity(PerfilMoteroActivity.intent(requireContext(), nombreUsuario)) }
         }
     }
 

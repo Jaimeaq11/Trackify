@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootComunidad"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/margen"
+            android:paddingTop="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Comunidad"
+                android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBuscarMoteros"
+                style="@style/Widget.Trackify.Button.Icono"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="Buscar moteros"
+                app:icon="@drawable/ic_search"
+                app:iconTint="?attr/colorOnSurface" />
+
+            <FrameLayout
+                android:id="@+id/zonaSolicitudes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSolicitudes"
+                style="@style/Widget.Trackify.Button.Icono"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="Solicitudes"
+                app:icon="@drawable/ic_solicitudes"
+                app:iconTint="?attr/colorOnSurface" />
+
+                <!-- Alguien espera a que le aceptes -->
+                <View
+                    android:id="@+id/puntoSolicitudes"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="9dp"
+                    android:background="@drawable/bg_punto"
+                    android:backgroundTint="?attr/colorError"
+                    android:elevation="4dp"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/recargarFeed"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvFeed"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingBottom="@dimen/hueco_barra"
+                    android:tag="huecoBarra" />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+            <com.example.trackifyandroidstudio.Esqueleto
+                android:id="@+id/esqueletoFeed"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/colorSurface"
+                android:visibility="gone">
+
+                <include layout="@layout/esqueleto_publicaciones" />
+            </com.example.trackifyandroidstudio.Esqueleto>
+
+            <include
+                android:id="@+id/estadoFeed"
+                layout="@layout/estado_vacio" />
+        </FrameLayout>
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

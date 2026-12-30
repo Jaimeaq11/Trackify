@@ -17,6 +17,7 @@
                     <p class="email" th:text="${objetivo.email}">correo</p>
                     <span class="insignia insignia-admin" th:if="${objetivo.esAdmin()}">Admin</span>
                     <span class="insignia insignia-bloq" th:if="${objetivo.bloqueado}">Bloqueado</span>
+                    <span class="insignia insignia-bloq" th:if="${objetivo.comunidadSuspendida}">Suspendido en la comunidad</span>
                     <span class="tenue" style="font-size:13px" th:if="${objetivo.fechaRegistro != null}"
                           th:text="'Alta: ' + ${@formato.fecha(objetivo.fechaRegistro)}">Alta</span>
                 </div>
@@ -62,6 +63,12 @@
                     <div><h3>Contraseña</h3><p>Le enviamos un correo con un enlace para elegir una nueva.</p></div>
                     <form th:action="@{/admin/usuarios/{id}/recuperacion(id=${objetivo.id})}" method="post">
                         <button class="btn btn-secundario" type="submit">Enviar enlace</button>
+                    </form>
+                </div>
+                <div class="ajuste" th:if="${objetivo.comunidadSuspendida}">
+                    <div><h3>Suspendido en la comunidad</h3><p>Puede grabar y ver sus rutas, pero no entrar en la comunidad.</p></div>
+                    <form th:action="@{/admin/usuarios/{id}/readmitir(id=${objetivo.id})}" method="post">
+                        <button class="btn btn-secundario" type="submit">Readmitir</button>
                     </form>
                 </div>
             </section>
