@@ -85,7 +85,7 @@ public class Formato {
         return Arrays.stream(dato.split(" ")).map(t -> new Trozo(t, UNIDADES.contains(t))).toList();
     }
 
-    // ---------- La moto inclinada (fragments/moto.html), como MotoInclinadaView de la app ----------
+    // ---------- La moto inclinada (fragments/datos.html), como MotoInclinadaView de la app ----------
 
     /** Dónde apoya la rueda, a lo ancho: se deja sitio hacia el lado al que cae, y casi recta va más al centro. */
     public String pieMoto(double grados, boolean izquierda) {
