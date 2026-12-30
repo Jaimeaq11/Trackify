@@ -114,7 +114,7 @@ class MapaRuta(
         accion(mapa, estilo)
     }
 
-    /** De abajo a arriba: borde del color del fondo, trazada, salida y llegada, y el punto elegido en la gráfica. */
+    /** De abajo a arriba: borde del color del fondo, trazada, salida y llegada, y el punto que se ha tocado. */
     private fun ponerCapas(estilo: Style) {
         listOf(TRAZADA, MARCAS, ELEGIDO, POSICION).forEach { estilo.addSource(GeoJsonSource(it)) }
         val redondeada = arrayOf(lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND))
@@ -133,20 +133,25 @@ class MapaRuta(
             )
         )
         estilo.addLayer(
+            CircleLayer("elegido-halo", ELEGIDO).withProperties(
+                circleRadius(19f), circleOpacity(0.25f), circleColor(color(R.color.acento_mapa))
+            )
+        )
+        estilo.addLayer(
             CircleLayer("elegido", ELEGIDO).withProperties(
-                circleRadius(5f), circleStrokeWidth(3f),
+                circleRadius(8f), circleStrokeWidth(3f),
                 circleColor(color(R.color.acento_mapa)), circleStrokeColor(color(R.color.md_theme_surface))
             )
         )
         estilo.addLayer(
             CircleLayer("posicion-halo", POSICION).withProperties(
-                circleRadius(22f), circleOpacity(0.22f), circleColor(color(R.color.md_theme_primary))
+                circleRadius(22f), circleOpacity(0.22f), circleColor(color(R.color.acento_mapa))
             )
         )
         estilo.addLayer(
             CircleLayer("posicion", POSICION).withProperties(
                 circleRadius(7f), circleStrokeWidth(3f),
-                circleColor(color(R.color.md_theme_primary)), circleStrokeColor(Color.WHITE)
+                circleColor(color(R.color.acento_mapa)), circleStrokeColor(Color.WHITE)
             )
         )
     }
@@ -191,9 +196,39 @@ class MapaRuta(
         if (puntos.isNotEmpty()) cuandoEsteListo { mapa, _ -> encuadrar(mapa, puntos, null, animar = true) }
     }
 
-    /** Señala en el mapa el momento elegido en la gráfica (solo uno a la vez). */
-    fun marcarPunto(punto: PuntoResponse) = cuandoEsteListo { _, estilo ->
-        estilo.getSourceAs<GeoJsonSource>(ELEGIDO)?.setGeoJson(punto.enMapa())
+    /** Señala el punto que se ha tocado (solo uno a la vez), o ninguno. */
+    fun marcarPunto(punto: PuntoResponse?) = cuandoEsteListo { _, estilo ->
+        estilo.getSourceAs<GeoJsonSource>(ELEGIDO)
+            ?.setGeoJson(FeatureCollection.fromFeatures(listOfNotNull(punto).map { Feature.fromGeometry(it.enMapa()) }))
+    }
+
+    /** Lleva el mapa a un punto, cerca. */
+    fun irA(punto: PuntoResponse) = cuandoEsteListo { mapa, _ ->
+        // Después del encuadre de la ruta, que también espera a que el mapa tenga tamaño
+        vista.post {
+            if (!cerrado) mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(punto.latitud, punto.longitud), ZOOM_CURVA))
+        }
+    }
+
+    /** Avisa de cada toque, en píxeles de la vista. */
+    fun alTocar(accion: (Float, Float) -> Unit) = cuandoEsteListo { mapa, _ ->
+        mapa.addOnMapClickListener { lugar ->
+            val pixel = mapa.projection.toScreenLocation(lugar)
+            accion(pixel.x, pixel.y)
+            true
+        }
+    }
+
+    /** Avisa mientras el mapa se mueve (quieto = false) y cuando se para, para recolocar lo que va encima. */
+    fun alMover(accion: (quieto: Boolean) -> Unit) = cuandoEsteListo { mapa, _ ->
+        mapa.addOnCameraMoveListener { accion(false) }
+        mapa.addOnCameraIdleListener { accion(true) }
+    }
+
+    /** Dónde cae cada punto en la vista, en píxeles; null si el mapa aún no está listo. */
+    fun enPantalla(puntos: List<PuntoResponse>): List<Pair<Float, Float>>? {
+        val proyeccion = listo?.first?.projection ?: return null
+        return puntos.map { p -> proyeccion.toScreenLocation(LatLng(p.latitud, p.longitud)).let { it.x to it.y } }
     }
 
     /** Espera a que el mapa tenga tamaño: sin él no se puede calcular el zoom. */
@@ -237,6 +272,8 @@ class MapaRuta(
         const val POSICION = "trackify-posicion"
         /** Se ven las calles de alrededor y por dónde se sale. Algo más de 14: justo ahí empiezan a salir los caminos. */
         const val ZOOM_POSICION = 14.2
+        /** Se ve la curva con el tramo de antes y el de después, para saber en qué parte de la ruta está. */
+        const val ZOOM_CURVA = 13.5
         const val RELLENO = "relleno"
         const val BORDE = "borde"
         const val ORDEN = "orden"

@@ -3,6 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Panel')}"></head>
 <body>
 <svg th:replace="~{fragments/layout :: iconos}"></svg>
+<svg th:replace="~{fragments/datos :: dibujo}"></svg>
 <header th:replace="~{fragments/layout :: cabecera('panel')}"></header>
 
 <main class="principal">
@@ -20,93 +21,57 @@
             </div>
         </div>
 
-        <!-- Seis datos en 3 × 2 en una sola tarjeta, igual que en cada ruta -->
-        <div class="tarjeta" th:with="tiempos=${@formato.tiemposConParadas(stats.segundos, stats.segundosTotales)}">
-            <th:block th:if="${tiempos != null}"><div th:replace="~{fragments/rutas :: tiempos(${tiempos})}"></div></th:block>
-        <div class="stats stats-seis" th:classappend="${tiempos != null} ? 'con-paradas'">
-            <div class="stat">
-                <div class="lbl">Rutas</div>
-                <div class="val" th:text="${stats.rutas}">0</div>
+        <th:block th:if="${stats.rutas > 0}">
+            <div class="dos-tarjetas">
+                <section class="tarjeta recorrido">
+                    <h2>Recorrido</h2>
+                    <p class="km"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><i>km</i></p>
+                    <div class="rec-fila">
+                        <span class="tema">Rutas</span>
+                        <div th:replace="~{fragments/datos :: dato('Total', ${'' + stats.rutas})}"></div>
+                        <div th:replace="~{fragments/datos :: dato('Media', ${@formato.distancia(stats.mediaKm())})}"></div>
+                    </div>
+                    <div th:replace="~{fragments/datos :: tiempo(${stats.segundos}, ${stats.segundosTotales})}"></div>
+                </section>
+                <section th:replace="~{fragments/datos :: inclinacion(${stats.inclinacionMaxIzquierda}, ${stats.inclinacionMaxDerecha}, ${stats.rutaMayorIzquierda}, ${stats.rutaMayorDerecha})}"></section>
             </div>
-            <div class="stat">
-                <div class="lbl">Distancia total</div>
-                <div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div>
-            </div>
-            <div class="stat" th:if="${tiempos == null}">
-                <div class="lbl">En marcha</div>
-                <div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div>
-            </div>
-            <div class="stat lado">
-                <div class="lbl">Tumbada izquierda</div>
-                <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(stats.inclinacionMaxIzquierda)}">0°</span></div>
-            </div>
-            <div class="stat lado">
-                <div class="lbl">Tumbada derecha</div>
-                <div class="val"><span th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
-            </div>
-            <div class="stat">
-                <div class="lbl">Velocidad máxima</div>
-                <div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div>
-            </div>
-        </div></div>
 
-        <!-- Como la gráfica de Datos en la app. Sin salidas en el último año no hay nada que comparar -->
-        <section class="tarjeta km-mes" th:if="${#lists.size(kmPorMes.?[km > 0]) > 0}">
-            <h2>Kilómetros por mes</h2>
-            <ul class="barras">
-                <li class="barra" th:each="m : ${kmPorMes}" th:title="${m.nombre} + ': ' + ${@formato.distancia(m.km)}">
-                    <span class="barra-n" th:if="${m.km > 0}" aria-hidden="true" th:text="${@formato.numero(m.km, 0)}">0</span>
-                    <span class="barra-relleno" th:classappend="${m.km == 0} ? 'vacia'" aria-hidden="true"
-                          th:style="'height:' + ${m.pct * 0.7} + '%'"></span>
-                    <span class="barra-mes" aria-hidden="true" th:text="${m.mes}">ene</span>
-                    <span class="sr-only" th:text="${m.nombre} + ': ' + ${@formato.distancia(m.km)}"></span>
-                </li>
+            <div class="dos-tarjetas">
+                <!-- Como la gráfica de Datos en la app. Sin salidas en el último año no hay nada que comparar -->
+                <section class="tarjeta km-mes" th:if="${#lists.size(kmPorMes.?[km > 0]) > 0}" th:classappend="${kmPorMes.size() > 12} ? 'por-dias'">
+                    <h2 th:text="${kmPorMes.size() > 12} ? 'Kilómetros por día' : 'Kilómetros por mes'">Kilómetros por mes</h2>
+                    <ul class="barras">
+                        <li class="barra" th:each="m : ${kmPorMes}" th:title="${m.nombre} + ': ' + ${@formato.distancia(m.km)}">
+                            <span class="barra-n" th:if="${m.km > 0}" aria-hidden="true" th:text="${@formato.numero(m.km, 0)}">0</span>
+                            <span class="barra-relleno" th:classappend="${m.km == 0} ? 'vacia'" aria-hidden="true"
+                                  th:style="'height:' + ${m.pct * 0.7} + '%'"></span>
+                            <span class="barra-mes" aria-hidden="true" th:text="${m.mes}">ene</span>
+                            <span class="sr-only" th:text="${m.nombre} + ': ' + ${@formato.distancia(m.km)}"></span>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="tarjeta" th:if="${stats.rutaMasTiempo != null or stats.rutaMasRapida != null or stats.rutaMasLarga != null}">
+                    <h2>Otros récords</h2>
+                    <ul class="filas">
+                        <li th:replace="~{fragments/datos :: record('Velocidad máxima', ${@formato.velocidad(stats.velocidadMaxima)}, ${stats.rutaMasRapida}, 'velocidad')}"></li>
+                        <li th:replace="~{fragments/datos :: record('Ruta más larga', ${stats.rutaMasLarga != null ? @formato.distancia(stats.rutaMasLarga.distanciaKm) : ''}, ${stats.rutaMasLarga}, null)}"></li>
+                        <li th:replace="~{fragments/datos :: record('Más tiempo en marcha', ${stats.rutaMasTiempo != null ? @formato.duracionCorta(stats.rutaMasTiempo.duracionSegundos) : ''}, ${stats.rutaMasTiempo}, null)}"></li>
+                    </ul>
+                </section>
+            </div>
+        </th:block>
+
+        <section class="grupo recientes">
+            <div class="tarjeta-cabecera" th:if="${stats.rutas > 0}">
+                <h2>Rutas recientes</h2>
+                <a th:if="${stats.rutas > 5}" th:href="@{/rutas}">Ver todas</a>
+            </div>
+            <ul class="lista-rutas" th:if="${!recientes.isEmpty()}">
+                <th:block th:each="r : ${recientes}"><li th:replace="~{fragments/rutas :: item(${r})}"></li></th:block>
             </ul>
+            <th:block th:if="${recientes.isEmpty()}"><div th:replace="~{fragments/rutas :: vacio}"></div></th:block>
         </section>
-
-        <div class="panel-rejilla">
-            <section class="grupo">
-                <div class="tarjeta-cabecera">
-                    <h2>Rutas recientes</h2>
-                    <a th:if="${stats.rutas > 5}" th:href="@{/rutas}">Ver todas</a>
-                </div>
-                <ul class="lista-rutas" th:if="${!recientes.isEmpty()}">
-                    <th:block th:each="r : ${recientes}"><li th:replace="~{fragments/rutas :: item(${r})}"></li></th:block>
-                </ul>
-                <th:block th:if="${recientes.isEmpty()}"><div th:replace="~{fragments/rutas :: vacio}"></div></th:block>
-            </section>
-
-            <section class="grupo">
-                <div class="tarjeta-cabecera"><h2>Tus récords</h2></div>
-                <div class="record">
-                    <div class="lbl">Tumbada izquierda</div>
-                    <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(stats.inclinacionMaxIzquierda)}">0°</span></div>
-                    <a th:if="${stats.rutaMayorIzquierda != null}" th:href="@{/rutas/{id}(id=${stats.rutaMayorIzquierda.id})}">
-                        <span th:text="${stats.rutaMayorIzquierda.nombre} + ' · ' + ${@formato.fecha(stats.rutaMayorIzquierda.fecha)}"></span>
-                        <svg class="i"><use href="#i-chevron-der"/></svg>
-                    </a>
-                    <p class="suave" th:if="${stats.rutaMayorIzquierda == null}" style="font-size:14px;margin-top:6px">Sin datos todavía</p>
-                </div>
-                <div class="record">
-                    <div class="lbl">Tumbada derecha</div>
-                    <div class="val"><span th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
-                    <a th:if="${stats.rutaMayorDerecha != null}" th:href="@{/rutas/{id}(id=${stats.rutaMayorDerecha.id})}">
-                        <span th:text="${stats.rutaMayorDerecha.nombre} + ' · ' + ${@formato.fecha(stats.rutaMayorDerecha.fecha)}"></span>
-                        <svg class="i"><use href="#i-chevron-der"/></svg>
-                    </a>
-                    <p class="suave" th:if="${stats.rutaMayorDerecha == null}" style="font-size:14px;margin-top:6px">Sin datos todavía</p>
-                </div>
-                <div class="record">
-                    <div class="lbl">Ruta más larga</div>
-                    <div class="val" th:text="${stats.rutaMasLarga != null} ? ${@formato.distancia(stats.rutaMasLarga.distanciaKm)} : '0,0 km'">0 km</div>
-                    <a th:if="${stats.rutaMasLarga != null}" th:href="@{/rutas/{id}(id=${stats.rutaMasLarga.id})}">
-                        <span th:text="${stats.rutaMasLarga.nombre} + ' · ' + ${@formato.fecha(stats.rutaMasLarga.fecha)}"></span>
-                        <svg class="i"><use href="#i-chevron-der"/></svg>
-                    </a>
-                    <p class="suave" th:if="${stats.rutaMasLarga == null}" style="font-size:14px;margin-top:6px">Sin datos todavía</p>
-                </div>
-            </section>
-        </div>
     </div>
 </main>
 

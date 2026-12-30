@@ -12,9 +12,11 @@ object MotoFormato {
         if (moto.apodo.isNullOrBlank()) listOfNotNull(moto.anio?.toString(), cilindrada(moto)).joinToString(", ")
         else marcaModelo(moto)
 
+    /** Marca y modelo bajo el título de la ficha, o null si el título ya es eso (sin apodo). */
+    fun subtitulo(moto: MotoResponse): String? = marcaModelo(moto).takeIf { !moto.apodo.isNullOrBlank() && it != moto.apodo }
+
     /** Para la ficha del detalle: (etiqueta, valor) de los datos que tiene la moto. */
     fun datos(moto: MotoResponse): List<Pair<String, String>> = listOf(
-        "Marca y modelo" to marcaModelo(moto),
         "Año" to moto.anio?.toString(),
         "Cilindrada" to cilindrada(moto),
         "Potencia" to moto.potencia.takeIf { it > 0 }?.let { "${Formato.numero(it)} CV" },

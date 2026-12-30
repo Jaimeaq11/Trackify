@@ -5,8 +5,8 @@ window.TrackifyMapa = (function () {
     /** Los colores salen del CSS, así cambian con el tema (claro u oscuro). */
     const css = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
     const COLORES = {
-        get baja() { return css("--t-baja"); }, get media() { return css("--t-media"); },
-        get alta() { return css("--t-alta"); }, get extrema() { return css("--t-extrema"); }
+        get baja() { return css("--r-baja"); }, get media() { return css("--r-media"); },
+        get alta() { return css("--r-alta"); }, get extrema() { return css("--r-extrema"); }
     };
 
     /** Mismos cortes que la app Android: < 15°, 15–30°, 30–40°, > 40°. */
@@ -57,7 +57,8 @@ window.TrackifyMapa = (function () {
      * solo hace zoom después de hacer clic en el mapa (y deja de hacerlo al salir de él).
      */
     function crearMapa(elemento, embebido) {
-        const mapa = L.map(elemento, { zoomControl: true, attributionControl: true, scrollWheelZoom: !embebido, maxZoom: 19 })
+        const mapa = L.map(elemento, { zoomControl: true, attributionControl: true, scrollWheelZoom: !embebido, maxZoom: 19,
+            zoomSnap: embebido ? 0.25 : 1 }) // con saltos de 1, una ruta puede quedarse a la mitad de su tamaño
             .setView([40.0, -3.7], 6);
         if (embebido) {
             mapa.on("click", () => mapa.scrollWheelZoom.enable());
@@ -79,6 +80,7 @@ window.TrackifyMapa = (function () {
     /** Muestra un mensaje encima del mapa (o lo oculta si mensaje es null). */
     function estado(elemento, mensaje, reintentar) {
         if (!elemento) return;
+        elemento.classList.remove("brillo");
         if (mensaje == null) { elemento.classList.add("oculto"); return; }
         elemento.classList.remove("oculto");
         elemento.innerHTML = "";
@@ -97,11 +99,13 @@ window.TrackifyMapa = (function () {
         elemento.appendChild(caja);
     }
 
+    /** El brillo de carga en el hueco del mapa; el mensaje es para quien usa lector de pantalla. */
     function cargando(elemento, mensaje) {
         if (!elemento) return;
         elemento.classList.remove("oculto");
-        elemento.innerHTML = '<div><div class="spinner"></div></div>';
-        elemento.firstChild.appendChild(document.createTextNode(mensaje));
+        elemento.classList.add("brillo");
+        elemento.innerHTML = '<span class="sr-only"></span>';
+        elemento.firstChild.textContent = mensaje;
     }
 
     return { franja, colorTumbada, crearMapa, marca, estado, cargando, COLORES, css };

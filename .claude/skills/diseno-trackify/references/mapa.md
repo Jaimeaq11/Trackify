@@ -20,6 +20,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Calibrar el dispositivo, si está conectado y sin calibrar | Entre el selector y el botón, una línea con «Calibrar» |
 | | Saber que el dispositivo está conectado (icono de Bluetooth) | Delante de «Dispositivo conectado», bajo el título |
 | Grabar, en marcha | Finalizar ruta | Abajo |
+| | Descartar una ruta de menos de 30 s, seguramente empezada sin querer | Pregunta al pulsar «Finalizar ruta» |
 | | Saber si el dispositivo sigue conectado (icono azul o gris; «Reconectando…») | Arriba, junto al tiempo, sin pop up ni botones |
 | | Saber que no hay señal GPS («Esperando señal GPS…») o que la ubicación está apagada | Arriba, junto al tiempo, sin pop up |
 | | Minimizar la ruta | Flecha arriba a la izquierda |
@@ -39,7 +40,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Recargar | Deslizar hacia abajo |
 | Datos | Cambiar entre Resumen y Récords | Arriba del todo |
 | | Elegir periodo (cada apartado, el suyo) | Arriba, bajo el selector |
-| | Abrir la ruta de un récord | Tocar el récord |
+| | Abrir la ruta de un récord | Tocar el lado de la inclinación, con el nombre de la ruta en azul, o la fila del récord. Velocidad máxima e inclinación abren el mapa en el punto donde se hicieron; las otras dos, el detalle |
 | Perfil | Editar perfil; Ajustes | Arriba, iconos |
 | | Abrir una moto | Tocar la tarjeta |
 | | Añadir moto | Al final de Mis motos |
@@ -49,22 +50,22 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Pantalla | Acción | Zona |
 |---|---|---|
 | Guardar ruta | Seguir grabando | Arriba a la izquierda |
-| | Nombre, moto, descripción y fotos | En su sección |
+| | Cambiar el nombre | Arriba, haciendo de título, con línea azul y lápiz |
+| | Moto (si hay varias y se graba con el móvil), descripción y fotos | Una fila para cada cosa, en la tarjeta de debajo de los datos |
 | | Guardar ruta | Abajo |
 | | Ver cómo va la subida de la ruta y las fotos; si tarda más de 10 s, «Subir más tarde» | Pop up al pulsar «Guardar ruta» |
 | | Descartar ruta | Debajo de Guardar, en rojo |
 | Detalle de ruta | Ampliar el mapa; abrir una foto | Tocarlos |
 | | Añadir la moto, si la ruta no tiene y la cuenta tampoco | Tarjeta bajo el título, con «Añadir» y ✕ (no vuelve). Nunca al iniciar una ruta |
-| | Cambiar la gráfica | Encima de la gráfica |
-| | Ver un punto; ampliar un tramo | Un dedo en la gráfica; tiradores debajo (o dos dedos y doble toque) |
-| | Saber cuántas curvas hay a cada lado y la más inclinada | Tarjeta «Curvas», bajo la gráfica |
-| | Ver todas las curvas con su velocidad y kilómetro, por orden o por inclinación | «Ver las 22 curvas», en esa tarjeta (abre una hoja) |
-| | Ir a una curva | Tocarla en la hoja: sale ampliada en la gráfica y marcada en el mapa |
+| | Saber cuántas curvas hay y las tres más inclinadas | Tarjeta «Curvas», bajo la inclinación máxima |
+| | Ver todas las curvas con su velocidad y kilómetro, de la más inclinada a la menos | «Ver todas las curvas», en esa tarjeta (abre una hoja) |
+| | Ir a una curva | Tocarla en la tarjeta o en la hoja: abre el mapa grande en ella |
 | | Añadir fotos | En Fotos |
 | | Compartir una imagen con la trazada y los datos; exportar el GPX, con aviso la primera vez de que lleva el recorrido exacto | ⋯, encima de Editar |
 | | Elegir la imagen sin fondo o con fondo, verla, compartirla o guardarla en la galería | Hoja que abre «Compartir imagen» |
 | | Editar; eliminar | ⋯ |
 | Mapa ampliado | Centrar la ruta | Botón redondo, abajo a la derecha |
+| | Ver la velocidad, la inclinación y el kilómetro de un punto | Tocarlo en la trazada; se quita tocando fuera |
 | Visor de fotos | Eliminar foto | Arriba a la derecha |
 | Moto | Vincular, calibrar (lo conecta si hace falta) o desvincular el dispositivo | En Dispositivo |
 | | Editar; eliminar | ⋯ |

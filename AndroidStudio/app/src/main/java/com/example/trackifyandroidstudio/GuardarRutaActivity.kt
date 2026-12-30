@@ -7,13 +7,16 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -23,9 +26,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.textfield.MaterialAutoCompleteTextView
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -47,12 +47,11 @@ class GuardarRutaActivity : AppCompatActivity() {
     }
 
     private lateinit var rootView: View
-    private lateinit var etNombre: TextInputEditText
-    private lateinit var etDescripcion: TextInputEditText
-    private lateinit var tilMoto: TextInputLayout
-    private lateinit var acMoto: MaterialAutoCompleteTextView
+    private lateinit var etNombre: EditText
+    private lateinit var etDescripcion: EditText
+    private lateinit var filaMoto: View
     private lateinit var btnSeguir: MaterialButton
-    private lateinit var btnFotos: MaterialButton
+    private lateinit var filaFotos: View
     private lateinit var btnGuardar: MaterialButton
     private lateinit var btnDescartar: MaterialButton
     private lateinit var scrollFotos: View
@@ -66,6 +65,7 @@ class GuardarRutaActivity : AppCompatActivity() {
     private var fotos: List<Uri> = emptyList()
     /** De pulsar Guardar a cerrar la pantalla: ruta y fotos subiéndose. */
     private var ocupada = false
+    private var tecladoAbierto = false
     private val handler = Handler(Looper.getMainLooper())
     private var masTarde = Runnable {}
     private val espera by lazy { DialogoEspera(this, R.drawable.ic_routes, conOndas = false) }
@@ -90,10 +90,9 @@ class GuardarRutaActivity : AppCompatActivity() {
         rootView = findViewById(R.id.rootGuardar)
         etNombre = findViewById(R.id.etNombreRuta)
         etDescripcion = findViewById(R.id.etDescripcionRuta)
-        tilMoto = findViewById(R.id.tilMotoRuta)
-        acMoto = findViewById(R.id.acMotoRuta)
+        filaMoto = findViewById(R.id.filaMoto)
         btnSeguir = findViewById(R.id.btnSeguirGrabando)
-        btnFotos = findViewById(R.id.btnFotosGuardar)
+        filaFotos = findViewById(R.id.filaFotos)
         btnGuardar = findViewById(R.id.btnGuardarRuta)
         btnDescartar = findViewById(R.id.btnDescartarRuta)
         scrollFotos = findViewById(R.id.scrollFotosGuardar)
@@ -104,9 +103,26 @@ class GuardarRutaActivity : AppCompatActivity() {
             view.updatePadding(top = margen.top, bottom = margen.bottom)
             insets
         }
+        // Al cerrar el teclado se deja de escribir. Se mira al cambiar el alto: a los márgenes de arriba no llega
+        // el aviso, porque es la ventana la que se encoge. Después de colocarlo todo, para poder esconder el campo
+        rootView.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            val abierto = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+            if (tecladoAbierto && !abierto) view.post { currentFocus?.clearFocus() }
+            tecladoAbierto = abierto
+        }
 
         btnSeguir.setOnClickListener { seguirGrabando() }
-        btnFotos.setOnClickListener { elegirFotos() }
+        filaFotos.setOnClickListener { elegirFotos() }
+        findViewById<View>(R.id.filaDescripcion).setOnClickListener {
+            editarDescripcion(true)
+            escribirEn(etDescripcion)
+            etDescripcion.setSelection(etDescripcion.length())
+        }
+        etDescripcion.setOnFocusChangeListener { _, conFoco -> if (!conFoco) editarDescripcion(false) }
+        findViewById<View>(R.id.btnEditarNombre).setOnClickListener { escribirEn(etNombre) }
+        // Un nombre largo pasa a otra línea en vez de cortarse, y el teclado sigue teniendo "Hecho"
+        etNombre.setHorizontallyScrolling(false)
+        etNombre.maxLines = 3
         btnGuardar.setOnClickListener { guardar() }
         btnDescartar.setOnClickListener { confirmarDescartar() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -118,6 +134,18 @@ class GuardarRutaActivity : AppCompatActivity() {
         if (savedInstanceState == null) etNombre.setText(nombrePropuesto)
         mostrarResumen()
         prepararMoto()
+    }
+
+    /** Si se había escrito una descripción, su fila la enseña. */
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        editarDescripcion(false)
+    }
+
+    /** Se salga como se salga: si no, el teclado se quedaba abierto encima de Grabar. */
+    override fun finish() {
+        cerrarTeclado()
+        super.finish()
     }
 
     override fun onDestroy() {
@@ -136,13 +164,13 @@ class GuardarRutaActivity : AppCompatActivity() {
             // Van todos los puntos: los que no tienen GPS marcan los cortes. El margen deja libre el texto de los autores
             MapaRuta(findViewById(R.id.mapaGuardar), this, interactivo = false).pintarTrazada(todos, margenDp = 38)
         }
-        val huboParadas = findViewById<View>(R.id.filaTiempos).pintarTiempos(GrabacionRuta.segundos, GrabacionRuta.segundosTotales)
+        val total = Formato.totalConParadas(GrabacionRuta.segundos, GrabacionRuta.segundosTotales)
         pintarCifras(
             listOf(R.id.cifra1, R.id.cifra2, R.id.cifra3).map { findViewById(it) },
-            listOfNotNull(
+            listOf(
                 "Distancia" to Formato.distancia(GrabacionRuta.distanciaKm()),
-                ("En marcha" to Formato.duracionCorta(GrabacionRuta.segundos)).takeIf { !huboParadas },
-                "Máxima" to Formato.maxima(inclinacionMaxima())
+                "En marcha" to Formato.duracionCorta(GrabacionRuta.segundos),
+                if (total != null) "Total" to total else "Inclinación" to Formato.maxima(inclinacionMaxima())
             )
         )
     }
@@ -154,6 +182,27 @@ class GuardarRutaActivity : AppCompatActivity() {
         GrabacionRuta.maximos.derecha
     )
 
+    // ---------- Escribir ----------
+
+    /** El campo solo está mientras se escribe; después, la fila enseña lo escrito y se toca para cambiarlo. */
+    private fun editarDescripcion(editando: Boolean) {
+        findViewById<View>(R.id.filaDescripcion).isVisible = !editando
+        findViewById<View>(R.id.tilDescripcionRuta).isVisible = editando
+        findViewById<TextView>(R.id.tvFilaDescripcion).text =
+            etDescripcion.text?.trim()?.ifEmpty { null } ?: "Añadir descripción"
+    }
+
+    private fun escribirEn(campo: EditText) {
+        campo.requestFocus()
+        WindowCompat.getInsetsController(window, campo).show(WindowInsetsCompat.Type.ime())
+    }
+
+    private fun cerrarTeclado() {
+        val campo = currentFocus ?: return
+        WindowCompat.getInsetsController(window, campo).hide(WindowInsetsCompat.Type.ime())
+        campo.clearFocus()
+    }
+
     // ---------- Moto ----------
 
     private fun prepararMoto() {
@@ -164,8 +213,8 @@ class GuardarRutaActivity : AppCompatActivity() {
             override fun onResponse(call: Call<List<MotoResponse>>, response: Response<List<MotoResponse>>) {
                 val motos = response.body() ?: return
                 SessionManager(applicationContext).guardarMotos(motos)
-                // Con la ruta ya guardándose o el campo a la vista (puede haber elegido) no se toca nada
-                if (isFinishing || isDestroyed || ocupada || tilMoto.isVisible) return
+                // Con la ruta ya guardándose o la fila a la vista (puede haber elegido) no se toca nada
+                if (isFinishing || isDestroyed || ocupada || filaMoto.isVisible) return
                 elegirMoto(motos.map { it.id to it.nombre.ifBlank { "${it.marca} ${it.modelo}" } })
             }
 
@@ -178,13 +227,27 @@ class GuardarRutaActivity : AppCompatActivity() {
             is MotoAlGuardar.Directa -> motoElegida = decision.id
             MotoAlGuardar.Ninguna -> motoElegida = null
             is MotoAlGuardar.Elegir -> {
-                motoElegida = decision.preseleccion
-                acMoto.setSimpleItems(motos.map { it.second }.toTypedArray())
-                acMoto.setText((motos.firstOrNull { it.first == decision.preseleccion } ?: motos.first()).second, false)
-                acMoto.setOnItemClickListener { _, _, posicion, _ -> motoElegida = motos[posicion].first }
-                tilMoto.isVisible = true
+                ponerMoto(motos.firstOrNull { it.first == decision.preseleccion } ?: motos.first())
+                filaMoto.setOnClickListener { preguntarMoto(motos) }
+                filaMoto.isVisible = true
+                findViewById<View>(R.id.lineaMoto).isVisible = true
             }
         }
+    }
+
+    private fun ponerMoto(moto: Pair<Long, String>) {
+        motoElegida = moto.first
+        findViewById<TextView>(R.id.tvMotoElegida).text = moto.second
+    }
+
+    private fun preguntarMoto(motos: List<Pair<Long, String>>) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("¿Con qué moto la has hecho?")
+            .setSingleChoiceItems(motos.map { it.second }.toTypedArray(), motos.indexOfFirst { it.first == motoElegida }) { dialogo, i ->
+                ponerMoto(motos[i])
+                dialogo.dismiss()
+            }
+            .show()
     }
 
     // ---------- Fotos ----------
@@ -220,8 +283,12 @@ class GuardarRutaActivity : AppCompatActivity() {
             })
         }
         scrollFotos.isVisible = fotos.isNotEmpty()
-        btnFotos.isEnabled = fotos.size < MAX_FOTOS && !ocupada
-        btnFotos.text = if (fotos.size < MAX_FOTOS) "Añadir fotos" else "Máximo de $MAX_FOTOS fotos"
+        filaFotos.isEnabled = fotos.size < MAX_FOTOS && !ocupada
+        findViewById<TextView>(R.id.tvFilaFotos).text = when (fotos.size) {
+            0 -> "Añadir fotos"
+            MAX_FOTOS -> "Máximo de $MAX_FOTOS fotos"
+            else -> "Añadir más fotos"
+        }
     }
 
     private fun preguntarQuitarFoto(uri: Uri) {
@@ -389,6 +456,7 @@ class GuardarRutaActivity : AppCompatActivity() {
 
     private fun ocupar() {
         ocupada = true
+        cerrarTeclado()
         espera.esperando("Guardando ruta")
         activarBotones(false)
     }
@@ -397,11 +465,11 @@ class GuardarRutaActivity : AppCompatActivity() {
         ocupada = false
         espera.cerrar()
         activarBotones(true)
-        btnFotos.isEnabled = fotos.size < MAX_FOTOS
+        filaFotos.isEnabled = fotos.size < MAX_FOTOS
     }
 
     private fun activarBotones(activos: Boolean) {
-        listOf(btnGuardar, btnSeguir, btnDescartar, btnFotos).forEach { it.isEnabled = activos }
+        listOf(btnGuardar, btnSeguir, btnDescartar, filaFotos).forEach { it.isEnabled = activos }
     }
 
     private fun avisar(texto: String) =

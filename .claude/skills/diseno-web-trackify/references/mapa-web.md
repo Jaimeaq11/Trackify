@@ -7,7 +7,7 @@ actualiza la fila en el mismo commit. Lo que existe también en la app va en el 
 Zonas: **cabecera** (barra fija de arriba), **⋯** (menú arriba a la derecha de lo que afecta), **sobre la lista** (buscador
 y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un formulario o de la página).
 
-> Estado (22/12/2026): la web ya cumple este mapa (rama `feature/rediseno-web`), con el azul y las tarjetas de la app. La foto de perfil se encuadra en un diálogo (círculo fijo, se arrastra y amplía). El Panel enseña resumen, km por mes, rutas recientes y récords en una sola página (hay sitio), sin pestañas Resumen / Récords.
+> Estado (22/12/2026): la web ya cumple este mapa (rama `feature/rediseno-web`), con el azul y las tarjetas de la app. La foto de perfil se encuadra en un diálogo (círculo fijo, se arrastra y amplía). El Panel enseña recorrido, inclinación máxima, km por mes, otros récords y rutas recientes en una sola página (hay sitio), sin pestañas Resumen / Récords.
 
 ## Parte pública
 
@@ -37,15 +37,19 @@ y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un
 | | Mi perfil, Ajustes, Administración (solo admin), Cerrar sesión | Menú de la cuenta, a la derecha |
 | Panel | Mis rutas | Arriba a la derecha, botón principal |
 | | Ver mapa | Arriba a la derecha, secundario |
-| | Ver los km de cada uno de los 12 últimos meses | En su sección, solo lectura (no se elige periodo) |
-| | Abrir la ruta de un récord o una reciente | Clic en la tarjeta |
+| | Ver los km de cada mes (o día, si solo hay un mes con rutas) | En su tarjeta, solo lectura (no se elige periodo) |
+| | Abrir la ruta de un récord, de la inclinación máxima de un lado o una reciente | Clic en la fila, en su nombre bajo la moto o en la tarjeta. Velocidad e inclinación máximas llevan al punto del mapa donde se hicieron (`?ver=`) |
 | Rutas | Buscar; filtrar (fechas, moto, grabada con); ordenar | Sobre la lista |
 | | Abrir una ruta | Clic en la tarjeta |
 | Detalle de ruta | Volver a Rutas | Arriba a la izquierda, "‹ Rutas" |
 | | Editar; eliminar | ⋯ |
 | | Ampliar el mapa; centrar la ruta | Botones redondos sobre el mapa |
 | | Cambiar la gráfica (Inclinación / Velocidad) | Encima de la gráfica |
-| | Ver un punto; ampliar un tramo | Pasar el ratón por la gráfica; tiradores debajo (y "Ver la ruta entera") |
+| | Ver la velocidad y la inclinación de un punto | Pasar el ratón por la ruta en el mapa (con el dedo, tocar o arrastrar por ella) o por la gráfica |
+| | Dejar un punto fijo; quitarlo | Clic en la ruta; clic fuera de ella |
+| | Ver una curva en el mapa | Clic en su fila, en la tarjeta Curvas |
+| | Ver todas las curvas, de la más inclinada a la menos | Botón de la tarjeta Curvas |
+| | Ampliar un tramo de la gráfica | Tiradores debajo (y "Ver la ruta entera") |
 | | Añadir fotos | En Fotos |
 | | Abrir una foto; eliminarla | Clic en la foto; en el visor, arriba a la derecha |
 | Editar ruta | Nombre, moto, descripción | En su sección |

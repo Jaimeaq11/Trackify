@@ -2,11 +2,11 @@
 <resources>
     <!-- Modo claro. Los del modo oscuro, con los mismos nombres, en values-night/colors.xml -->
 
-    <!-- Azul del logo: lo que se toca o está elegido (botón principal, interruptor, campo…) -->
-    <color name="md_theme_primary">#007896</color>
-    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <!-- Azul del logo, solo de relleno (botón principal, interruptor, barras): sobre blanco no se lee. Para letra, iconos y líneas, azul_texto -->
+    <color name="md_theme_primary">#00CFFF</color>
+    <color name="md_theme_onPrimary">#0B1229</color>
     <color name="md_theme_primaryContainer">#D5F4FD</color>
-    <color name="md_theme_onPrimaryContainer">#006C87</color>
+    <color name="md_theme_onPrimaryContainer">#007591</color>
     <color name="md_theme_secondary">#111111</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>
     <color name="md_theme_secondaryContainer">#F3F3F3</color>
@@ -37,7 +37,7 @@
     <color name="barra_activa">#D5F4FD</color>
 
     <!-- Punto elegido en el mapa y la gráfica -->
-    <color name="acento_mapa">#007896</color>
+    <color name="acento_mapa">#007591</color>
 
     <!-- Debajo de "© OpenStreetMap", sobre el mapa -->
     <color name="fondo_atribucion">#CCFFFFFF</color>
@@ -45,18 +45,37 @@
     <!-- Todo listo para grabar -->
     <color name="estado_listo">#15803D</color>
 
-    <!-- Solo para la inclinación: trazada, medidor y gráfica -->
-    <color name="tumbada_baja">#15803D</color>
-    <color name="tumbada_media">#B7791F</color>
-    <color name="tumbada_alta">#EA580C</color>
+    <!-- Solo para la inclinación: trazada, leyenda y puntos de color. Vivos, porque no son letra: los de leer, en ColorTumbada -->
+    <color name="tumbada_baja">#16A34A</color>
+    <color name="tumbada_media">#F2A900</color>
+    <color name="tumbada_alta">#F4620B</color>
     <color name="tumbada_extrema">#DC2626</color>
 
     <!-- Colores del logo (icono del launcher) -->
     <color name="trackify_fondo">#0C0D0E</color>
     <color name="trackify_cian">#00CFFF</color>
     <color name="trackify_blanco">#FFFFFF</color>
-    <!-- Texto, enlaces e iconos en azul -->
-    <color name="azul_texto">#006C87</color>
+    <!-- Texto, enlaces, iconos y líneas en azul -->
+    <color name="azul_texto">#007591</color>
     <!-- Barras sin elegir de la gráfica de km -->
     <color name="barra_km">#B8BCBF</color>
+
+    <!-- La moto dibujada (inclinación máxima y calibrar) -->
+    <!-- Solo en oscuro: sobre el fondo claro la moto ya se recorta sola -->
+    <color name="moto_contorno">#00000000</color>
+    <color name="moto_negro">#0B0C0D</color>
+    <color name="moto_carenado">#26292C</color>
+    <color name="moto_medio">#4A4F54</color>
+    <color name="moto_claro">#6B7176</color>
+    <color name="moto_brillo">#8D9398</color>
+    <color name="moto_metal">#1A1C1E</color>
+    <color name="moto_ropa">#3A3F44</color>
+    <color name="moto_ropa_sombra">#24282B</color>
+    <color name="moto_piloto">#E5383B</color>
+    <color name="moto_intermitente">#F2A03D</color>
+    <!-- Fondo del texto seleccionado -->
+    <color name="texto_seleccionado">#5500CFFF</color>
+    <!-- Huecos de lo que está cargando y el brillo que los recorre -->
+    <color name="esqueleto">#E0E0E0</color>
+    <color name="esqueleto_brillo">#F6F6F6</color>
 </resources>

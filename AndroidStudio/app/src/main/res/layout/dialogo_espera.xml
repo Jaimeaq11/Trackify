@@ -27,7 +27,7 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_ubicacion"
-            app:tint="?attr/colorPrimary" />
+            app:tint="@color/azul_texto" />
     </FrameLayout>
 
     <TextView

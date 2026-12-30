@@ -6,11 +6,6 @@ class Curva(val izquierda: Boolean, val puntos: List<PuntoKm>) {
     val grados: Double get() = maximo.punto.inclinacion
     val velocidad: Double get() = maximo.punto.velocidad
     val km: Double get() = maximo.km
-    val desde: Double get() = puntos.first().km
-    val hasta: Double get() = puntos.last().km
-
-    /** "← 32°" o "38° →" */
-    val texto: String get() = Formato.gradosEnteros(grados).let { if (izquierda) "← $it" else "$it →" }
 }
 
 /** Con menos, no se cuenta como curva. */

@@ -3,6 +3,7 @@
 <head th:replace="~{fragments/layout :: head(${moto.nombreVisible})}"></head>
 <body>
 <svg th:replace="~{fragments/layout :: iconos}"></svg>
+<svg th:replace="~{fragments/datos :: dibujo}"></svg>
 <header th:replace="~{fragments/layout :: cabecera('motos')}"></header>
 
 <main class="principal">
@@ -12,7 +13,7 @@
         <div class="cabecera-pagina">
             <div>
                 <h1 th:text="${moto.nombreVisible}">Moto</h1>
-                <p class="sub" th:text="${moto.marca + ' ' + moto.modelo + (moto.anio != null ? ' · ' + moto.anio : '')}">Marca modelo</p>
+                <p class="sub" th:text="${moto.marca + ' ' + moto.modelo}">Marca modelo</p>
             </div>
             <details class="menu-mas">
                 <summary class="btn btn-secundario btn-icono" aria-label="Más acciones"><svg class="i"><use href="#i-mas-horiz"/></svg></summary>
@@ -23,24 +24,27 @@
             </details>
         </div>
 
-        <section class="tarjeta"><div class="stats stats-seis">
-            <div class="stat"><div class="lbl">Rutas</div><div class="val" th:text="${stats.rutas}">0</div></div>
-            <div class="stat"><div class="lbl">Kilómetros</div><div class="val"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><small>km</small></div></div>
-            <div class="stat"><div class="lbl">Tiempo</div><div class="val" th:text="${@formato.tiempoTotal(stats.segundos)}">0 min</div></div>
-            <div class="stat">
-                <div class="lbl">Tumbada izquierda</div>
-                <div class="val"><span aria-hidden="true">← </span><span th:text="${@formato.inclinacion(stats.inclinacionMaxIzquierda)}">0°</span></div>
-            </div>
-            <div class="stat">
-                <div class="lbl">Tumbada derecha</div>
-                <div class="val"><span th:text="${@formato.inclinacion(stats.inclinacionMaxDerecha)}">0°</span><span aria-hidden="true"> →</span></div>
-            </div>
-            <div class="stat"><div class="lbl">Velocidad punta</div><div class="val"><span th:text="${@formato.numero(stats.velocidadMaxima, 0)}">0</span><small>km/h</small></div></div>
-        </div></section>
+        <div class="dos-tarjetas">
+            <section class="tarjeta recorrido">
+                <h2>Recorrido</h2>
+                <p class="km"><span th:text="${@formato.numero(stats.distanciaKm, 1)}">0</span><i>km</i></p>
+                <div class="rec-fila">
+                    <span class="tema">Rutas</span>
+                    <div th:replace="~{fragments/datos :: dato('Total', ${'' + stats.rutas})}"></div>
+                </div>
+                <div th:replace="~{fragments/datos :: tiempo(${stats.segundos}, null)}"></div>
+                <div class="rec-fila">
+                    <span class="tema">Velocidad</span>
+                    <div th:replace="~{fragments/datos :: dato('Máxima', ${@formato.velocidad(stats.velocidadMaxima)})}"></div>
+                </div>
+            </section>
+            <section th:replace="~{fragments/datos :: inclinacion(${stats.inclinacionMaxIzquierda}, ${stats.inclinacionMaxDerecha}, null, null)}"></section>
+        </div>
 
-        <div class="detalle-rejilla">
+        <div class="dos-tarjetas a-su-alto">
             <section class="tarjeta">
-                <div class="moto-foto">
+                <div class="tarjeta-cabecera"><h2>Ficha</h2></div>
+                <div class="moto-foto" th:classappend="${moto.fotoURL == null} ? 'sin-foto'">
                     <img th:if="${moto.fotoURL != null}" th:src="${moto.fotoURL}" alt="Foto de la moto">
                     <svg class="i" th:if="${moto.fotoURL == null}"><use href="#i-moto"/></svg>
                 </div>
@@ -53,6 +57,7 @@
                     </form>
                     <form th:if="${moto.fotoURL != null}" id="form-quitar-foto" th:action="@{/motos/{id}/foto/quitar(id=${moto.id})}" method="post"></form>
                     <dl class="lista-datos" style="margin-top:16px">
+                        <div th:if="${moto.anio != null and moto.anio > 0}"><dt>Año</dt><dd th:text="${moto.anio}"></dd></div>
                         <div th:if="${moto.cilindrada > 0}"><dt>Cilindrada</dt><dd th:text="${moto.cilindrada} + ' cc'"></dd></div>
                         <div th:if="${moto.potencia > 0}"><dt>Potencia</dt><dd th:text="${@formato.numero(moto.potencia, 1)} + ' CV'"></dd></div>
                         <div th:if="${moto.color != null}"><dt>Color</dt><dd th:text="${moto.color}"></dd></div>
@@ -60,24 +65,22 @@
                 </div>
             </section>
 
-            <aside>
                 <section class="tarjeta">
-                    <div class="tarjeta-cabecera"><h2>Dispositivo Trackify</h2></div>
+                    <div class="tarjeta-cabecera"><h2>Dispositivo</h2></div>
                     <div class="tarjeta-cuerpo" th:if="${moto.dispositivoSerie != null}">
                         <p><span class="insignia insignia-ok" th:text="'Trackify-' + ${moto.dispositivoSerie}">Trackify</span></p>
                         <p class="tenue" style="font-size:14px;margin-top:10px">Las rutas grabadas con este dispositivo se guardan en esta moto.</p>
                         <button class="btn btn-peligro-borde btn-peq" type="button" data-abrir="dialogo-desvincular" style="margin-top:14px">Desvincular</button>
                     </div>
                     <form class="tarjeta-cuerpo" th:if="${moto.dispositivoSerie == null}" th:action="@{/motos/{id}/dispositivo(id=${moto.id})}" method="post">
-                        <p class="tenue" style="font-size:14px;margin-bottom:14px">Escribe el nombre del dispositivo y su PIN. Desde la app también puedes vincularlo buscándolo por Bluetooth.</p>
+                        <p class="tenue" style="font-size:14px;margin-bottom:14px">Vincula el Trackify instalado en esta moto para grabar con él. Escribe su nombre y su PIN, o hazlo desde la app por Bluetooth.</p>
                         <div class="campo"><label for="serie">Dispositivo</label>
                             <input class="entrada" id="serie" name="serie" required placeholder="Trackify-A1B2C3" autocomplete="off"></div>
                         <div class="campo"><label for="pin">PIN</label>
                             <input class="entrada" id="pin" name="pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 números" autocomplete="off"></div>
-                        <button class="btn btn-primario btn-bloque" type="submit" style="margin-top:16px"><svg class="i"><use href="#i-bluetooth"/></svg>Vincular</button>
+                        <button class="btn btn-primario btn-bloque" type="submit" style="margin-top:16px"><svg class="i"><use href="#i-bluetooth"/></svg>Vincular dispositivo</button>
                     </form>
                 </section>
-            </aside>
         </div>
 
         <section class="grupo" style="margin-top:32px">
@@ -109,7 +112,7 @@
             <form th:action="@{/motos/{id}/eliminar(id=${moto.id})}" method="post">
                 <div class="dialogo-cuerpo">
                     <h2>¿Eliminar esta moto?</h2>
-                    <p class="texto">Se borrará «<strong th:text="${moto.nombreVisible}"></strong>» de tu garaje. Sus rutas no se borran (se quedan sin moto) y su dispositivo sigue siendo tuyo.</p>
+                    <p class="texto">Se borrará «<strong th:text="${moto.nombreVisible}"></strong>». Sus rutas no se borran (se quedan sin moto) y su dispositivo sigue siendo tuyo.</p>
                 </div>
                 <div class="dialogo-acciones">
                     <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>

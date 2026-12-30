@@ -17,26 +17,26 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
-import androidx.core.widget.NestedScrollView
-import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.card.MaterialCardView
 import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import kotlin.math.max
 
 class RutaDetalleActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_RUTA = "extra_ruta"
+        /** Un Maximo: abre también el mapa grande en el punto donde se hizo. */
+        const val EXTRA_MAXIMO = "extra_maximo"
         /** Mensaje que el historial muestra en un Snackbar al volver (p. ej. "Ruta eliminada"). */
         const val EXTRA_MENSAJE = "extra_mensaje"
         private const val MAX_FOTOS = 5
+        private const val CURVAS_A_LA_VISTA = 3
     }
 
     private lateinit var ruta: RutaResponse
@@ -46,11 +46,11 @@ class RutaDetalleActivity : AppCompatActivity() {
     private lateinit var tvFecha: TextView
     private lateinit var tvDescripcion: TextView
     private lateinit var mapa: MapaRuta
-    private lateinit var progressMapa: CircularProgressIndicator
+    private lateinit var esqueletoMapa: Esqueleto
+    private lateinit var esqueletoCurvas: Esqueleto
     private lateinit var layoutMapaVacio: View
     private lateinit var tvMapaVacio: TextView
     private lateinit var btnReintentarMapa: MaterialButton
-    private lateinit var grafica: GraficaRuta
     private lateinit var scrollFotos: View
     private lateinit var contenedorFotos: LinearLayout
     private lateinit var tvFotosVacio: TextView
@@ -110,7 +110,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         ruta = rutaRecibida
 
         rootView = findViewById(R.id.rootRutaDetalle)
-        prepararBarraFlotante(rootView, findViewById(R.id.scrollDetalle), imagen = null) { finish() }
+        prepararBarraFlotante(rootView, findViewById(R.id.scrollDetalle), findViewById(R.id.zonaMapa)) { finish() }
         btnMas = findViewById(R.id.btnMas)
         btnMas.setOnClickListener { abrirMenu() }
 
@@ -118,25 +118,14 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvFecha = findViewById(R.id.tvDetalleFecha)
         tvDescripcion = findViewById(R.id.tvDetalleDescripcion)
 
-        progressMapa = findViewById(R.id.progressMapa)
+        esqueletoMapa = findViewById(R.id.esqueletoMapa)
+        esqueletoCurvas = findViewById(R.id.esqueletoCurvas)
         layoutMapaVacio = findViewById(R.id.layoutMapaVacio)
         tvMapaVacio = findViewById(R.id.tvMapaVacio)
         btnReintentarMapa = findViewById(R.id.btnReintentarMapa)
         mapa = MapaRuta(findViewById(R.id.mapaRuta), this, interactivo = false)
-        findViewById<View>(R.id.capaToqueMapa).setOnClickListener {
-            startActivity(MapaRutaActivity.intent(this, ruta.id, ruta.nombre))
-        }
+        findViewById<View>(R.id.capaToqueMapa).setOnClickListener { abrirMapa() }
         btnReintentarMapa.setOnClickListener { cargarTrazada() }
-
-        grafica = findViewById(R.id.graficaRuta)
-        grafica.alElegir = { mapa.marcarPunto(it) }
-        findViewById<MaterialButtonToggleGroup>(R.id.selectorGrafica).addOnButtonCheckedListener { _, id, marcado ->
-            if (marcado) {
-                grafica.mostrar(
-                    if (id == R.id.btnGraficaVelocidad) GraficaRuta.Dato.VELOCIDAD else GraficaRuta.Dato.INCLINACION
-                )
-            }
-        }
 
         scrollFotos = findViewById(R.id.scrollFotos)
         contenedorFotos = findViewById(R.id.contenedorFotos)
@@ -155,7 +144,14 @@ class RutaDetalleActivity : AppCompatActivity() {
 
         mostrarDatosRuta()
         cargarTrazada()
+        ponerEsqueletoFotos()
         cargarFotos()
+        // Desde un récord: el mapa en ese punto, y al volver atrás está la ruta
+        if (savedInstanceState == null) {
+            intent.getStringExtra(EXTRA_MAXIMO)?.let {
+                startActivity(MapaRutaActivity.intent(this, ruta.id, ruta.nombre, maximo = Maximo.valueOf(it)))
+            }
+        }
     }
 
     // ---------- Aviso de moto ----------
@@ -205,43 +201,32 @@ class RutaDetalleActivity : AppCompatActivity() {
         })
     }
 
-    /** Pide los puntos GPS de la ruta y pinta con ellos la trazada y la gráfica. */
+    /** Pide los puntos GPS de la ruta y pinta con ellos la trazada y las curvas. */
     private fun cargarTrazada() {
         val token = SessionManager(this).obtenerToken() ?: ""
-        progressMapa.visibility = View.VISIBLE
+        esqueletoMapa.mostrar()
+        // Solo si va a salir la tarjeta: las rutas sin inclinación medida no la tienen
+        if (max(ruta.inclinacionMaxIzquierda, ruta.inclinacionMaxDerecha) > 0) esqueletoCurvas.mostrar()
         layoutMapaVacio.visibility = View.GONE
         findViewById<View>(R.id.tvAtribucionDetalle).isVisible = true
 
-        RetrofitClient.api.obtenerPuntosRuta("Bearer $token", ruta.id)
-            .enqueue(object : Callback<List<PuntoResponse>> {
-                override fun onResponse(call: Call<List<PuntoResponse>>, response: Response<List<PuntoResponse>>) {
-                    if (isFinishing || isDestroyed) return
-                    progressMapa.visibility = View.GONE
-                    val puntos = response.body()
-                    if (!response.isSuccessful || puntos == null) {
-                        mostrarMapaVacio("No se pudo cargar el mapa", reintentar = true)
-                        return
-                    }
-                    this@RutaDetalleActivity.puntos = puntos
-                    val validos = MapaRutaHelper.puntosValidos(puntos)
-                    if (validos.isEmpty()) {
-                        mostrarMapaVacio("Esta ruta no tiene datos GPS", reintentar = false)
-                        return
-                    }
-                    // Todos los puntos (los sin GPS marcan los cortes) y con margen de sobra: al encoger, el mapa recorta
-                    mapa.pintarTrazada(puntos, margenDp = 80)
-                    val recorrido = recorridoDe(puntos)
-                    findViewById<View>(R.id.seccionGrafica).isVisible = recorrido.size > 1
-                    grafica.pintar(recorrido)
-                    pintarCurvas(recorrido)
-                }
-
-                override fun onFailure(call: Call<List<PuntoResponse>>, t: Throwable) {
-                    if (isFinishing || isDestroyed) return
-                    progressMapa.visibility = View.GONE
-                    mostrarMapaVacio("No se pudo cargar el mapa. Revisa tu conexión.", reintentar = true)
-                }
-            })
+        PuntosRuta.pedir("Bearer $token", ruta.id) { puntos ->
+            if (isFinishing || isDestroyed) return@pedir
+            esqueletoMapa.ocultar()
+            esqueletoCurvas.ocultar()
+            if (puntos == null) {
+                mostrarMapaVacio("No se pudo cargar el mapa. Revisa tu conexión.", reintentar = true)
+                return@pedir
+            }
+            this.puntos = puntos
+            if (MapaRutaHelper.puntosValidos(puntos).isEmpty()) {
+                mostrarMapaVacio("Esta ruta no tiene datos GPS", reintentar = false)
+                return@pedir
+            }
+            // Todos los puntos: los que no tienen GPS marcan los cortes. El margen deja libres los botones de arriba
+            mapa.pintarTrazada(puntos, margenDp = 60)
+            pintarCurvas(recorridoDe(puntos))
+        }
     }
 
     // ---------- Curvas ----------
@@ -250,37 +235,27 @@ class RutaDetalleActivity : AppCompatActivity() {
         // Las rutas antiguas no guardan el lado: sin él no se sabe dónde acaba una curva y empieza la siguiente
         findViewById<View>(R.id.seccionCurvas).isVisible = recorrido.any { it.punto.lado != null }
         val curvas = curvasDe(recorrido)
-        findViewById<View>(R.id.filaCurvas).isVisible = curvas.isNotEmpty()
-        findViewById<View>(R.id.tvSinCurvas).isVisible = curvas.isEmpty()
-        pintarCifras(
-            listOf(findViewById(R.id.curvasIzquierda), findViewById(R.id.curvasDerecha)),
-            curvas.partition { it.izquierda }.let { (izquierda, derecha) ->
-                listOf("Izquierda" to cuantas(izquierda), "Derecha" to cuantas(derecha))
-            }
-        )
-        findViewById<TextView>(R.id.tvMasInclinada).apply {
-            val curva = curvas.maxByOrNull { it.grados }
-            isVisible = curva != null
-            text = curva?.let {
-                "La más inclinada: ${Formato.gradosEnteros(it.grados)} a la ${if (it.izquierda) "izquierda" else "derecha"}"
+        findViewById<TextView>(R.id.tvCuantasCurvas).text = when {
+            curvas.isEmpty() -> "En ninguna te has inclinado 15° o más."
+            curvas.size <= CURVAS_A_LA_VISTA -> "${curvas.size} en total."
+            else -> "${curvas.size} en total. Estas son las tres más inclinadas:"
+        }
+        fun ir(curva: Curva) = abrirMapa(recorrido.indexOf(curva.maximo))
+        findViewById<LinearLayout>(R.id.contenedorCurvas).apply {
+            removeAllViews()
+            curvas.sortedByDescending { it.grados }.take(CURVAS_A_LA_VISTA).forEach { curva ->
+                addView(layoutInflater.inflate(R.layout.item_curva, this, false).apply { pintarCurva(curva) { ir(curva) } })
             }
         }
         findViewById<MaterialButton>(R.id.btnVerCurvas).apply {
-            isVisible = curvas.isNotEmpty()
-            text = if (curvas.size == 1) "Ver la curva" else "Ver las ${curvas.size} curvas"
-            setOnClickListener { HojaCurvas(this@RutaDetalleActivity, curvas, ::irACurva).abrir() }
+            isVisible = curvas.size > CURVAS_A_LA_VISTA
+            setOnClickListener { HojaCurvas(this@RutaDetalleActivity, curvas, ::ir).abrir() }
         }
     }
 
-    private fun cuantas(curvas: List<Curva>) = if (curvas.size == 1) "1 curva" else "${curvas.size} curvas"
-
-    /** Sube hasta la gráfica, con el mapa encogido encima, para que se vea la curva en los dos. */
-    private fun irACurva(curva: Curva) {
-        findViewById<MaterialButtonToggleGroup>(R.id.selectorGrafica).check(R.id.btnGraficaInclinacion)
-        grafica.mostrarCurva(curva)
-        findViewById<AppBarLayout>(R.id.cabeceraMapa).setExpanded(false)
-        findViewById<NestedScrollView>(R.id.scrollDetalle).smoothScrollTo(0, findViewById<View>(R.id.seccionGrafica).top)
-    }
+    /** El mapa en grande, con ese punto de recorridoDe() ya elegido si se viene de una curva. */
+    private fun abrirMapa(punto: Int? = null) =
+        startActivity(MapaRutaActivity.intent(this, ruta.id, ruta.nombre, punto))
 
     private fun mostrarMapaVacio(mensaje: String, reintentar: Boolean) {
         tvMapaVacio.text = mensaje
@@ -307,21 +282,17 @@ class RutaDetalleActivity : AppCompatActivity() {
         tvDescripcion.text = ruta.descripcion
         findViewById<View>(R.id.seccionDescripcion).isVisible = !ruta.descripcion.isNullOrBlank()
 
-        val huboParadas = findViewById<View>(R.id.filaTiempos).pintarTiempos(ruta.duracionSegundos, ruta.duracionTotalSegundos)
         val kmhMedia = if (ruta.duracionSegundos > 0) ruta.distanciaKm / (ruta.duracionSegundos / 3600.0) else 0.0
-        val media = "Vel. media" to Formato.velocidad(kmhMedia)
-        pintarCifras(
-            listOf(R.id.cifra1, R.id.cifra2, R.id.cifra3, R.id.cifra4, R.id.cifra5, R.id.cifra6).map { findViewById(it) },
-            listOfNotNull(
-                "Distancia" to Formato.distancia(ruta.distanciaKm),
-                ("En marcha" to Formato.duracionCorta(ruta.duracionSegundos)).takeIf { !huboParadas },
-                "Vel. máxima" to Formato.velocidad(ruta.velocidadMaxima),
-                media.takeIf { huboParadas },
-                "Máx. izquierda" to Formato.maxima(ruta.inclinacionMaxIzquierda),
-                "Máx. derecha" to Formato.maxima(ruta.inclinacionMaxDerecha),
-                media.takeIf { !huboParadas }
+        findViewById<View>(R.id.tarjetaRecorrido).pintarRecorrido(
+            ruta.distanciaKm,
+            listOf(
+                filaTiempo(ruta.duracionSegundos, ruta.duracionTotalSegundos),
+                FilaRecorrido(
+                    "Velocidad", "Media" to Formato.velocidad(kmhMedia), "Máxima" to Formato.velocidad(ruta.velocidadMaxima)
+                )
             )
         )
+        findViewById<View>(R.id.tarjetaInclinacion).pintarInclinacion(ruta.inclinacionMaxIzquierda, ruta.inclinacionMaxDerecha)
     }
 
     private fun abrirMenu() {
@@ -346,7 +317,7 @@ class RutaDetalleActivity : AppCompatActivity() {
     private fun conRecorrido(accion: (List<PuntoResponse>) -> Unit) {
         val puntos = puntos
         when {
-            puntos == null && progressMapa.isVisible ->
+            puntos == null && esqueletoMapa.isVisible ->
                 Snackbar.make(rootView, "El recorrido se está cargando. Prueba en unos segundos.", Snackbar.LENGTH_LONG).show()
             puntos == null -> errorDeRed("No se pudo cargar el recorrido") { cargarTrazada() }
             MapaRutaHelper.puntosValidos(puntos).isEmpty() ->
@@ -420,30 +391,53 @@ class RutaDetalleActivity : AppCompatActivity() {
 
     // ---------- Fotos de la ruta ----------
 
+    /** El listado ya dice cuántas fotos hay: se guarda el sitio de cada una hasta que lleguen. */
+    private fun ponerEsqueletoFotos() {
+        val lado = ladoFoto()
+        val hueco = (8 * resources.displayMetrics.density).toInt()
+        repeat(ruta.fotos.orEmpty().size) {
+            val esqueleto = Esqueleto(this)
+            esqueleto.addView(layoutInflater.inflate(R.layout.esqueleto_foto, esqueleto, false))
+            contenedorFotos.addView(esqueleto, LinearLayout.LayoutParams(lado, lado).apply { marginEnd = hueco })
+            esqueleto.mostrar()
+        }
+        scrollFotos.isVisible = contenedorFotos.childCount > 0
+    }
+
+    /** Caben tres en la tarjeta: el ancho de la pantalla menos sus márgenes y los dos huecos. */
+    private fun ladoFoto() = ((resources.configuration.screenWidthDp - 80) / 3 * resources.displayMetrics.density).toInt()
+
+    private fun quitarEsqueletoFotos() {
+        if (contenedorFotos.getChildAt(0) !is Esqueleto) return
+        contenedorFotos.removeAllViews()
+        scrollFotos.isVisible = false
+    }
+
     private fun cargarFotos() {
         RetrofitClient.api.obtenerFotosRuta(token, ruta.id).enqueue(object : Callback<List<FotoRutaResponse>> {
             override fun onResponse(call: Call<List<FotoRutaResponse>>, response: Response<List<FotoRutaResponse>>) {
                 if (isFinishing || isDestroyed) return
-                    val lista = response.body()
+                val lista = response.body()
                 if (response.isSuccessful && lista != null) {
                     fotos = lista
                     pintarFotos()
                 } else {
+                    quitarEsqueletoFotos()
                     tvFotosVacio.text = "No se pudieron cargar las fotos"
                 }
             }
 
             override fun onFailure(call: Call<List<FotoRutaResponse>>, t: Throwable) {
                 if (isFinishing || isDestroyed) return
-                    tvFotosVacio.text = "No se pudieron cargar las fotos. Revisa tu conexión."
+                quitarEsqueletoFotos()
+                tvFotosVacio.text = "No se pudieron cargar las fotos. Revisa tu conexión."
             }
         })
     }
 
     private fun pintarFotos() {
         val densidad = resources.displayMetrics.density
-        // Caben tres en la tarjeta: el ancho de la pantalla menos sus márgenes y los dos huecos
-        val lado = ((resources.configuration.screenWidthDp - 80) / 3 * densidad).toInt()
+        val lado = ladoFoto()
         contenedorFotos.removeAllViews()
         fotos.forEachIndexed { i, foto ->
             val tarjeta = MaterialCardView(this).apply {

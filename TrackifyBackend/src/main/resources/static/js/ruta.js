@@ -1,13 +1,17 @@
-/* Detalle de ruta: trazada coloreada por tumbada + gráfica de inclinación/velocidad sincronizada con el mapa */
+/*
+ * Detalle de ruta: trazada coloreada por inclinación, curvas y gráfica. Al pasar el ratón por la ruta (o arrastrar el dedo)
+ * una ficha dice la velocidad y la inclinación de ese punto; el mapa y la gráfica señalan siempre el mismo.
+ */
 (function () {
     "use strict";
 
-    const M = window.TrackifyMapa;
+    const M = window.TrackifyMapa, R = window.TrackifyRecorrido;
     const elMapa = document.getElementById("mapa");
     const elEstado = document.getElementById("mapa-estado");
     const tarjeta = document.getElementById("mapa-tarjeta");
     const lectura = document.getElementById("lectura");
-    
+    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
     const mapa = M.crearMapa(elMapa, true);
     let limites = null;
     let cursor = null;
@@ -23,18 +27,26 @@
                 document.getElementById("num-puntos").textContent = puntos.length.toLocaleString("es-ES");
                 if (puntos.length === 0) {
                     M.estado(elEstado, "Esta ruta no tiene datos GPS");
+                    sinCurvas();
                     sinGrafica("No hay telemetría guardada para esta ruta.");
                     return;
                 }
                 M.estado(elEstado, null);
+                todos = R.recorridoDe(puntos);
                 pintarTrazada(puntos);
-                pintarGrafica(puntos);
+                prepararFicha();
+                pintarCurvas();
+                pintarGrafica();
+                irAlMaximo();
             })
-            .catch(() => M.estado(elEstado, "No se pudo cargar el mapa. Revisa tu conexión.", cargar));
+            .catch(() => {
+                M.estado(elEstado, "No se pudo cargar el mapa. Revisa tu conexión.", cargar);
+                sinCurvas();
+            });
     }
 
     /**
-     * Cada tramo entre dos puntos toma el color de la tumbada máxima de sus extremos;
+     * Cada tramo entre dos puntos toma el color de la inclinación máxima de sus extremos;
      * los tramos seguidos del mismo color se juntan en una sola línea (como en la app).
      * Donde no hubo GPS, la línea se corta.
      */
@@ -69,7 +81,7 @@
         if (latlngs.length > 1) M.marca(latlngs[latlngs.length - 1], true).addTo(mapa);
 
         cursor = L.circleMarker(latlngs[0], {
-            radius: 9, color: M.css("--fondo"), weight: 3, fillColor: M.css("--azul"), opacity: 0, fillOpacity: 0, interactive: false
+            radius: 9, color: M.css("--fondo"), weight: 3, fillColor: M.css("--azul-texto"), opacity: 0, fillOpacity: 0, interactive: false
         }).addTo(mapa);
 
         limites = L.latLngBounds(latlngs);
@@ -83,17 +95,189 @@
     function encuadrar(animar) {
         if (!limites) return;
         if (limites.getNorthEast().equals(limites.getSouthWest())) mapa.setView(limites.getCenter(), 16, { animate: animar });
-        else mapa.fitBounds(limites, { padding: [40, 40], animate: animar });
+        else mapa.fitBounds(limites, { paddingTopLeft: [40, 40], paddingBottomRight: [40, 80], animate: animar }) /* abajo, la leyenda */;
     }
 
-    function moverCursor(p) {
-        if (!cursor) return;
-        cursor.setLatLng([p[LAT], p[LON]]);
-        cursor.setStyle({ opacity: 1, fillOpacity: 1 });
+    // ---------- El punto señalado: el mismo en el mapa y en la gráfica ----------
+
+    let todos = [];        // cada punto con su kilómetro (recorridoDe)
+    let activo = null;     // el que se señala ahora
+    let fijo = null;       // el que se queda al apartar el ratón: el último pulsado o una curva elegida
+
+    function senalar(t) {
+        if (t === activo) return;
+        activo = t;
+        if (cursor) {
+            if (t) cursor.setLatLng([t.p[LAT], t.p[LON]]);
+            cursor.setStyle({ opacity: t ? 1 : 0, fillOpacity: t ? 1 : 0 });
+        }
+        pintarFicha();
+        if (!grafica) return;
+        if (t) mostrarLectura(t); else lectura.innerHTML = "<span>Pasa el ratón por la gráfica o por el mapa</span>";
+        grafica.draw();
     }
 
-    function ocultarCursor() {
-        if (cursor) cursor.setStyle({ opacity: 0, fillOpacity: 0 });
+    // ---------- Ficha del mapa ----------
+
+    const ficha = document.getElementById("ficha-punto"), fichaLinea = document.getElementById("ficha-linea");
+    const CERCA = 32;      // a cuántos píxeles de la línea cuenta
+    let enPixeles = [];    // la trazada en píxeles de la capa del mapa; solo cambia al hacer zoom
+    let sitio = null;      // dónde está la ficha, contando desde su punto
+
+    function prepararFicha() {
+        const medir = () => {
+            enPixeles = todos.map((t) => {
+                const q = mapa.latLngToLayerPoint([t.p[LAT], t.p[LON]]);
+                return { x: q.x, y: q.y, corte: t.corte };
+            });
+            sitio = null;
+            pintarFicha();
+        };
+        medir();
+        mapa.on("zoomstart", ocultarFicha);
+        mapa.on("viewreset zoomend resize", medir);
+        mapa.on("move", pintarFicha);
+
+        const puntoDe = (e) => {
+            const q = mapa.mouseEventToLayerPoint(e);
+            return todos[R.puntoEn(enPixeles, q.x, q.y, CERCA, activo ? activo.i : -1)] || null;
+        };
+        // Los botones y la leyenda van aparte, encima: aquí solo llega lo que pasa en el propio mapa
+        const enControl = (e) => !!e.target.closest(".leaflet-control");
+
+        // Como mucho una vez por fotograma: el ratón avisa bastante más a menudo
+        let ultimo = null, pedido = 0;
+        const seguir = (e) => {
+            ultimo = e;
+            if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; if (ultimo) senalar(puntoDe(ultimo) || fijo); });
+        };
+        const soltar = () => { ultimo = null; };
+
+        // Con el dedo: si se empieza encima de la ruta se va siguiendo; si no, se mueve el mapa como siempre
+        let dedo = null, inicio = null;
+        const dejarDedo = () => { if (dedo !== null) { dedo = null; mapa.dragging.enable(); } };
+        elMapa.addEventListener("pointerdown", (e) => {
+            inicio = enControl(e) ? null : { x: e.clientX, y: e.clientY };
+            if (e.pointerType === "mouse" || !inicio) return;
+            if (!e.isPrimary) { dejarDedo(); soltar(); return; }   // dos dedos: zoom
+            if (!puntoDe(e)) return;
+            dedo = e.pointerId;
+            mapa.dragging.disable();
+            seguir(e);
+        }, true);
+        elMapa.addEventListener("pointermove", (e) => {
+            if (e.pointerType === "mouse" ? !e.buttons && !enControl(e) : e.pointerId === dedo) seguir(e);
+        });
+        elMapa.addEventListener("pointerup", (e) => {
+            const quieto = inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) < 6;
+            if (e.pointerId === dedo || quieto) {
+                const t = puntoDe(e);
+                soltar();
+                // Al soltar el dedo se queda lo último que se veía; pulsar fuera de la ruta lo quita
+                fijo = e.pointerId === dedo ? t || activo : t;
+                senalar(fijo);
+            }
+            dejarDedo();
+        });
+        elMapa.addEventListener("pointercancel", () => { soltar(); dejarDedo(); });
+        elMapa.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { soltar(); senalar(fijo); } });
+    }
+
+    function ocultarFicha() {
+        ficha.classList.add("oculto");
+        fichaLinea.classList.add("oculto");
+    }
+
+    function pintarFicha() {
+        if (!activo) { sitio = null; ocultarFicha(); return; }
+        const p = activo.p, grados = Math.round(p[INC]);
+        document.getElementById("ficha-vel").textContent = fmt(p[VEL], 0);
+        document.getElementById("ficha-inc").textContent = grados + "°" +
+            (!p[LADO] || grados === 0 ? "" : p[LADO] === "IZQUIERDA" ? " izquierda" : " derecha");
+        document.getElementById("ficha-color").className = "t-" + M.franja(p[INC]);
+        document.getElementById("ficha-km").textContent = "km " + fmt(activo.km, 1);
+        ficha.classList.remove("oculto");
+
+        // De píxeles de la capa a píxeles de la tarjeta: el mapa se puede haber arrastrado
+        const caja = elMapa.getBoundingClientRect(), origen = mapa.containerPointToLayerPoint([0, 0]);
+        const aCaja = (el) => {
+            const b = el.getBoundingClientRect();
+            return { x0: b.left - caja.left + origen.x, y0: b.top - caja.top + origen.y, x1: b.right - caja.left + origen.x, y1: b.bottom - caja.top + origen.y };
+        };
+        const q = mapa.latLngToLayerPoint([p[LAT], p[LON]]);
+        const zona = { x0: origen.x + 8, y0: origen.y + 8, x1: origen.x + caja.width - 8, y1: origen.y + caja.height - 8 };
+        const dentro = q.x >= zona.x0 && q.x <= zona.x1 && q.y >= zona.y0 && q.y <= zona.y1;
+        const ancho = ficha.offsetWidth, alto = ficha.offsetHeight;
+        const ocupado = [...tarjeta.querySelectorAll(".mapa-controles, .leyenda, .leaflet-control")].map(aCaja);
+        sitio = dentro ? R.sitioParaFicha(q.x, q.y, ancho, alto, zona, ocupado, enPixeles, sitio) : null;
+        if (!sitio) { ocultarFicha(); return; }
+
+        const x = q.x - origen.x, y = q.y - origen.y;
+        const fx = x + sitio.dx, fy = y + sitio.dy;
+        ficha.style.transform = `translate(${fx.toFixed(1)}px, ${fy.toFixed(1)}px)`;
+        // La línea que une el punto con el borde más cercano de la ficha
+        const bx = Math.min(fx + ancho - 16, Math.max(fx + 16, x)), by = Math.min(fy + alto - 16, Math.max(fy + 16, y));
+        const largo = Math.hypot(bx - x, by - y), giro = Math.atan2(by - y, bx - x);
+        fichaLinea.classList.remove("oculto");
+        fichaLinea.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${giro.toFixed(4)}rad) translate(11px, -1px) scaleX(${Math.max(0, largo - 11).toFixed(1)})`;
+    }
+
+    // ---------- Curvas ----------
+
+    /** Al ir a una curva o a un récord: se ve también el tramo de antes y el de después. */
+    const ZOOM_CURVA = 14;
+
+    function pintarCurvas() {
+        document.getElementById("curvas-cargando").classList.add("oculto");
+        if (!todos.some((t) => t.p[LADO])) { sinCurvas(); return; } // rutas de antes de guardar el lado
+        const curvas = R.curvasDe(todos);
+        const inclinadas = curvas.slice().sort((a, b) => b.maximo.p[INC] - a.maximo.p[INC]);
+        const el = (id) => document.getElementById(id);
+        el("curvas-cuantas").textContent = curvas.length === 0 ? "En ninguna te has inclinado 15° o más."
+            : curvas.length <= 3 ? curvas.length + " en total."
+            : curvas.length + " en total. Estas son las tres más inclinadas:";
+        el("curvas-tres").replaceChildren(...inclinadas.slice(0, 3).map(filaCurva));
+        el("curvas").classList.remove("oculto");
+        if (curvas.length <= 3) return;
+
+        el("curvas-todas").classList.remove("oculto");
+        el("curvas-lista").replaceChildren(...inclinadas.map(filaCurva));
+    }
+
+    function sinCurvas() {
+        document.getElementById("curvas").classList.add("oculto");
+    }
+
+    function filaCurva(curva) {
+        const p = curva.maximo.p;
+        const li = document.createElement("li");
+        li.innerHTML = '<button type="button" class="fila-dato"><em></em><b></b><span class="fila-texto"><span></span><small></small></span>' +
+            '<svg class="i"><use href="#i-chevron-der"/></svg></button>';
+        li.querySelector("em").className = "t-" + M.franja(p[INC]);
+        li.querySelector("b").textContent = Math.round(p[INC]) + "°";
+        li.querySelector(".fila-texto span").textContent = curva.izquierda ? "Izquierda" : "Derecha";
+        li.querySelector("small").textContent = fmt(p[VEL], 0) + " km/h, en el km " + fmt(curva.maximo.km, 1);
+        li.firstChild.addEventListener("click", () => irACurva(curva));
+        return li;
+    }
+
+    function irACurva(curva) {
+        const dialogo = document.getElementById("dialogo-curvas");
+        if (dialogo.open) dialogo.close();
+        const animar = !sinMovimiento.matches;
+        tarjeta.scrollIntoView({ block: "nearest", behavior: animar ? "smooth" : "auto" });
+        fijo = curva.maximo;
+        senalar(fijo);
+        mapa.fitBounds(L.latLngBounds(curva.puntos.map((t) => [t.p[LAT], t.p[LON]])), { padding: [80, 80], maxZoom: ZOOM_CURVA, animate: animar });
+    }
+
+    /** Se viene de un récord (?ver=velocidad, izquierda o derecha): el mapa se abre donde se hizo. */
+    function irAlMaximo() {
+        const t = R.puntoMaximo(todos, new URLSearchParams(window.location.search).get("ver"));
+        if (!t) return;
+        fijo = t;
+        mapa.setView([t.p[LAT], t.p[LON]], ZOOM_CURVA, { animate: false });
+        senalar(t);
     }
 
     // ---------- Gráfica ----------
@@ -103,25 +287,9 @@
     // Cada punto de la línea guarda el máximo de su tramo para no perder curvas. Se amplía con dos tiradores.
 
     const PUNTOS_MAX = 700;
-    let grafica = null, modo = "inclinacion", todos = [], serie = [], activo = -1;
+    let grafica = null, modo = "inclinacion", serie = [];
     let kmTotal = 0, conLado = false, desde = 0, hasta = 1;     // ventana visible, en proporción 0..1 de la ruta
     const fmt = (v, d) => v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
-
-    /** Kilómetros acumulados de cada punto; los huecos sin GPS cortan la línea y no suman. */
-    function conKilometros(puntos) {
-        const R = 6371, rad = Math.PI / 180;
-        let km = 0;
-        return puntos.map((p, i) => {
-            const corte = i > 0 && !!p[CORTE];
-            if (i > 0 && !corte) {
-                const q = puntos[i - 1];
-                const a = Math.sin((p[LAT] - q[LAT]) * rad / 2) ** 2 +
-                          Math.cos(q[LAT] * rad) * Math.cos(p[LAT] * rad) * Math.sin((p[LON] - q[LON]) * rad / 2) ** 2;
-                km += 2 * R * Math.asin(Math.sqrt(a));
-            }
-            return { km, corte, p };
-        });
-    }
 
     /** La inclinación, con signo: a la derecha, negativa (hacia abajo). */
     function valorDe(t) {
@@ -164,9 +332,8 @@
         return salida;
     }
 
-    function pintarGrafica(puntos) {
+    function pintarGrafica() {
         if (typeof Chart === "undefined") { sinGrafica("No se pudo cargar la gráfica."); return; }
-        todos = conKilometros(puntos);
         kmTotal = todos[todos.length - 1].km || 1;
         conLado = todos.some((t) => t.p[LADO]);
         construirSerie();
@@ -202,10 +369,7 @@
                     const s = grafica.data.datasets[0].data[idx];
                     const real = serie.find((q) => q.x === s.x && q.y === s.y);
                     if (!real) return;
-                    activo = real.x;
-                    moverCursor(real.t.p);
-                    mostrarLectura(real.t);
-                    grafica.draw();
+                    senalar(real.t);
                 }
             },
             plugins: [{
@@ -238,15 +402,14 @@
                 },
                 afterDatasetsDraw(chart) {
                     // Línea y punto azules donde está el cursor
-                    if (activo < 0) return;
+                    if (!activo) return;
                     const { ctx, chartArea: a, scales: { x, y } } = chart;
-                    const s = serie.find((q) => q.x === activo);
-                    if (!s || x.getPixelForValue(activo) < a.left - 1 || x.getPixelForValue(activo) > a.right + 1) return;
-                    const px = x.getPixelForValue(s.x), py = y.getPixelForValue(s.y);
+                    const px = x.getPixelForValue(activo.km), py = y.getPixelForValue(valorDe(activo));
+                    if (px < a.left - 1 || px > a.right + 1) return;
                     ctx.save();
-                    ctx.strokeStyle = color("--azul"); ctx.lineWidth = 2;
+                    ctx.strokeStyle = color("--azul-texto"); ctx.lineWidth = 2;
                     ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
-                    ctx.fillStyle = color("--azul"); ctx.strokeStyle = color("--suave"); ctx.lineWidth = 3;
+                    ctx.fillStyle = color("--azul-texto"); ctx.strokeStyle = color("--suave"); ctx.lineWidth = 3;
                     ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                     ctx.restore();
                 }
@@ -256,8 +419,7 @@
         grafica = new Chart(document.getElementById("grafica"), opciones);
 
         grafica.canvas.addEventListener("mouseleave", () => {
-            activo = -1; ocultarCursor(); grafica.draw();
-            lectura.innerHTML = "<span>Pasa el ratón por la gráfica</span>";
+            senalar(fijo);
         });
 
         function redibujar() {
@@ -272,8 +434,8 @@
         document.querySelectorAll("[data-grafica]").forEach((b) => b.addEventListener("click", () => {
             modo = b.dataset.grafica;
             document.querySelectorAll("[data-grafica]").forEach((o) => o.classList.toggle("activa", o === b));
-            activo = -1; ocultarCursor();
             redibujar();
+            if (activo) mostrarLectura(activo);
         }));
 
         // Dos tiradores para elegir el tramo; botón para volver a la ruta entera
@@ -303,7 +465,7 @@
         grande.textContent = modo === "inclinacion" ? fmt(Math.abs(p[INC]), 1) + "°" : fmt(p[VEL], 0) + " km/h";
         lectura.appendChild(grande);
         const resto = document.createElement("span");
-        resto.textContent = "km " + fmt(t.km, 1) + (p[HORA] ? " · " + p[HORA].substring(0, 8) : "");
+        resto.textContent = "km " + fmt(t.km, 1) + (p[HORA] ? ", a las " + p[HORA].substring(0, 5) : "");
         lectura.appendChild(resto);
     }
 

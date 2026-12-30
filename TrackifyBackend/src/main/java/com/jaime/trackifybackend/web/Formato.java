@@ -5,8 +5,10 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Formato de los datos para las vistas, igual que Formato.kt de la app Android
@@ -16,18 +18,19 @@ import java.util.Locale;
 public class Formato {
 
     private static final Locale ES = Locale.of("es", "ES");
+    private static final Set<String> UNIDADES = Set.of("km", "km/h", "h", "min", "s");
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("d MMM yyyy", ES);
     private static final DateTimeFormatter FECHA_LARGA = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM 'de' yyyy", ES);
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
 
-    /** 32.456 → "32,5 km" */
+    /** 32.456 → "32,5 km"; 1240.5 → "1.240,5 km" */
     public String distancia(double km) {
-        return String.format(ES, "%.1f km", km);
+        return String.format(ES, "%,.1f km", km);
     }
 
     /** Solo el número: 32.456 → "32,5" */
     public String numero(double valor, int decimales) {
-        return String.format(ES, "%." + decimales + "f", valor);
+        return String.format(ES, "%,." + decimales + "f", valor);
     }
 
     /** 112.3 → "112 km/h" */
@@ -57,19 +60,53 @@ public class Formato {
         return total == null || total <= enMarcha ? null : "Total " + tiempoTotal(total);
     }
 
-    /**
-     * En marcha, parado y total ("1 h 32", "1 h 38", "3 h 10"), o null si no hubo paradas. Como en la app: lo parado
-     * sale de los minutos que se ven, para que la suma cuadre siempre.
-     */
-    public List<String> tiemposConParadas(long enMarcha, Long total) {
-        if (total == null || total / 60 <= enMarcha / 60) return null;
-        return List.of(duracionCorta(enMarcha), duracionCorta((total / 60 - enMarcha / 60) * 60), duracionCorta(total));
+    /** El tiempo con las paradas ("3 h 10"), o null si no las hubo (o la ruta es de antes de detectarlas). */
+    public String totalCorto(long enMarcha, Long total) {
+        return total == null || total / 60 <= enMarcha / 60 ? null : duracionCorta(total);
     }
 
     /** "1 h 32", "44 min", "15 s" */
-    private String duracionCorta(long segundos) {
+    public String duracionCorta(long segundos) {
         if (segundos < 60) return segundos + " s";
         return segundos < 3600 ? segundos / 60 + " min" : String.format(ES, "%d h %02d", segundos / 3600, segundos % 3600 / 60);
+    }
+
+    /** Máxima de una ruta o moto: un 0 exacto es que no se midió (sin giróscopo, o sin llegar a 10 km/h). */
+    public String maxima(double grados) {
+        return grados == 0 ? "—" : inclinacion(grados);
+    }
+
+    /** Un trozo de un dato: el número, en grande, o su unidad, en pequeño. */
+    public record Trozo(String texto, boolean unidad) {
+    }
+
+    /** "1 h 32" → "1", "h" en pequeño, "32". */
+    public List<Trozo> trozos(String dato) {
+        return Arrays.stream(dato.split(" ")).map(t -> new Trozo(t, UNIDADES.contains(t))).toList();
+    }
+
+    // ---------- La moto inclinada (fragments/moto.html), como MotoInclinadaView de la app ----------
+
+    /** Dónde apoya la rueda, a lo ancho: se deja sitio hacia el lado al que cae, y casi recta va más al centro. */
+    public String pieMoto(double grados, boolean izquierda) {
+        double aire = 42 + 60 * Math.max(0, 1 - Math.abs(grados) / 20);
+        return decimal(izquierda ? 204 - aire : aire);
+    }
+
+    /** El giro de la moto en el SVG: negativo hacia la izquierda. */
+    public String giroMoto(double grados, boolean izquierda) {
+        return decimal((izquierda ? -1 : 1) * Math.min(90, Math.abs(grados)));
+    }
+
+    /** El sector relleno entre la vertical y la moto. */
+    public String anguloMoto(double grados, boolean izquierda) {
+        double a = Math.toRadians(Math.min(90, Math.abs(grados)));
+        return "M0 0V-180A180 180 0 0 " + (izquierda ? 0 : 1) + " " + decimal((izquierda ? -180 : 180) * Math.sin(a))
+                + " " + decimal(-180 * Math.cos(a)) + "Z";
+    }
+
+    private static String decimal(double valor) {
+        return String.format(Locale.ROOT, "%.1f", valor);
     }
 
     /** Velocidad media de la ruta a partir de distancia y duración. */
@@ -99,7 +136,7 @@ public class Formato {
         return fin == null ? "Inicio " + hora(inicio) : hora(inicio) + " – " + hora(fin);
     }
 
-    /** Franja de tumbada (mismos cortes y colores que el mapa de la app): baja, media, alta, extrema. */
+    /** Franja de inclinación (mismos cortes y colores que el mapa de la app): baja, media, alta, extrema. */
     public String franja(double grados) {
         double g = Math.abs(grados);
         if (g < 15) return "baja";

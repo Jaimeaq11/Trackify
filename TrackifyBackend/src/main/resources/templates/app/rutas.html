@@ -64,11 +64,11 @@
                     <select class="entrada" id="ordenar-rutas">
                         <option value="fecha">Más recientes</option>
                         <option value="distancia">Más largas</option>
-                        <option value="inclinacion">Mayor tumbada</option>
+                        <option value="inclinacion">Más inclinadas</option>
                         <option value="duracion">Más tiempo en marcha</option>
                     </select>
                 </label>
-                <button class="btn btn-fantasma btn-peq oculto" type="button" id="limpiar-filtros">Limpiar</button>
+                <button class="btn btn-fantasma btn-peq oculto" type="button" id="limpiar-filtros">Quitar filtros</button>
             </div>
 
             <ul class="lista-rutas" id="lista-rutas" th:if="${!rutas.isEmpty()}">

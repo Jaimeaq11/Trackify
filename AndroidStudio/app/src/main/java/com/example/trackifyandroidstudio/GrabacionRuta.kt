@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 /**
  * Ruta en curso, independiente de las pantallas.
  *
- * Recibe la telemetría de la fuente de la ruta (dispositivo o móvil) y guarda 1 punto cada 2 s
+ * Recibe la telemetría de la fuente de la ruta (dispositivo o móvil) y guarda 1 punto por segundo
  * (1 por minuto si la moto está parada, ver DetectorParadas). Lo escribe también en disco, de forma
  * que si la app se cierra o Android mata el proceso, la ruta se recupera al volver (y si se estaba
  * grabando, sigue grabando).
@@ -26,7 +26,7 @@ object GrabacionRuta : ObservadorFuente {
 
     private const val PREFS = "ruta_en_curso"
     private const val FICHERO_PUNTOS = "ruta_en_curso.jsonl"
-    private const val INTERVALO_PUNTO_MS = 2_000L
+    private const val INTERVALO_PUNTO_MS = 1_000L // el GPS da un dato por segundo
     private const val INTERVALO_PUNTO_PARADO_MS = 60_000L
     private const val REVISAR_PARADA_MS = 5_000L
     // Si la app se reabre mucho después del último punto (p. ej. al día siguiente),
@@ -101,7 +101,7 @@ object GrabacionRuta : ObservadorFuente {
     /** La fuente de la ruta en curso. */
     val fuente: FuenteTelemetria? get() = origen?.let { fuentePara(it) }
 
-    /** Mayor tumbada a cada lado: se mira en cada lectura, no solo en el punto de cada 2 s. */
+    /** Mayor tumbada a cada lado: se mira en cada lectura, no solo en el punto de cada segundo. */
     val maximos = MaximosLado()
     private val picoEntrePuntos = PicoEntrePuntos()
 
@@ -269,15 +269,15 @@ object GrabacionRuta : ObservadorFuente {
 
     override fun onTelemetria(telemetria: Telemetria) {
         if (!grabando) return
-        // Cada dato cuenta para los máximos y para el pico del próximo punto (con el dispositivo,
-        // también el pico de 2 s del firmware), así no se pierde ninguna tumbada entre puntos
+        // Cada dato cuenta para los máximos (con el dispositivo, también el pico de 2 s del firmware)
+        // y para el pico del próximo punto, así no se pierde ninguna tumbada entre puntos
         maximos.registrar(telemetria.inclinacion)
         maximos.registrar(telemetria.maxInclinacion2s)
         picoEntrePuntos.registrar(telemetria)
         val ahora = System.currentTimeMillis()
         if (paradas.dato(ahora, telemetria.velocidad, telemetria.conGps)) alCambiarDeParada()
         if (avisoSinGps.dato(ahora, telemetria.conGps, enParada)) alCambiarSinGps?.invoke()
-        // Se registra 1 punto cada 2 s (1 por minuto en las paradas) con el pico de inclinación desde el anterior
+        // Se registra 1 punto por segundo (1 por minuto en las paradas) con el pico de inclinación desde el anterior
         val intervalo = if (enParada) INTERVALO_PUNTO_PARADO_MS else INTERVALO_PUNTO_MS
         if (ultimoPuntoMs != 0L && ahora - ultimoPuntoMs < intervalo) return
         ultimoPuntoMs = ahora
@@ -398,7 +398,7 @@ fun horarioDe(inicioMs: Long, finMs: Long): HorarioRuta {
     )
 }
 
-/** Punto que se guarda cada 2 s: el pico de inclinación desde el punto anterior, sin signo, y su lado. */
+/** Punto que se guarda cada segundo: el pico de inclinación desde el punto anterior, sin signo, y su lado. */
 fun puntoDesde(telemetria: Telemetria, pico: Double, hora: String) = PuntoRequest(
     latitud = telemetria.latitud,
     longitud = telemetria.longitud,
@@ -410,14 +410,16 @@ fun puntoDesde(telemetria: Telemetria, pico: Double, hora: String) = PuntoReques
     hdop = telemetria.hdop
 )
 
-/** La tumbada de más magnitud (con signo) desde que se tomó el último punto. */
+/**
+ * La tumbada de más magnitud (con signo) desde que se tomó el último punto. No usa el pico de 2 s del
+ * dispositivo: con un punto por segundo, el mismo pico saldría en dos o tres puntos seguidos.
+ */
 class PicoEntrePuntos {
     private var pico = 0.0
 
     fun registrar(telemetria: Telemetria) {
-        for (valor in listOf(telemetria.inclinacion, telemetria.maxInclinacion2s)) {
-            if (valor.isFinite() && abs(valor) > abs(pico)) pico = valor
-        }
+        val valor = telemetria.inclinacion
+        if (valor.isFinite() && abs(valor) > abs(pico)) pico = valor
     }
 
     /** Devuelve el pico y empieza de cero para el siguiente punto. */

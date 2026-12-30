@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los kilómetros en grande y debajo una fila por tema. Se rellena con pintarRecorrido() -->
+<com.example.trackifyandroidstudio.Tarjeta xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/margen_tarjeta"
+    android:paddingTop="@dimen/margen_tarjeta"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:text="Recorrido"
+        android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+    <TextView
+        android:id="@+id/tvRecorridoKm"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Trackify.Pantalla"
+        android:textSize="48sp"
+        app:autoSizeMaxTextSize="48sp"
+        app:autoSizeMinTextSize="28sp"
+        app:autoSizeTextType="uniform"
+        tools:text="16,9 km" />
+
+    <LinearLayout
+        android:id="@+id/filasRecorrido"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+</com.example.trackifyandroidstudio.Tarjeta>

@@ -236,6 +236,7 @@
     <!-- Campos: relleno suave con el nombre dentro, sin borde -->
     <style name="Widget.Trackify.Campo" parent="Widget.Material3.TextInputLayout.FilledBox">
         <item name="boxBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="boxStrokeColor">@color/azul_texto</item>
         <item name="boxStrokeWidth">0dp</item>
         <item name="boxStrokeWidthFocused">2dp</item>
         <item name="boxCornerRadiusTopStart">16dp</item>
@@ -252,6 +253,7 @@
     </style>
     <style name="Widget.Trackify.Campo.Desplegable" parent="Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu">
         <item name="boxBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="boxStrokeColor">@color/azul_texto</item>
         <item name="boxStrokeWidth">0dp</item>
         <item name="boxStrokeWidthFocused">2dp</item>
         <item name="boxCornerRadiusTopStart">16dp</item>
@@ -311,10 +313,19 @@
     <!-- Diálogos y hojas inferiores: fondo liso, sin teñir -->
     <style name="ThemeOverlay.Trackify.Dialogo" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="alertDialogStyle">@style/Widget.Trackify.Dialogo</item>
+        <!-- La letra de sus botones -->
+        <item name="colorPrimary">@color/azul_texto</item>
     </style>
     <style name="Widget.Trackify.Dialogo" parent="MaterialAlertDialog.Material3">
         <item name="backgroundTint">@color/md_theme_surfaceContainerLow</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Trackify.Dialogo</item>
+    </style>
+    <style name="ThemeOverlay.Trackify.Calendario" parent="ThemeOverlay.Material3.MaterialCalendar">
+        <item name="colorPrimary">@color/azul_texto</item>
+        <item name="colorOnPrimary">?attr/colorSurface</item>
+    </style>
+    <style name="Widget.Trackify.Progreso" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="indicatorColor">@color/azul_texto</item>
     </style>
     <style name="ShapeAppearance.Trackify.Dialogo" parent="">
         <item name="cornerFamily">rounded</item>

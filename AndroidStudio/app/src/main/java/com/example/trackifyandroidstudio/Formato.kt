@@ -45,17 +45,15 @@ object Formato {
     fun duracionCorta(segundos: Long): String =
         if (segundos < 3600) enMarcha(segundos) else String.format(localeEs, "%d h %02d", segundos / 3600, segundos % 3600 / 60)
 
-    /**
-     * En marcha, parado y total ("1 h 32", "1 h 38", "3 h 10"), o null si no hubo paradas (o la ruta es de
-     * antes de detectarlas). Lo parado sale de los minutos que se ven, para que la suma cuadre siempre.
-     */
-    fun tiemposConParadas(enMarcha: Long, total: Long?): List<String>? {
-        val minutosParado = (total ?: return null) / 60 - enMarcha / 60
-        return if (minutosParado <= 0) null else listOf(enMarcha, minutosParado * 60, total).map(::duracionCorta)
-    }
+    /** El tiempo con las paradas ("3 h 10"), o null si no las hubo (o la ruta es de antes de detectarlas). */
+    fun totalConParadas(enMarcha: Long, total: Long?): String? =
+        total?.takeIf { it / 60 > enMarcha / 60 }?.let(::duracionCorta)
 
     /** 32.456 → "32,5 km"; 1240.5 → "1.240,5 km" */
     fun distancia(km: Double): String = String.format(localeEs, "%,.1f km", km)
+
+    /** Punto de la ruta: 4.83 → "4,8", siempre con un decimal */
+    fun kilometro(km: Double): String = String.format(localeEs, "%.1f", km)
 
     /** 112.3 → "112 km/h" */
     fun velocidad(kmh: Double): String = String.format(localeEs, "%.0f km/h", kmh)
@@ -75,6 +73,13 @@ object Formato {
 
     /** 42.47 → "42°", para leerlo de un vistazo */
     fun gradosEnteros(grados: Double): String = "${grados.roundToInt()}°"
+
+    /** "32° izquierda"; sin el lado si va recto o si la ruta es de antes de guardarlo */
+    fun gradosConLado(grados: Double, lado: String?): String = gradosEnteros(grados) + when {
+        lado == null || grados.roundToInt() == 0 -> ""
+        lado == "IZQUIERDA" -> " izquierda"
+        else -> " derecha"
+    }
 
     /**
      * Grados enteros (con signo) para el número en directo, con histéresis: no cambia hasta que

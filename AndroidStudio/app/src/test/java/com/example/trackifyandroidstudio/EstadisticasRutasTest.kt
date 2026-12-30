@@ -47,7 +47,6 @@ class EstadisticasRutasTest {
         ))
 
         assertEquals(4200L, e.segundos)
-        assertEquals(7800L, e.segundosTotales)
     }
 
     @Test
@@ -68,12 +67,21 @@ class EstadisticasRutasTest {
     fun barrasDelUltimoAnioDelAnioYDelMes() {
         val hoy = LocalDate.of(2026, 12, 19)
         val todo = barrasKm(rutas, Periodo(), hoy)
+        // Desde la primera ruta de los 12 últimos meses, no desde enero vacío; diciembre de 2025 ya no entra
         assertEquals(12, todo.size)
-        assertEquals("Enero 2026", todo.first().nombre) // diciembre de 2025 ya no entra
+        assertEquals("Enero 2026", todo.first().nombre)
         assertEquals("Dic", todo.last().etiqueta)
         assertEquals(en(Periodo(2026, 12)).distanciaKm, todo.last().km, 0.001)
 
-        assertEquals(en(Periodo(2025)).distanciaKm, barrasKm(rutas, Periodo(2025), hoy).last().km, 0.001)
+        // Empieza en el primer mes con rutas
+        val desdeMarzo = barrasKm(rutas.filter { it.fecha.startsWith("2026") }, Periodo(), hoy)
+        assertEquals("Marzo 2026", desdeMarzo.first().nombre)
+        assertEquals(10, desdeMarzo.size)
+
+        // Con rutas en un solo mes, sus días
+        val unMes = barrasKm(rutas, Periodo(2025), hoy)
+        assertEquals(31, unMes.size)
+        assertEquals(en(Periodo(2025)).distanciaKm, unMes.sumOf { it.km }, 0.001)
 
         val dias = barrasKm(rutas, Periodo(2026, 12), hoy)
         assertEquals(31, dias.size)

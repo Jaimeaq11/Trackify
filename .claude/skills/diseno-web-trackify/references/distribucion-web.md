@@ -36,7 +36,7 @@ En corto: **Perfil es lo que eres y lo que tienes; Ajustes es cómo quieres que 
 ajuste: va junto a lo que afecta. Si dos sitios parecen igual de buenos, se propone uno con el motivo y, cuando se aprueba, se
 añade aquí y en `mapa-web.md`.
 
-**Datos:** los mismos que en la app (tabla de `distribucion.md`, sin "en marcha"). En el detalle de ruta, los seis datos van
+**Datos:** los mismos que en la app (tabla de `distribucion.md`, sin "en marcha"). En el detalle de ruta, los datos van
 completos; en la lista, resumidos; el mismo dato no sale dos veces en la misma página.
 
 ## 3. Reglas de colocación
@@ -47,7 +47,7 @@ completos; en la lista, resumidos; el mismo dato no sale dos veces en la misma p
 - **Añadir:** junto a lo que se añade ("Añadir fotos" en la sección Fotos).
 - **Lo que pierde datos** pide confirmación en un diálogo, en rojo y con el verbo exacto ("Eliminar ruta"). Nunca un `confirm()`
   del navegador. Con dos botones: el seguro sin relleno, el destructivo en rojo.
-- Izquierda y derecha siempre en su lado, con flecha y número (← 41,5° · 38,0° →).
+- Izquierda y derecha siempre en su lado, escritas y sin flechas. "Inclinación" y "velocidad máxima", nunca "tumbada" ni "punta".
 - Una sección vacía dice qué saldrá y cómo llenarla.
 - Los avisos de algo ya hecho: toast arriba a la derecha que desaparece. Los estados que duran (sin conexión, error), fijos.
 - Textos como en la app: "descripción", "inclinación", "en marcha", "dispositivo"; verbo y objeto en los botones; sin jerga
@@ -88,13 +88,10 @@ Un paso por pantalla, como en la app (nombre, moto, foto, país, descripción; t
 
 ### Panel (`/panel`)
 1. Saludo y una línea de resumen. A la derecha, "Mis rutas" como botón principal y "Ver mapa" como secundario.
-2. Seis totales en 3 × 2 dentro de **una sola tarjeta**, igual que en el detalle de ruta: rutas, distancia, en marcha / tumbada izquierda, tumbada derecha, velocidad máxima (cada lado en su casilla). Si hubo paradas, encima va la fila En marcha, Parado y Total, y "en marcha" deja su casilla.
-3. Gráfica de kilómetros por mes (o por día al elegir un mes), con el periodo arriba (Todo, Año, Mes), como en Datos de la app.
-4. Récords: una tarjeta por récord (tumbada izquierda, derecha, ruta más larga); cada uno abre su ruta.
+2. **Recorrido** (km; rutas: total y media; tiempo: en marcha y total, si hubo paradas) e **Inclinación máxima**, con la ruta de cada lado enlazada.
+3. Kilómetros por mes desde el primero con rutas (12 como mucho); si solo hay rutas en un mes, por días. No se elige periodo.
+4. Otros récords: velocidad máxima, ruta más larga y más tiempo en marcha; cada uno abre su ruta. La inclinación no se repite.
 5. Rutas recientes: las cinco últimas, como en la lista.
-
-> Pendiente: la app ahora separa Datos en **Resumen / Récords**, con arco de inclinación y trazada en cada récord. Falta decidir
-> si el Panel se parte igual (necesita la gráfica de km por mes, que pide backend).
 
 ### Rutas (`/rutas`)
 1. Título, buscador y filtros en una fila (fechas, moto, grabada con, orden), con el número de filtros puestos. Sin recarga.
@@ -105,18 +102,18 @@ Un paso por pantalla, como en la app (nombre, moto, foto, país, descripción; t
 
 ### Detalle de ruta (`/rutas/{id}`)
 1. Flecha "‹ Rutas", nombre grande, fecha · moto · grabada con. A la derecha, ⋯ (editar, eliminar).
-2. **Dos columnas:** mapa a la izquierda con la trazada coloreada y la leyenda; a la derecha, una tarjeta con los seis datos
-   en 3 × 2 (con la fila En marcha, Parado y Total encima si hubo paradas), otra de fotos y otra de descripción.
-3. **Tarjeta de la gráfica a todo el ancho** debajo: selector Inclinación / Velocidad, gráfica de línea con ejes, el punto
-   sincronizado con el mapa y los tiradores para ampliar un tramo.
+2. **Dos columnas:** mapa con la trazada coloreada y la leyenda; a la derecha, Recorrido (km, tiempo y velocidad) e Inclinación
+   máxima. Al pasar el ratón por la ruta, una ficha con la velocidad y la inclinación de ese punto.
+3. Debajo, **Curvas** (las tres más inclinadas y "Ver todas las curvas"; al elegir una, el mapa va a ella) y, a la derecha, fotos y
+   descripción. Después, la gráfica a todo el ancho: Inclinación / Velocidad, sincronizada con el mapa, y tiradores para ampliar.
 4. Las fotos se abren en un visor a pantalla completa con flechas, cerrar y eliminar (no en otra pestaña).
 
 ### Mapa (`/mapa`)
 Las rutas de **un periodo** sobre un mapa a pantalla casi completa, coloreadas; **nunca todas a la vez** (sería una maraña). Selector de periodo arriba a la izquierda: último día con rutas (por defecto), 7 días, 30 días, 3 meses, último año o elegir fechas. La lista lateral enseña solo las de ese periodo. Al pasar por una, su nombre; al hacer clic, abre el detalle.
 
 ### Motos y Moto
-Una tarjeta por moto con foto y dispositivo. Ficha de moto: nombre, tarjeta con la ficha (**un dato por línea**), tarjeta con sus
-números (rutas, distancia, tiempo, velocidad máxima, récord de cada lado) y tarjeta del dispositivo (estado y desvincular, o vincular). ⋯ para
+Una tarjeta por moto con foto y dispositivo. Ficha de moto: nombre con marca y modelo debajo, Recorrido, Inclinación máxima, Ficha
+(foto y **un dato por línea**), Dispositivo (estado y desvincular, o vincular) y las rutas hechas con ella. ⋯ para
 editar y eliminar la moto. El formulario de moto, en una columna con "Guardar" abajo.
 
 ### Perfil y Editar perfil
@@ -144,7 +141,7 @@ Es una zona de trabajo: más densa que la del piloto, pero con el mismo estilo.
 
 ## 7. Estados y responsive
 
-- Cargando (esqueleto sin animar pesada), vacío (qué saldrá y cómo llenarlo), error (qué pasó y cómo reintentar) y sin
+- Cargando (la silueta de la página con un brillo, solo si tarda más de 0,25 s: `esqueleto.js` al pulsar un enlace, `.brillo` en mapas y fotos), vacío (qué saldrá y cómo llenarlo), error (qué pasó y cómo reintentar) y sin
   conexión, en cada página con datos.
 - A 1024px: una columna en el detalle (mapa arriba, datos debajo). En ancho de móvil: cabecera con menú, tablas del admin con
   scroll horizontal y rejillas de 3 columnas a 2.

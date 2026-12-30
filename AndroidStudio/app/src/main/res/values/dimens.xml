@@ -12,7 +12,6 @@
 
     <dimen name="margen">24dp</dimen>
     <dimen name="mapa_detalle">320dp</dimen>
-    <dimen name="mapa_detalle_minimo">240dp</dimen>
     <dimen name="moto_con_foto">280dp</dimen>
     <dimen name="moto_sin_foto">200dp</dimen>
     <!-- Las tarjetas, a esto del borde y con esto por dentro -->

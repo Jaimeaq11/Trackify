@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hueco de un dato mientras carga (Esqueleto.kt) -->
+    <declare-styleable name="Bloque">
+        <attr name="esquina" format="dimension" />
+    </declare-styleable>
+</resources>

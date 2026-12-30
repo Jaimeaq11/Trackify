@@ -21,8 +21,7 @@ class CurvasTest {
         assertEquals(31.0, curva.grados, 0.0)
         assertEquals(63.0, curva.velocidad, 0.0)
         assertEquals(0.333, curva.km, 0.001)
-        assertEquals(0.111, curva.desde, 0.001)
-        assertEquals(0.444, curva.hasta, 0.001)
+        assertEquals(4, curva.puntos.size)
     }
 
     @Test
@@ -46,6 +45,6 @@ class CurvasTest {
     fun `una ruta que no guarda el lado no tiene curvas`() = assertTrue(curvas(20.0, 40.0, conLado = false).isEmpty())
 
     @Test
-    fun `la flecha va en su lado`() =
-        assertEquals(listOf("← 20°", "31° →"), curvas(20.4, 0.0, -30.6).map { it.texto })
+    fun `cada curva va a su lado`() =
+        assertEquals(listOf(true, false), curvas(20.4, 0.0, -30.6).map { it.izquierda })
 }

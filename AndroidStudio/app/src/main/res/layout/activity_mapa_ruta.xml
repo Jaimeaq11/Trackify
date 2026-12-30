@@ -2,6 +2,7 @@
 <!-- Mapa de la ruta a pantalla completa: el mapa ocupa todo y los controles flotan encima -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootMapaRuta"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -14,13 +15,85 @@
         android:layout_height="match_parent"
         android:contentDescription="Mapa con la trazada de la ruta" />
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/progressMapaCompleto"
+    <!-- El punto que se ha tocado. La flecha apunta a él; si la ficha queda lejos o en diagonal, los une una línea. Nada de esto
+         se pulsa: el toque pasa al mapa, para poder elegir un punto aunque quede debajo -->
+    <View
+        android:id="@+id/lineaPunto"
+        android:layout_width="1dp"
+        android:layout_height="2dp"
+        android:background="?attr/colorOnSurface"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/flechaPunto"
+        android:layout_width="10dp"
+        android:layout_height="18dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/flecha_etiqueta"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/fichaPunto"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:indeterminate="true"
-        app:indicatorColor="?attr/colorOnSurface" />
+        android:accessibilityLiveRegion="polite"
+        android:background="@drawable/bg_etiqueta_mapa"
+        android:elevation="3dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvPuntoVelocidad"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Trackify.Dato"
+            android:textSize="26sp"
+            tools:text="87 km/h" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/puntoColor"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_punto_leyenda" />
+
+            <TextView
+                android:id="@+id/tvPuntoInclinacion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Trackify.TitleMedium"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="32° izquierda" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvPuntoKm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+            tools:text="km 8,4" />
+    </LinearLayout>
+
+    <com.example.trackifyandroidstudio.Esqueleto
+        android:id="@+id/esqueletoMapaCompleto"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <com.example.trackifyandroidstudio.Bloque
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:esquina="0dp" />
+    </com.example.trackifyandroidstudio.Esqueleto>
 
     <include
         android:id="@+id/layoutMapaCompletoVacio"
@@ -58,6 +131,21 @@
             android:elevation="3dp"
             android:visibility="gone"
             app:icon="@drawable/ic_center_focus" />
+
+        <TextView
+            android:id="@+id/tvAvisoMapa"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_etiqueta_mapa"
+            android:elevation="3dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:text="Toca cualquier punto de la ruta"
+            android:textAppearance="@style/TextAppearance.Trackify.TitleSmall"
+            android:textColor="?attr/colorOnSurface"
+            android:visibility="gone" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardLeyendaMapa"

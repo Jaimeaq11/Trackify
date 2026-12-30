@@ -1,6 +1,6 @@
 package com.example.trackifyandroidstudio
 
-import android.widget.ImageView
+import android.util.TypedValue
 import com.google.android.material.button.MaterialButtonToggleGroup
 import android.app.Activity
 import android.content.Intent
@@ -35,6 +35,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
 
     private lateinit var rootView: View
     private lateinit var progress: View
+    private lateinit var esqueleto: Esqueleto
     private lateinit var contenido: View
     private lateinit var estado: View
     private lateinit var periodos: View
@@ -75,11 +76,9 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
                 }
             }
         }
-        view.findViewById<View>(R.id.cifraRutas).icono(R.drawable.ic_routes)
-        view.findViewById<View>(R.id.cifraTiempo).icono(R.drawable.ic_reloj)
-        view.findViewById<View>(R.id.cifraMedia).icono(R.drawable.ic_media)
         rootView = view.findViewById(R.id.rootEstadisticas)
         progress = view.findViewById(R.id.progressEstadisticas)
+        esqueleto = view.findViewById(R.id.esqueletoDatos)
         contenido = view.findViewById(R.id.scrollEstadisticas)
         estado = view.findViewById(R.id.layoutEstadoEstadisticas)
         periodos = view.findViewById(R.id.layoutPeriodo)
@@ -104,7 +103,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         )
 
         view.findViewById<GraficaKm>(R.id.graficaKm).alElegir = {
-            view.findViewById<TextView>(R.id.tvGraficaValor).text = "${it.nombre} · ${Formato.distancia(it.km)}"
+            view.findViewById<TextView>(R.id.tvGraficaValor).text = "${it.nombre}: ${Formato.distancia(it.km)}"
         }
 
         if (!isHidden) cargar()
@@ -127,11 +126,18 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
 
     private fun cargar() {
         val token = SessionManager(requireContext()).obtenerToken() ?: return
-        progress.isVisible = true
+        // Sin datos que enseñar, la silueta; si ya hay, se quedan a la vista
+        if (contenido.isVisible) {
+            progress.isVisible = true
+        } else {
+            estado.isVisible = false
+            esqueleto.mostrar()
+        }
         RetrofitClient.api.obtenerMisRutas("Bearer $token").enqueue(object : Callback<List<RutaResponse>> {
             override fun onResponse(call: Call<List<RutaResponse>>, response: Response<List<RutaResponse>>) {
                 if (view == null) return
                 progress.isVisible = false
+                esqueleto.ocultar()
                 val lista = response.body()
                 if (response.isSuccessful && lista != null) mostrar(lista) else mostrarError()
             }
@@ -139,6 +145,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
             override fun onFailure(call: Call<List<RutaResponse>>, t: Throwable) {
                 if (view == null) return
                 progress.isVisible = false
+                esqueleto.ocultar()
                 mostrarError()
             }
         })
@@ -197,13 +204,9 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
     private fun animarPagina() {
         val vista = view ?: return
         val pagina = vista.findViewById<ViewGroup>(if (verRecords) R.id.paginaRecords else R.id.paginaResumen)
-        Animaciones.cascada((0 until pagina.childCount).map { pagina.getChildAt(it) }.flatMap {
-            if (it === records) (0 until records.childCount).map(records::getChildAt) else listOf(it)
-        })
+        Animaciones.cascada((0 until pagina.childCount).map(pagina::getChildAt))
         if (!verRecords) vista.findViewById<GraficaKm>(R.id.graficaKm).crecer()
     }
-
-    private fun View.icono(icono: Int) = findViewById<ImageView>(R.id.ivTotalIcono).setImageResource(icono)
 
     private fun elegir(nuevo: Periodo) {
         periodo = nuevo
@@ -219,62 +222,63 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         chipMes.text = periodo.mes?.let { Formato.mes(it) } ?: "Mes"
 
         val e = EstadisticasRutas(rutas.orEmpty().filter { periodo.contiene(it.fecha) })
-        Animaciones.contar(requireView().findViewById(R.id.tvKmTotal), e.distanciaKm) {
+        requireView().findViewById<View>(R.id.tarjetaRecorrido).pintarRecorrido(
+            e.distanciaKm,
+            listOf(
+                FilaRecorrido("Rutas", "Total" to e.rutas.toString(), "Media" to Formato.distancia(e.mediaKm)),
+                filaTiempo(e.segundos, total = null)
+            )
+        )
+        Animaciones.contar(requireView().findViewById(R.id.tvRecorridoKm), e.distanciaKm) {
             conUnidadPequena(Formato.distancia(it))
         }
-        cifra(R.id.cifraRutas, "Rutas", e.rutas.toString())
-        val huboParadas = requireView().findViewById<View>(R.id.tarjetaTiempos).pintarTiempos(e.segundos, e.segundosTotales)
-        requireView().findViewById<View>(R.id.cifraTiempo).isVisible = !huboParadas
-        cifra(R.id.cifraTiempo, "En marcha", Formato.duracionCorta(e.segundos))
-        cifra(R.id.cifraMedia, "Media por ruta", Formato.distancia(e.mediaKm))
 
         val barras = barrasKm(rutas.orEmpty(), periodo)
         requireView().findViewById<View>(R.id.seccionGrafica).isVisible = barras.any { it.km > 0 }
+        requireView().findViewById<TextView>(R.id.tvGraficaTitulo).text =
+            if (barras.size > 12) "Kilómetros por día" else "Kilómetros por mes"
         requireView().findViewById<GraficaKm>(R.id.graficaKm).pintar(barras)
 
-        val izquierda = requireView().findViewById<View>(R.id.recordIzquierda)
-        val derecha = requireView().findViewById<View>(R.id.recordDerecha)
-        val gradosIzquierda = e.izquierda?.inclinacionMaxIzquierda ?: 0.0
-        val gradosDerecha = e.derecha?.inclinacionMaxDerecha ?: 0.0
-        requireView().findViewById<ArcoRecords>(R.id.arcoRecords).pintar(gradosIzquierda, gradosDerecha)
-        izquierda.pintarCifra("Izquierda", Formato.inclinacion(gradosIzquierda))
-        derecha.pintarCifra("Derecha", Formato.inclinacion(gradosDerecha), View.TEXT_ALIGNMENT_VIEW_END)
-        rutaDelLado(izquierda, e.izquierda)
-        rutaDelLado(derecha, e.derecha)
+        requireView().findViewById<View>(R.id.tarjetaInclinacion).pintarInclinacion(
+            e.izquierda?.inclinacionMaxIzquierda ?: 0.0, e.derecha?.inclinacionMaxDerecha ?: 0.0
+        )
+        rutaDelLado(requireView().findViewById(R.id.ladoIzquierda), e.izquierda, Maximo.IZQUIERDA)
+        rutaDelLado(requireView().findViewById(R.id.ladoDerecha), e.derecha, Maximo.DERECHA)
 
         records.removeAllViews()
-        record("Velocidad máxima", e.velocidad) { Formato.velocidad(it.velocidadMaxima) }
+        record("Velocidad máxima", e.velocidad, Maximo.VELOCIDAD) { Formato.velocidad(it.velocidadMaxima) }
         record("Ruta más larga", e.masLarga) { Formato.distancia(it.distanciaKm) }
         record("Más tiempo en marcha", e.masTiempo) { Formato.tiempoTotal(it.duracionSegundos) }
     }
 
-    private fun cifra(id: Int, nombre: String, valor: String) =
-        requireView().findViewById<View>(id).pintarCifra(nombre, valor)
-
-    private fun rutaDelLado(lado: View, ruta: RutaResponse?) {
+    /** Debajo de cada lado, la ruta donde se hizo; se toca entero para abrirla. */
+    private fun rutaDelLado(lado: View, ruta: RutaResponse?, maximo: Maximo) {
         lado.findViewById<TextView>(R.id.tvLadoRuta).apply {
-            text = ruta?.nombre ?: "Todavía sin datos"
-            textAlignment = lado.findViewById<View>(R.id.tvCifraValor).textAlignment // pegada a su lado
+            text = ruta?.nombre
+            isVisible = ruta != null
         }
-        if (ruta == null) lado.findViewById<TextView>(R.id.tvCifraValor).text = "—"
-        lado.setOnClickListener { ruta?.let(::abrir) }
+        lado.setBackgroundResource(TypedValue().also {
+            requireContext().theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true)
+        }.resourceId)
+        lado.setOnClickListener { ruta?.let { abrir(it, maximo) } }
         lado.isClickable = ruta != null
     }
 
-    private fun abrir(ruta: RutaResponse) {
+    /** Con [maximo] se ve dónde se hizo, en el mapa. */
+    private fun abrir(ruta: RutaResponse, maximo: Maximo? = null) {
         detalleRutaLauncher.launch(
             Intent(requireContext(), RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, ruta)
+                .putExtra(RutaDetalleActivity.EXTRA_MAXIMO, maximo?.name)
         )
     }
 
-    private fun record(nombre: String, ruta: RutaResponse?, valor: (RutaResponse) -> String) {
+    private fun record(nombre: String, ruta: RutaResponse?, maximo: Maximo? = null, valor: (RutaResponse) -> String) {
         val fila = layoutInflater.inflate(R.layout.item_record, records, false)
         fila.pintarCifra(nombre, ruta?.let(valor) ?: "—")
         fila.findViewById<TextView>(R.id.tvRecordRuta).text =
             ruta?.let { "${it.nombre}, ${Formato.fecha(it.fecha)}" } ?: "Todavía sin datos"
-        fila.findViewById<TrazadaView>(R.id.trazadaRecord).pintar(leerTrazada(ruta?.trazada))
         fila.findViewById<View>(R.id.ivRecordAbrir).visibility = if (ruta == null) View.INVISIBLE else View.VISIBLE
-        if (ruta != null) fila.setOnClickListener { abrir(ruta) }
+        if (ruta != null) fila.setOnClickListener { abrir(ruta, maximo) }
         records.addView(fila)
     }
 

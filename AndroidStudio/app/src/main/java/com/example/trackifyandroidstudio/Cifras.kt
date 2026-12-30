@@ -1,12 +1,17 @@
 package com.example.trackifyandroidstudio
 
+import android.content.res.ColorStateList
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
+import android.util.TypedValue
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isInvisible
-import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
 
 private val UNIDADES = Regex("""(?<= )(km/h|km|min|h|s|cc|CV|curvas?)(?= |$)""")
 
@@ -39,20 +44,62 @@ fun pintarCifras(casillas: List<View>, datos: List<Pair<String, String>>) = casi
     dato?.let { (nombre, valor) -> casilla.pintarCifra(nombre, valor) }
 }
 
-/** En marcha, parado y total, los tres iguales. Solo se ve si hubo paradas; devuelve si las hubo. */
-fun View.pintarTiempos(enMarcha: Long, total: Long?): Boolean {
-    val tiempos = Formato.tiemposConParadas(enMarcha, total)
-    isVisible = tiempos != null
-    tiempos?.let { (marcha, parado, suma) ->
-        findViewById<View>(R.id.tiempoEnMarcha).pintarCifra("En marcha", marcha)
-        findViewById<View>(R.id.tiempoParado).pintarCifra("Parado", parado)
-        findViewById<View>(R.id.tiempoTotal).pintarCifra("Total", suma)
+/** Una fila de la tarjeta Recorrido: su tema y uno o dos datos con su nombre. */
+class FilaRecorrido(val tema: String, vararg val datos: Pair<String, String>)
+
+/** Rellena tarjeta_recorrido.xml: los kilómetros en grande y una fila por tema. */
+fun View.pintarRecorrido(km: Double, filas: List<FilaRecorrido>) {
+    findViewById<TextView>(R.id.tvRecorridoKm).text = conUnidadPequena(Formato.distancia(km))
+    val contenedor = findViewById<ViewGroup>(R.id.filasRecorrido)
+    contenedor.removeAllViews()
+    filas.forEach { fila ->
+        val vista = LayoutInflater.from(context).inflate(R.layout.fila_recorrido, contenedor, false)
+        vista.findViewById<TextView>(R.id.tvFilaNombre).text = fila.tema
+        val casillas = listOf<View>(vista.findViewById(R.id.filaDato1), vista.findViewById(R.id.filaDato2))
+        pintarCifras(casillas, fila.datos.toList())
+        casillas.forEach { it.findViewById<TextView>(R.id.tvCifraValor).encogerSiNoCabe() }
+        contenedor.addView(vista)
     }
-    return tiempos != null
 }
 
-/** Mayor inclinación a cada lado, cada una pegada a su lado de la pantalla. */
-fun pintarLados(izquierda: View, derecha: View, gradosIzquierda: Double, gradosDerecha: Double) {
-    izquierda.pintarCifra("Máx. izquierda", Formato.inclinacion(gradosIzquierda))
-    derecha.pintarCifra("Máx. derecha", Formato.inclinacion(gradosDerecha), View.TEXT_ALIGNMENT_VIEW_END)
+/** Con la letra del sistema grande, una cifra larga se hace algo más pequeña en vez de cortarse. */
+private fun TextView.encogerSiNoCabe() {
+    val maximo = textSize.toInt()
+    TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, maximo / 2, maximo, 1, TypedValue.COMPLEX_UNIT_PX)
+}
+
+/** Tiempo en marcha y, solo si hubo paradas, el total. */
+fun filaTiempo(enMarcha: Long, total: Long?) = FilaRecorrido(
+    "Tiempo",
+    *listOfNotNull(
+        "En marcha" to Formato.duracionCorta(enMarcha),
+        Formato.totalConParadas(enMarcha, total)?.let { "Total" to it }
+    ).toTypedArray()
+)
+
+/** Rellena tarjeta_inclinacion.xml. */
+fun View.pintarInclinacion(izquierda: Double, derecha: Double) {
+    findViewById<View>(R.id.ladoIzquierda).pintarLado(izquierda, aLaIzquierda = true)
+    findViewById<View>(R.id.ladoDerecha).pintarLado(derecha, aLaIzquierda = false)
+}
+
+private fun View.pintarLado(grados: Double, aLaIzquierda: Boolean) {
+    findViewById<MotoInclinadaView>(R.id.motoLado).pintar(grados, aLaIzquierda)
+    findViewById<TextView>(R.id.tvLadoGrados).text = Formato.maxima(grados)
+    findViewById<TextView>(R.id.tvLadoNombre).text = if (aLaIzquierda) "Izquierda" else "Derecha"
+}
+
+/** El punto de color que acompaña a unos grados. */
+fun View.pintarColorTumbada(grados: Double) {
+    backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, MapaRutaHelper.colorPorTumbada(grados)))
+}
+
+/** Rellena item_curva.xml. */
+fun View.pintarCurva(curva: Curva, alTocar: () -> Unit) {
+    findViewById<View>(R.id.puntoCurva).pintarColorTumbada(curva.grados)
+    findViewById<TextView>(R.id.tvCurvaGrados).text = Formato.gradosEnteros(curva.grados)
+    findViewById<TextView>(R.id.tvCurvaLado).text = if (curva.izquierda) "Izquierda" else "Derecha"
+    findViewById<TextView>(R.id.tvCurvaDatos).text =
+        "${Formato.velocidad(curva.velocidad)}, en el km ${Formato.kilometro(curva.km)}"
+    setOnClickListener { alTocar() }
 }

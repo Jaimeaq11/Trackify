@@ -17,10 +17,12 @@ landing. Si algo no está aquí, vale lo de la app. Maquetas: <https://claude.ai
 | `--suave-2` | `#E4E4E4` | `#2D3134` | Lo que lleva fondo **dentro** de una tarjeta (campo de formulario, selector, minimapa, botón, avatar) |
 | `--texto` / `--texto-2` | `#111111` / `#555555` | `#F5F5F3` / `#A5A8AB` | Texto e iconos / secundario |
 | `--linea` | `#D4D4D4` | `#33373A` | Líneas finas |
-| `--azul` | `#007896` | `#00CFFF` | Botón principal, foco, línea y punto elegidos, barras de km |
-| `--sobre-azul` | `#FFFFFF` | `#0B1229` | Texto sobre el azul |
+| `--azul` | `#00CFFF` | `#00CFFF` | Rellenos: botón principal, barras de km |
+| `--sobre-azul` | `#0B1229` | `#0B1229` | Texto sobre el azul |
 | `--elegido` | `#D5F4FD` | `#18404A` | Fondo de la pestaña, opción o selector elegidos |
-| `--azul-texto` | `#006C87` | `#00CFFF` | Texto, enlaces e iconos en azul |
+| `--azul-texto` | `#007591` | `#00CFFF` | Texto, enlaces, iconos, foco y líneas en azul |
+| `--brillo` | `#F6F6F6` | `#43494D` | Brillo de lo que carga (los huecos, en `--suave-2`) |
+| `--r-baja` … `--r-extrema` | vivos | como `--t-*` | Trazada, leyenda y puntos; `--t-*`, el ángulo tras las motos |
 | `--rojo` | `#C81E1E` | `#F87171` | Errores y borrar |
 
 - **El azul es solo para lo que se toca o está elegido** (botón principal, pestaña activa de la cabecera, opción elegida de un
@@ -28,7 +30,9 @@ landing. Si algo no está aquí, vale lo de la app. Maquetas: <https://claude.ai
   y los redondos sobre el mapa siguen grises.
 - **Una tarjeta por cosa**: relleno suave, esquinas de 20px, sin borde ni sombra (`.tarjeta`). **Nunca una tarjeta dentro de
   otra**: lo que contiene tarjetas (lista de rutas, récords) va en un `.grupo` sin caja, y lo que lleva fondo dentro de una
-  tarjeta usa `--suave-2`. Entre tarjetas, 12px. Los seis datos del Panel, de una ruta o de una moto, van en una sola tarjeta (3 × 2).
+  tarjeta usa `--suave-2`. Entre tarjetas, 12px. Los datos del Panel, de una ruta o de una moto
+  van como en la app, en dos tarjetas: **Recorrido** (km en grande y una fila por tema) e **Inclinación máxima** (dos motos
+  inclinadas a sus grados exactos). Son fragmentos de `fragments/datos.html`; la moto es el mismo dibujo que `DibujoMoto.kt`.
 - Sin tarjetas: la cabecera de cada página, formularios de login y bienvenida, el mapa (es una imagen) y la landing.
 - La landing, siempre oscura, usa el mismo azul oscuro (`#00CFFF`) en su botón principal.
 
@@ -65,6 +69,9 @@ no conviven.
 
 - Mapa Leaflet con el mismo fondo que la app (OpenFreeMap, estilo propio claro u oscuro; ver `aspecto.md`), trazada de 5–7px con borde
   del color del fondo, salida con círculo hueco y llegada con círculo relleno. Botón redondo para ampliar y centrar.
+- **La ficha del mapa** (detalle): al pasar el ratón por la ruta, o arrastrar el dedo, sale la velocidad, la inclinación y el
+  kilómetro de ese punto en una tarjetita que busca un hueco sin tapar la trazada (`recorrido.js`, las mismas cuentas que
+  `FichaMapa.kt`). No recibe el ratón, se mueve con `transform` y como mucho una vez por fotograma.
 - Gráfica de la ruta (`ruta.js`) en **línea con ejes**, como la de la app: kilómetros abajo y grados o km/h a la izquierda,
   con unidad en cada número. Una cosa cada vez (selector Inclinación / Velocidad). Inclinación: "Izquierda" arriba y
   "Derecha" abajo, escritas y sin flechas, con línea de cero, la misma escala a los dos lados y la línea coloreada por tramos con
@@ -101,7 +108,7 @@ La landing es el escaparate para el tribunal y las descargas. Misma paleta y mis
   dispositivo), separadas por una línea y con iconos flotantes; hardware con el esquema del dispositivo (cuatro piezas
   numeradas que se iluminan al pasar por su texto; es un esquema, no una foto); cierre con ondas suaves, línea de los cuatro colores, botón y QR (sin mapa).
 - Elementos firma, en este orden de importancia: **la trazada coloreada**, el **medidor con la moto vista desde atrás**
-  (blanco y negro, el arco con los cuatro tramos y la moto que se tumba a cada lado) y la marquesina de datos.
+  (la misma moto que en la app, el arco con los cuatro tramos y la moto que se inclina a cada lado) y la marquesina de datos.
 - El subrayado de cuatro colores bajo el titular sustituye al degradado de texto.
 - Un solo botón principal por pantalla (negro, o blanco en oscuro, redondo, 60px); lo segundo, enlace subrayado.
 
@@ -125,7 +132,7 @@ Corto, con motivo y barato. Se anima **solo `transform` y `opacity`** (y `stroke
 ## Prohibido por rendimiento
 
 `backdrop-filter`, `filter: blur()` sobre áreas grandes, sombras grandes que cambian, animar `width`/`height`/`top`/`left`,
-partículas, vídeo de fondo, cualquier efecto enlazado al movimiento del ratón. Si un efecto nuevo hace dudar, se mide en el
+partículas, vídeo de fondo, cualquier efecto de adorno enlazado al movimiento del ratón (la ficha del mapa y la gráfica sí: dan un dato). Si un efecto nuevo hace dudar, se mide en el
 portátil antes de dejarlo.
 
 ## Se nota hecho con plantilla si…

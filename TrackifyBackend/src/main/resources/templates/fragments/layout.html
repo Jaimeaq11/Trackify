@@ -142,7 +142,10 @@
 </th:block>
 
 <!-- ===== Scripts comunes ===== -->
-<script th:fragment="scripts" th:src="@{/js/trackify.js}"></script>
+<th:block th:fragment="scripts">
+    <script th:src="@{/js/trackify.js}"></script>
+    <script th:src="@{/js/esqueleto.js}"></script>
+</th:block>
 
 </body>
 </html>

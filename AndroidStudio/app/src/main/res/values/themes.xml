@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Base.Theme.TrackifyAndroidStudio" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:textColorHighlight">@color/texto_seleccionado</item>
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
@@ -28,6 +29,12 @@
 
         <item name="colorOutline">@color/md_theme_outline</item>
         <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
+
+        <!-- Lo que va en línea o letra (cursor, enlaces, progreso) usa el azul que se lee sobre blanco -->
+        <item name="colorControlActivated">@color/azul_texto</item>
+        <item name="android:textColorLink">@color/azul_texto</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.Trackify.Progreso</item>
+        <item name="materialCalendarTheme">@style/ThemeOverlay.Trackify.Calendario</item>
 
         <item name="appBarLayoutStyle">@style/Widget.Trackify.AppBarLayout</item>
         <!-- Barras del sistema del color del fondo, con los iconos oscuros en modo claro -->

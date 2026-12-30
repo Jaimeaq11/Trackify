@@ -28,12 +28,17 @@ object MapaRutaHelper {
         puntos.filter { hayGps(it.latitud, it.longitud) }
 
     @ColorRes
-    fun colorPorTumbada(inclinacion: Double): Int = when {
-        inclinacion < 15 -> R.color.tumbada_baja
-        inclinacion < 30 -> R.color.tumbada_media
-        inclinacion < 40 -> R.color.tumbada_alta
-        else -> R.color.tumbada_extrema
+    fun colorPorTumbada(inclinacion: Double): Int = COLORES[franja(inclinacion)]
+
+    /** De 0 (casi recto) a 3 (más de 40°). */
+    fun franja(inclinacion: Double): Int = when {
+        inclinacion < 15 -> 0
+        inclinacion < 30 -> 1
+        inclinacion < 40 -> 2
+        else -> 3
     }
+
+    private val COLORES = listOf(R.color.tumbada_baja, R.color.tumbada_media, R.color.tumbada_alta, R.color.tumbada_extrema)
 }
 
 /**

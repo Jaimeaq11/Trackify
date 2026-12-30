@@ -296,7 +296,7 @@
                 if (muestras.length > 150) muestras.shift();
                 raiz.style.setProperty("--c-tumbada", c);
                 txtAngulo.textContent = fmt1(abs);
-                txtLado.textContent = abs < 3 ? "RECTO" : a < 0 ? "◀  IZQUIERDA" : "DERECHA  ▶";
+                txtLado.textContent = abs < 3 ? "Recto" : a < 0 ? "Izquierda" : "Derecha";
                 txtVel.textContent = Math.round(Math.max(38, 124 - abs * 1.6 + 8 * Math.sin(t * 0.4)));
                 txtIzq.textContent = fmt1(maxIzq) + "°";
                 txtDer.textContent = fmt1(maxDer) + "°";
@@ -356,7 +356,7 @@
             const path = document.createElementNS(ns, "path");
             path.setAttribute("d", dd);
             path.setAttribute("fill", "none");
-            path.setAttribute("stroke", "var(--t-" + c + ")");
+            path.setAttribute("stroke", "var(--r-" + c + ")");
             path.setAttribute("stroke-width", "4");
             path.setAttribute("stroke-linecap", "round");
             path.setAttribute("stroke-linejoin", "round");

@@ -19,22 +19,27 @@ elegido, y los de **inclinación**, cuánto se tumba. Lo que identifica a Tracki
 | Texto e iconos | `#111111` | `#F5F5F3` |
 | Texto secundario | `#555555` | `#A5A8AB` |
 | Líneas finas | `#D4D4D4` | `#33373A` |
-| **Azul** del logo: botón principal, interruptor, líneas, barra elegida | `#007896` | `#00CFFF` |
-| Texto sobre el azul | `#FFFFFF` | `#0B1229` |
+| **Azul** del logo: botón principal, interruptor, líneas, barra elegida | `#00CFFF` | `#00CFFF` |
+| Texto sobre el azul | `#0B1229` | `#0B1229` |
 | Fondo de lo elegido (selector, chip, pestaña) | `#D5F4FD` | `#18404A` |
-| Texto, enlaces e iconos en azul | `#006C87` | `#00CFFF` |
+| Texto, enlaces e iconos y líneas en azul | `#007591` | `#00CFFF` |
+| Huecos de lo que carga y su brillo | `#E0E0E0` y `#F6F6F6` | `#2D3134` y `#43494D` |
 | Grabando, errores y borrar | `#C81E1E` | `#F87171` |
 
-El azul es el cian del logo. En claro va oscurecido (mismo tono) porque el vivo no se lee sobre blanco (1,8:1). Todas las
+El azul es el cian del logo, **el mismo en claro y en oscuro** para los rellenos, con letra azul marino encima (30/12/2026). En claro,
+lo que se lee sobre blanco (letra, iconos, líneas, foco) va oscurecido, porque el vivo no se lee (1,8:1). Todas las
 parejas de texto y fondo de la tabla pasan de 4,5:1, también sobre tarjeta; sobre el fondo de lo elegido, en claro, va
-`#006C87`, no `#007896`. Si se cambia un color, se vuelve a medir en los dos modos.
+`#007591`. Si se cambia un color, se vuelve a medir en los dos modos.
 
 Inclinación (los `tumbada_*`; los tramos no cambian): menos de 15°, 15–30°, 30–40° y más de 40°.
 
+- En claro hay dos juegos: los vivos (`tumbada_*` en `colors.xml`) para la trazada, su leyenda y los puntos, y los de
+  `ColorTumbada`, más apagados, para el medidor y el ángulo tras las motos. Los apagados, en una línea del mapa, parecen marrón.
+- El ángulo tras las motos es transparente: 22 % en claro y 39 % en oscuro, donde con menos se pierde.
 - El color de inclinación solo se usa para inclinación. Ni la velocidad va en verde ni el tiempo en azul.
 - El azul es solo para lo que se toca o está elegido: botón principal, pestaña y opción elegidas, interruptores encendidos,
-  el campo donde se escribe, progreso, enlaces, y el punto y el tramo elegidos en mapa y gráfica. También las barras de km
-  de Datos y los iconos de sus tres totales. Nunca en títulos ni números.
+  el campo donde se escribe, progreso, enlaces, y el punto elegido en el mapa. También las barras de km
+  de Datos. Nunca en títulos ni números.
 - Siguen en blanco, negro y gris: botones secundarios, botones redondos sobre mapa o foto, flechas de navegación, la línea
   de velocidad y **"Finalizar ruta"**: en marcha el único color, aparte del punto rojo, es la inclinación.
 - Nunca depender solo del color: el número o el lado van siempre al lado.
@@ -65,7 +70,7 @@ En Android 8 los grosores salen de archivos sueltos (`font/`); desde Android 9, 
 
 - Margen lateral de 24dp en títulos y textos sueltos; las tarjetas, a 16dp del borde y con 16dp por dentro (12dp si
   empiezan por una imagen). Entre tarjetas, 10–12dp; entre secciones, 22–32dp.
-- **Una tarjeta por cosa** (en Datos, también cada uno de los tres totales): una ruta, una moto, un grupo de ajustes, los datos, la gráfica. Relleno suave, esquinas de 20dp,
+- **Una tarjeta por cosa**: una ruta, una moto, un grupo de ajustes, el recorrido, la inclinación. Relleno suave, esquinas de 20dp,
   sin borde ni sombra.
 - Las tarjetas de una misma lista miden lo mismo: lo que unas tienen y otras no (las fotos) va en un hueco lateral, no debajo.
 - **Nunca una tarjeta dentro de otra.** Lo que va dentro con fondo usa el gris un paso más marcado.
@@ -94,7 +99,11 @@ En Android 8 los grosores salen de archivos sueltos (`font/`); desde Android 9, 
   para el dispositivo.
 - **Botón de solo icono:** 48dp con el icono de 24dp centrado, es decir, 12dp de margen por lado. El de Material trae 8dp y lo
   deja descentrado: se usa siempre el estilo propio. El botón de filtros solo reserva hueco para el número si hay filtros.
-- **Rejilla de datos:** 2 o 3 columnas en una sola tarjeta; una tarjeta por dato solo en los tres totales de Datos.
+- **Tarjeta de datos** (`tarjeta_recorrido.xml`, `pintarRecorrido`): kilómetros a 48sp y una fila por tema, con el nombre del tema a la
+  izquierda, uno o dos datos a la derecha y una línea fina entre filas. Con letra grande, la cifra encoge antes que cortarse.
+- **La moto** (`DibujoMoto`): siempre la misma, con piloto, vista desde atrás y con sus propios colores (`moto_*`), los mismos en claro y en oscuro.
+  En oscuro lleva además un contorno claro por fuera (`moto_contorno`): aclarar la moto entera la dejaba blanca y rara.
+  En la inclinación máxima (`MotoInclinadaView`) se inclina los grados exactos, con el ángulo relleno de su color de inclinación.
 
 ## Mapas
 
@@ -103,6 +112,8 @@ En Android 8 los grosores salen de archivos sueltos (`font/`); desde Android 9, 
   hueco y llegada con círculo relleno.
 - A sangre en el detalle; con esquinas de 20dp en Guardar ruta.
 - Donde no hubo GPS, o hay un salto imposible, la trazada se corta: no se une con una recta ni suma kilómetros.
+- **Ficha del punto tocado, en el mapa ampliado** (`FichaMapa.kt`): del color del fondo y con una flecha hacia su punto. Busca el hueco más
+  cercano donde no tape la trazada (si no hay, donde menos tape); si queda lejos o en diagonal, en vez de la flecha la une una línea fina. El toque la atraviesa.
 - **Minimapa de la lista:** cuadrado de 78dp con el gris de dentro de tarjeta, esquinas de 14dp y solo la trazada, de 3,5dp. Sin mapa de
   fondo: se lee mejor en pequeño y no hay que cargar un mapa por fila.
 - **Imagen para compartir** (`ImagenRuta`, `imagen_ruta.xml`): 1080 × 1350, siempre en oscuro y con la misma letra, sea cual sea el móvil.
@@ -118,17 +129,12 @@ En Android 8 los grosores salen de archivos sueltos (`font/`); desde Android 9, 
 
 ## Gráficas
 
-La de una ruta (las 40 barras de antes no se entendían):
+En la app solo queda la de km por mes (`GraficaKm`). Si vuelve la de una ruta, lo aprendido con la anterior y con la web:
 
-- **Línea con ejes:** kilómetros abajo; a la izquierda, unas pocas líneas finas, **cada número con su unidad** (°, km/h, km). Una cosa cada vez, con el
-  selector Inclinación / Velocidad encima; nunca dos escalas en la misma gráfica.
-- Inclinación: "Izquierda" arriba y "Derecha" abajo, escritas, con línea de cero y los colores de inclinación. La ruta avanza
-  hacia la derecha de la pantalla, así que la izquierda del piloto queda arriba (decidido por Jaime el 24/12/2026).
-- Velocidad: línea negra (blanca en oscuro) con relleno gris suave.
-- Al pasar un dedo: línea y punto azules, el valor en grande encima con su kilómetro, y el mismo punto en el mapa.
-- **Ampliar:** barra inferior con la ruta entera y dos tiradores azules. Dos dedos y doble toque quedan como atajo. Una línea
-  de ayuda dice las dos cosas.
-- En rutas largas cada píxel guarda el máximo de su tramo, para no perder curvas. Sin GPS, la línea se corta.
+- **Línea con ejes**, cada número con su unidad, y una cosa cada vez: nunca dos escalas en la misma gráfica.
+- Inclinación: "Izquierda" arriba y "Derecha" abajo, escritas. La ruta avanza hacia la derecha de la pantalla, así que la
+  izquierda del piloto queda arriba (decidido por Jaime el 24/12/2026).
+- Cada píxel guarda el máximo de su tramo, para no perder curvas. Sin GPS, la línea se corta.
 - Las rutas antiguas no guardan el lado: salen solo hacia arriba; no se inventa.
 
 En las barras de km de Datos, los meses van con su nombre ("Ene", "Feb"), no con la inicial; si no caben, uno de cada dos.

@@ -78,9 +78,9 @@
             android:id="@+id/layoutFiltros"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginHorizontal="@dimen/margen_tarjeta"
             android:layout_marginTop="16dp"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="12dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone"
@@ -151,6 +151,15 @@
                     android:tag="huecoBarra"
                     tools:listitem="@layout/item_ruta" />
             </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+            <com.example.trackifyandroidstudio.Esqueleto
+                android:id="@+id/esqueletoRutas"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/colorSurface"
+                android:visibility="gone">
+                <include layout="@layout/esqueleto_rutas" />
+            </com.example.trackifyandroidstudio.Esqueleto>
 
             <include
                 android:id="@+id/estadoRutas"

@@ -33,16 +33,41 @@ class FormatoTest {
     }
 
     @Test
-    void losTresTiemposSoloSalenSiHuboParadasYCuadran() {
-        assertThat(formato.tiemposConParadas(3600, 11400L)).containsExactly("1 h 00", "2 h 10", "3 h 10");
-        assertThat(formato.tiemposConParadas(2150, 3610L)).containsExactly("35 min", "25 min", "1 h 00");
-        assertThat(formato.tiemposConParadas(3600, 3630L)).isNull();
-        assertThat(formato.tiemposConParadas(3600, null)).isNull();
+    void elTotalCortoSoloSaleSiHuboParadas() {
+        assertThat(formato.totalCorto(3600, 11400L)).isEqualTo("3 h 10");
+        assertThat(formato.totalCorto(3600, 3630L)).isNull();
+        assertThat(formato.totalCorto(3600, null)).isNull();
+    }
+
+    @Test
+    void duracionCorta() {
+        assertThat(formato.duracionCorta(15)).isEqualTo("15 s");
+        assertThat(formato.duracionCorta(2150)).isEqualTo("35 min");
+        assertThat(formato.duracionCorta(5520)).isEqualTo("1 h 32");
+    }
+
+    @Test
+    void lasUnidadesSeSeparanDelNumero() {
+        assertThat(formato.trozos("1 h 32")).containsExactly(
+                new Formato.Trozo("1", false), new Formato.Trozo("h", true), new Formato.Trozo("32", false));
+        assertThat(formato.trozos("—")).containsExactly(new Formato.Trozo("—", false));
+    }
+
+    @Test
+    void laMotoSeInclinaSusGradosHaciaSuLado() {
+        assertThat(formato.maxima(0)).isEqualTo("—");
+        assertThat(formato.maxima(41.5)).isEqualTo("41,5°");
+        assertThat(formato.giroMoto(41.5, true)).isEqualTo("-41.5");
+        assertThat(formato.pieMoto(41.5, true)).isEqualTo("162.0");
+        assertThat(formato.pieMoto(41.5, false)).isEqualTo("42.0");
+        assertThat(formato.pieMoto(0, false)).isEqualTo("102.0");
+        assertThat(formato.anguloMoto(30, false)).isEqualTo("M0 0V-180A180 180 0 0 1 90.0 -155.9Z");
     }
 
     @Test
     void numerosConComaDecimal() {
         assertThat(formato.distancia(32.456)).isEqualTo("32,5 km");
+        assertThat(formato.distancia(1240.5)).isEqualTo("1.240,5 km");
         assertThat(formato.velocidad(112.3)).isEqualTo("112 km/h");
         assertThat(formato.inclinacion(-42.47)).isEqualTo("42,5°");
     }
@@ -54,7 +79,7 @@ class FormatoTest {
     }
 
     @Test
-    void franjasDeTumbada() {
+    void franjasDeInclinacion() {
         assertThat(formato.franja(10)).isEqualTo("baja");
         assertThat(formato.franja(15)).isEqualTo("media");
         assertThat(formato.franja(-35)).isEqualTo("alta");

@@ -20,7 +20,9 @@ public record Estadisticas(
         double velocidadMaxima,
         Ruta rutaMayorIzquierda,
         Ruta rutaMayorDerecha,
-        Ruta rutaMasLarga
+        Ruta rutaMasLarga,
+        Ruta rutaMasRapida,
+        Ruta rutaMasTiempo // en marcha
 ) {
     public static Estadisticas de(List<Ruta> lista) {
         return new Estadisticas(
@@ -34,8 +36,15 @@ public record Estadisticas(
                 lista.stream().mapToDouble(Ruta::getVelocidadMaxima).max().orElse(0),
                 record(lista, Ruta::getInclinacionMaxIzquierda),
                 record(lista, Ruta::getInclinacionMaxDerecha),
-                record(lista, Ruta::getDistanciaKm)
+                record(lista, Ruta::getDistanciaKm),
+                record(lista, Ruta::getVelocidadMaxima),
+                record(lista, Ruta::getDuracionSegundos)
         );
+    }
+
+    /** Km de una salida normal; 0 sin rutas. */
+    public double mediaKm() {
+        return rutas == 0 ? 0 : distanciaKm / rutas;
     }
 
     /** Las rutas de antes de detectar las paradas no tienen total: cuentan lo que estuvieron en marcha. */

@@ -3,6 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Telemetría para motoristas')}"></head>
 <body class="noche">
 <svg th:replace="~{fragments/layout :: iconos}"></svg>
+<svg th:replace="~{fragments/datos :: dibujo}"></svg>
 
 <!-- ===== Navegación ===== -->
 <header class="nav-publica sobre-noche" id="nav">
@@ -93,26 +94,8 @@
                         <line id="c-eje" x1="200" y1="230" x2="200" y2="80" style="stroke: var(--c-tumbada)" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="2 4"/>
 
                         <!-- Moto vista desde atrás (gira sobre el punto de apoyo del neumático) -->
-                        <g id="c-moto" transform="translate(200 230)" fill="none" stroke="var(--texto)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                            <!-- neumático trasero y guardabarros con piloto -->
-                            <rect x="-9" y="-54" width="18" height="54" rx="9" fill="var(--texto)"/>
-                            <path d="M-13 -52 L13 -52 L17 -74 L-17 -74 Z" fill="var(--fondo)"/>
-                            <path d="M-6 -66 L6 -66" stroke-width="4"/>
-                            <!-- escape -->
-                            <rect x="18" y="-66" width="9" height="42" rx="4.5" fill="var(--fondo)"/>
-                            <!-- asiento y piloto visto desde atrás -->
-                            <path d="M-17 -74 Q-25 -90 -20 -106 L20 -106 Q25 -90 17 -74 Z" fill="var(--fondo)"/>
-                            <path d="M-20 -106 Q-25 -120 -22 -130 L22 -130 Q25 -120 20 -106 Z" fill="var(--fondo)"/>
-                            <path d="M-21 -126 L-40 -104 M21 -126 L40 -104" stroke-width="7"/>
-                            <!-- manillar y espejos -->
-                            <path d="M-52 -101 L-30 -105 M52 -101 L30 -105"/>
-                            <path d="M-47 -103 L-50 -117 M47 -103 L50 -117"/>
-                            <ellipse cx="-51" cy="-120" rx="4.5" ry="3.5" fill="var(--texto)" stroke="none"/>
-                            <ellipse cx="51" cy="-120" rx="4.5" ry="3.5" fill="var(--texto)" stroke="none"/>
-                            <!-- cuello y casco -->
-                            <rect x="-5" y="-138" width="10" height="9" rx="3" fill="var(--texto)" stroke="none"/>
-                            <circle cx="0" cy="-148" r="14" fill="var(--texto)"/>
-                            <path d="M-9 -154 Q0 -159 9 -154" stroke="var(--fondo)" stroke-width="2.5"/>
+                        <g id="c-moto" class="moto" transform="translate(200 230)">
+                            <g transform="scale(.76)"><use class="moto-contorno" href="#moto-silueta"/><use href="#moto-piezas"/></g>
                         </g>
 
                         <circle id="c-punto" cx="200" cy="60" r="8" style="fill: var(--c-tumbada)" stroke="var(--fondo)" stroke-width="3"/>
@@ -120,13 +103,13 @@
 
                     <div class="cabina-lectura">
                         <div class="angulo"><span id="c-angulo">0,0</span>°</div>
-                        <div class="lado" id="c-lado">RECTO</div>
+                        <div class="lado" id="c-lado">Recto</div>
                     </div>
 
                     <div class="cabina-datos">
                         <div><span class="lbl">Velocidad</span><span class="val"><span id="c-vel">0</span> <small>km/h</small></span></div>
-                        <div><span class="lbl">Máx. izquierda</span><span class="val">← <span id="c-max-izq">0,0°</span></span></div>
-                        <div><span class="lbl">Máx. derecha</span><span class="val"><span id="c-max-der">0,0°</span> →</span></div>
+                        <div><span class="lbl">Máx. izquierda</span><span class="val"><span id="c-max-izq">0,0°</span></span></div>
+                        <div><span class="lbl">Máx. derecha</span><span class="val"><span id="c-max-der">0,0°</span></span></div>
                     </div>
                     <svg class="cabina-grafica oculto" viewBox="0 0 300 50" aria-hidden="true"><path id="c-area"/><path id="c-linea"/></svg>
                 </div>
