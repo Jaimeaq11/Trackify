@@ -18,10 +18,10 @@ y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un
 | | Crear cuenta | Enlace junto al botón del hero, y botón principal en el cierre |
 | | Entrar / Ir a mi panel | Cabecera, a la derecha |
 | | Cómo funciona, Dispositivo, Descargar | Cabecera, enlaces |
-| | Privacidad; App Android | Pie |
+| | Privacidad; Normas; App Android | Pie |
 | Login | Iniciar sesión | Pie del formulario, botón principal |
 | | Continuar con Google | Debajo del principal |
-| | ¿Olvidaste la contraseña? | Bajo el campo de contraseña |
+| | ¿Has olvidado la contraseña? | Bajo el campo de contraseña |
 | | Crear cuenta | Al final, como texto |
 | | Mostrar la contraseña | Dentro del campo |
 | Registro | Crear cuenta; Google debajo | Pie del formulario |
@@ -76,15 +76,17 @@ y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un
 
 | Página | Acción | Zona |
 |---|---|---|
-| Toda la zona | Resumen, Usuarios, Rutas, Dispositivos | Fila de pestañas bajo la cabecera |
+| Toda la zona | Resumen, Usuarios, Rutas, Dispositivos, Denuncias | Fila de pestañas bajo la cabecera |
 | Usuarios | Buscar; ordenar | Sobre la tabla |
 | | Abrir un usuario | Clic en la fila |
 | Usuario | Editar datos; cambiar rol; enviar recuperación | En su sección |
+| | Readmitir en la comunidad, si está suspendido | En su sección; la insignia «Suspendido», arriba |
 | | Bloquear; eliminar usuario | Zona de riesgo, al final, en rojo |
 | Rutas | Buscar; ordenar | Sobre la tabla |
 | | Abrir una ruta | Clic en la fila |
 | Ruta (admin) | Editar; borrar fotos | En su sección |
 | | Eliminar ruta | Zona de riesgo, al final, en rojo |
+| Denuncias | Retirar la publicación; suspender a la persona; desestimar | En cada denuncia; las dos primeras, con confirmación |
 | Dispositivos | Dar de alta (serie y PIN) | Formulario encima de la tabla |
 | | Cambiar PIN; liberar; eliminar | En su fila, en ⋯; eliminar y liberar con confirmación |
 

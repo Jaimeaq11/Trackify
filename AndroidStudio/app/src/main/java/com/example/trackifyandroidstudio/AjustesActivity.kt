@@ -9,7 +9,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.materialswitch.MaterialSwitch
 
-/** Ajustes: apariencia, grabación y las pantallas de Cuenta y Acerca de. Se llega con el ⚙️ de Perfil. */
+/** Ajustes: apariencia, grabación y las pantallas de Comunidad, Cuenta y Acerca de. Se llega con el ⚙️ de Perfil. */
 class AjustesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,9 +28,10 @@ class AjustesActivity : AppCompatActivity() {
             if (AhorroBateria.activo(this) && AhorroBateria.seQuitaEnLista) AhorroBateria.abrirAjuste(this)
             else AhorroBateria.abrirAjustesApp(this)
         }
+        abrirCon(R.id.rowComunidad) { Intent(this, AjustesComunidadActivity::class.java) }
         abrirCon(R.id.rowCuenta) { Intent(this, CuentaActivity::class.java) }
         abrirCon(R.id.rowAcercaDe) { Intent(this, AcercaDeActivity::class.java) }
-        findViewById<TextView>(R.id.tvResumenAcercaDe).text = "Versión ${BuildConfig.VERSION_NAME} y privacidad"
+        findViewById<TextView>(R.id.tvResumenAcercaDe).text = "Versión ${BuildConfig.VERSION_NAME}, privacidad y normas"
     }
 
     // Al volver de los ajustes de Android puede haber cambiado
@@ -43,7 +44,7 @@ class AjustesActivity : AppCompatActivity() {
     private fun pintarBateria() {
         val sinAhorro = !AhorroBateria.activo(this)
         findViewById<TextView>(R.id.tvEstadoBateria).apply {
-            text = if (sinAhorro) "Android no la restringe" else "Con ahorro de batería: la ruta se puede cortar"
+            text = if (sinAhorro) "Sin límites: puede grabar con la pantalla apagada" else "Con ahorro de batería: la ruta se puede cortar"
             setTextColor(MaterialColors.getColor(this, if (sinAhorro) M.attr.colorOnSurfaceVariant else androidx.appcompat.R.attr.colorError))
         }
     }

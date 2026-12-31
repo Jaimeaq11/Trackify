@@ -22,8 +22,8 @@ object VerificacionCorreo {
                 override fun onResponse(call: Call<Void>, response: Response<Void>) {
                     val texto = if (response.isSuccessful) {
                         // El servidor responde igual aunque haya llegado al límite (3 por hora)
-                        "Si la cuenta está pendiente, te llegará un enlace a $email (mira en spam). " +
-                            "Máximo 3 por hora: si no llega, usa el último o espera un rato."
+                        "Si la cuenta está pendiente, te llegará un enlace a $email. " +
+                            "Mira también en spam. Máximo 3 por hora."
                     } else {
                         "No se pudo reenviar el enlace. Inténtalo más tarde."
                     }

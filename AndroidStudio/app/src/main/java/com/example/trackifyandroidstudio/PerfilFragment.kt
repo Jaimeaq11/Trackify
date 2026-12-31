@@ -45,8 +45,9 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     private val editarPerfilLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { resultado ->
-        if (resultado.resultCode == Activity.RESULT_OK && isAdded) {
-            refrescarDatosEnPantalla()
+        if (!isAdded) return@registerForActivityResult
+        refrescarDatosEnPantalla()
+        if (resultado.resultCode == Activity.RESULT_OK) {
             Snackbar.make(rootView, "Perfil actualizado", Snackbar.LENGTH_SHORT).encimaDeLaBarra(activity).show()
         }
     }
@@ -78,6 +79,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         view.findViewById<View>(R.id.btnAnadirMoto).setOnClickListener {
             motoLauncher.launch(Intent(requireContext(), MotoFormActivity::class.java))
         }
+        cargarComunidad()
         cargarMotos() // aunque aún no se vea: al entrar la primera vez ya están
     }
 
@@ -85,8 +87,40 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         super.onHiddenChanged(hidden)
         if (!hidden) view?.let(::animarEntrada)
         if (!hidden && view != null) {
+            cargarComunidad()
             refrescarDatosEnPantalla()
+            cargarPerfil()
             cargarMotos()
+        }
+    }
+
+    /** También al volver de una lista de seguidores o de Ajustes, donde se puede entrar o salir. */
+    override fun onResume() {
+        super.onResume()
+        if (isHidden) return
+        cargarComunidad()
+        cargarPerfil()
+    }
+
+    // ---------- Comunidad ----------
+
+    /** Solo para quien está en la comunidad. Si no se puede cargar, se queda lo que hubiera: no es lo principal de Perfil. */
+    private fun cargarComunidad() {
+        val vista = view ?: return
+        val fila = vista.findViewById<View>(R.id.filaComunidad)
+        val nombreUsuario = sessionManager.nombreUsuario()
+        vista.findViewById<TextView>(R.id.tvUsuarioPiloto).apply {
+            isVisible = nombreUsuario != null
+            text = "@$nombreUsuario"
+        }
+        if (nombreUsuario == null) {
+            fila.isVisible = false
+            return
+        }
+        RetrofitClient.comunidad.perfil(nombreUsuario).responder(requireActivity(), alFallar = {}) { perfil ->
+            if (perfil == null || view == null) return@responder
+            fila.isVisible = true
+            fila.pintarComunidad(perfil) { startActivity(PerfilMoteroActivity.intent(requireContext(), nombreUsuario)) }
         }
     }
 
@@ -131,7 +165,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     private fun pintarMotos(lista: List<MotoResponse>) {
         btnReintentar.isVisible = false
         tvMotosVacio.isVisible = lista.isEmpty()
-        tvMotosVacio.text = "Añade tu moto para saber cuánto haces con ella y vincularle un dispositivo Trackify."
+        tvMotosVacio.text = "Añade tu moto para ver sus kilómetros y vincular un dispositivo Trackify."
         contenedorMotos.removeAllViews()
         lista.forEach { moto ->
             val fila = layoutInflater.inflate(R.layout.item_moto, contenedorMotos, false)
@@ -175,7 +209,23 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
 
     // ---------- Piloto ----------
 
+    private var pidiendoPerfil: Call<DatosPerfil>? = null
+
+    /** Lo que se haya cambiado en la web. Sin conexión se queda lo último que se supo. */
+    private fun cargarPerfil() {
+        val token = sessionManager.obtenerToken() ?: return
+        pidiendoPerfil?.cancel()
+        pidiendoPerfil = RetrofitClient.api.obtenerPerfil("Bearer $token").also { llamada ->
+            llamada.responder(requireActivity(), alFallar = {}) { perfil ->
+                if (perfil == null || view == null || perfil == sessionManager.obtenerPerfil()) return@responder
+                sessionManager.guardarPerfil(perfil)
+                refrescarDatosEnPantalla()
+            }
+        }
+    }
+
     private fun abrirEditarPerfil() {
+        pidiendoPerfil?.cancel() // si llegara después de guardar, dejaría aquí lo de antes
         editarPerfilLauncher.launch(Intent(requireContext(), EditarPerfilActivity::class.java))
     }
 
@@ -187,7 +237,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         val bio = sessionManager.obtenerBiografia()
         val fotoUri = sessionManager.obtenerFotoUri()
 
-        tvNombre.text = nombre.ifBlank { "Piloto sin nombre" }
+        tvNombre.text = nombre.ifBlank { "Sin nombre" }
 
         tvPais.text = pais
         tvPais.isVisible = pais.isNotBlank()

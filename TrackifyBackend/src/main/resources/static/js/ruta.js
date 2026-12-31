@@ -28,7 +28,7 @@
                 if (puntos.length === 0) {
                     M.estado(elEstado, "Esta ruta no tiene datos GPS");
                     sinCurvas();
-                    sinGrafica("No hay telemetría guardada para esta ruta.");
+                    sinGrafica("Esta ruta no tiene datos guardados.");
                     return;
                 }
                 M.estado(elEstado, null);
@@ -233,7 +233,7 @@
         const curvas = R.curvasDe(todos);
         const inclinadas = curvas.slice().sort((a, b) => b.maximo.p[INC] - a.maximo.p[INC]);
         const el = (id) => document.getElementById(id);
-        el("curvas-cuantas").textContent = curvas.length === 0 ? "En ninguna te has inclinado 15° o más."
+        el("curvas-cuantas").textContent = curvas.length === 0 ? "No hay curvas de 15° o más."
             : curvas.length <= 3 ? curvas.length + " en total."
             : curvas.length + " en total. Estas son las tres más inclinadas:";
         el("curvas-tres").replaceChildren(...inclinadas.slice(0, 3).map(filaCurva));

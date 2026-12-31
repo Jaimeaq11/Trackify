@@ -87,7 +87,7 @@ En Android 8 los grosores salen de archivos sueltos (`font/`); desde Android 9, 
 - **Botón principal:** 60dp de alto, a lo ancho, redondo, azul, 17sp. "Finalizar ruta" igual pero negro (blanco en
   oscuro): el rojo queda para borrar.
 - **Los botones no cambian** de sitio, texto ni color según lo que se elija en la pantalla.
-- **Botón secundario:** 52dp, relleno gris o solo texto. En «Compartir imagen», 60dp como el principal: valen lo mismo. Desactivado, gris y con el motivo escrito.
+- **Botón secundario:** 52dp, relleno gris o solo texto. **Si va debajo de otro botón relleno, los dos miden lo mismo** (60dp, radio y letra iguales): uno un poco más alto que otro parece un fallo. Se distinguen por el color. Desactivado, gris y con el motivo escrito.
 - **Selector de dos opciones:** la elegida, con fondo azul suave y texto azul; la otra, en gris y siempre pulsable. Una opción
   que no se puede usar se deja elegir y se explica; apagada parecía simplemente "no elegida".
 - **Interruptor:** encendido, azul; apagado, solo contorno del color del texto, para que no parezca bloqueado.

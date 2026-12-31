@@ -11,7 +11,7 @@
             <div class="perfil-cabecera">
                 <span th:replace="~{fragments/layout :: avatar(${usuario}, 'avatar-xl')}"></span>
                 <div>
-                    <h1 th:text="${#strings.isEmpty(usuario.nombre)} ? 'Piloto sin nombre' : ${usuario.nombre}">Piloto</h1>
+                    <h1 th:text="${#strings.isEmpty(usuario.nombre)} ? 'Sin nombre' : ${usuario.nombre}">Piloto</h1>
                     <p class="email" th:text="${usuario.email}">correo</p>
                     <span class="pais" th:if="${!#strings.isEmpty(usuario.pais)}">
                         <svg class="i"><use href="#i-pin"/></svg><span th:text="${usuario.pais}"></span>

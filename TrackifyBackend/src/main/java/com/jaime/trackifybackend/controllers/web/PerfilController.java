@@ -3,6 +3,7 @@ package com.jaime.trackifybackend.controllers.web;
 import com.jaime.trackifybackend.DTO.Estadisticas;
 import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.repositories.RutaRepository;
+import com.jaime.trackifybackend.services.ErrorUsuario;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
 import com.jaime.trackifybackend.services.ISubirArchivosService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -82,7 +83,7 @@ public class PerfilController {
         String error = null;
         if (nombre.trim().isEmpty()) error = "Escribe tu nombre";
         else if (nombre.trim().length() > 60) error = "El nombre no puede pasar de 60 caracteres";
-        else if (biografia.trim().length() > 250) error = "La biografía no puede pasar de 250 caracteres";
+        else if (biografia.trim().length() > 250) error = "La descripción no puede pasar de 250 caracteres";
         else if (!pais.isBlank() && !PAISES.contains(pais)) error = "Elige un país de la lista";
         else if (foto != null && !foto.isEmpty()) error = ISubirArchivosService.errorImagen(foto);
         if (error != null) {
@@ -99,6 +100,9 @@ public class PerfilController {
                 String url = subirArchivosService.subir(foto, "perfiles");
                 subirArchivosService.borrar(usuario.getFotoURL());
                 usuario.setFotoURL(url);
+            } catch (ErrorUsuario e) {
+                model.addAttribute("error", e.getMessage());
+                return vista;
             } catch (IOException e) {
                 model.addAttribute("error", "No se pudo guardar la foto. Inténtalo de nuevo.");
                 return vista;

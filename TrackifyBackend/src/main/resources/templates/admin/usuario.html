@@ -13,10 +13,11 @@
             <div class="perfil-cabecera">
                 <span th:replace="~{fragments/layout :: avatar(${objetivo}, 'avatar-xl')}"></span>
                 <div>
-                    <h1 th:text="${#strings.isEmpty(objetivo.nombre)} ? 'Piloto sin nombre' : ${objetivo.nombre}">Piloto</h1>
+                    <h1 th:text="${#strings.isEmpty(objetivo.nombre)} ? 'Sin nombre' : ${objetivo.nombre}">Piloto</h1>
                     <p class="email" th:text="${objetivo.email}">correo</p>
                     <span class="insignia insignia-admin" th:if="${objetivo.esAdmin()}">Admin</span>
                     <span class="insignia insignia-bloq" th:if="${objetivo.bloqueado}">Bloqueado</span>
+                    <span class="insignia insignia-bloq" th:if="${objetivo.comunidadSuspendida}">Suspendido en la comunidad</span>
                     <span class="tenue" style="font-size:13px" th:if="${objetivo.fechaRegistro != null}"
                           th:text="'Alta: ' + ${@formato.fecha(objetivo.fechaRegistro)}">Alta</span>
                 </div>
@@ -43,7 +44,7 @@
                             <option value="">Sin indicar</option>
                             <option th:each="p : ${paises}" th:value="${p}" th:text="${p}" th:selected="${p == objetivo.pais}">País</option>
                         </select></div>
-                    <div class="campo"><label for="biografia">Biografía</label>
+                    <div class="campo"><label for="biografia">Descripción</label>
                         <textarea class="entrada" id="biografia" name="biografia" maxlength="250" th:text="${objetivo.biografia}"></textarea></div>
                     <div class="form-acciones"><button class="btn btn-primario" type="submit">Guardar cambios</button></div>
                 </form>
@@ -62,6 +63,12 @@
                     <div><h3>Contraseña</h3><p>Le enviamos un correo con un enlace para elegir una nueva.</p></div>
                     <form th:action="@{/admin/usuarios/{id}/recuperacion(id=${objetivo.id})}" method="post">
                         <button class="btn btn-secundario" type="submit">Enviar enlace</button>
+                    </form>
+                </div>
+                <div class="ajuste" th:if="${objetivo.comunidadSuspendida}">
+                    <div><h3>Suspendido en la comunidad</h3><p>Puede grabar y ver sus rutas, pero no entrar en la comunidad.</p></div>
+                    <form th:action="@{/admin/usuarios/{id}/readmitir(id=${objetivo.id})}" method="post">
+                        <button class="btn btn-secundario" type="submit">Readmitir</button>
                     </form>
                 </div>
             </section>

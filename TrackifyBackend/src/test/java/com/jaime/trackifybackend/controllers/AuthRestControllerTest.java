@@ -54,6 +54,25 @@ class AuthRestControllerTest extends ApiTestBase {
     }
 
     @Test
+    void conLaCuentaBloqueadaDiceAdondeEscribir() throws Exception {
+        String email = emailAleatorio();
+        registrar(email, "secreta123");
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow();
+        usuario.setBloqueado(true);
+        usuarioRepository.save(usuario);
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "%s", "contrasenia": "secreta123"}
+                                """.formatted(email)))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("escríbenos a contacto@test.com")));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/login").param("bloqueada", ""))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("mailto:contacto@test.com")));
+    }
+
+    @Test
     void registrarseEncimaDeUnaCuentaSinVerificarLaSustituye() throws Exception {
         String email = emailAleatorio();
         for (String contrasenia : new String[]{"delintruso1", "delduenio1"}) {

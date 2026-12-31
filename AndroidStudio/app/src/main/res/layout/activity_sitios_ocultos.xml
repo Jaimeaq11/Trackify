@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sitios cerca de los que los demás no ven las rutas -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootSitios"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:id="@+id/contenidoPantalla"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            layout="@layout/barra_titulo" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginBottom="8dp"
+            android:text="Sitios ocultos"
+            android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.core.widget.NestedScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="24dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/margen"
+                        android:text="Los demás no ven tus rutas cerca de estos sitios. Solo los ves tú."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/tvSinSitios"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:layout_marginHorizontal="@dimen/margen"
+                        android:visibility="gone"
+                        android:text="No has marcado ninguno: en lo que publiques se verá dónde empiezan y acaban tus rutas."
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.example.trackifyandroidstudio.Tarjeta
+                        android:id="@+id/tarjetaSitios"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/margen_tarjeta"
+                        android:layout_marginTop="16dp"
+                        android:visibility="gone"
+                        android:orientation="vertical">
+                    </com.example.trackifyandroidstudio.Tarjeta>
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingTop="56dp">
+
+                <com.example.trackifyandroidstudio.Esqueleto
+                    android:id="@+id/esqueletoSitios"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone">
+
+                    <include layout="@layout/esqueleto_filas" />
+                </com.example.trackifyandroidstudio.Esqueleto>
+            </FrameLayout>
+
+            <include
+                android:id="@+id/vacioSitios"
+                layout="@layout/estado_vacio" />
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAnadirSitio"
+            style="@style/Widget.Trackify.Button.Principal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            android:text="Añadir sitio"
+            android:visibility="gone" />
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

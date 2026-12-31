@@ -113,6 +113,15 @@
                         android:textColor="?attr/colorOnSurface" />
 
                     <TextView
+                        android:id="@+id/tvUsuarioPiloto"
+                        android:layout_marginTop="2dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                        android:visibility="gone"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
                         android:id="@+id/tvPaisPiloto"
                         android:layout_marginTop="2dp"
                         android:layout_width="match_parent"
@@ -131,6 +140,15 @@
                 android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                 tools:text="Curvas los domingos"
                 android:textColor="?attr/colorOnSurface" />
+
+            <!-- Solo para quien está en la comunidad -->
+            <include
+                android:id="@+id/filaComunidad"
+                layout="@layout/fila_comunidad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:visibility="gone" />
 
             <TextView
                 android:layout_marginTop="36dp"

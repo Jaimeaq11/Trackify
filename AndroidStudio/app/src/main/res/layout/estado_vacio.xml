@@ -48,4 +48,13 @@
         android:layout_marginTop="20dp"
         android:paddingHorizontal="24dp"
         tools:text="Iniciar mi primera ruta" />
+
+    <!-- Solo si hay una segunda salida (feed vacío: Invitar) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnEstadoVacio2"
+        style="@style/Widget.Trackify.Button.Texto"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:visibility="gone" />
 </LinearLayout>

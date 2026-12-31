@@ -12,13 +12,15 @@
 
         <h2>Qué datos guardamos</h2>
         <ul>
-            <li><strong>Cuenta:</strong> correo, nombre, país, biografía y foto de perfil (opcionales salvo el correo). La contraseña se guarda cifrada (BCrypt); si entras con Google, recibimos tu correo, nombre y foto de Google.</li>
-            <li><strong>Rutas:</strong> posición GPS, velocidad e inclinación que miden el dispositivo Trackify o tu móvil mientras grabas, con fecha, hora, nombre, notas y fotos que añadas.</li>
+            <li><strong>Cuenta:</strong> correo, nombre, país, descripción y foto de perfil (opcionales salvo el correo). La contraseña se guarda cifrada (BCrypt); si entras con Google, recibimos tu correo, nombre y foto de Google.</li>
+            <li><strong>Rutas:</strong> posición GPS, velocidad e inclinación que miden el dispositivo Trackify o tu móvil mientras grabas, con fecha, hora, nombre, descripción y fotos que añadas.</li>
             <li><strong>Motos y dispositivos:</strong> los datos de tus motos y el número de serie del dispositivo Trackify vinculado.</li>
+            <li><strong>Comunidad, solo si entras en ella:</strong> tu @usuario, si tu cuenta es pública o privada, a quién sigues y quién te sigue, lo que publicas, tus "me gusta", a quién bloqueas y las denuncias.</li>
+            <li><strong>Sitios ocultos, solo si los marcas:</strong> el punto exacto (por ejemplo, tu casa) y la distancia que quieres ocultar a su alrededor.</li>
         </ul>
 
         <h2>Para qué los usamos</h2>
-        <p>Solo para que puedas grabar y consultar tus rutas y estadísticas en la app y en la web. No vendemos ni cedemos tus datos, no hay publicidad y tus rutas no son públicas.</p>
+        <p>Para que puedas grabar y consultar tus rutas y estadísticas en la app y en la web y, si entras en la comunidad, para enseñar a otros lo que tú publiques. No vendemos ni cedemos tus datos y no hay publicidad.</p>
 
         <h2>Ubicación y Bluetooth en el móvil</h2>
         <p>La app usa el Bluetooth para conectarse a tu dispositivo Trackify y mantiene un servicio en primer plano (con notificación visible) para seguir grabando con la pantalla apagada. La ubicación del móvil se usa cuando eliges grabar con él: para medir la ruta y para enseñarte en el mapa antes de salir; esa posición previa no se guarda ni se manda a nuestros servidores. Si grabas con el dispositivo Trackify, la posición es la de su GPS y no hace falta la del móvil. En Android 11 o anterior, el permiso de ubicación también hace falta para buscar dispositivos Bluetooth.</p>
@@ -26,9 +28,28 @@
         <h2>Dónde se guardan</h2>
         <p>En servidores en la Unión Europea: base de datos y fotos en Supabase (París) y la aplicación en Render. Las comunicaciones van cifradas (HTTPS).</p>
         <p>El fondo de los mapas lo da OpenFreeMap: al abrir uno, tu móvil o navegador le pide los trozos de mapa de esa zona, así que recibe tu dirección IP. No le mandamos tu cuenta ni tus rutas.</p>
+        <p>Los correos que te mandamos (confirmar tu cuenta o cambiar la contraseña) salen a través de Brevo, que recibe tu dirección de correo y el texto del mensaje.</p>
 
         <h2>Quién puede verlos</h2>
-        <p>Solo tú. Los administradores de Trackify pueden acceder a las cuentas únicamente para dar soporte o moderar (por ejemplo, eliminar contenido inapropiado o bloquear un uso indebido).</p>
+        <p><strong>Si no entras en la comunidad, solo tú.</strong> Tampoco sales en el buscador.</p>
+        <p>Los administradores de Trackify pueden acceder a las cuentas y a las rutas únicamente para dar soporte o moderar (por ejemplo, revisar una denuncia, retirar contenido o bloquear un uso indebido).</p>
+
+        <h2 id="comunidad">La comunidad</h2>
+        <p>Es voluntaria y ninguna ruta se publica sola. Solo la ven personas con cuenta que también hayan entrado.</p>
+        <ul>
+            <li><strong>Cualquier miembro ve</strong> tu nombre, @usuario, foto, país y descripción, cuántas rutas y kilómetros has publicado y cuántos seguidores y seguidos tienes.</li>
+            <li><strong>Tus publicaciones las ven</strong> tus seguidores aceptados. Si pones la cuenta pública, cualquier miembro. Con ellas se ve el nombre, la descripción, las fotos, el día, los kilómetros redondeados, la marca y el modelo de la moto y el mapa sin tus sitios ocultos.</li>
+            <li><strong>La inclinación máxima</strong> de cada lado se ve solo si tú quieres, sin decir en qué curva fue.</li>
+            <li><strong>Nunca se enseña</strong> la velocidad, la duración, las horas, tu correo ni tu dispositivo.</li>
+        </ul>
+        <p>Si bloqueas a alguien, ninguno de los dos puede encontrar al otro ni ver lo que publica.</p>
+
+        <h2 id="sitios-ocultos">Tu casa y los demás sitios ocultos</h2>
+        <p>Los sitios ocultos solo los ves tú; un administrador puede llegar a ellos en la base de datos, pero no salen en ninguna pantalla. En el mapa que ven los demás quitamos la ruta cerca de cada uno. Ayuda a que no se sepa dónde vives, pero <strong>no lo garantiza</strong>: en un pueblo pequeño, o si se ve en una foto, alguien puede imaginárselo.</p>
+        <p>Si quitas un sitio, lo guardamos mientras tengas alguna ruta publicada, para que ese sitio siga oculto en los mapas que ya se veían. Se borra al dejar de publicarlas todas, al salir de la comunidad o al eliminar tu cuenta.</p>
+
+        <h2 id="fotos">Las fotos</h2>
+        <p>Al subir una foto le quitamos los datos ocultos, como el sitio donde se hizo. Cada foto tiene un enlace imposible de adivinar, pero quien ya lo tenga puede abrirla aunque dejes de publicar la ruta. Deja de funcionar cuando borras la foto o la ruta; puede tardar un poco si quedó una copia guardada.</p>
 
         <h2>Tus derechos</h2>
         <p>Puedes ver y corregir tus datos desde tu perfil, y <strong>eliminar tu cuenta</strong> en cualquier momento desde la app o la web: se borran tu perfil, rutas, motos y fotos. Para cualquier duda o para ejercer tus derechos de acceso, rectificación, supresión u oposición, escríbenos a <a th:if="${contacto}" th:href="'mailto:' + ${contacto}" th:text="${contacto}">contacto</a><th:block th:unless="${contacto}">nuestro correo de contacto</th:block>.</p>
@@ -36,22 +57,23 @@
         <h2 id="eliminar-cuenta">Cómo eliminar tu cuenta de Trackify</h2>
         <p>Puedes borrar tu cuenta de Trackify tú mismo, sin pedírnoslo, desde la app o desde la web:</p>
         <ul>
-            <li><strong>En la app Trackify:</strong> entra en <em>Perfil</em>, baja hasta <em>Zona peligrosa</em>, pulsa <em>Eliminar cuenta</em>, escribe <code>ELIMINAR</code> y confirma.</li>
-            <li><strong>En la web:</strong> inicia sesión, ve a <em>Perfil</em>, pulsa <em>Eliminar cuenta</em>, escribe <code>ELIMINAR</code> y confirma.</li>
+            <li><strong>En la app Trackify:</strong> entra en <em>Perfil › Ajustes › Cuenta</em>, pulsa <em>Eliminar cuenta</em>, escribe <code>ELIMINAR</code> y confirma.</li>
+            <li><strong>En la web:</strong> inicia sesión, abre <em>Ajustes</em> en el menú de tu cuenta, pulsa <em>Eliminar cuenta</em>, escribe <code>ELIMINAR</code> y confirma.</li>
             <li><strong>Si ya no puedes entrar:</strong> escríbenos desde el correo de tu cuenta a <a th:if="${contacto}" th:href="'mailto:' + ${contacto}" th:text="${contacto}">contacto</a><th:block th:unless="${contacto}">nuestro correo de contacto</th:block> y la borraremos por ti.</li>
         </ul>
-        <p><strong>Qué se borra:</strong> al momento y de forma definitiva se eliminan tu perfil (correo, nombre, país, biografía, foto y contraseña), todas tus rutas con sus puntos GPS, velocidad e inclinación, las fotos de tus rutas, tus motos y sus fotos.</p>
-        <p><strong>Qué se conserva:</strong> nada de tus datos personales. Los dispositivos Trackify que tenías vinculados no se borran: quedan libres y sin relación con tu cuenta para poder vincularlos de nuevo. No hay periodo de retención adicional.</p>
+        <p><strong>Qué se borra:</strong> al momento y de forma definitiva se eliminan tu perfil (correo, nombre, país, descripción, foto y contraseña), todas tus rutas con sus puntos GPS, velocidad e inclinación, las fotos de tus rutas, tus motos y sus fotos, y todo lo tuyo de la comunidad: publicaciones, sitios ocultos, seguidores, seguidos y "me gusta".</p>
+        <p><strong>Qué se conserva:</strong> si alguien te denunció, la denuncia, con tu @usuario y una copia del texto denunciado, para poder moderar. Las denuncias que hiciste tú se quedan sin tu nombre. Los dispositivos Trackify que tenías vinculados no se borran: quedan libres y sin relación con tu cuenta para poder vincularlos de nuevo.</p>
 
         <h2 id="eliminar-datos">Borrar solo parte de tus datos</h2>
         <p>Sin eliminar la cuenta, desde la app o la web puedes:</p>
         <ul>
             <li>Borrar una ruta (con todos sus puntos y fotos) desde el detalle de la ruta.</li>
             <li>Borrar fotos sueltas de una ruta desde su galería.</li>
+            <li>Dejar de publicar una ruta, quitar un sitio oculto o salir de la comunidad: se borra todo lo tuyo de ella y tus rutas se quedan. Si habías bloqueado a alguien, se mantiene.</li>
             <li>Borrar una moto y su foto desde <em>Mis motos</em>.</li>
-            <li>Cambiar tu nombre, país, biografía y foto desde <em>Editar perfil</em>.</li>
+            <li>Cambiar tu nombre, país, descripción y foto desde <em>Editar perfil</em>.</li>
         </ul>
-        <p>Lo que borras se elimina al momento de nuestros servidores.</p>
+        <p>Lo que borras se elimina al momento de nuestros servidores, salvo los sitios ocultos, como se explica <a href="#sitios-ocultos">arriba</a>.</p>
 
         <p style="margin-top:32px"><a class="btn btn-secundario" th:href="@{/}"><svg class="i"><use href="#i-atras"/></svg>Volver</a></p>
     </div>

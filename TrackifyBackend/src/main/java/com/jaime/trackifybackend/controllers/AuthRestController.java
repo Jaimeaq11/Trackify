@@ -50,6 +50,14 @@ public class AuthRestController {
     @Value("${spring.security.oauth2.client.registration.google.client-id}")
     private String googleClientId;
 
+    // El mismo correo que sale en /privacidad
+    @Value("${app.contacto:}")
+    private String contacto;
+
+    private String mensajeBloqueada() {
+        return "Tu cuenta está bloqueada. Si crees que es un error, escríbenos" + (contacto.isBlank() ? "." : " a " + contacto + ".");
+    }
+
     private JwtDecoder googleDecoder;
 
     // Verifica la firma del ID token con las claves públicas de Google,
@@ -96,7 +104,7 @@ public class AuthRestController {
         );
 
         if (usuario.isBloqueado()) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Tu cuenta está bloqueada. Contacta con el soporte de Trackify.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(mensajeBloqueada());
         }
 
         String token = jwtService.generarToken(usuario.getEmail(), usuario.getVersionSesion());
@@ -134,7 +142,7 @@ public class AuthRestController {
         } catch (LockedException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(MENSAJE_SIN_VERIFICAR);
         } catch (DisabledException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Tu cuenta está bloqueada. Contacta con el soporte de Trackify.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(mensajeBloqueada());
         } catch (AuthenticationException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Correo o contraseña incorrectos");
         }

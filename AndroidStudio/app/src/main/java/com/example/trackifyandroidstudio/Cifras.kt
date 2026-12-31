@@ -63,7 +63,7 @@ fun View.pintarRecorrido(km: Double, filas: List<FilaRecorrido>) {
 }
 
 /** Con la letra del sistema grande, una cifra larga se hace algo más pequeña en vez de cortarse. */
-private fun TextView.encogerSiNoCabe() {
+fun TextView.encogerSiNoCabe() {
     val maximo = textSize.toInt()
     TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, maximo / 2, maximo, 1, TypedValue.COMPLEX_UNIT_PX)
 }

@@ -14,6 +14,7 @@ import com.jaime.trackifybackend.services.ISubirArchivosService;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.Map;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/usuario")
@@ -27,6 +28,20 @@ public class UserRestController {
 
     @Autowired
     private ISubirArchivosService almacen;
+
+    /** Lo que edita la app en Editar perfil: se puede haber cambiado en la web. Vacío en vez de null. */
+    public record DatosPerfil(String nombre, String pais, String biografia, String fotoURL) {}
+
+    @GetMapping("/perfil")
+    public ResponseEntity<?> perfil(Authentication authentication) {
+        Usuario usuario = usuarioService.buscarUsuarioPorEmail(authentication.getName());
+        if (usuario == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
+        return ResponseEntity.ok(new DatosPerfil(
+                Objects.toString(usuario.getNombre(), ""),
+                Objects.toString(usuario.getPais(), ""),
+                Objects.toString(usuario.getBiografia(), ""),
+                Objects.toString(usuario.getFotoURL(), "")));
+    }
 
     @PutMapping("/perfil")
     public ResponseEntity<?> actualizarPerfil(
@@ -42,14 +57,15 @@ public class UserRestController {
         usuario.setNombre(datos.getOrDefault("nombre", ""));
         usuario.setPais(datos.getOrDefault("pais", ""));
         usuario.setBiografia(datos.getOrDefault("biografia", ""));
-        // fotoURL: "" = quitar; una URL https (subida con POST /api/usuario/foto o de Google) = poner;
-        // cualquier otra cosa (ej. una ruta local del móvil) no se guarda, porque nadie más podría verla
+        // fotoURL: "" = quitar; una URL https de fuera (la de Google) = poner. Las de nuestro almacén solo las pone
+        // POST /api/usuario/foto: si se aceptaran aquí, se podría poner la de otro y borrársela al quitarla.
+        // Cualquier otra cosa (ej. una ruta local del móvil) no se guarda, porque nadie más podría verla
         String foto = datos.getOrDefault("fotoURL", "");
         if (foto == null || foto.isBlank()) {
             almacen.borrar(usuario.getFotoURL());
             usuario.setFotoURL("");
         } else if (foto.startsWith("https://") && !foto.equals(usuario.getFotoURL())) {
-            if (!almacen.esNuestra(foto) || foto.contains("/perfiles/")) {
+            if (!almacen.esNuestra(foto)) {
                 almacen.borrar(usuario.getFotoURL());
                 usuario.setFotoURL(foto);
             }

@@ -4,7 +4,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
-/** Almacén de fotos (perfil, motos y rutas). */
+/** Almacén de fotos (perfil, motos y rutas). Al subirlas se les quita la ubicación y lo demás que apunta el móvil dentro. */
 public interface ISubirArchivosService {
 
     /** Sube la imagen dentro de la carpeta indicada (ej. "perfiles") y devuelve su URL pública. */
@@ -12,6 +12,9 @@ public interface ISubirArchivosService {
 
     /** Igual, con la imagen ya en memoria y su tipo (ej. "image/jpeg"). */
     String subir(byte[] datos, String tipo, String carpeta) throws IOException;
+
+    /** Descarga una foto nuestra a partir de su URL pública. */
+    byte[] descargar(String url) throws IOException;
 
     /** Borra una foto a partir de su URL pública. Si no es nuestra (ej. foto de Google), no hace nada. */
     boolean borrar(String url);

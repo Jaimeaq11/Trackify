@@ -105,7 +105,7 @@ class CuentaActivity : AppCompatActivity() {
         val dialog = MaterialAlertDialogBuilder(ctx)
             .setTitle("¿Eliminar tu cuenta?")
             .setMessage(
-                "Se borrarán para siempre tu perfil, todas tus rutas y su telemetría. " +
+                "Se borrarán para siempre tu perfil y todas tus rutas. " +
                     "Esta acción no se puede deshacer."
             )
             .setView(contenedor)
@@ -152,7 +152,7 @@ class CuentaActivity : AppCompatActivity() {
                     salirTrasEliminar()
                 } else {
                     Snackbar.make(
-                        rootView, "No se pudo eliminar la cuenta (${response.code()})", Snackbar.LENGTH_LONG
+                        rootView, "No se pudo eliminar la cuenta. Inténtalo más tarde.", Snackbar.LENGTH_LONG
                     ).show()
                 }
             }

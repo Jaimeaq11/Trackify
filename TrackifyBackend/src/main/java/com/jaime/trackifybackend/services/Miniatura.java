@@ -86,18 +86,25 @@ public final class Miniatura {
             while ((b.get(i) & 0xFF) == 0xFF && (b.get(i + 1) & 0xFF) != 0xDA) {
                 boolean exif = (b.get(i + 1) & 0xFF) == 0xE1
                         && new String(foto, i + 4, 4, StandardCharsets.US_ASCII).equals("Exif");
-                if (exif) {
-                    int tiff = i + 10;
-                    b.order(b.get(tiff) == 'I' ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN);
-                    int tabla = tiff + b.getInt(tiff + 4);
-                    int entradas = b.getShort(tabla) & 0xFFFF;
-                    for (int n = 0; n < entradas; n++) {
-                        int entrada = tabla + 2 + n * 12;
-                        if (b.getShort(entrada) == 0x0112) return b.getShort(entrada + 8);
-                    }
-                    return 1;
-                }
+                if (exif) return orientacionTiff(foto, i + 10);
                 i += 2 + (b.getShort(i + 2) & 0xFFFF);
+            }
+            return 1;
+        } catch (IndexOutOfBoundsException e) {
+            return 1;
+        }
+    }
+
+    /** Lo mismo, si ya se sabe dónde empiezan los datos EXIF (en WEBP van en otro sitio). */
+    static int orientacionTiff(byte[] foto, int tiff) {
+        try {
+            ByteBuffer b = ByteBuffer.wrap(foto);
+            b.order(b.get(tiff) == 'I' ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN);
+            int tabla = tiff + b.getInt(tiff + 4);
+            int entradas = b.getShort(tabla) & 0xFFFF;
+            for (int n = 0; n < entradas; n++) {
+                int entrada = tabla + 2 + n * 12;
+                if (b.getShort(entrada) == 0x0112) return b.getShort(entrada + 8);
             }
             return 1;
         } catch (IndexOutOfBoundsException e) {

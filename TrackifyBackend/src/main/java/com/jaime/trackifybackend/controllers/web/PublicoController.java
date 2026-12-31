@@ -4,6 +4,7 @@ import com.jaime.trackifybackend.DTO.RegistroUsuarioDTO;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
 import com.jaime.trackifybackend.services.VerificacionService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,8 +19,11 @@ public class PublicoController {
 
     private final DetallesUsuarioService usuarioService;
     private final VerificacionService verificacionService;
+    private final String contacto;
 
-    public PublicoController(DetallesUsuarioService usuarioService, VerificacionService verificacionService) {
+    public PublicoController(DetallesUsuarioService usuarioService, VerificacionService verificacionService,
+                             @Value("${app.contacto:}") String contacto) {
+        this.contacto = contacto;
         this.usuarioService = usuarioService;
         this.verificacionService = verificacionService;
     }
@@ -30,7 +34,8 @@ public class PublicoController {
     }
 
     @GetMapping("/login")
-    public String login(Authentication auth) {
+    public String login(Authentication auth, Model model) {
+        model.addAttribute("contacto", contacto.isBlank() ? null : contacto);
         return usuarioService.usuarioActual(auth) != null ? "redirect:/panel" : "auth/login";
     }
 

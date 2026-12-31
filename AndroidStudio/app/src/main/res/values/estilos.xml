@@ -264,6 +264,11 @@
     </style>
 
     <!-- Esquinas de fotos y mapas -->
+    <!-- Foto de perfil -->
+    <style name="ShapeAppearance.Trackify.Redondo" parent="">
+        <item name="cornerSize">50%</item>
+    </style>
+
     <style name="ShapeAppearance.Trackify.Miniatura" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">12dp</item>

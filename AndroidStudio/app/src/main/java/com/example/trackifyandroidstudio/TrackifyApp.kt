@@ -55,6 +55,8 @@ class TrackifyApp : Application() {
         private var instancia: TrackifyApp? = null
         private var avisando = false
 
+        fun token(): String? = instancia?.let { SessionManager(it).obtenerToken() }
+
         /** Borra la sesión local y manda al login (se llama desde el interceptor de Retrofit). */
         fun sesionCaducada() {
             val app = instancia ?: return

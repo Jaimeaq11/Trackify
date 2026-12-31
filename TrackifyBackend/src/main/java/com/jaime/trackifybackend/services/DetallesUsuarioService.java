@@ -1,5 +1,6 @@
 package com.jaime.trackifybackend.services;
 
+import com.jaime.trackifybackend.comunidad.BorradosComunidad;
 import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.repositories.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,9 @@ public class DetallesUsuarioService implements UserDetailsService {
     @Autowired
     private ISubirArchivosService almacen;
 
+    @Autowired
+    private BorradosComunidad comunidad;
+
     public boolean existeEmail(String email) {
         return usuarioRepository.existsByEmail(email);
     }
@@ -83,6 +87,7 @@ public class DetallesUsuarioService implements UserDetailsService {
         fotos.add(usuario.getFotoURL());
         motoRepository.findByUsuarioOrderByIdAsc(usuario).forEach(m -> fotos.add(m.getFotoURL()));
 
+        comunidad.alEliminarCuenta(usuario.getId());
         dispositivoRepository.liberarDeUsuario(usuario);
         usuarioRepository.delete(usuario);
         usuarioRepository.flush();

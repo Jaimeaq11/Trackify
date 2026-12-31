@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Envía los correos de la app: verificar el correo al registrarse y recuperar la contraseña.
+ * Envía los correos de la app: verificar el correo al registrarse, recuperar la contraseña y avisar de denuncias.
  * - Con BREVO_API_KEY: por la API HTTP de Brevo (Render gratis bloquea los puertos SMTP).
  * - Sin ella: por Gmail SMTP (sirve en local).
  * Si no hay remitente configurado (en local o en los tests), no envía nada y deja el enlace
@@ -90,6 +90,23 @@ public class CorreoService {
                 </div>
                 """.formatted(saludo, enlace);
         enviar(para, "Confirma tu correo de Trackify", html, "verificación", enlace);
+    }
+
+    /** Para los administradores. No dice a quién ni quién: eso se ve en el panel. */
+    @Async
+    public void enviarDenuncia(String para, String motivo, String enlace) {
+        String html = """
+                <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0f172a">
+                  <h2 style="color:#0284c7">Trackify</h2>
+                  <p>Hay una denuncia nueva en la comunidad.</p>
+                  <p>Motivo: <strong>%s</strong></p>
+                  <p style="text-align:center;margin:28px 0">
+                    <a href="%s" style="background:#38bdf8;color:#062638;padding:12px 22px;border-radius:10px;
+                       text-decoration:none;font-weight:bold">Ver denuncias</a>
+                  </p>
+                </div>
+                """.formatted(motivo, enlace);
+        enviar(para, "Denuncia nueva en Trackify", html, "denuncia", enlace);
     }
 
     /** Si no hay correo configurado, deja el enlace en el log; si falla el envío, solo lo registra. */

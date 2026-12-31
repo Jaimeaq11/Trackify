@@ -188,7 +188,7 @@
                 android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:visibility="gone"
-                tools:text="Sigue sola al arrancar." />
+                tools:text="Se reanudará cuando arranques." />
 
             <Space
                 android:layout_width="1dp"

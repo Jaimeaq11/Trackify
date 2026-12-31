@@ -1,6 +1,7 @@
 package com.jaime.trackifybackend.services;
 
 import com.jaime.trackifybackend.DTO.NuevaRutaDTO.PuntoDTO;
+import com.jaime.trackifybackend.comunidad.BorradosComunidad;
 import com.jaime.trackifybackend.models.FotoRuta;
 import com.jaime.trackifybackend.models.Ruta;
 import com.jaime.trackifybackend.repositories.FotoRutaRepository;
@@ -30,13 +31,15 @@ public class RutaService {
     private final FotoRutaRepository fotoRutaRepository;
     private final ISubirArchivosService almacen;
     private final JdbcTemplate jdbc;
+    private final BorradosComunidad comunidad;
 
     public RutaService(RutaRepository rutaRepository, FotoRutaRepository fotoRutaRepository,
-                       ISubirArchivosService almacen, JdbcTemplate jdbc) {
+                       ISubirArchivosService almacen, JdbcTemplate jdbc, BorradosComunidad comunidad) {
         this.rutaRepository = rutaRepository;
         this.fotoRutaRepository = fotoRutaRepository;
         this.almacen = almacen;
         this.jdbc = jdbc;
+        this.comunidad = comunidad;
     }
 
     /**
@@ -75,10 +78,11 @@ public class RutaService {
         }
     }
 
-    /** Borra la ruta con sus puntos y sus fotos (también del almacén). */
+    /** Borra la ruta con sus puntos, su publicación y sus fotos (también del almacén). */
     @Transactional
     public void borrar(Ruta ruta) {
         List<String> urls = urls(fotoRutaRepository.findByRutaOrderByIdAsc(ruta));
+        comunidad.deRuta(ruta.getId(), ruta.getUsuario().getId());
         rutaRepository.delete(ruta);
         rutaRepository.flush();
         urls.forEach(almacen::borrar);
@@ -99,6 +103,7 @@ public class RutaService {
         FotoRuta f = new FotoRuta();
         f.setRuta(ruta);
         f.setUrl(almacen.subir(foto, "rutas"));
+        f.setLimpia(true); // el almacén las limpia al subirlas
         f.setMiniUrl(subirMiniatura(foto.getBytes()));
         return fotoRutaRepository.save(f);
     }

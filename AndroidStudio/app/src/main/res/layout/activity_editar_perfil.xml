@@ -102,7 +102,7 @@
                     android:layout_marginTop="24dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Nombre o alias">
+                    android:hint="Nombre o apodo">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etNombreEditar"
@@ -111,6 +111,26 @@
                         android:maxLines="1"
                         android:inputType="textPersonName|textCapWords"
                         android:maxLength="30" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilUsuarioEditar"
+                    style="@style/Widget.Trackify.Campo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:prefixText="\@"
+                    app:prefixTextAppearance="@style/TextAppearance.Trackify.BodyLarge"
+                    android:hint="Nombre de usuario"
+                    android:visibility="gone">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etUsuarioEditar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text|textNoSuggestions|textVisiblePassword"
+                        android:maxLength="20"
+                        android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -136,7 +156,7 @@
                     android:layout_height="wrap_content"
                     android:hint="Descripción"
                     app:counterEnabled="true"
-                    app:counterMaxLength="160">
+                    app:counterMaxLength="250">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBioEditar"
@@ -146,7 +166,7 @@
                         android:inputType="textMultiLine|textCapSentences"
                         android:gravity="top|start"
                         android:minLines="4"
-                        android:maxLength="160" />
+                        android:maxLength="250" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

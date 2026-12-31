@@ -43,6 +43,11 @@ class SessionManager(context: Context) {
             .apply()
     }
 
+    fun guardarPerfil(datos: DatosPerfil) =
+        actualizarPerfilLocal(datos.nombre, datos.pais, datos.biografia, datos.fotoURL)
+
+    fun obtenerPerfil() = DatosPerfil(obtenerNombre(), obtenerPais(), obtenerBiografia(), obtenerFotoUri())
+
     fun obtenerToken(): String? = prefs.getString("JWT_TOKEN", null)
 
     fun obtenerNombre(): String = prefs.getString("USER_NOMBRE", "") ?: ""
@@ -70,6 +75,18 @@ class SessionManager(context: Context) {
     fun añadirDispositivo(serie: String) = guardarDispositivos(obtenerDispositivos() + serie.uppercase())
 
     fun quitarDispositivo(serie: String) = guardarDispositivos(obtenerDispositivos() - serie.uppercase())
+
+    // ---------- Comunidad ----------
+
+    /** Lo último que ha dicho el servidor: solo para decidir qué se ofrece. Quien manda es él. */
+    fun guardarEnComunidad(dentro: Boolean, nombreUsuario: String? = null) {
+        prefs.edit().putBoolean("EN_COMUNIDAD", dentro).putString("NOMBRE_USUARIO", nombreUsuario).apply()
+    }
+
+    /** Sin la @; null si no está en la comunidad. */
+    fun nombreUsuario(): String? = prefs.getString("NOMBRE_USUARIO", null).takeIf { enComunidad() }
+
+    fun enComunidad(): Boolean = prefs.getBoolean("EN_COMUNIDAD", false)
 
     // ---------- Motos de la cuenta (para saber si hay que pedir una antes de grabar) ----------
 
@@ -101,5 +118,6 @@ class SessionManager(context: Context) {
 
     fun cerrarSesion() {
         prefs.edit().clear().apply()
+        Comunidad.olvidar()
     }
 }

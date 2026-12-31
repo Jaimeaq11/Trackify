@@ -190,7 +190,7 @@ class MotoDetalleActivity : AppCompatActivity() {
         }
         estado.pintarEstado(
             R.drawable.ic_cloud_off, "No se pudo cargar la moto",
-            "Comprueba tu conexión a internet e inténtalo de nuevo.", "Reintentar"
+            "Revisa tu conexión.", "Reintentar"
         ) { cargarMoto() }
     }
 

@@ -11,6 +11,11 @@
         android:title="Rutas" />
 
     <item
+        android:id="@+id/nav_comunidad"
+        android:icon="@drawable/ic_comunidad"
+        android:title="Comunidad" />
+
+    <item
         android:id="@+id/nav_estadisticas"
         android:icon="@drawable/ic_stats"
         android:title="Datos" />

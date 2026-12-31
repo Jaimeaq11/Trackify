@@ -59,12 +59,26 @@ data class AuthResponse(
     val onboardingCompletado: Boolean? = null
 )
 
-data class PerfilUpdateRequest(
+/** Lo que se edita del perfil. El servidor manda y recibe siempre los cuatro datos, nunca null. */
+data class DatosPerfil(
     val nombre: String,
     val pais: String,
     val biografia: String,
     val fotoURL: String
-)
+) {
+    fun recortado() = DatosPerfil(nombre.trim(), pais.trim(), biografia.trim(), fotoURL)
+
+    /**
+     * Lo escrito en el móvil, con lo del servidor en lo que no se ha tocado desde [antes]. Sin esto, cambiar
+     * solo el nombre en el móvil pisaba la descripción que se hubiera puesto en la web.
+     */
+    fun conLoDelServidor(antes: DatosPerfil, servidor: DatosPerfil) = DatosPerfil(
+        if (nombre == antes.nombre) servidor.nombre else nombre,
+        if (pais == antes.pais) servidor.pais else pais,
+        if (biografia == antes.biografia) servidor.biografia else biografia,
+        if (fotoURL == antes.fotoURL) servidor.fotoURL else fotoURL
+    )
+}
 
 // 1. Clases con los mismos nombres que tu NuevaRutaDTO en IntelliJ
 data class NuevaRutaRequest(
@@ -268,10 +282,14 @@ interface TrackifyApi {
     @POST("api/auth/reenviar-verificacion")
     fun reenviarVerificacion(@Body request: ReenviarVerificacionRequest): Call<Void>
 
+    /** El perfil como está ahora: se puede haber cambiado en la web. */
+    @GET("api/usuario/perfil")
+    fun obtenerPerfil(@Header("Authorization") bearerToken: String): Call<DatosPerfil>
+
     @PUT("api/usuario/perfil")
     fun actualizarPerfil(
         @Header("Authorization") bearerToken: String,
-        @Body perfil: PerfilUpdateRequest
+        @Body perfil: DatosPerfil
     ): Call<Void>
 
     @DELETE("api/usuario")
@@ -393,20 +411,30 @@ object RetrofitClient {
         respuesta
     }
 
-    val api: TrackifyApi by lazy {
-        Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(
-                OkHttpClient.Builder()
-                    .addInterceptor(interceptorSesion)
-                    // Render (plan gratis) duerme el servidor y tarda hasta ~1 min en despertar
-                    .connectTimeout(60, TimeUnit.SECONDS)
-                    .readTimeout(60, TimeUnit.SECONDS)
-                    .writeTimeout(60, TimeUnit.SECONDS)
-                    .build()
-            )
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(TrackifyApi::class.java)
+    private val cliente = OkHttpClient.Builder()
+        .addInterceptor(interceptorSesion)
+        // Render (plan gratis) duerme el servidor y tarda hasta ~1 min en despertar
+        .connectTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(60, TimeUnit.SECONDS)
+        .build()
+
+    private fun retrofit(cliente: OkHttpClient) = Retrofit.Builder()
+        .baseUrl(BASE_URL)
+        .client(cliente)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    val api: TrackifyApi by lazy { retrofit(cliente).create(TrackifyApi::class.java) }
+
+    /** Todas sus llamadas llevan el token: se pone aquí, antes del interceptor que mira si ha caducado. */
+    val comunidad: ComunidadApi by lazy {
+        val conToken = cliente.newBuilder().apply {
+            interceptors().add(0, Interceptor { chain ->
+                val token = TrackifyApp.token().orEmpty()
+                chain.proceed(chain.request().newBuilder().header("Authorization", "Bearer $token").build())
+            })
+        }.build()
+        retrofit(conToken).create(ComunidadApi::class.java)
     }
 }

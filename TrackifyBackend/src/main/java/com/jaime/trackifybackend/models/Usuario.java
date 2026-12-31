@@ -1,6 +1,7 @@
 package com.jaime.trackifybackend.models;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import lombok.ToString;
 import lombok.EqualsAndHashCode;
 
@@ -69,6 +70,26 @@ public class Usuario {
 
     /** Día en que se creó la cuenta (las cuentas antiguas lo tienen vacío). */
     private LocalDate fechaRegistro;
+
+    // ---------- Comunidad ----------
+
+    /** El @usuario, en minúsculas; vacío mientras no entre en la comunidad. */
+    @Column(unique = true, length = 20)
+    private String nombreUsuario;
+
+    /** Cuándo entró en la comunidad; vacío si no está. */
+    private LocalDateTime comunidadDesde;
+
+    /** Versión de las normas que aceptó. */
+    private Integer normasAceptadas;
+
+    /** Un admin le ha echado de la comunidad: sigue usando la app, pero ni ve ni le ven. */
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean comunidadSuspendida = false;
+
+    /** Cualquiera de la comunidad ve lo que publica, sin tener que aceptarle. */
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean cuentaPublica = false;
 
     @PrePersist
     void alCrear() {

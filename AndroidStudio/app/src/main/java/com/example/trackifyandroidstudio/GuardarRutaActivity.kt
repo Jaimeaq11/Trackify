@@ -402,7 +402,7 @@ class GuardarRutaActivity : AppCompatActivity() {
         espera.esperando(titulo)
         masTarde = Runnable {
             espera.esperando(
-                titulo, "Está tardando. Puedes dejarla en el móvil y se subirá sola.",
+                titulo, "Está tardando más de lo normal. Puedes dejarla en el móvil y se subirá más tarde.",
                 secundario = DialogoEspera.Boton("Subir más tarde") { llamada.cancel() }
             )
         }

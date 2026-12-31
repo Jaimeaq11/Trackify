@@ -1,6 +1,7 @@
 package com.example.trackifyandroidstudio
 
 import androidx.appcompat.content.res.AppCompatResources
+import android.app.Activity
 import android.graphics.drawable.Drawable
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.color.MaterialColors
@@ -133,6 +134,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private val guardarRutaLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { resultado -> alVolverDeGuardar(resultado.data) }
+
+    private val publicarRutaLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { if (it.resultCode == Activity.RESULT_OK) mostrarMensaje("Ruta publicada") }
 
     /** Datos y estado de los sensores del móvil (solo cuando la ruta se graba con él). */
     private val observadorMovil = object : ObservadorFuente {
@@ -498,7 +503,7 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         when {
             enPausa -> {
                 mostrarEstado("Ruta en pausa", R.color.md_theme_onSurfaceVariant)
-                tvAvisoParada.text = "Sigue sola al arrancar. ${avisoEnParada(GrabacionRuta.origen)}."
+                tvAvisoParada.text = "Se reanudará cuando arranques. ${avisoEnParada(GrabacionRuta.origen)}."
             }
             GrabacionRuta.subiendo -> mostrarEstado("Guardando la ruta…", R.color.md_theme_onSurfaceVariant)
             GrabacionRuta.pendiente -> mostrarEstado("Ruta sin guardar", R.color.md_theme_error)
@@ -523,11 +528,11 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
             grabando -> mostrarEstado(fuente.textoEstado, R.color.md_theme_onSurfaceVariant)
             conMovil -> mostrarEstado(
                 "Listo para salir", R.color.estado_listo,
-                if (SensoresMovil.tieneGiroscopio) "Se graba con el GPS del móvil"
+                if (SensoresMovil.tieneGiroscopio) "Grabarás con el GPS del móvil"
                 else "Sin inclinación: este móvil no tiene giróscopo"
             )
             !tieneDispositivos() -> mostrarEstado(
-                "Falta el dispositivo", R.color.md_theme_onSurfaceVariant, "Va montado en la moto y se vincula una vez"
+                "Falta el dispositivo", R.color.md_theme_onSurfaceVariant, "Móntalo en la moto y vincúlalo una vez"
             )
             ConexionBle.estaConectado -> mostrarEstado(
                 "Listo para salir", R.color.estado_listo, "Dispositivo conectado", conectado = true
@@ -854,8 +859,14 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
         val mensaje = datos?.getStringExtra(GuardarRutaActivity.EXTRA_MENSAJE) ?: return
         @Suppress("DEPRECATION")
         val ruta = datos.getSerializableExtra(GuardarRutaActivity.EXTRA_RUTA) as? RutaResponse
-        if (ruta == null) mostrarMensaje(mensaje) else mostrarMensaje(mensaje, accion = "Ver ruta") {
-            startActivity(Intent(requireContext(), RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, ruta))
+        when {
+            ruta == null -> mostrarMensaje(mensaje) // aún sin subir: no se puede publicar
+            SessionManager(requireContext()).enComunidad() -> mostrarMensaje(mensaje, accion = "Publicar") {
+                publicarRutaLauncher.launch(PublicarRutaActivity.intent(requireContext(), ruta.id))
+            }
+            else -> mostrarMensaje(mensaje, accion = "Ver ruta") {
+                startActivity(Intent(requireContext(), RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, ruta))
+            }
         }
     }
 
