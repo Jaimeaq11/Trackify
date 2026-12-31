@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una cifra de fila_comunidad.xml: el número y, debajo, qué cuenta -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center"
+    android:minHeight="56dp"
+    android:orientation="vertical">
+
+    <!-- El alto mínimo deja que la letra vuelva a crecer si la cifra se acorta -->
+    <TextView
+        android:id="@+id/tvCifraValor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:minHeight="28sp"
+        android:textAppearance="@style/TextAppearance.Trackify.Pantalla"
+        android:textSize="22sp"
+        app:autoSizeMaxTextSize="22sp"
+        app:autoSizeMinTextSize="11sp"
+        app:autoSizeTextType="uniform" />
+
+    <TextView
+        android:id="@+id/tvCifraNombre"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:minHeight="18sp"
+        android:textAppearance="@style/TextAppearance.Trackify.Etiqueta"
+        app:autoSizeMaxTextSize="13sp"
+        app:autoSizeMinTextSize="9sp"
+        app:autoSizeTextType="uniform" />
+</LinearLayout>

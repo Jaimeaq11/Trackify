@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/nav_telemetria"
-        android:icon="@drawable/ic_telemetry"
-        android:title="Grabar" />
+        android:id="@+id/nav_inicio"
+        android:icon="@drawable/ic_inicio"
+        android:title="Inicio" />
 
     <item
         android:id="@+id/nav_rutas"
         android:icon="@drawable/ic_routes"
         android:title="Rutas" />
 
+    <!-- Sin icono ni texto: lo que se ve es el círculo de activity_main, que va encima -->
     <item
-        android:id="@+id/nav_comunidad"
-        android:icon="@drawable/ic_comunidad"
-        android:title="Comunidad" />
+        android:id="@+id/nav_telemetria"
+        android:title=""
+        app:contentDescription="Grabar" />
 
     <item
         android:id="@+id/nav_estadisticas"

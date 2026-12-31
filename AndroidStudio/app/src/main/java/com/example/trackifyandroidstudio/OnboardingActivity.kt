@@ -38,13 +38,21 @@ import retrofit2.Response
  */
 class OnboardingActivity : AppCompatActivity() {
 
-    private enum class Paso(val layout: Int) {
+    internal enum class Paso(val layout: Int) {
         NOMBRE(R.layout.page_onboarding_nombre),
         MOTO(R.layout.page_onboarding_moto),
         FOTO(R.layout.page_onboarding_foto),
         PAIS(R.layout.page_onboarding_pais),
         BIO(R.layout.page_onboarding_bio),
-        PERMISOS(R.layout.page_onboarding_permisos)
+        COMUNIDAD(R.layout.page_onboarding_comunidad),
+        PERMISOS(R.layout.page_onboarding_permisos);
+
+        /** Lo que pone el botón de abajo. */
+        fun boton(enComunidad: Boolean) = when {
+            this == PERMISOS -> "Empezar"
+            this == COMUNIDAD && !enComunidad -> "Elegir mi @usuario"
+            else -> "Continuar"
+        }
     }
 
     private var nombreInput = ""
@@ -71,6 +79,13 @@ class OnboardingActivity : AppCompatActivity() {
     private val selectorFoto = SelectorFotoPerfil(this) { foto ->
         fotoUriInput = foto
         ivPreviewRef?.let { mostrarFoto(it) }
+    }
+
+    /** Lo que ha dicho el servidor, si está dentro. La sesión no guarda a quien está suspendido o tiene normas nuevas por aceptar. */
+    private var yaDentro: Estado? = null
+    private val entrarComunidad = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (Paso.entries[actual] != Paso.COMUNIDAD) return@registerForActivityResult
+        if (it.resultCode == RESULT_OK) siguiente() else comprobarComunidad()
     }
 
     private var pedidoEnMs = 0L
@@ -154,7 +169,11 @@ class OnboardingActivity : AppCompatActivity() {
         btnSaltar.setOnClickListener { guardarYEntrar() }
         btnAnterior.setOnClickListener { anterior() }
         btnSiguiente.setOnClickListener {
-            if (Paso.entries[actual] == Paso.MOTO) guardarMoto() else siguiente()
+            when (Paso.entries[actual]) {
+                Paso.MOTO -> guardarMoto()
+                Paso.COMUNIDAD -> if (enComunidad()) siguiente() else entrarComunidad.launch(EntrarComunidadActivity.intent(this))
+                else -> siguiente()
+            }
         }
     }
 
@@ -199,10 +218,41 @@ class OnboardingActivity : AppCompatActivity() {
         progress.contentDescription = "Paso ${posicion + 1} de ${paginas.size}"
         alVolver.isEnabled = posicion > 0
         btnAnterior.isVisible = posicion > 0
-        btnSiguiente.text = textoSiguiente(posicion)
+        btnSiguiente.text = textoSiguiente()
+        if (Paso.entries[posicion] == Paso.COMUNIDAD) {
+            pintarComunidad()
+            comprobarComunidad()
+        }
     }
 
-    private fun textoSiguiente(posicion: Int) = if (posicion == Paso.entries.lastIndex) "Empezar" else "Continuar"
+    private fun textoSiguiente() = Paso.entries[actual].boton(enComunidad())
+
+    private fun enComunidad() = yaDentro != null || SessionManager(this).enComunidad()
+
+    private fun pintarComunidad() {
+        if (!enComunidad()) return // el layout ya viene con la pregunta
+        val nombre = yaDentro?.nombreUsuario ?: SessionManager(this).nombreUsuario()
+        findViewById<TextView>(R.id.tvOnbComunidadTitulo).text = "Ya estás dentro" + nombre?.let { ": @$it" }.orEmpty()
+        findViewById<TextView>(R.id.tvOnbComunidadTexto).text = "Lo que ven los demás se cambia en Ajustes › Comunidad."
+        findViewById<View>(R.id.btnOnbAhoraNo).isVisible = false
+    }
+
+    /**
+     * Puede estar dentro sin que el móvil lo sepa: si se perdió la respuesta al entrar, o si es una cuenta que ya había entrado.
+     * Solo cuenta el sí: un "no" que llegue tarde puede ser de antes de entrar. Sin conexión, todo sigue igual.
+     */
+    private fun comprobarComunidad() {
+        if (enComunidad()) return
+        RetrofitClient.comunidad.estado().responder(this, alFallar = {}) { estado ->
+            if (estado?.dentro != true) return@responder
+            yaDentro = estado
+            Comunidad.guardar(this, estado)
+            if (Paso.entries[actual] == Paso.COMUNIDAD) {
+                pintarComunidad()
+                btnSiguiente.text = textoSiguiente()
+            }
+        }
+    }
 
     private fun anterior() {
         if (btnAnterior.isEnabled) mostrarPaso(actual - 1)
@@ -253,7 +303,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun ocupar(si: Boolean) {
         listOf(btnSiguiente, btnAnterior, btnSaltar).forEach { it.isEnabled = !si }
-        btnSiguiente.text = if (si) "Guardando moto…" else textoSiguiente(actual)
+        btnSiguiente.text = if (si) "Guardando moto…" else textoSiguiente()
     }
 
     private fun avisar(texto: String) =
@@ -389,6 +439,7 @@ class OnboardingActivity : AppCompatActivity() {
                 etBio.setText(bioInput)
                 etBio.doAfterTextChanged { bioInput = it?.toString().orEmpty() }
             }
+            Paso.COMUNIDAD -> pagina.findViewById<View>(R.id.btnOnbAhoraNo).setOnClickListener { siguiente() }
             Paso.PERMISOS -> Unit // se prepara con la página ya puesta en la pantalla
         }
     }

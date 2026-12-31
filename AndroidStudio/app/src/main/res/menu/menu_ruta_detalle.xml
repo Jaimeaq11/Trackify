@@ -1,15 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/accion_publicar_ruta"
-        android:title="Publicar ruta" />
-
-    <item
-        android:id="@+id/accion_dejar_de_publicar"
-        android:title="Dejar de publicar"
-        android:visible="false" />
-
-    <item
         android:id="@+id/accion_compartir_imagen"
         android:title="Compartir imagen" />
 

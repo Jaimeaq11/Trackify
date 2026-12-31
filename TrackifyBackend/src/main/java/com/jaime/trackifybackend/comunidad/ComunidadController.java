@@ -14,7 +14,8 @@ import java.util.List;
 @RequestMapping("/api/comunidad")
 public class ComunidadController {
 
-    public record Entrada(String nombreUsuario, Boolean mayorDe16, Integer normas) {
+    /** Sin "publica", la cuenta nace privada. */
+    public record Entrada(String nombreUsuario, Boolean mayorDe16, Integer normas, Boolean publica) {
     }
 
     public record NombreUsuario(String nombreUsuario) {
@@ -61,7 +62,14 @@ public class ComunidadController {
 
     @PostMapping("/entrar")
     public Estado entrar(@RequestBody Entrada e, Authentication auth) {
-        return miembros.entrar(acceso.usuario(auth), e.nombreUsuario(), Boolean.TRUE.equals(e.mayorDe16()), e.normas());
+        return miembros.entrar(acceso.usuario(auth), e.nombreUsuario(), Boolean.TRUE.equals(e.mayorDe16()), e.normas(),
+                Boolean.TRUE.equals(e.publica()));
+    }
+
+    /** Se pregunta mientras se escribe, también antes de entrar. */
+    @GetMapping("/nombre-libre")
+    public NombreLibre nombreLibre(@RequestParam String nombre, Authentication auth) {
+        return miembros.nombreLibre(acceso.usuario(auth), nombre);
     }
 
     @DeleteMapping("/salir")
@@ -122,14 +130,10 @@ public class ComunidadController {
         return publicaciones.ver(acceso.miembro(auth), id);
     }
 
-    @GetMapping("/rutas/{id}/vista-previa")
-    public VistaPrevia vistaPrevia(@PathVariable Long id, Authentication auth) {
-        return publicaciones.vistaPrevia(acceso.miembro(auth), id);
-    }
-
+    /** Sin pedir ser miembro, como dejarDePublicar: para esconder una hay que poder ver que está publicada. */
     @GetMapping("/rutas/{id}/publicacion")
     public Publicada estaPublicada(@PathVariable Long id, Authentication auth) {
-        return publicaciones.estaPublicada(acceso.miembro(auth), id);
+        return publicaciones.estaPublicada(acceso.usuario(auth), id);
     }
 
     @PutMapping("/rutas/{id}/publicacion")
@@ -137,10 +141,11 @@ public class ComunidadController {
         return publicaciones.publicar(acceso.miembro(auth), id, p.ensenarInclinacion());
     }
 
+    /** Sin pedir ser miembro: esconder lo suyo se puede siempre. */
     @DeleteMapping("/rutas/{id}/publicacion")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void dejarDePublicar(@PathVariable Long id, Authentication auth) {
-        publicaciones.dejarDePublicar(acceso.miembro(auth), id);
+        publicaciones.dejarDePublicar(acceso.usuario(auth), id);
     }
 
     @GetMapping("/publicaciones/{id}/me-gusta")

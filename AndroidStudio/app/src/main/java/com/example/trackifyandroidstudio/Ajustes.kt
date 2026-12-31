@@ -19,7 +19,7 @@ object Ajustes {
     private const val AHORRO_ACEPTADO = "ahorro_aceptado"
     private const val AVISO_MOTO_CERRADO = "aviso_moto_cerrado"
     private const val AVISO_GPX_VISTO = "aviso_gpx_visto"
-    private const val ENSENAR_INCLINACION = "ensenar_inclinacion"
+    private const val VISIBILIDAD_NUEVAS = "visibilidad_nuevas"
 
     private fun prefs(context: Context) = context.getSharedPreferences("trackify_ajustes", Context.MODE_PRIVATE)
 
@@ -68,12 +68,15 @@ object Ajustes {
         prefs(context).edit().putBoolean(AVISO_GPX_VISTO, true).apply()
     }
 
-    /** Lo último que eligió al publicar una ruta. */
-    fun ensenarInclinacion(context: Context): Boolean = prefs(context).getBoolean(ENSENAR_INCLINACION, true)
+    /** Quién ve las rutas que se guarden a partir de ahora, si no se elige otra cosa. Cada cuenta, lo suyo. */
+    fun visibilidadNuevas(context: Context): Visibilidad =
+        visibilidadDesdeTexto(prefs(context).getString(claveVisibilidad(context), null)) ?: Visibilidad(true, true)
 
-    fun guardarEnsenarInclinacion(context: Context, ensenar: Boolean) {
-        prefs(context).edit().putBoolean(ENSENAR_INCLINACION, ensenar).apply()
+    fun guardarVisibilidadNuevas(context: Context, visibilidad: Visibilidad) {
+        prefs(context).edit().putString(claveVisibilidad(context), visibilidad.aTexto()).apply()
     }
+
+    private fun claveVisibilidad(context: Context) = "${VISIBILIDAD_NUEVAS}_${SessionManager(context).obtenerEmail().lowercase()}"
 
     fun aplicarTema(context: Context) {
         val oscuro = modoOscuro(context)

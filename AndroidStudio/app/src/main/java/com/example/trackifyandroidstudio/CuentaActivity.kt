@@ -47,12 +47,14 @@ class CuentaActivity : AppCompatActivity() {
             avisarRutaSinTerminar(this, "Guárdala o descártala antes de cerrar sesión.")
             return
         }
+        val porRetirar = RutasPendientes.almacen(this).de(sessionManager.obtenerEmail()).any { it.retirar }
         MaterialAlertDialogBuilder(this)
             .setTitle("¿Cerrar sesión?")
             .setMessage(
                 "Tendrás que volver a iniciar sesión para registrar y ver tus rutas." +
-                    if (RutasPendientes.lista(this).isEmpty()) "" else
-                        "\n\nTienes rutas sin subir: se quedan en este móvil y se subirán cuando vuelvas a entrar con esta cuenta."
+                    (if (RutasPendientes.lista(this).all { it.noPublicada }) "" else
+                        "\n\nTienes rutas sin subir: se quedan en este móvil y se subirán cuando vuelvas a entrar con esta cuenta.") +
+                    if (porRetirar) "\n\nUna ruta que no querías publicar puede seguir viéndose hasta que vuelvas a entrar." else ""
             )
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Cerrar sesión") { _, _ ->

@@ -48,7 +48,7 @@ fun menuPublicacion(pantalla: Activity, boton: View, publicacion: PublicacionVis
             HojaDenuncia(pantalla, "Denunciar esta ruta", { motivo, comentario ->
                 NuevaDenuncia(motivo, comentario, publicacionId = publicacion.id)
             }) {
-                publicacion.id?.let(Comunidad::quitar)
+                Comunidad.quitar(publicacion.id)
                 avisar("Denuncia enviada. Ya no verás esta ruta.")
                 alDenunciar()
             }.abrir()
@@ -60,7 +60,7 @@ fun menuPublicacion(pantalla: Activity, boton: View, publicacion: PublicacionVis
 
 /**
  * Las rutas publicadas de una lista que se carga por páginas. [cabecera] es la primera fila (el perfil de alguien).
- * [conAutor]: tocar a quien publica lleva a su perfil; en su propio perfil no hace falta.
+ * [conAutor]: quién publica, que lleva a su perfil, y ⋯. En su propio perfil no salen: para denunciar una ruta, se abre.
  */
 class PublicacionAdapter(
     private val cabecera: View?,
@@ -112,7 +112,18 @@ class PublicacionAdapter(
             return Fila(cabecera)
         }
         val layout = if (viewType == PIE) R.layout.item_pie_lista else R.layout.item_publicacion
-        return Fila(LayoutInflater.from(parent.context).inflate(layout, parent, false))
+        val vista = LayoutInflater.from(parent.context).inflate(layout, parent, false)
+        if (viewType == PUBLICACION && !conAutor) quitarAutor(vista)
+        return Fila(vista)
+    }
+
+    private fun quitarAutor(vista: View) {
+        val dp = vista.resources.displayMetrics.density
+        vista.findViewById<View>(R.id.cabeceraPublicacion).isVisible = false
+        vista.findViewById<View>(R.id.zonaPublicacion).updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            height = (150 * dp).toInt()
+            topMargin = (12 * dp).toInt()
+        }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
@@ -139,9 +150,9 @@ class PublicacionAdapter(
 
     private fun pintarTarjeta(vista: View, p: PublicacionVista) {
         val contexto = vista.context
-        vista.findViewById<View>(R.id.filaAutor).pintarAutor(
-            p.autor, if (conAutor) ({ contexto.startActivity(PerfilMoteroActivity.intent(contexto, p.autor.nombreUsuario)) }) else null
-        )
+        if (conAutor) vista.findViewById<View>(R.id.filaAutor).pintarAutor(p.autor) {
+            contexto.startActivity(PerfilMoteroActivity.intent(contexto, p.autor.nombreUsuario))
+        }
 
         val conMapa = tramosPublicos(p.trazada).isNotEmpty()
         vista.findViewById<View>(R.id.zonaPublicacion).isVisible = conMapa || p.fotos.isNotEmpty()
@@ -180,7 +191,7 @@ class PublicacionAdapter(
     private fun pintarBotones(vista: View, p: PublicacionVista) {
         val contexto = vista.context
         vista.findViewById<View>(R.id.tarjetaPublicacion).setOnClickListener {
-            p.id?.let { id -> contexto.startActivity(PublicacionActivity.intent(contexto, id)) }
+            contexto.startActivity(PublicacionActivity.intent(contexto, p.id))
         }
         vista.findViewById<View>(R.id.btnMasPublicacion).apply {
             visibility = if (p.autor.relacion == Relacion.YO) View.INVISIBLE else View.VISIBLE

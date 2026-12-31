@@ -253,9 +253,22 @@ class RutaControllerTest extends ApiTestBase {
         assertThat(segunda).isEqualTo(primera);
         mockMvc.perform(get("/api/rutas").header("Authorization", bearer(token)))
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].claveSubida").doesNotExist());
+                .andExpect(jsonPath("$[0].claveSubida").value(clave));
         mockMvc.perform(get("/api/rutas/{id}/puntos", primera).header("Authorization", bearer(token)))
                 .andExpect(jsonPath("$", hasSize(3)));
+    }
+
+    /** La app la usa para reconocer una ruta que aún tiene en su cola. */
+    @Test
+    void alEditarTambienVuelveLaClave() throws Exception {
+        String token = registrarNuevo();
+        String clave = java.util.UUID.randomUUID().toString();
+        String id = postRuta(token, rutaConClave("Con clave", clave))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        mockMvc.perform(put("/api/rutas/{id}", id).header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"nombre\": \"Otro\", \"descripcion\": \"\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.claveSubida").value(clave));
     }
 
     @Test

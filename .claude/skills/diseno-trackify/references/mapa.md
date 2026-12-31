@@ -1,7 +1,7 @@
 # Mapa de la app: el sitio de cada botón
 
 Cada acción tiene **un solo sitio**. Antes de añadir, mover o quitar un botón, un ajuste o un dato, búscalo aquí; al
-terminar, actualiza la fila en el mismo commit. La app sigue este mapa; la web tiene el suyo en `diseno-web-trackify/references/mapa-web.md` (diseño aprobado, todavía sin implementar).
+terminar, actualiza la fila en el mismo commit. La app sigue este mapa; la web tiene el suyo en `diseno-web-trackify/references/mapa-web.md`.
 
 Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (menú arriba a la derecha), **en su sección**
 (pegado a lo que afecta).
@@ -10,6 +10,15 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 
 | Pantalla | Acción | Zona |
 |---|---|---|
+| Inicio | Buscar moteros; solicitudes, con un punto si hay alguna (también en la pestaña) | Arriba, iconos; solo en la comunidad |
+| | Abrir una ruta; abrir el perfil de quien la publica | Tocar la tarjeta; tocar su nombre |
+| | Me gusta | Corazón, abajo a la derecha de la tarjeta |
+| | Denunciar una ruta | ⋯ de la tarjeta, solo en las de otros (abre una hoja) |
+| | Recargar; ver más | Deslizar hacia abajo; sola al llegar al final |
+| | Buscar moteros o invitar a un amigo, si aún no hay rutas | En el centro |
+| | Entrar en la comunidad, si no ha entrado | Tarjeta de arriba |
+| | Abrir una de sus tres últimas rutas, si no ha entrado; verlas todas | Debajo, tocar la tarjeta; «Ver todas», que lleva a Rutas |
+| | Leer las normas, si está suspendido o si han cambiado; reintentar, si falla | En el centro |
 | Grabar, antes de salir | Elegir Móvil o Dispositivo | En su sección, encima del botón |
 | | Ver dónde estás (el móvil o el dispositivo, según lo elegido); con Móvil, activar la ubicación si falta | Mapa de arriba; el botón «Activar», en el sitio del mapa |
 | | Vincular dispositivo, si se elige y no hay ninguno | Entre el selector y el botón; lleva a Perfil |
@@ -30,28 +39,27 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Saber que la ruta lleva 3 min sin GPS («Sin señal GPS desde las 18:22») y qué hacer | Otra notificación, con sonido una vez; se quita sola al volver la señal |
 | | Añadir la moto, si no tiene ninguna | Otra notificación, una sola vez, al día siguiente del registro por la tarde |
 | | Volver a la app | Tocarla |
-| Aviso al guardar una ruta ya subida | Publicarla, si está en la comunidad; si no, verla | Acción del aviso de abajo («Publicar» o «Ver ruta») |
+| Aviso al guardar una ruta ya subida | Verla | «Ver ruta», en el aviso de abajo. Sale en Inicio si se publica y en Rutas si no |
 | Pestañita (ruta minimizada) | Volver a la ruta | Flecha a la izquierda |
 | | Descartar la ruta | Papelera a la derecha, con confirmación |
 | Rutas | Buscar; filtrar y ordenar | Arriba (el filtro abre una hoja) |
 | | Saber con qué se grabó (icono de móvil o de chip) y, si hay rutas de más de una moto, con cuál | En la tarjeta, junto a la fecha |
+| | Saber que una ruta solo la ve su dueño | Candado en la tarjeta, junto a la fecha; solo en la comunidad |
 | | Abrir una ruta | Tocar la tarjeta |
-| | Saber que hay rutas sin subir y subirlas ya | Aviso fijo encima de la lista, con «Subir» |
-| | Ver cuáles son y borrar alguna | Tocar ese aviso (abre una hoja); papelera en cada una, con confirmación |
+| | Saber que hay rutas sin subir o sin publicar y subirlas ya | Aviso fijo encima de la lista, con «Subir» |
+| | Ver cuáles son; borrar una, no publicarla o borrar las fotos que falten | Tocar ese aviso (abre una hoja); papelera en cada una, con confirmación |
+| | Saber que una ruta no se ha publicado y qué hacer | El mismo aviso y su hoja; la papelera solo quita el aviso |
 | | Recargar | Deslizar hacia abajo |
-| Comunidad | Buscar moteros; solicitudes, con un punto si hay alguna (también en la pestaña) | Arriba, iconos |
-| | Abrir una ruta; abrir el perfil de quien la publica | Tocar la tarjeta; tocar su nombre |
-| | Me gusta | Corazón, abajo a la derecha de la tarjeta |
-| | Denunciar una ruta | ⋯ de la tarjeta (abre una hoja) |
-| | Recargar; ver más | Deslizar hacia abajo; sola al llegar al final |
-| | Entrar en la comunidad, buscar moteros o invitar a un amigo | En el centro, si no ha entrado o si aún no hay rutas |
 | Datos | Cambiar entre Resumen y Récords | Arriba del todo |
 | | Elegir periodo (cada apartado, el suyo) | Arriba, bajo el selector |
 | | Abrir la ruta de un récord | Tocar el lado de la inclinación, con el nombre de la ruta en azul, o la fila del récord. Velocidad máxima e inclinación abren el mapa en el punto donde se hicieron; las otras dos, el detalle |
-| Perfil | Editar perfil; Ajustes | Arriba, iconos |
-| | Ver su @usuario, rutas publicadas, km, seguidores y seguidos, si está en la comunidad | Bajo la foto; tocar la cifra abre la lista |
+| Perfil | Editar perfil; Ajustes | Arriba, iconos fijos; editar, también tocando la foto |
+| | Ver su @usuario y, con un candado, si la cuenta es privada | De título, si está en la comunidad |
+| | Ver cuántas rutas ha publicado, sus seguidores y seguidos | Junto a la foto, si está en la comunidad. Rutas baja a «Publicadas»; las otras dos abren la lista |
 | | Abrir una moto | Tocar la tarjeta |
-| | Añadir moto | Al final de Mis motos |
+| | Añadir moto | «Añadir», junto al título «Mis motos» |
+| | Abrir una ruta publicada; me gusta | En «Publicadas», al final: tocar la tarjeta; corazón |
+| | Reintentar, si no cargan las motos o las publicadas | En su sección |
 
 ## Pantallas que se abren desde otra
 
@@ -60,6 +68,8 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Guardar ruta | Seguir grabando | Arriba a la izquierda |
 | | Cambiar el nombre | Arriba, haciendo de título, con línea azul y lápiz |
 | | Moto (si hay varias y se graba con el móvil), descripción y fotos | Una fila para cada cosa, en la tarjeta de debajo de los datos |
+| | Quién ve la ruta y si se enseña la inclinación | Fila «Visibilidad», bajo las fotos, solo en la comunidad (abre una hoja) |
+| | Cambiar lo que sale por defecto | En esa hoja; lleva a Ajustes › Comunidad |
 | | Guardar ruta | Abajo |
 | | Ver cómo va la subida de la ruta y las fotos; si tarda más de 10 s, «Subir más tarde» | Pop up al pulsar «Guardar ruta» |
 | | Descartar ruta | Debajo de Guardar, en rojo |
@@ -69,7 +79,6 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Ver todas las curvas con su velocidad y kilómetro, de la más inclinada a la menos | «Ver todas las curvas», en esa tarjeta (abre una hoja) |
 | | Ir a una curva | Tocarla en la tarjeta o en la hoja: abre el mapa grande en ella |
 | | Añadir fotos | En Fotos |
-| | Publicar la ruta en la comunidad (si no ha entrado, le lleva a entrar) o dejar de publicarla, con confirmación | ⋯, lo primero |
 | | Compartir una imagen con la trazada y los datos; exportar el GPX, con aviso la primera vez de que lleva el recorrido exacto | ⋯, encima de Editar |
 | | Elegir la imagen sin fondo o con fondo, verla, compartirla o guardarla en la galería | Hoja que abre «Compartir imagen» |
 | | Editar; eliminar | ⋯ |
@@ -85,14 +94,12 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Editar perfil, ruta o moto | Cerrar sin guardar | ✕ arriba a la izquierda |
 | | Marca y modelo, con sugerencias | En su campo (también en la bienvenida) |
 | | Añadir moto, en Editar ruta y sin ninguna moto | En el campo Moto |
+| | Quién ve la ruta, en Editar ruta: publicarla, o dejar de publicarla con confirmación | Fila «Visibilidad», la misma de Guardar ruta; necesita conexión |
 | | Cambiar foto | En la foto |
 | | Guardar | Abajo |
-| | Cambiar el @usuario, solo si está en la comunidad | Editar perfil, debajo del nombre |
-| Publicar ruta | Ver cómo la verán los demás | Todo el contenido, encima del botón |
-| | Saber que se ve dónde empieza y acaba, si no hay sitios ocultos | Tarjeta bajo el mapa, con «Ocultarla» |
-| | Enseñar o no la inclinación máxima (se recuerda) | Interruptor, al final |
-| | Publicar ruta | Abajo; ✕ para cerrar |
-| Entrar en la comunidad | Qué es, @usuario, 16 años y normas, y ocultar la casa | Un paso cada uno; se abre desde la pestaña Comunidad, al ir a publicar o en Ajustes › Comunidad |
+| | Cambiar el @usuario, solo si está en la comunidad, y saber si está libre | Editar perfil, debajo del nombre |
+| Entrar en la comunidad | Qué es, @usuario, 16 años y normas, y ocultar la casa | Un paso cada uno; se abre desde Inicio, la bienvenida o Ajustes › Comunidad |
+| | Saber si el @usuario está libre; cuenta pública o privada (sale privada) | En el paso del @usuario |
 | | Seguir; dejar la casa para otro momento («Ahora no») | Abajo |
 | Perfil de otro | Seguir; dejar de seguir o cancelar la solicitud, con confirmación | Botón bajo sus cifras |
 | | Bloquear, con confirmación; denunciar | ⋯ arriba a la derecha |
@@ -117,7 +124,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 |---|---|
 | Apariencia | Modo oscuro |
 | Grabación | Mantener la pantalla encendida · Permisos y batería, con su estado |
-| Cuenta y aplicación › Comunidad (pantalla) | Cuenta pública, avisando antes · Sitios ocultos · Personas bloqueadas, con «Desbloquear» · Salir de la comunidad, en rojo |
+| Cuenta y aplicación › Comunidad (pantalla) | Cuenta pública, avisando antes · Visibilidad de las rutas nuevas · Sitios ocultos · Personas bloqueadas, con «Desbloquear» · Salir de la comunidad, en rojo |
 | Cuenta y aplicación › Cuenta (pantalla) | Correo · Cambiar contraseña · Cerrar sesión · Eliminar cuenta |
 | Cuenta y aplicación › Acerca de (pantalla) | Versión, que también se ve en la fila · Política de privacidad · Normas de uso |
 
@@ -130,6 +137,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | | Crear cuenta | Al final, como texto |
 | Crear cuenta | Crear cuenta; Continuar con Google debajo | Abajo |
 | Bienvenida | Nombre, moto, foto, país y descripción, todo opcional | Un paso cada uno |
+| | Entrar en la comunidad («Elegir mi @usuario») o dejarlo («Ahora no») | Penúltimo paso, abajo |
 | | Permitir ubicación y notificaciones, y quitar el ahorro de batería | Último paso, cada uno con su motivo; también se puede dejar |
 | | Continuar | Abajo |
 | | Volver; Saltar | Arriba, a izquierda y derecha |

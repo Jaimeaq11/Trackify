@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -20,21 +21,29 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.snackbar.Snackbar
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var sessionManager: SessionManager
 
-    private lateinit var telemetriaFragment: TelemetriaFragment
+    private lateinit var inicioFragment: InicioFragment
     private lateinit var historialFragment: HistorialFragment
-    private lateinit var comunidadFragment: ComunidadFragment
+    private lateinit var telemetriaFragment: TelemetriaFragment
     private lateinit var estadisticasFragment: EstadisticasFragment
     private lateinit var perfilFragment: PerfilFragment
     private lateinit var fragmentActivo: Fragment
 
     /** La última pestaña que no era Grabar: a ella se va al minimizar la ruta. */
-    private var ultimaPestana = R.id.nav_rutas
+    private var ultimaPestana = R.id.nav_inicio
     private var tecladoAbierto = false
+    /** "Ver ruta", en el aviso de recién guardada. */
+    private val verRutaGuardada = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) { // la ha cambiado o eliminado
+            historialFragment.recargarSiExiste()
+            it.data?.getStringExtra(RutaDetalleActivity.EXTRA_MENSAJE)?.let { mensaje -> avisar(mensaje) }
+        }
+    }
     private val handler = Handler(Looper.getMainLooper())
     private val relojMiniRuta = object : Runnable {
         override fun run() {
@@ -64,7 +73,7 @@ class MainActivity : AppCompatActivity() {
         // Lista de dispositivos Trackify de la cuenta al día (la conexión BLE solo acepta esos)
         DispositivosBle.sincronizar(this)
         Comunidad.sincronizar(this)
-        if (savedInstanceState == null) RutasPendientes.subirSiHay(this)
+        RutasPendientes.subirSiHay(this) // también al volver desde recientes, si Android había cerrado la app
 
         val fragmentContainer = findViewById<View>(R.id.fragmentContainer)
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigation)
@@ -103,36 +112,53 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (savedInstanceState == null) {
-            telemetriaFragment = TelemetriaFragment()
+            inicioFragment = InicioFragment()
             historialFragment = HistorialFragment()
-            comunidadFragment = ComunidadFragment()
+            telemetriaFragment = TelemetriaFragment()
             estadisticasFragment = EstadisticasFragment()
             perfilFragment = PerfilFragment()
-            fragmentActivo = telemetriaFragment
 
-            supportFragmentManager.beginTransaction()
-                .add(R.id.fragmentContainer, perfilFragment, "PERFIL").hide(perfilFragment)
-                .add(R.id.fragmentContainer, estadisticasFragment, "ESTADISTICAS").hide(estadisticasFragment)
-                .add(R.id.fragmentContainer, comunidadFragment, "COMUNIDAD").hide(comunidadFragment)
-                .add(R.id.fragmentContainer, historialFragment, "HISTORIAL").hide(historialFragment)
-                .add(R.id.fragmentContainer, telemetriaFragment, "TELEMETRIA")
-                .commit()
+            GrabacionRuta.inicializar(this) // lee la ruta que se quedara a medias
+            val enGrabar = abrirEnGrabar(GrabacionRuta.grabando, GrabacionRuta.pendiente, GrabacionRuta.subiendo)
+            fragmentActivo = if (enGrabar) telemetriaFragment else inicioFragment
+
+            val alta = supportFragmentManager.beginTransaction()
+            listOf(
+                perfilFragment to "PERFIL", estadisticasFragment to "ESTADISTICAS", telemetriaFragment to "TELEMETRIA",
+                historialFragment to "HISTORIAL", inicioFragment to "INICIO"
+            ).forEach { (fragment, etiqueta) ->
+                alta.add(R.id.fragmentContainer, fragment, etiqueta)
+                if (fragment !== fragmentActivo) alta.hide(fragment)
+            }
+            alta.commit()
+            // Antes de escuchar a la barra: así no se anima
+            bottomNav.selectedItemId = if (enGrabar) R.id.nav_telemetria else R.id.nav_inicio
         } else {
-            telemetriaFragment = (supportFragmentManager.findFragmentByTag("TELEMETRIA") as? TelemetriaFragment)
-                ?: TelemetriaFragment()
+            ultimaPestana = savedInstanceState.getInt(CLAVE_ULTIMA_PESTANA, R.id.nav_inicio)
+            inicioFragment = (supportFragmentManager.findFragmentByTag("INICIO") as? InicioFragment)
+                ?: InicioFragment()
             historialFragment = (supportFragmentManager.findFragmentByTag("HISTORIAL") as? HistorialFragment)
                 ?: HistorialFragment()
-            comunidadFragment = (supportFragmentManager.findFragmentByTag("COMUNIDAD") as? ComunidadFragment)
-                ?: ComunidadFragment()
+            telemetriaFragment = (supportFragmentManager.findFragmentByTag("TELEMETRIA") as? TelemetriaFragment)
+                ?: TelemetriaFragment()
             estadisticasFragment =
                 (supportFragmentManager.findFragmentByTag("ESTADISTICAS") as? EstadisticasFragment)
                     ?: EstadisticasFragment()
             perfilFragment = (supportFragmentManager.findFragmentByTag("PERFIL") as? PerfilFragment)
                 ?: PerfilFragment()
 
+            // Si lo guardó una versión anterior, puede faltar alguna pestaña
+            val faltan = listOf(
+                inicioFragment to "INICIO", historialFragment to "HISTORIAL", telemetriaFragment to "TELEMETRIA",
+                estadisticasFragment to "ESTADISTICAS", perfilFragment to "PERFIL"
+            ).filterNot { it.first.isAdded }
+            if (faltan.isNotEmpty()) supportFragmentManager.beginTransaction().apply {
+                faltan.forEach { (fragment, etiqueta) -> add(R.id.fragmentContainer, fragment, etiqueta).hide(fragment) }
+            }.commit()
+
             // Al rehacerse la pantalla (cambio de tema, giro) la barra aún no ha recuperado su pestaña:
             // la activa es la que no estaba oculta
-            fragmentActivo = listOf(historialFragment, comunidadFragment, estadisticasFragment, perfilFragment)
+            fragmentActivo = listOf(inicioFragment, historialFragment, estadisticasFragment, perfilFragment)
                 .firstOrNull { it.isAdded && !it.isHidden } ?: telemetriaFragment
         }
 
@@ -143,8 +169,8 @@ class MainActivity : AppCompatActivity() {
 
         // Alguien quiere seguirte
         Comunidad.solicitudes.observe(this) { cuantas ->
-            if (cuantas == 0) bottomNav.removeBadge(R.id.nav_comunidad)
-            else bottomNav.getOrCreateBadge(R.id.nav_comunidad).setContentDescriptionNumberless("Tienes solicitudes pendientes")
+            if (cuantas == 0) bottomNav.removeBadge(R.id.nav_inicio)
+            else bottomNav.getOrCreateBadge(R.id.nav_inicio).setContentDescriptionNumberless("Tienes solicitudes pendientes")
         }
 
         findViewById<View>(R.id.btnMiniAmpliar).setOnClickListener { irAGrabar() }
@@ -158,12 +184,12 @@ class MainActivity : AppCompatActivity() {
 
         bottomNav.setOnItemSelectedListener { item ->
             val destino = when (item.itemId) {
-                R.id.nav_telemetria -> telemetriaFragment
+                R.id.nav_inicio -> inicioFragment
                 R.id.nav_rutas -> {
                     historialFragment.recargarSiExiste()
                     historialFragment
                 }
-                R.id.nav_comunidad -> comunidadFragment
+                R.id.nav_telemetria -> telemetriaFragment
                 R.id.nav_estadisticas -> estadisticasFragment
                 R.id.nav_perfil -> perfilFragment
                 else -> return@setOnItemSelectedListener false
@@ -186,9 +212,44 @@ class MainActivity : AppCompatActivity() {
         handler.removeCallbacks(relojMiniRuta)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(CLAVE_ULTIMA_PESTANA, ultimaPestana)
+    }
+
     /** Usado por estados vacíos (p. ej. "Iniciar mi primera ruta" en el historial). */
     fun irAGrabar() {
         findViewById<BottomNavigationView>(R.id.bottomNavigation).selectedItemId = R.id.nav_telemetria
+    }
+
+    /** "Ver todas", desde Inicio. */
+    fun irARutas() {
+        findViewById<BottomNavigationView>(R.id.bottomNavigation).selectedItemId = R.id.nav_rutas
+    }
+
+    /**
+     * Al volver de Guardar ruta: a Inicio si ya la ven los demás y, si no, a Rutas. [ruta] es null si aún no se ha subido.
+     * En el siguiente turno: si Android ha rehecho la pantalla mientras tanto, la barra aún no ha recuperado su pestaña.
+     */
+    fun alGuardarRuta(mensaje: String, ruta: RutaResponse?, publicada: Boolean) {
+        val barra = findViewById<BottomNavigationView>(R.id.bottomNavigation)
+        // Puede que el servidor no la haya dejado publicar: que la próxima no lo ofrezca si ya no está en la comunidad
+        if (!publicada && sessionManager.enComunidad()) Comunidad.sincronizar(this)
+        barra.post {
+            if (isDestroyed) return@post
+            barra.selectedItemId = if (publicada) R.id.nav_inicio else R.id.nav_rutas
+            avisar(mensaje, ruta)
+        }
+    }
+
+    private fun avisar(mensaje: String, ruta: RutaResponse? = null) {
+        Snackbar.make(findViewById(R.id.fragmentContainer), mensaje, Snackbar.LENGTH_LONG).encimaDeLaBarra(this).apply {
+            if (ruta != null) setAction("Ver ruta") {
+                verRutaGuardada.launch(
+                    Intent(this@MainActivity, RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, ruta)
+                )
+            }
+        }.show()
     }
 
     /** Para vincular un dispositivo desde Grabar: las motos están en Perfil. */
@@ -254,17 +315,20 @@ class MainActivity : AppCompatActivity() {
         val ancho = pestana.width - 2 * margen
         if (indicador.layoutParams.width != ancho) indicador.updateLayoutParams { width = ancho }
         val x = (menu.left + pestana.left + margen).toFloat()
+        // Grabar ya es un círculo azul: detrás asomaría
+        val alfa = if (id == R.id.nav_telemetria) 0f else 1f
         indicador.animate().cancel()
         if (animar) {
-            indicador.animate().translationX(x).setDuration(280L).setInterpolator(OvershootInterpolator(0.8f)).start()
+            indicador.animate().translationX(x).alpha(alfa).setDuration(280L).setInterpolator(OvershootInterpolator(0.8f)).start()
         } else {
             indicador.translationX = x
+            indicador.alpha = alfa
         }
     }
 
     private fun cambiarFragment(destino: Fragment) {
         if (destino === fragmentActivo) return
-        val orden = listOf(telemetriaFragment, historialFragment, comunidadFragment, estadisticasFragment, perfilFragment)
+        val orden = listOf(inicioFragment, historialFragment, telemetriaFragment, estadisticasFragment, perfilFragment)
         val entrada = if (orden.indexOf(destino) > orden.indexOf(fragmentActivo)) R.anim.pestana_entrar_derecha
         else R.anim.pestana_entrar_izquierda
         supportFragmentManager.beginTransaction()
@@ -273,5 +337,9 @@ class MainActivity : AppCompatActivity() {
             .show(destino)
             .commit()
         fragmentActivo = destino
+    }
+
+    private companion object {
+        const val CLAVE_ULTIMA_PESTANA = "ultimaPestana"
     }
 }

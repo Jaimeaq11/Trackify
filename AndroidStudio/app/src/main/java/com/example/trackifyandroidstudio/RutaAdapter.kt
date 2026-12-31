@@ -9,10 +9,14 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 
-/** [conMoto]: la moto sale junto a la fecha. Solo hace falta si hay rutas de más de una. */
+/**
+ * [conMoto]: la moto sale junto a la fecha. Solo hace falta si hay rutas de más de una.
+ * [conCandado]: las que no están publicadas llevan candado. Solo para quien está en la comunidad.
+ */
 class RutaAdapter(
     private val rutas: List<RutaResponse>,
     private val conMoto: Boolean,
+    private val conCandado: Boolean,
     private val onRutaClick: (RutaResponse) -> Unit
 ) : RecyclerView.Adapter<RutaAdapter.RutaViewHolder>() {
 
@@ -21,6 +25,7 @@ class RutaAdapter(
         val trazada: TrazadaView = view.findViewById(R.id.trazadaItem)
         val tvNombre: TextView = view.findViewById(R.id.tvItemNombre)
         val ivOrigen: ImageView = view.findViewById(R.id.ivItemOrigen)
+        val ivCandado: ImageView = view.findViewById(R.id.ivItemCandado)
         val tvFecha: TextView = view.findViewById(R.id.tvItemFecha)
         val tvResumen: TextView = view.findViewById(R.id.tvItemResumen)
         val layoutFotos: View = view.findViewById(R.id.layoutItemFotos)
@@ -39,6 +44,7 @@ class RutaAdapter(
         val conMovil = ruta.origen == Origen.MOVIL.name
         holder.ivOrigen.setImageResource(if (conMovil) R.drawable.ic_smartphone else R.drawable.ic_chip)
         holder.ivOrigen.contentDescription = if (conMovil) "Grabada con el móvil" else "Grabada con el dispositivo"
+        holder.ivCandado.isVisible = ruta.soloLaVesTu(conCandado)
         holder.tvFecha.text = listOfNotNull(
             Formato.fechaCercana(ruta.fecha, ruta.horaInicio),
             ruta.motoNombre?.takeIf { conMoto && it.isNotBlank() }

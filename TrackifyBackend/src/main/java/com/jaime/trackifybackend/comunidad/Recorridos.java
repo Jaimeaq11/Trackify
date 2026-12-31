@@ -17,10 +17,12 @@ class Recorridos {
     private static final double METROS_POR_GRADO = 111_195;
 
     private final SitioOcultoRepository sitios;
+    private final DesvioPuntas desvios;
     private final JdbcTemplate jdbc;
 
-    Recorridos(SitioOcultoRepository sitios, JdbcTemplate jdbc) {
+    Recorridos(SitioOcultoRepository sitios, DesvioPuntas desvios, JdbcTemplate jdbc) {
         this.sitios = sitios;
+        this.desvios = desvios;
         this.jdbc = jdbc;
     }
 
@@ -29,7 +31,10 @@ class Recorridos {
         return sitios.findByUsuarioIdAndBorradoFalseOrderById(usuarioId).stream().map(Recorridos::actual).toList();
     }
 
-    /** Para lo ya publicado: también los quitados y lo que ocultaban antes de reducirlos. Nunca se destapa nada. */
+    /**
+     * Para lo ya publicado: también los quitados y lo que ocultaban antes de reducirlos. Un sitio nunca se destapa, pero
+     * si cubre una punta le quita su círculo (ver RecorteRuta) y puede verse algo que ese círculo tapaba, lejos de ella.
+     */
     List<Zona> zonasParaRecalcular(Long usuarioId) {
         return sitios.findByUsuarioIdOrderById(usuarioId).stream().flatMap(s -> Stream.of(actual(s), maxima(s))).toList();
     }
@@ -37,8 +42,13 @@ class Recorridos {
     void recalcular(Long usuarioId) {
         List<Zona> zonas = zonasParaRecalcular(usuarioId);
         for (Long rutaId : jdbc.queryForList("select ruta_id from publicacion where autor_id = ?", Long.class, usuarioId)) {
-            jdbc.update("update publicacion set trazada = ? where ruta_id = ?", RecorteRuta.de(puntos(rutaId), zonas), rutaId);
+            jdbc.update("update publicacion set trazada = ? where ruta_id = ?", recortar(usuarioId, puntos(rutaId), zonas), rutaId);
         }
+    }
+
+    /** Lo que ven los demás de una ruta suya. */
+    String recortar(Long usuarioId, List<Punto> puntos, List<Zona> zonas) {
+        return RecorteRuta.de(puntos, zonas, p -> desvios.circulo(usuarioId, p));
     }
 
     List<Punto> puntos(Long rutaId) {

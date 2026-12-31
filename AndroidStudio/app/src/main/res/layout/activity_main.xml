@@ -63,6 +63,18 @@
             app:itemTextColor="@color/pestana"
             app:labelVisibilityMode="labeled"
             app:menu="@menu/bottom_nav_menu" />
+
+        <!-- Grabar: tapa su pestaña, la del centro, que es la que recibe el toque. Siempre azul, esté elegida o no -->
+        <ImageView
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_circulo"
+            android:backgroundTint="?attr/colorPrimary"
+            android:importantForAccessibility="no"
+            android:padding="13dp"
+            android:src="@drawable/ic_telemetry"
+            app:tint="?attr/colorOnPrimary" />
     </com.google.android.material.card.MaterialCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

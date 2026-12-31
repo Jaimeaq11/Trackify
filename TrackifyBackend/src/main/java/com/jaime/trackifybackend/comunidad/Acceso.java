@@ -111,6 +111,13 @@ public class Acceso {
         reservar(id, id);
     }
 
+    /** Tras {@link #reservar}: lo que hay ahora en la base de datos, no lo que se leyó al empezar la petición. */
+    void sigueDentro(Long id) {
+        Integer dentro = jdbc.queryForObject(
+                "select count(*) from usuarios where id = ? and comunidad_desde is not null and comunidad_suspendida = false", Integer.class, id);
+        if (dentro == null || dentro == 0) throw prohibido("Entra en la comunidad para usarla");
+    }
+
     static ErrorUsuario noExiste() {
         return ErrorUsuario.noEncontrado("No existe o ya no está disponible");
     }

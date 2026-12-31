@@ -227,7 +227,7 @@
                 android:layout_height="match_parent"
                 android:visibility="gone">
 
-                <include layout="@layout/esqueleto_publicar" />
+                <include layout="@layout/esqueleto_publicacion" />
             </com.example.trackifyandroidstudio.Esqueleto>
 
             <include

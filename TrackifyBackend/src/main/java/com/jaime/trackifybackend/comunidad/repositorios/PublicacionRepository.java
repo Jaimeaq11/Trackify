@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface PublicacionRepository extends JpaRepository<Publicacion, Long> {
 
@@ -27,6 +28,12 @@ public interface PublicacionRepository extends JpaRepository<Publicacion, Long> 
 
     Optional<Publicacion> findByRuta(Ruta ruta);
 
+    boolean existsByRuta(Ruta ruta);
+
+    /** Las rutas suyas que están publicadas, en una sola consulta para toda la lista. */
+    @Query("select p.ruta.id from Publicacion p where p.autor.id = :autor")
+    Set<Long> rutasPublicadas(@Param("autor") Long autorId);
+
     @Query("select p from Publicacion p join fetch p.autor join fetch p.ruta where p.id = :id" + NO_DENUNCIADA)
     Optional<Publicacion> paraVer(@Param("id") Long id, @Param("mira") Long mira);
 
@@ -41,9 +48,6 @@ public interface PublicacionRepository extends JpaRepository<Publicacion, Long> 
     List<Publicacion> deAutor(@Param("autor") Long autor, @Param("mira") Long mira, @Param("antesDe") long antesDe, Limit limite);
 
     long countByAutorId(Long autorId);
-
-    @Query("select coalesce(sum(p.ruta.distanciaKm), 0.0) from Publicacion p where p.autor.id = :autor")
-    double km(@Param("autor") Long autor);
 
     /** Marca y modelo sueltos: cargar la moto traería también su dispositivo, uno por uno. */
     @Query("select new com.jaime.trackifybackend.comunidad.repositorios.PublicacionRepository$MotoDeRuta(r.id, m.marca, m.modelo) "

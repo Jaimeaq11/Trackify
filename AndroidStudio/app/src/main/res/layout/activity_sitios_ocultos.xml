@@ -59,7 +59,7 @@
                         android:layout_marginTop="20dp"
                         android:layout_marginHorizontal="@dimen/margen"
                         android:visibility="gone"
-                        android:text="No has marcado ninguno: en lo que publiques se verá dónde empiezan y acaban tus rutas."
+                        android:text="No has marcado ninguno: del mapa quitamos al menos los primeros y los últimos 200&#160;m, pero se verá en qué zona vives."
                         android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                         android:textColor="?attr/colorOnSurface" />
 

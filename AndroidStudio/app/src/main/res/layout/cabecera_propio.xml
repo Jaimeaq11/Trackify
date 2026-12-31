@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Perfil: quién eres y tus motos, encima de lo que has publicado -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include layout="@layout/cabecera_perfil" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margen"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="Mis motos"
+            android:textAppearance="@style/TextAppearance.Trackify.Seccion.Suelta" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAnadirMoto"
+            style="@style/Widget.Trackify.Button.Texto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Añadir moto"
+            android:text="Añadir"
+            app:icon="@drawable/ic_add" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvMotosVacio"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/margen"
+        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnReintentarMotos"
+        style="@style/Widget.Trackify.Button.Texto"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:text="Reintentar"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/contenedorMotos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/margen_tarjeta"
+        android:layout_marginTop="6dp"
+        android:orientation="vertical" />
+
+    <!-- Solo para quien está en la comunidad. Las tarjetas son las filas siguientes de la lista -->
+    <LinearLayout
+        android:id="@+id/seccionPublicadas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:layout_marginBottom="12dp"
+            android:accessibilityHeading="true"
+            android:text="Publicadas"
+            android:textAppearance="@style/TextAppearance.Trackify.Seccion.Suelta" />
+
+        <TextView
+            android:id="@+id/tvSinPublicadas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margen"
+            android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReintentarPublicadas"
+            style="@style/Widget.Trackify.Button.Texto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="Reintentar"
+            android:visibility="gone" />
+
+        <com.example.trackifyandroidstudio.Esqueleto
+            android:id="@+id/esqueletoPublicadas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone">
+
+            <include layout="@layout/esqueleto_publicada" />
+        </com.example.trackifyandroidstudio.Esqueleto>
+    </LinearLayout>
+</LinearLayout>

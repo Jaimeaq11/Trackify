@@ -10,8 +10,10 @@ import android.os.Handler
 import android.os.Looper
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.InputStream
 import kotlin.concurrent.thread
 
@@ -45,6 +47,10 @@ object SubidaFotos {
             principal.post { alTerminar(parte) }
         }
     }
+
+    /** La parte multipart de una ya comprimida. */
+    fun parte(foto: File): MultipartBody.Part =
+        MultipartBody.Part.createFormData("foto", "foto.jpg", foto.asRequestBody("image/jpeg".toMediaType()))
 
     /** El JPEG listo para subir, o null si no se pudo leer. Llamar en otro hilo. */
     fun comprimir(context: Context, uri: Uri): ByteArray? {

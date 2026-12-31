@@ -140,8 +140,15 @@ data class RutaResponse(
     val duracionTotalSegundos: Long? = null,
     val fotos: List<FotoRutaResponse>? = null,
     /** El recorrido reducido, para dibujarlo en la lista (ver leerTrazada). */
-    val trazada: String? = null
+    val trazada: String? = null,
+    /** Si los demás la ven en la comunidad; null si el servidor no lo dice (uno antiguo, o recién guardada). */
+    val publicada: Boolean? = null,
+    /** La de su ficha en AlmacenRutas, si le queda algo pendiente; null si el servidor no la manda o se subió sin ella. */
+    val claveSubida: String? = null
 ) : Serializable
+
+/** Si lleva candado. Fuera de la comunidad lo llevarían todas, así que ninguna. */
+fun RutaResponse.soloLaVesTu(enComunidad: Boolean): Boolean = enComunidad && publicada == false
 
 /** Punto GPS de una ruta ya guardada (para pintar la trazada en el mapa). */
 data class PuntoResponse(

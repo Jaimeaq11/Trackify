@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/margen"
+        android:paddingTop="32dp">
+
+        <TextView
+            android:id="@+id/tvOnbComunidadTitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="¿Quieres compartir tus rutas?"
+            android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
+
+        <TextView
+            android:id="@+id/tvOnbComunidadTexto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Sigue a otros moteros, mira por dónde van y enséñales las tuyas. Es opcional: también puedes entrar más tarde, desde Inicio."
+            android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <!-- "Ahora no" queda abajo, junto al botón principal -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOnbAhoraNo"
+            style="@style/Widget.Trackify.Button.Texto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Ahora no" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -10,14 +10,20 @@ import retrofit2.Response
 object Comunidad {
 
     /** Las normas que se aceptan al entrar. La misma que MiembroService.VERSION_NORMAS. */
-    const val VERSION_NORMAS = 1
+    const val VERSION_NORMAS = 2
 
     /** Sin avisar de nada si falla: se queda con lo último que se supo. */
-    fun sincronizar(pantalla: Activity) =
-        RetrofitClient.comunidad.estado().responder(pantalla, alFallar = {}) { it?.let { estado -> guardar(pantalla, estado) } }
+    fun sincronizar(pantalla: Activity, alCambiar: () -> Unit = {}) =
+        RetrofitClient.comunidad.estado().responder(pantalla, alFallar = {}) {
+            if (it != null) {
+                guardar(pantalla, it)
+                alCambiar()
+            }
+        }
 
     fun guardar(pantalla: Activity, estado: Estado) {
-        SessionManager(pantalla).guardarEnComunidad(estado.activo, estado.nombreUsuario)
+        SessionManager(pantalla).guardarEnComunidad(estado.activo, estado.nombreUsuario, estado.publica)
+        if (!estado.dentro) RutasPendientes.noPublicarNinguna(pantalla) // pudo salir desde otro móvil
         solicitudes.value = if (estado.activo) estado.solicitudes else 0
     }
 
@@ -27,7 +33,7 @@ object Comunidad {
     // ---------- Lo que se cambia en una pantalla y también se ve en las de debajo ----------
 
     /** Hay que volver a pedir el feed: se ha seguido o bloqueado a alguien, o publicado una ruta. */
-    var feedViejo = false
+    @Volatile var feedViejo = false
 
     private val cambiadas = HashMap<Long, PublicacionVista>()
     private val quitadas = HashSet<Long>()
@@ -38,7 +44,7 @@ object Comunidad {
 
     /** Recién llegadas del servidor: valen más que lo apuntado aquí. */
     fun recibir(lista: List<PublicacionVista>) = lista.forEach { p ->
-        if (p.id != null && p.id in cambiadas && p.id !in enviando) cambiadas[p.id] = p
+        if (p.id in cambiadas && p.id !in enviando) cambiadas[p.id] = p
     }
 
     /** Al cerrar sesión: lo de esta cuenta no vale para la siguiente. */
@@ -60,7 +66,7 @@ object Comunidad {
      * No usa responder(): aunque se cierre la pantalla, hay que saber cómo ha quedado.
      */
     fun tocarMeGusta(publicacion: PublicacionVista, alFallar: (String) -> Unit, alCambiar: (PublicacionVista) -> Unit) {
-        val id = publicacion.id ?: return
+        val id = publicacion.id
         if (!enviando.add(id)) return
         val nueva = publicacion.conMeGustaCambiado()
         fun dejar(p: PublicacionVista) {
@@ -120,11 +126,26 @@ fun PublicacionVista.inclinaciones(): String? = listOfNotNull(
 /** Puede usar la comunidad: está dentro, no está suspendido y tiene las normas aceptadas. */
 val Estado.activo get() = dentro && !suspendido && !normasPendientes
 
+enum class Correccion { PRIVACIDAD, NOMBRE }
+
+/**
+ * Lo que hay que cambiar si ya había entrado con otros datos: se perdió la respuesta, y al repetirlo el servidor no los cambia.
+ * Sin [nombre] se deja el que tiene.
+ */
+fun Estado.correcciones(nombre: String?, publica: Boolean): List<Correccion> = listOfNotNull(
+    Correccion.PRIVACIDAD.takeIf { this.publica != publica },
+    Correccion.NOMBRE.takeIf { nombre != null && nombre != nombreUsuario }
+)
+
+/** Bajo el interruptor de cuenta pública, al entrar y en Ajustes. */
+fun textoPrivacidad(publica: Boolean) =
+    if (publica) "Cualquiera de la comunidad ve lo que publicas" else "Solo quien tú aceptes verá lo que publicas"
+
 private val NOMBRE_USUARIO = Regex("[a-z0-9._]{3,20}")
 
 /** Por qué no vale ese @usuario, o null si vale. Que no esté cogido solo lo sabe el servidor. */
 fun errorNombreUsuario(nombre: String): String? = when {
-    nombre.length < 3 -> "Escribe al menos 3 caracteres"
+    nombre.length < 3 -> "Al menos 3 caracteres"
     nombre.length > 20 -> "Como mucho 20 caracteres"
     !NOMBRE_USUARIO.matches(nombre) -> "Solo letras sin tilde, números, puntos y guiones bajos"
     else -> null

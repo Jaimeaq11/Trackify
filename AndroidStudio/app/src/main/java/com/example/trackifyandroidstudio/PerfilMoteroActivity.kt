@@ -16,23 +16,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 
-/** Rellena fila_comunidad.xml. Seguidores y seguidos se abren si se pueden ver. */
-fun View.pintarComunidad(perfil: Perfil, alTocarRutas: (() -> Unit)? = null) {
-    fun cifra(id: Int, nombre: String, valor: Long, alTocar: (() -> Unit)?) = findViewById<View>(id).run {
-        pintarCifra(nombre, Formato.miles(valor))
-        findViewById<TextView>(R.id.tvCifraValor).encogerSiNoCabe()
-        contentDescription = "$nombre, $valor"
-        if (alTocar == null) setOnClickListener(null) else setOnClickListener { alTocar() }
-        isClickable = alTocar != null
-    }
-    fun lista(que: ListaMoterosActivity.Que): (() -> Unit)? =
-        if (perfil.puedeVer) ({ context.startActivity(ListaMoterosActivity.intent(context, que, perfil.nombreUsuario)) }) else null
-    cifra(R.id.cifraPublicadas, "Rutas", perfil.rutas, alTocarRutas)
-    cifra(R.id.cifraKm, "Km", perfil.km, null)
-    cifra(R.id.cifraSeguidores, "Seguidores", perfil.seguidores, lista(ListaMoterosActivity.Que.SEGUIDORES))
-    cifra(R.id.cifraSeguidos, "Seguidos", perfil.seguidos, lista(ListaMoterosActivity.Que.SEGUIDOS))
-}
-
 /** El perfil de alguien de la comunidad (también el de uno mismo): quién es, seguirle y lo que ha publicado. */
 class PerfilMoteroActivity : AppCompatActivity() {
 
@@ -63,6 +46,7 @@ class PerfilMoteroActivity : AppCompatActivity() {
         recargar = findViewById(R.id.recargarMotero)
         esqueleto = findViewById(R.id.esqueletoMotero)
         estado = findViewById(R.id.estadoMotero)
+        findViewById<TituloQueCabe>(R.id.tvMoteroUsuario).poner("@$usuario", 24)
         btnMas = findViewById(R.id.btnMas)
         btnMas.setOnClickListener { abrirMenu() }
 
@@ -124,19 +108,7 @@ class PerfilMoteroActivity : AppCompatActivity() {
 
     private fun pintar(p: Perfil) {
         perfil = p
-        val nombre = p.nombre?.takeIf { it.isNotBlank() } ?: p.nombreUsuario
-        cabecera.findViewById<View>(R.id.avatarMotero).apply {
-            pintarAvatar(p.nombre, p.nombreUsuario, p.fotoURL)
-            findViewById<TextView>(R.id.tvAvatarInicial).textSize = 32f
-        }
-        cabecera.findViewById<TextView>(R.id.tvMoteroNombre).text = nombre
-        cabecera.findViewById<TextView>(R.id.tvMoteroUsuario).text =
-            listOfNotNull("@${p.nombreUsuario}", p.pais?.takeIf { it.isNotBlank() }).joinToString(" · ")
-        cabecera.findViewById<TextView>(R.id.tvMoteroBio).apply {
-            text = p.biografia
-            isVisible = !p.biografia.isNullOrBlank()
-        }
-        cabecera.findViewById<View>(R.id.filaComunidad).pintarComunidad(p)
+        cabecera.pintarCabecera(p, alTocarRutas = null)
 
         btnMas.visibility = if (p.relacion == Relacion.YO) View.INVISIBLE else View.VISIBLE
         cabecera.findViewById<View>(R.id.btnSeguir).isVisible = p.relacion == Relacion.NINGUNA
@@ -153,7 +125,7 @@ class PerfilMoteroActivity : AppCompatActivity() {
             text = when {
                 !p.puedeVer && p.relacion == Relacion.SOLICITADO -> "Verás sus rutas cuando acepte tu solicitud."
                 !p.puedeVer -> "Esta cuenta es privada. Síguela para ver sus rutas."
-                p.relacion == Relacion.YO -> "Aún no has publicado ninguna ruta. Abre una de las tuyas y, en ⋯, elige Publicar ruta."
+                p.relacion == Relacion.YO -> SIN_PUBLICADAS
                 else -> "Aún no ha publicado ninguna ruta."
             }
         }
@@ -171,7 +143,7 @@ class PerfilMoteroActivity : AppCompatActivity() {
             .setMessage(
                 when {
                     pedida -> "No le llegará ningún aviso."
-                    p.publica -> "Sus rutas dejarán de salir en Comunidad. No le llegará ningún aviso."
+                    p.publica -> "Sus rutas dejarán de salir en Inicio. No le llegará ningún aviso."
                     else -> "Su cuenta es privada: para volver a ver sus rutas tendrá que aceptarte otra vez."
                 }
             )

@@ -1,6 +1,7 @@
 package com.jaime.trackifybackend.comunidad;
 
 import com.jaime.trackifybackend.comunidad.Respuestas.Estado;
+import com.jaime.trackifybackend.comunidad.Respuestas.NombreLibre;
 import com.jaime.trackifybackend.comunidad.modelos.Seguimiento;
 import com.jaime.trackifybackend.comunidad.repositorios.SeguimientoRepository;
 import com.jaime.trackifybackend.models.Usuario;
@@ -25,7 +26,7 @@ import java.util.regex.Pattern;
 public class MiembroService {
 
     /** Subirla cuando cambien las normas: todos tendrán que aceptarlas otra vez. */
-    public static final int VERSION_NORMAS = 1;
+    public static final int VERSION_NORMAS = 2;
 
     private static final Pattern NOMBRE = Pattern.compile("^[a-z0-9._]{3,20}$");
     private static final Set<String> RESERVADOS = Set.of("admin", "administrador", "soporte", "trackify", "ayuda", "comunidad");
@@ -58,17 +59,17 @@ public class MiembroService {
                 dentro && normasPendientes(u), (int) solicitudes);
     }
 
-    public Estado entrar(Usuario u, String nombreUsuario, boolean mayorDe16, Integer normas) {
+    public Estado entrar(Usuario u, String nombreUsuario, boolean mayorDe16, Integer normas, boolean publica) {
         if (u.isComunidadSuspendida()) throw new ErrorUsuario(HttpStatus.FORBIDDEN, "Tu cuenta está suspendida en la comunidad");
         if (u.getComunidadDesde() != null) return estado(u); // la app repite la petición si no le llegó la respuesta
-        String nombre = nombreLibre(u, nombreUsuario);
+        String nombre = validarNombre(u, nombreUsuario);
         if (!mayorDe16) throw ErrorUsuario.datos("Tienes que tener 16 años o más");
         comprobarNormas(normas);
         String anterior = limpiarFotoDePerfil(u);
 
         u.setNombreUsuario(nombre);
         u.setNormasAceptadas(normas);
-        u.setCuentaPublica(false);
+        u.setCuentaPublica(publica);
         u.setComunidadDesde(LocalDateTime.now());
         guardar(u);
         if (anterior != null) almacen.borrar(anterior);
@@ -91,19 +92,33 @@ public class MiembroService {
     }
 
     public Estado cambiarNombre(Usuario u, String nombreUsuario) {
-        u.setNombreUsuario(nombreLibre(u, nombreUsuario));
+        u.setNombreUsuario(validarNombre(u, nombreUsuario));
         guardar(u);
         return estado(u);
     }
 
-    private String nombreLibre(Usuario u, String escrito) {
-        String nombre = escrito == null ? "" : escrito.trim().toLowerCase(Locale.ROOT);
+    /** Solo informa, no lo reserva: quien decide es {@link #guardar}. El suyo de ahora cuenta como libre. */
+    public NombreLibre nombreLibre(Usuario u, String escrito) {
+        String nombre = normalizar(escrito);
+        return new NombreLibre(NOMBRE.matcher(nombre).matches() && !cogido(u, nombre));
+    }
+
+    private String validarNombre(Usuario u, String escrito) {
+        String nombre = normalizar(escrito);
         if (!NOMBRE.matcher(nombre).matches()) {
             throw ErrorUsuario.datos("El nombre de usuario debe tener de 3 a 20 caracteres: letras sin tilde, números, puntos o guiones bajos");
         }
-        boolean cogido = usuarios.findByNombreUsuario(nombre).filter(otro -> !otro.getId().equals(u.getId())).isPresent();
-        if (cogido || RESERVADOS.contains(nombre)) throw nombreCogido();
+        if (cogido(u, nombre)) throw nombreCogido();
         return nombre;
+    }
+
+    private static String normalizar(String escrito) {
+        return escrito == null ? "" : escrito.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private boolean cogido(Usuario u, String nombre) {
+        return RESERVADOS.contains(nombre)
+                || usuarios.findByNombreUsuario(nombre).filter(otro -> !otro.getId().equals(u.getId())).isPresent();
     }
 
     /** Si dos piden el mismo nombre a la vez, el segundo choca al guardar. */

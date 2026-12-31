@@ -52,7 +52,7 @@ public class SeguirService {
     public Perfil perfil(Usuario mira, String nombreUsuario) {
         Usuario u = acceso.visible(mira, nombreUsuario);
         return new Perfil(u.getNombreUsuario(), u.getNombre(), foto(u), u.getPais(), u.getBiografia(),
-                publicaciones.countByAutorId(u.getId()), Math.round(publicaciones.km(u.getId())),
+                publicaciones.countByAutorId(u.getId()),
                 seguimientos.contarSeguidores(u.getId(), Estado.ACEPTADO), seguimientos.contarSeguidos(u.getId()),
                 u.isCuentaPublica(), relaciones(mira, List.of(u)).get(u.getId()), acceso.puedeVerPublicaciones(mira, u));
     }

@@ -18,6 +18,9 @@ public final class Respuestas {
     public record Estado(boolean dentro, String nombreUsuario, boolean publica, boolean suspendido, boolean normasPendientes, int solicitudes) {
     }
 
+    public record NombreLibre(boolean libre) {
+    }
+
     /** Solo para su dueño, y sin el desvío. */
     public record Sitio(Long id, String nombre, double latitud, double longitud, int distanciaM) {
     }
@@ -25,8 +28,8 @@ public final class Respuestas {
     public record Motero(String nombreUsuario, String nombre, String fotoURL, Relacion relacion) {
     }
 
-    /** Rutas y km cuentan solo lo publicado. */
-    public record Perfil(String nombreUsuario, String nombre, String fotoURL, String pais, String biografia, long rutas, long km,
+    /** Las rutas cuentan solo lo publicado. */
+    public record Perfil(String nombreUsuario, String nombre, String fotoURL, String pais, String biografia, long rutas,
                          long seguidores, long seguidos, boolean publica, Relacion relacion, boolean puedeVer) {
     }
 
@@ -43,10 +46,7 @@ public final class Respuestas {
     public record Pagina(List<PublicacionVista> publicaciones, Long siguiente) {
     }
 
-    public record Publicada(boolean publicada) {
-    }
-
-    /** Lleva siempre la inclinación: el interruptor lo aplica la app. */
-    public record VistaPrevia(PublicacionVista publicacion, boolean publicada, boolean tieneSitiosOcultos, boolean ocultaAlgo) {
+    /** Si se enseña la inclinación va vacío cuando no está publicada. */
+    public record Publicada(boolean publicada, Boolean ensenarInclinacion) {
     }
 }

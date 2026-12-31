@@ -17,12 +17,29 @@ class ComunidadTest {
         listOf("", "an", "x".repeat(21), "josé", "ana rutas", "ana-rutas", "@ana").forEach { assertNotNull(it, errorNombreUsuario(it)) }
 
     @Test
+    fun porQueNoValeUnNombreDeUsuario() {
+        assertEquals("Al menos 3 caracteres", errorNombreUsuario("an"))
+        assertEquals("Como mucho 20 caracteres", errorNombreUsuario("x".repeat(21)))
+    }
+
+    @Test
     fun soloEstaActivoSiPuedeUsarla() {
         val dentro = Estado(dentro = true, "ana", publica = false, suspendido = false, normasPendientes = false, solicitudes = 0)
         assertTrue(dentro.activo)
         assertFalse(dentro.copy(dentro = false).activo)
         assertFalse(dentro.copy(suspendido = true).activo)
         assertFalse(dentro.copy(normasPendientes = true).activo)
+    }
+
+    @Test
+    fun siSeEntroConOtrosDatosSeCorrigen() {
+        val estado = Estado(dentro = true, "ana", publica = true, suspendido = false, normasPendientes = false, solicitudes = 0)
+        assertEquals(emptyList<Correccion>(), estado.correcciones("ana", publica = true))
+        assertEquals(listOf(Correccion.PRIVACIDAD), estado.correcciones("ana", publica = false))
+        assertEquals(listOf(Correccion.NOMBRE), estado.correcciones("ana2", publica = true))
+        assertEquals(listOf(Correccion.PRIVACIDAD, Correccion.NOMBRE), estado.correcciones("ana2", publica = false))
+        // Sin un nombre comprobado se deja el que tiene
+        assertEquals(listOf(Correccion.PRIVACIDAD), estado.correcciones(null, publica = false))
     }
 
     @Test
@@ -47,13 +64,22 @@ class ComunidadTest {
         assertFalse(soloCambiaElMeGusta(ruta, ruta.conMeGustaCambiado().copy(trazada = "")))
     }
 
+    @Test
+    fun elCandadoSoloSaleDentroYEnLasQueNoEstanPublicadas() {
+        val ruta = RutaResponse(1, "Ruta", null, "2020-12-28", null, null, 30.0, 600, 90.0, 35.0)
+        assertTrue(ruta.copy(publicada = false).soloLaVesTu(enComunidad = true))
+        assertFalse(ruta.copy(publicada = true).soloLaVesTu(enComunidad = true))
+        assertFalse("un servidor antiguo no lo dice", ruta.soloLaVesTu(enComunidad = true))
+        listOf(true, false, null).forEach { assertFalse(ruta.copy(publicada = it).soloLaVesTu(enComunidad = false)) }
+    }
+
     private val ana = Motero("ana", "Ana", null, Relacion.SIGUIENDO)
 
     private fun publicacion(id: Long, meGusta: Long = 2, mio: Boolean = false, izquierda: Double? = 35.2, derecha: Double? = 38.1) =
         PublicacionVista(id, ana, "Ruta", null, "2020-12-28", 30, "Honda CBR", izquierda, derecha, null, emptyList(), meGusta, mio)
 
     private fun perfil(publica: Boolean, relacion: Relacion) =
-        Perfil("ana", "Ana", null, null, null, 1, 30, 5, 3, publica, relacion, puedeVer = publica)
+        Perfil("ana", "Ana", null, null, null, 1, 5, 3, publica, relacion, puedeVer = publica)
 
     @Test
     fun meGusta_cambiaElCorazonYLaCuenta() {

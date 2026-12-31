@@ -3,6 +3,9 @@ package com.example.trackifyandroidstudio
 import android.content.Context
 import com.google.gson.Gson
 
+/** Sin correo guardado no se sabe de quién era lo que haya, así que cuenta como otra. */
+fun esOtraCuenta(correoGuardado: String?, correo: String) = !correoGuardado?.trim().equals(correo.trim(), ignoreCase = true)
+
 class SessionManager(context: Context) {
 
     private val prefs = context.getSharedPreferences("trackify_prefs", Context.MODE_PRIVATE)
@@ -16,6 +19,8 @@ class SessionManager(context: Context) {
         fotoUri: String = "",
         onboardingCompletado: Boolean = true
     ) {
+        // El enlace de verificación puede abrir otra cuenta sin haber cerrado la anterior
+        if (esOtraCuenta(prefs.getString("USER_EMAIL", null), email)) cerrarSesion()
         prefs.edit()
             .putString("JWT_TOKEN", token)
             .putString("USER_NOMBRE", nombre)
@@ -79,14 +84,20 @@ class SessionManager(context: Context) {
     // ---------- Comunidad ----------
 
     /** Lo último que ha dicho el servidor: solo para decidir qué se ofrece. Quien manda es él. */
-    fun guardarEnComunidad(dentro: Boolean, nombreUsuario: String? = null) {
-        prefs.edit().putBoolean("EN_COMUNIDAD", dentro).putString("NOMBRE_USUARIO", nombreUsuario).apply()
+    fun guardarEnComunidad(dentro: Boolean, nombreUsuario: String? = null, publica: Boolean = false) {
+        prefs.edit()
+            .putBoolean("EN_COMUNIDAD", dentro)
+            .putString("NOMBRE_USUARIO", nombreUsuario)
+            .putBoolean("CUENTA_PUBLICA", publica)
+            .apply()
     }
 
     /** Sin la @; null si no está en la comunidad. */
     fun nombreUsuario(): String? = prefs.getString("NOMBRE_USUARIO", null).takeIf { enComunidad() }
 
     fun enComunidad(): Boolean = prefs.getBoolean("EN_COMUNIDAD", false)
+
+    fun cuentaPublica(): Boolean = prefs.getBoolean("CUENTA_PUBLICA", false)
 
     // ---------- Motos de la cuenta (para saber si hay que pedir una antes de grabar) ----------
 

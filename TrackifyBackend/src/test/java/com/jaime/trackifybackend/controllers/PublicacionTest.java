@@ -8,6 +8,7 @@ import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.io.IOException;
 import java.util.List;
@@ -20,6 +21,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,29 +34,15 @@ class PublicacionTest extends ComunidadTestBase {
     void nadaSePublicaSolo() throws Exception {
         Piloto p = publico(), otro = miembro();
         long ruta = rutaLarga(p, "Mía", 0, 40);
-        pedir(p, "GET", "/rutas/" + ruta + "/publicacion").andExpect(jsonPath("$.publicada").value(false));
+        pedir(p, "GET", "/rutas/" + ruta + "/publicacion").andExpect(jsonPath("$.publicada").value(false))
+                .andExpect(jsonPath("$.ensenarInclinacion").isEmpty());
         pedir(otro, "GET", "/usuarios/" + p.nombre() + "/publicaciones").andExpect(jsonPath("$.publicaciones", hasSize(0)));
-        pedir(otro, "GET", "/usuarios/" + p.nombre()).andExpect(jsonPath("$.rutas").value(0)).andExpect(jsonPath("$.km").value(0));
+        pedir(otro, "GET", "/usuarios/" + p.nombre()).andExpect(jsonPath("$.rutas").value(0)).andExpect(jsonPath("$.km").doesNotExist());
 
         publicar(p, ruta, true);
-        pedir(p, "GET", "/rutas/" + ruta + "/publicacion").andExpect(jsonPath("$.publicada").value(true));
-        pedir(otro, "GET", "/usuarios/" + p.nombre()).andExpect(jsonPath("$.rutas").value(1)).andExpect(jsonPath("$.km").value(42));
-    }
-
-    @Test
-    void laVistaPreviaEsLoMismoQueSePublica() throws Exception {
-        Piloto p = miembro();
-        long ruta = rutaLarga(p, "Norte", 0, 100);
-        pedir(p, "GET", "/rutas/" + ruta + "/vista-previa").andExpect(jsonPath("$.tieneSitiosOcultos").value(false))
-                .andExpect(jsonPath("$.ocultaAlgo").value(false)).andExpect(jsonPath("$.publicada").value(false));
-        sitio(p, CASA, 1500);
-
-        String previa = leer(p, "/rutas/" + ruta + "/vista-previa");
-        long pub = publicar(p, ruta, true);
-
-        assertThat((Boolean) JsonPath.read(previa, "$.ocultaAlgo")).isTrue();
-        assertThat((String) JsonPath.read(previa, "$.publicacion.trazada")).isNotEmpty().isEqualTo(trazada(p, pub));
-        assertThat((Object) JsonPath.read(previa, "$.publicacion.inclinacionDerecha")).isEqualTo(41.5);
+        pedir(p, "GET", "/rutas/" + ruta + "/publicacion").andExpect(jsonPath("$.publicada").value(true))
+                .andExpect(jsonPath("$.ensenarInclinacion").value(true));
+        pedir(otro, "GET", "/usuarios/" + p.nombre()).andExpect(jsonPath("$.rutas").value(1)).andExpect(jsonPath("$.km").doesNotExist());
     }
 
     @Test
@@ -62,8 +50,30 @@ class PublicacionTest extends ComunidadTestBase {
         long ajena = rutaLarga(miembro(), "Ajena", 0, 40);
         Piloto p = miembro();
         pedir(p, "PUT", "/rutas/" + ajena + "/publicacion", "{\"ensenarInclinacion\": true}").andExpect(status().isNotFound());
-        pedir(p, "GET", "/rutas/" + ajena + "/vista-previa").andExpect(status().isNotFound());
         pedir(p, "DELETE", "/rutas/" + ajena + "/publicacion").andExpect(status().isNotFound());
+    }
+
+    /** Quitar algo de la vista de los demás se puede siempre, aunque ya no se pueda publicar. */
+    @Test
+    void dejarDePublicarSePuedeSiempre() throws Exception {
+        Piloto sinNormas = miembro(), suspendido = miembro(), seFue = miembro(), nunca = deFuera();
+        for (Piloto p : List.of(sinNormas, suspendido, seFue)) publicarNueva(p, "Mía");
+        jdbc.update("update usuarios set normas_aceptadas = 0 where id = ?", idDe(sinNormas));
+        suspender(suspendido);
+        jdbc.update("update usuarios set comunidad_desde = null where id = ?", idDe(seFue));
+        rutaLarga(nunca, "Sin publicar", 0, 40);
+
+        long ajena = rutaLarga(miembro(), "Ajena", 0, 40);
+        for (Piloto p : List.of(sinNormas, suspendido, seFue, nunca)) {
+            long ruta = jdbc.queryForObject("select id from ruta where usuario_id = ?", Long.class, idDe(p));
+            pedir(p, "GET", "/rutas/" + ruta + "/publicacion").andExpect(status().isOk())
+                    .andExpect(jsonPath("$.publicada").value(p != nunca));
+            pedir(p, "PUT", "/rutas/" + ruta + "/publicacion", "{\"ensenarInclinacion\": true}").andExpect(status().isForbidden());
+            pedir(p, "DELETE", "/rutas/" + ruta + "/publicacion").andExpect(status().isNoContent());
+            assertThat(jdbc.queryForObject("select count(*) from publicacion where ruta_id = ?", Long.class, ruta)).isZero();
+            pedir(p, "GET", "/rutas/" + ajena + "/publicacion").andExpect(status().isNotFound());
+            pedir(p, "DELETE", "/rutas/" + ajena + "/publicacion").andExpect(status().isNotFound());
+        }
     }
 
     @Test
@@ -74,6 +84,7 @@ class PublicacionTest extends ComunidadTestBase {
         pedir(p, "GET", "/publicaciones/" + pub).andExpect(jsonPath("$.inclinacionIzquierda").value(30.5)).andExpect(jsonPath("$.km").value(42));
 
         assertThat(publicar(p, ruta, false)).isEqualTo(pub);
+        pedir(p, "GET", "/rutas/" + ruta + "/publicacion").andExpect(jsonPath("$.ensenarInclinacion").value(false));
         pedir(p, "GET", "/publicaciones/" + pub).andExpect(jsonPath("$.inclinacionIzquierda").isEmpty()).andExpect(jsonPath("$.inclinacionDerecha").isEmpty());
         pedir(p, "PUT", "/rutas/" + ruta + "/publicacion", "{}").andExpect(status().isBadRequest());
     }
@@ -86,6 +97,51 @@ class PublicacionTest extends ComunidadTestBase {
         mockMvc.perform(put("/api/rutas/" + ruta).header("Authorization", bearer(p.token())).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"nombre\": \"Después\", \"descripcion\": \"Nueva\"}")).andExpect(status().isOk());
         pedir(p, "GET", "/publicaciones/" + pub).andExpect(jsonPath("$.nombre").value("Después")).andExpect(jsonPath("$.descripcion").value("Nueva"));
+    }
+
+    @Test
+    void laListaDiceCualesEstanPublicadas() throws Exception {
+        Piloto p = miembro();
+        long publicada = rutaLarga(p, "Publicada", 0, 40), mia = rutaLarga(p, "Solo yo", 0, 40);
+        publicar(p, publicada, true);
+        publicarNueva(miembro(), "De otro");
+
+        misRutas(p).andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[?(@.id == " + publicada + ")].publicada").value(true))
+                .andExpect(jsonPath("$[?(@.id == " + mia + ")].publicada").value(false));
+        editar(p, publicada, "Otro nombre").andExpect(jsonPath("$.publicada").value(true));
+        editar(p, mia, "Otro nombre").andExpect(jsonPath("$.publicada").value(false));
+
+        pedir(p, "DELETE", "/rutas/" + publicada + "/publicacion").andExpect(status().is2xxSuccessful());
+        misRutas(p).andExpect(jsonPath("$[?(@.publicada == true)]", hasSize(0)));
+    }
+
+    @Test
+    void laListaHaceLasMismasConsultasConUnaQueConVeinte() throws Exception {
+        Piloto p = miembro();
+        long conUna = 0;
+        for (int i = 0; i < 20; i++) {
+            long ruta = rutaLarga(p, "R" + i, 0, 25);
+            jdbc.update("insert into foto_ruta (ruta_id, url, limpia) values (?, 'x', true)", ruta);
+            publicar(p, ruta, true);
+            if (i == 0) conUna = consultasDeMisRutas(p, 1);
+        }
+        assertThat(consultasDeMisRutas(p, 20)).isEqualTo(conUna);
+    }
+
+    private long consultasDeMisRutas(Piloto p, int esperadas) throws Exception {
+        Statistics e = contarConsultas();
+        misRutas(p).andExpect(jsonPath("$[?(@.publicada == true)]", hasSize(esperadas)));
+        return e.getPrepareStatementCount();
+    }
+
+    private ResultActions misRutas(Piloto p) throws Exception {
+        return mockMvc.perform(get("/api/rutas").header("Authorization", bearer(p.token()))).andExpect(status().isOk());
+    }
+
+    private ResultActions editar(Piloto p, long ruta, String nombre) throws Exception {
+        return mockMvc.perform(put("/api/rutas/" + ruta).header("Authorization", bearer(p.token())).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nombre\": \"%s\"}".formatted(nombre))).andExpect(status().isOk());
     }
 
     @Test
@@ -172,11 +228,16 @@ class PublicacionTest extends ComunidadTestBase {
     }
 
     private long consultas(Piloto p, int esperadas, String ruta) throws Exception {
+        Statistics e = contarConsultas();
+        pedir(p, "GET", ruta).andExpect(jsonPath("$.publicaciones", hasSize(esperadas)));
+        return e.getPrepareStatementCount();
+    }
+
+    private Statistics contarConsultas() {
         Statistics e = emf.unwrap(SessionFactory.class).getStatistics();
         e.setStatisticsEnabled(true);
         e.clear();
-        pedir(p, "GET", ruta).andExpect(jsonPath("$.publicaciones", hasSize(esperadas)));
-        return e.getPrepareStatementCount();
+        return e;
     }
 
     @Test
@@ -211,6 +272,7 @@ class PublicacionTest extends ComunidadTestBase {
         Piloto autor = publico(), otro = miembro();
         sitio(autor, CASA, 1500);
         long ruta = rutaLarga(autor, "Secreta", 0, 100);
+        jdbc.update("update ruta set clave_subida = 'clave-de-prueba' where id = ?", ruta);
         long pub = publicar(autor, ruta, true);
         seguir(otro, autor);
         seguir(autor, publico());
@@ -220,8 +282,8 @@ class PublicacionTest extends ComunidadTestBase {
         for (String llamada : new String[]{"", "/feed", "/publicaciones/" + pub, "/usuarios?buscar=" + autor.nombre(), u, u + "/publicaciones",
                 u + "/seguidores", u + "/seguidos", "/solicitudes", "/bloqueados", "/sitios-ocultos"}) {
             String json = leer(otro, llamada);
-            assertThat(json).as(llamada).doesNotContain("187", "4321", "5432", "13:37", "14:49", autor.email(), "33.3", "MOVIL", "42.4");
-            assertThat(json.toLowerCase()).as(llamada).doesNotContain("velocidad", "duracion", "hora", "email", "serie", "desvio", "contrasenia");
+            assertThat(json).as(llamada).doesNotContain("187", "4321", "5432", "13:37", "14:49", autor.email(), "33.3", "MOVIL", "42.4", "clave-de-prueba");
+            assertThat(json.toLowerCase()).as(llamada).doesNotContain("velocidad", "duracion", "hora", "email", "serie", "desvio", "contrasenia", "clave");
         }
         for (Double latitud : latitudes(trazada(otro, pub))) assertThat(latitud).isGreaterThan(CASA + 0.009);
 
@@ -230,5 +292,20 @@ class PublicacionTest extends ComunidadTestBase {
             mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/rutas/" + ruta + privada)
                     .header("Authorization", bearer(otro.token()))).andExpect(status().is4xxClientError());
         }
+    }
+
+    /** Limpiar las fotos tarda: mientras, puede haber salido desde otro móvil y sus sitios ocultos ya no están. */
+    @Test
+    void salirMientrasSePublicaNoDejaLaRutaPublicada() throws Exception {
+        Piloto p = miembro();
+        long ruta = rutaLarga(p, "Lenta", 0, 40);
+        jdbc.update("insert into foto_ruta (ruta_id, url) values (?, 'http://almacen/rutas/lenta.jpg')", ruta);
+        when(almacen.esNuestra(anyString())).thenReturn(true);
+        when(almacen.descargar("http://almacen/rutas/lenta.jpg")).thenAnswer(i -> {
+            pedir(p, "DELETE", "/salir").andExpect(status().is2xxSuccessful());
+            return com.jaime.trackifybackend.services.LimpiaFotos.limpiar(LimpiaFotosTest.jpgConUbicacion(1));
+        });
+        pedir(p, "PUT", "/rutas/" + ruta + "/publicacion", "{\"ensenarInclinacion\": true}").andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("select count(*) from publicacion where ruta_id = ?", Integer.class, ruta)).isZero();
     }
 }

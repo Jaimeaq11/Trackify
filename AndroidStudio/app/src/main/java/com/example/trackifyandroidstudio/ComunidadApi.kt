@@ -49,7 +49,6 @@ data class Perfil(
     val pais: String?,
     val biografia: String?,
     val rutas: Long,
-    val km: Long,
     val seguidores: Long,
     val seguidos: Long,
     val publica: Boolean,
@@ -60,8 +59,7 @@ data class Perfil(
 data class FotoPublica(val url: String, val miniatura: String?)
 
 data class PublicacionVista(
-    /** null en la vista previa: aún no existe. */
-    val id: Long?,
+    val id: Long,
     val autor: Motero,
     val nombre: String,
     val descripcion: String?,
@@ -81,17 +79,12 @@ data class PublicacionVista(
 /** [siguiente] es lo que hay que mandar en antesDe para seguir; null si no hay más. */
 data class Pagina(val publicaciones: List<PublicacionVista>, val siguiente: Long?)
 
-data class Publicada(val publicada: Boolean)
+/** [ensenarInclinacion] es null si no está publicada. */
+data class Publicada(val publicada: Boolean, val ensenarInclinacion: Boolean? = null)
 
-/** Lleva siempre la inclinación: el interruptor lo aplica la app. */
-data class VistaPrevia(
-    val publicacion: PublicacionVista,
-    val publicada: Boolean,
-    val tieneSitiosOcultos: Boolean,
-    val ocultaAlgo: Boolean
-)
-
-data class Entrada(val nombreUsuario: String, val mayorDe16: Boolean, val normas: Int)
+data class Entrada(val nombreUsuario: String, val mayorDe16: Boolean, val normas: Int, val publica: Boolean)
+/** Solo un aviso: al guardarlo, el servidor puede decir que ya está cogido. */
+data class NombreLibre(val libre: Boolean)
 data class NombreUsuario(val nombreUsuario: String)
 data class Privacidad(val publica: Boolean)
 data class Normas(val normas: Int)
@@ -128,6 +121,9 @@ interface ComunidadApi {
     @DELETE("api/comunidad/salir")
     fun salir(): Call<Void>
 
+    @GET("api/comunidad/nombre-libre")
+    fun nombreLibre(@Query("nombre") nombre: String): Call<NombreLibre>
+
     @PUT("api/comunidad/nombre-usuario")
     fun cambiarNombre(@Body nombre: NombreUsuario): Call<Estado>
 
@@ -152,9 +148,6 @@ interface ComunidadApi {
     fun borrarSitio(@Path("id") id: Long): Call<Void>
 
     // ---------- Publicaciones ----------
-
-    @GET("api/comunidad/rutas/{id}/vista-previa")
-    fun vistaPrevia(@Path("id") rutaId: Long): Call<VistaPrevia>
 
     @GET("api/comunidad/rutas/{id}/publicacion")
     fun estaPublicada(@Path("id") rutaId: Long): Call<Publicada>

@@ -1,31 +1,37 @@
 package com.example.trackifyandroidstudio
 
-import android.view.ViewGroup
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-/** El piloto y sus motos. */
+/** Quién eres, tus motos y lo que has publicado. A quien no está en la comunidad no le salen ni las cifras ni las publicadas. */
 class PerfilFragment : Fragment(R.layout.fragment_perfil) {
 
     private lateinit var sessionManager: SessionManager
     private lateinit var rootView: View
-    private lateinit var tvIniciales: TextView
-    private lateinit var ivAvatar: ImageView
-    private lateinit var tvNombre: TextView
-    private lateinit var tvPais: TextView
-    private lateinit var tvBio: TextView
+    private lateinit var tvTitulo: TituloQueCabe
+    private lateinit var candado: View
+    private lateinit var rvPerfil: RecyclerView
+    /** La primera fila de la lista: todo menos el título y las tarjetas de ruta. */
+    private lateinit var cabecera: View
+    private lateinit var lista: ListaPublicaciones
+
+    private var perfil: Perfil? = null
+    private var pidiendoComunidad: Call<Perfil>? = null
+    /** De qué @usuario son las publicadas que se ven o se están pidiendo. */
+    private var publicadasDe: String? = null
 
     private lateinit var contenedorMotos: LinearLayout
     private lateinit var tvMotosVacio: TextView
@@ -58,37 +64,50 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         sessionManager = SessionManager(requireContext())
 
         rootView = view.findViewById(R.id.rootPerfil)
-        tvIniciales = view.findViewById(R.id.tvInicialesPiloto)
-        ivAvatar = view.findViewById(R.id.ivAvatarPerfil)
-        tvNombre = view.findViewById(R.id.tvNombrePiloto)
-        tvPais = view.findViewById(R.id.tvPaisPiloto)
-        tvBio = view.findViewById(R.id.tvBioPiloto)
+        tvTitulo = view.findViewById(R.id.tvTituloPerfil)
+        candado = view.findViewById(R.id.ivCuentaPrivada)
+        rvPerfil = view.findViewById(R.id.rvPerfil)
+        rvPerfil.layoutManager = LinearLayoutManager(requireContext())
+        cabecera = layoutInflater.inflate(R.layout.cabecera_propio, rvPerfil, false)
+        lista = ListaPublicaciones(
+            requireActivity(), rvPerfil, cabecera,
+            pedir = { RetrofitClient.comunidad.publicacionesDe(publicadasDe.orEmpty(), it) },
+            alAvisar = { it.encimaDeLaBarra(activity) }
+        ) {}
 
         refrescarDatosEnPantalla()
+        pintarTitulo()
 
         view.findViewById<View>(R.id.btnEditarPerfil).setOnClickListener { abrirEditarPerfil() }
-        view.findViewById<View>(R.id.cardAvatarPerfil).setOnClickListener { abrirEditarPerfil() }
+        cabecera.findViewById<View>(R.id.avatarPerfil).setOnClickListener { abrirEditarPerfil() }
         view.findViewById<View>(R.id.btnAjustes).setOnClickListener {
             startActivity(Intent(requireContext(), AjustesActivity::class.java))
         }
 
-        contenedorMotos = view.findViewById(R.id.contenedorMotos)
-        tvMotosVacio = view.findViewById(R.id.tvMotosVacio)
-        btnReintentar = view.findViewById(R.id.btnReintentarMotos)
+        contenedorMotos = cabecera.findViewById(R.id.contenedorMotos)
+        tvMotosVacio = cabecera.findViewById(R.id.tvMotosVacio)
+        btnReintentar = cabecera.findViewById(R.id.btnReintentarMotos)
         btnReintentar.setOnClickListener { cargarMotos() }
-        view.findViewById<View>(R.id.btnAnadirMoto).setOnClickListener {
+        cabecera.findViewById<View>(R.id.btnAnadirMoto).setOnClickListener {
             motoLauncher.launch(Intent(requireContext(), MotoFormActivity::class.java))
         }
-        cargarComunidad()
+        cabecera.findViewById<View>(R.id.btnReintentarPublicadas).setOnClickListener {
+            pintarPublicadas(null)
+            cargarComunidad(alEntrar = true) // también las cifras, que habrán fallado igual
+        }
+        // Recién iniciada la sesión, puede que se abra Perfil antes de saber si se está en la comunidad
+        Comunidad.solicitudes.observe(viewLifecycleOwner) {
+            if (isResumed && !isHidden && sessionManager.nombreUsuario() != publicadasDe) cargarComunidad(alEntrar = false)
+        }
         cargarMotos() // aunque aún no se vea: al entrar la primera vez ya están
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
-        if (!hidden) view?.let(::animarEntrada)
         if (!hidden && view != null) {
-            cargarComunidad()
+            rvPerfil.post { if (view != null) Animaciones.cascada(rvPerfil) }
             refrescarDatosEnPantalla()
+            cargarComunidad(alEntrar = true)
             cargarPerfil()
             cargarMotos()
         }
@@ -98,45 +117,72 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     override fun onResume() {
         super.onResume()
         if (isHidden) return
-        cargarComunidad()
+        cargarComunidad(alEntrar = false)
         cargarPerfil()
     }
 
     // ---------- Comunidad ----------
 
-    /** Solo para quien está en la comunidad. Si no se puede cargar, se queda lo que hubiera: no es lo principal de Perfil. */
-    private fun cargarComunidad() {
-        val vista = view ?: return
-        val fila = vista.findViewById<View>(R.id.filaComunidad)
-        val nombreUsuario = sessionManager.nombreUsuario()
-        vista.findViewById<TextView>(R.id.tvUsuarioPiloto).apply {
-            isVisible = nombreUsuario != null
-            text = "@$nombreUsuario"
+    /**
+     * Las cifras se piden siempre; si no llegan, se quedan las que hubiera. Las publicadas, solo [alEntrar] en la pestaña:
+     * al volver de otra pantalla se perdería por dónde ibas.
+     */
+    private fun cargarComunidad(alEntrar: Boolean) {
+        if (view == null) return
+        val usuario = sessionManager.nombreUsuario()
+        pidiendoComunidad?.cancel()
+        val haCambiado = usuario != publicadasDe // ha entrado, ha salido o se ha cambiado el @usuario
+        if (haCambiado) {
+            publicadasDe = usuario
+            perfil = null
+            lista.vaciar()
+            cabecera.findViewById<View>(R.id.filaComunidad).isVisible = false
+            cabecera.findViewById<View>(R.id.seccionPublicadas).isVisible = usuario != null
+            pintarPublicadas(null)
         }
-        if (nombreUsuario == null) {
-            fila.isVisible = false
-            return
+        pintarTitulo()
+        if (usuario == null) return
+
+        if (alEntrar || haCambiado) cargarPublicadas() else {
+            val habia = !lista.vacia
+            lista.repasar()
+            if (habia && lista.vacia) pintarPublicadas(SIN_PUBLICADAS) // la última ya no existe
         }
-        RetrofitClient.comunidad.perfil(nombreUsuario).responder(requireActivity(), alFallar = {}) { perfil ->
-            if (perfil == null || view == null) return@responder
-            fila.isVisible = true
-            fila.pintarComunidad(perfil) { startActivity(PerfilMoteroActivity.intent(requireContext(), nombreUsuario)) }
+        pidiendoComunidad = RetrofitClient.comunidad.perfil(usuario).also { llamada ->
+            llamada.responder(requireActivity(), alFallar = {}) { nuevo ->
+                if (nuevo == null || view == null || llamada.isCanceled) return@responder
+                perfil = nuevo
+                cabecera.pintarCabecera(nuevo, ::bajarAPublicadas)
+                pintarTitulo()
+            }
         }
+    }
+
+    private fun pintarTitulo() {
+        candado.isVisible = perfil?.publica == false
+        val usuario = sessionManager.nombreUsuario()
+        if (usuario != null) tvTitulo.poner("@$usuario", 24) else tvTitulo.poner("Perfil", 32)
+    }
+
+    private fun bajarAPublicadas() =
+        rvPerfil.smoothScrollBy(0, cabecera.top + cabecera.findViewById<View>(R.id.seccionPublicadas).top)
+
+    private fun cargarPublicadas() = lista.cargar(alFallar = { motivo ->
+        pintarPublicadas("No se pudieron cargar tus rutas publicadas. $motivo", conReintentar = true)
+    }) { pintarPublicadas(SIN_PUBLICADAS) }
+
+    /** Lo que va debajo de "Publicadas" mientras no hay tarjetas: el [aviso] o, sin él, la silueta de que están cargando. */
+    private fun pintarPublicadas(aviso: String?, conReintentar: Boolean = false) {
+        val sinTarjetas = lista.vacia
+        cabecera.findViewById<Esqueleto>(R.id.esqueletoPublicadas).run { if (sinTarjetas && aviso == null) mostrar() else ocultar() }
+        cabecera.findViewById<TextView>(R.id.tvSinPublicadas).run {
+            text = aviso
+            isVisible = sinTarjetas && aviso != null
+        }
+        cabecera.findViewById<View>(R.id.btnReintentarPublicadas).isVisible = sinTarjetas && conReintentar
     }
 
     // ---------- Mis motos ----------
-
-    /**
-     * Entra en dos golpes, quién eres y tus motos, para que dure como las demás pestañas. El título se queda
-     * quieto, igual que en ellas, y recargar las motos no corta la animación porque se mueve su contenedor.
-     */
-    private fun animarEntrada(vista: View) {
-        val contenedor = vista.findViewById<View>(R.id.contenedorMotos).parent as ViewGroup
-        val primeraDeMotos = contenedor.indexOfChild(vista.findViewById(R.id.tvMotosVacio)) - 1
-        val bloques = (0 until contenedor.childCount).map(contenedor::getChildAt)
-        Animaciones.entradaEscalonada(bloques.subList(1, primeraDeMotos), retrasoInicial = 40L, paso = 0L, subida = 32f)
-        Animaciones.entradaEscalonada(bloques.drop(primeraDeMotos), retrasoInicial = 100L, paso = 0L, subida = 32f)
-    }
 
     private fun cargarMotos() {
         val sesion = sessionManager
@@ -225,39 +271,17 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     }
 
     private fun abrirEditarPerfil() {
-        pidiendoPerfil?.cancel() // si llegara después de guardar, dejaría aquí lo de antes
+        // Si llegaran después de guardar, dejarían aquí lo de antes
+        pidiendoPerfil?.cancel()
+        pidiendoComunidad?.cancel()
         editarPerfilLauncher.launch(Intent(requireContext(), EditarPerfilActivity::class.java))
     }
 
     private fun refrescarDatosEnPantalla() {
         if (view == null) return
-        val nombre = sessionManager.obtenerNombre()
-        val email = sessionManager.obtenerEmail()
-        val pais = sessionManager.obtenerPais()
-        val bio = sessionManager.obtenerBiografia()
-        val fotoUri = sessionManager.obtenerFotoUri()
-
-        tvNombre.text = nombre.ifBlank { "Sin nombre" }
-
-        tvPais.text = pais
-        tvPais.isVisible = pais.isNotBlank()
-
-        tvBio.text = bio
-        tvBio.isVisible = bio.isNotBlank()
-
-        if (fotoUri.isNotEmpty()) {
-            ivAvatar.visibility = View.VISIBLE
-            tvIniciales.visibility = View.GONE
-            FotoPerfilHelper.cargarEn(ivAvatar, fotoUri) { mostrarIniciales(nombre, email) }
-        } else {
-            mostrarIniciales(nombre, email)
-        }
-    }
-
-    private fun mostrarIniciales(nombre: String, email: String) {
-        ivAvatar.visibility = View.GONE
-        tvIniciales.visibility = View.VISIBLE
-        val base = nombre.ifBlank { email }
-        tvIniciales.text = base.trim().firstOrNull()?.uppercase() ?: "P"
+        val datos = sessionManager.obtenerPerfil()
+        cabecera.pintarPersona(
+            datos.nombre.ifBlank { sessionManager.nombreUsuario() ?: "Sin nombre" }, datos.pais, datos.biografia, datos.fotoURL
+        )
     }
 }
