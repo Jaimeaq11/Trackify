@@ -322,6 +322,30 @@
                             android:layout_height="wrap_content"
                             android:orientation="horizontal" />
                     </HorizontalScrollView>
+
+                    <TextView
+                        android:id="@+id/tvRevisaFotos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/margen_tarjeta"
+                        android:layout_marginBottom="16dp"
+                        android:text="Revisa que no se vea tu casa ni la matrícula"
+                        android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:visibility="gone" />
+
+                    <View
+                        android:id="@+id/lineaVisibilidad"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="@dimen/margen_tarjeta"
+                        android:background="?attr/colorOutlineVariant"
+                        android:visibility="gone" />
+
+                    <include
+                        android:id="@+id/filaVisibilidad"
+                        layout="@layout/fila_visibilidad"
+                        android:visibility="gone" />
                 </com.example.trackifyandroidstudio.Tarjeta>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

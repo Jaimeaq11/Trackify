@@ -61,7 +61,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Sigue a otros moteros y enséñales las rutas que tú elijas."
+                        android:text="Sigue a otros moteros y enséñales tus rutas."
                         android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -69,14 +69,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20dp"
-                        android:text="Ninguna ruta se publica sola"
+                        android:text="Tú decides quién ve cada ruta"
                         android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Las eliges una a una y puedes dejar de publicarlas cuando quieras."
+                        android:text="Se publican al guardarlas, menos las que marques como «Solo yo». Las que ya tenías no se publican."
                         android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -91,7 +91,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Tampoco cuánto tardaste ni a qué hora saliste."
+                        android:text="Tampoco cuánto tardaste ni a qué hora saliste. Tu inclinación máxima sí, salvo que la quites."
                         android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -106,7 +106,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Tus rutas solo las ve quien tú aceptes. Se cambia en Ajustes."
+                        android:text="Tus rutas solo las ve quien tú aceptes. Puedes hacerla pública en el paso siguiente."
                         android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -165,9 +165,59 @@
                             android:layout_height="wrap_content"
                             android:inputType="text|textNoSuggestions|textVisiblePassword"
                             android:imeOptions="actionNext"
-                            android:maxLength="20"
+                            android:maxLength="24"
                             android:maxLines="1" />
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnReintentarUsuario"
+                        style="@style/Widget.Trackify.Button.Texto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Reintentar"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/rowPublica"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="60dp"
+                        android:orientation="horizontal"
+                        android:paddingVertical="8dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="16dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Cuenta pública"
+                                android:textAppearance="@style/TextAppearance.Trackify.Seccion" />
+
+                            <TextView
+                                android:id="@+id/tvPublica"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Solo quien tú aceptes verá lo que publicas"
+                                android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchPublica"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:clickable="false"
+                            android:focusable="false" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
@@ -267,7 +317,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20dp"
-                        android:text="Si no la marcas, se verá dónde empiezan y acaban las rutas que publiques."
+                        android:text="Si no la marcas, quitamos del mapa al menos los primeros y los últimos 200&#160;m, pero se verá en qué zona vives."
                         android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
                         android:textColor="?attr/colorOnSurface" />
                 </LinearLayout>

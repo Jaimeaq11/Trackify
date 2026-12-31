@@ -2,6 +2,7 @@ package com.jaime.trackifybackend.controllers;
 
 import jakarta.validation.Valid;
 import com.jaime.trackifybackend.DTO.NuevaRutaDTO;
+import com.jaime.trackifybackend.comunidad.repositorios.PublicacionRepository;
 import com.jaime.trackifybackend.models.Datos;
 import com.jaime.trackifybackend.models.Dispositivo;
 import com.jaime.trackifybackend.models.Moto;
@@ -27,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -47,6 +49,9 @@ public class RutaController {
 
     @Autowired
     private RutaService rutaService;
+
+    @Autowired
+    private PublicacionRepository publicacionRepository;
 
     // 1. Android llama aquí al pulsar "Finalizar Ruta"
     @PostMapping
@@ -114,7 +119,10 @@ public class RutaController {
     public ResponseEntity<?> obtenerMisRutas(Authentication authentication) {
         String email = authentication.getName();
         Usuario usuario = usuarioService.buscarUsuarioPorEmail(email);
-        return ResponseEntity.ok(rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario));
+        List<Ruta> rutas = rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario);
+        Set<Long> publicadas = publicacionRepository.rutasPublicadas(usuario.getId());
+        rutas.forEach(r -> r.setPublicada(publicadas.contains(r.getId())));
+        return ResponseEntity.ok(rutas);
     }
 
     // 2b. Puntos GPS de una ruta (para pintar la trazada en el mapa del detalle)
@@ -177,6 +185,7 @@ public class RutaController {
             }
         }
         Ruta actualizada = rutaRepository.save(ruta);
+        actualizada.setPublicada(publicacionRepository.existsByRuta(actualizada));
         return ResponseEntity.ok(actualizada);
     }
 

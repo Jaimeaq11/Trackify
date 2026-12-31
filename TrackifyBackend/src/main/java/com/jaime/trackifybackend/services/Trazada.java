@@ -5,6 +5,7 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeSet;
+import java.util.function.BiPredicate;
 
 /**
  * Versión reducida del recorrido de una ruta, para dibujarla en pequeño en el listado sin mandar
@@ -47,6 +48,11 @@ public final class Trazada {
     }
 
     public static String de(List<Punto> puntos, int maximo) {
+        return de(puntos, maximo, (a, b) -> false);
+    }
+
+    /** @param noUnir pares de puntos, ya de los que se dibujan, entre los que tampoco puede haber línea */
+    public static String de(List<Punto> puntos, int maximo, BiPredicate<Punto, Punto> noUnir) {
         List<Punto> validos = new ArrayList<>();
         BitSet cortes = new BitSet(); // puntos en los que la línea vuelve a empezar
         boolean hueco = false;
@@ -82,7 +88,7 @@ public final class Trazada {
             double maxima = 0;
             for (int j = anterior + 1; j <= indice; j++) maxima = Math.max(maxima, validos.get(j).inclinacion());
             Punto p = validos.get(indice);
-            if (anterior >= 0) texto.append(cortes.get(indice) ? ";;" : ";");
+            if (anterior >= 0) texto.append(cortes.get(indice) || noUnir.test(validos.get(anterior), p) ? ";;" : ";");
             texto.append(String.format(Locale.US, "%.5f,%.5f,%.0f", p.latitud(), p.longitud(), maxima));
             anterior = indice;
         }

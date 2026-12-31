@@ -45,11 +45,13 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
     private lateinit var tvCuantas: TextView
     /** Las rutas que ya se ven, para no repintar (y cortar la animación) si no ha cambiado nada. */
     private var pintadas: List<RutaResponse> = emptyList()
+    private var pintadasConCandado = false
+    private var pintadasConFiltro = FiltroRutas()
     private var porAnimar = true
 
     private lateinit var avisoPendientes: View
     private var hojaPendientes: HojaPendientes? = null
-    private var cuantasPendientes = 0
+    private var pendientes: List<RutaPendiente> = emptyList()
     private var subiendo = false
 
     private var todas: List<RutaResponse> = emptyList()
@@ -88,6 +90,11 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         cargarRutas()
     }
 
+    override fun onResume() {
+        super.onResume()
+        pintarLista() // desde el detalle se puede entrar en la comunidad; si nada ha cambiado, no repinta
+    }
+
     // ---------- Rutas sin subir ----------
 
     private fun prepararPendientes(view: View) {
@@ -104,22 +111,23 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         }
         RutasPendientes.estado(requireContext()).observe(viewLifecycleOwner) { trabajos ->
             subiendo = trabajos.any { it.state == WorkInfo.State.RUNNING }
-            val antes = cuantasPendientes
+            val antes = pendientes
             pintarPendientes()
             hojaPendientes?.pintar()
-            if (cuantasPendientes < antes) cargarRutas() // la que se ha subido ya sale en la lista
+            // La que se ha subido ya sale en la lista, aunque siga pendiente de fotos o de publicar
+            if (antes.any { it !in pendientes }) cargarRutas()
         }
     }
 
     private fun pintarPendientes() {
         val rutas = RutasPendientes.lista(context ?: return)
-        cuantasPendientes = rutas.size
+        pendientes = rutas
         val textos = textoPendientes(rutas)
         avisoPendientes.isVisible = textos != null
         if (textos == null) return
         avisoPendientes.findViewById<TextView>(R.id.tvPendientesTitulo).text = textos.first
         avisoPendientes.findViewById<TextView>(R.id.tvPendientesTexto).text = if (subiendo) "Subiendo…" else textos.second
-        avisoPendientes.findViewById<View>(R.id.btnSubirPendientes).isVisible = !subiendo && rutas.any { !it.rechazada }
+        avisoPendientes.findViewById<View>(R.id.btnSubirPendientes).isVisible = !subiendo && rutas.any { it.enMarcha }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -267,14 +275,21 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         }
         estado.isVisible = false
         rvRutas.visibility = View.VISIBLE
-        if (rvRutas.adapter != null && lista == pintadas) return
+        val conCandado = SessionManager(requireContext()).enComunidad()
+        val mismoFiltro = filtro == pintadasConFiltro
+        pintadasConFiltro = filtro
+        if (rvRutas.adapter != null && lista == pintadas && conCandado == pintadasConCandado) return
+        // Con el mismo filtro es la misma lista puesta al día: se queda por donde iba. Con otro, vuelve arriba
+        val sitio = if (rvRutas.adapter != null && mismoFiltro) rvRutas.layoutManager?.onSaveInstanceState() else null
         pintadas = lista
-        rvRutas.adapter = RutaAdapter(lista, conMoto = FiltroRutas.motos(todas).size > 1) { rutaSeleccionada ->
+        pintadasConCandado = conCandado
+        rvRutas.adapter = RutaAdapter(lista, conMoto = FiltroRutas.motos(todas).size > 1, conCandado = conCandado) { rutaSeleccionada ->
             val intent = Intent(requireContext(), RutaDetalleActivity::class.java).apply {
                 putExtra(RutaDetalleActivity.EXTRA_RUTA, rutaSeleccionada)
             }
             detalleRutaLauncher.launch(intent)
         }
+        sitio?.let { rvRutas.layoutManager?.onRestoreInstanceState(it) }
         if (porAnimar && !isHidden) animarLista()
     }
 

@@ -29,11 +29,13 @@ import com.google.android.material.snackbar.Snackbar
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.io.IOException
 
 /**
  * Se abre al pulsar Finalizar: resumen de la ruta y sus datos antes de guardarla. La ruta está
  * pausada y en disco, así que cerrar esta pantalla (o la app) no la pierde: se puede seguir grabando,
  * guardar más tarde o descartar. Si falla la subida, lo escrito se queda y se vuelve a intentar.
+ * En la comunidad se elige también quién la verá, y con "Todos" o "Seguidores" se publica al guardarla.
  */
 class GuardarRutaActivity : AppCompatActivity() {
 
@@ -42,6 +44,8 @@ class GuardarRutaActivity : AppCompatActivity() {
         const val EXTRA_MENSAJE = "extra_mensaje"
         /** La ruta recién guardada, para poder abrirla desde ese mensaje. */
         const val EXTRA_RUTA = "extra_ruta"
+        /** Si los demás ya la ven. Solo va con las guardadas: una descartada no lo lleva. */
+        const val EXTRA_PUBLICADA = "extra_publicada"
         private const val MAX_FOTOS = 5
         private const val ESPERA_MAS_TARDE_MS = 10_000L
     }
@@ -56,9 +60,16 @@ class GuardarRutaActivity : AppCompatActivity() {
     private lateinit var btnDescartar: MaterialButton
     private lateinit var scrollFotos: View
     private lateinit var contenedorFotos: LinearLayout
+    private lateinit var filaVisibilidad: View
 
     private val token by lazy { "Bearer " + (SessionManager(this).obtenerToken() ?: "") }
     private val nombrePropuesto by lazy { "Ruta del ${Formato.fecha(GrabacionRuta.horario.fecha)}" }
+
+    /** Se guarda aparte: si el servidor cierra la sesión a mitad, lo que falte por subir sigue siendo suyo. */
+    private val email by lazy { SessionManager(this).obtenerEmail() }
+
+    /** Lo que enseña la fila, que es justo lo que se hace al guardar. Sin fila, no se publica. */
+    private var visibilidad = Visibilidad(publicar = false, ensenarInclinacion = false)
 
     private var motoElegida: Long? = null
     /** Con el móvil hay que saber a qué moto va la ruta; con el dispositivo lo sabe el servidor por su serie. */
@@ -81,7 +92,8 @@ class GuardarRutaActivity : AppCompatActivity() {
         MapaRutaHelper.inicializar(this) // antes de inflar el MapView
         GrabacionRuta.inicializar(this)
         if (GrabacionRuta.grabando) GrabacionRuta.pausar()
-        if (!GrabacionRuta.pendiente) { // ya se guardó o se descartó
+        // Ya se guardó o se descartó, o la está guardando la pantalla de antes y esta la ha sustituido
+        if (!GrabacionRuta.pendiente || GrabacionRuta.subiendo) {
             finish()
             return
         }
@@ -97,6 +109,7 @@ class GuardarRutaActivity : AppCompatActivity() {
         btnDescartar = findViewById(R.id.btnDescartarRuta)
         scrollFotos = findViewById(R.id.scrollFotosGuardar)
         contenedorFotos = findViewById(R.id.contenedorFotosGuardar)
+        filaVisibilidad = findViewById(R.id.filaVisibilidad)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.contenidoGuardar)) { view, insets ->
             val margen = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
@@ -113,6 +126,7 @@ class GuardarRutaActivity : AppCompatActivity() {
 
         btnSeguir.setOnClickListener { seguirGrabando() }
         filaFotos.setOnClickListener { elegirFotos() }
+        filaVisibilidad.setOnClickListener { elegirVisibilidad() }
         findViewById<View>(R.id.filaDescripcion).setOnClickListener {
             editarDescripcion(true)
             escribirEn(etDescripcion)
@@ -134,6 +148,14 @@ class GuardarRutaActivity : AppCompatActivity() {
         if (savedInstanceState == null) etNombre.setText(nombrePropuesto)
         mostrarResumen()
         prepararMoto()
+        // Pudo hacerse pública o privada desde otro móvil: que ponga quién la va a ver de verdad
+        Comunidad.sincronizar(this) { if (!ocupada) pintarVisibilidad() }
+    }
+
+    /** Al volver de Ajustes puede haber cambiado lo que sale por defecto, o la cuenta. */
+    override fun onResume() {
+        super.onResume()
+        if (!ocupada) pintarVisibilidad()
     }
 
     /** Si se había escrito una descripción, su fila la enseña. */
@@ -289,6 +311,7 @@ class GuardarRutaActivity : AppCompatActivity() {
             MAX_FOTOS -> "Máximo de $MAX_FOTOS fotos"
             else -> "Añadir más fotos"
         }
+        pintarAvisoFotos()
     }
 
     private fun preguntarQuitarFoto(uri: Uri) {
@@ -302,6 +325,30 @@ class GuardarRutaActivity : AppCompatActivity() {
             .show()
     }
 
+    // ---------- Visibilidad ----------
+
+    private fun pintarVisibilidad() {
+        val sesion = SessionManager(this)
+        val dentro = sesion.enComunidad()
+        visibilidad = visibilidadAlGuardar(
+            dentro, GrabacionRuta.visibilidad, Ajustes.visibilidadNuevas(this), esDeLaCuenta = GrabacionRuta.cuenta == email
+        )
+        filaVisibilidad.isVisible = dentro
+        findViewById<View>(R.id.lineaVisibilidad).isVisible = dentro
+        findViewById<TextView>(R.id.tvVisibilidad).text = visibilidad.texto(sesion.cuentaPublica())
+        pintarAvisoFotos()
+    }
+
+    private fun pintarAvisoFotos() {
+        findViewById<View>(R.id.tvRevisaFotos).isVisible = fotos.isNotEmpty() && visibilidad.publicar
+    }
+
+    private fun elegirVisibilidad() =
+        HojaVisibilidad(this, visibilidad, SessionManager(this).cuentaPublica(), conEnlaceAAjustes = true) {
+            GrabacionRuta.elegirVisibilidad(it)
+            pintarVisibilidad()
+        }.abrir()
+
     // ---------- Guardar, seguir o descartar ----------
 
     private fun seguirGrabando() {
@@ -312,7 +359,8 @@ class GuardarRutaActivity : AppCompatActivity() {
     private fun confirmarDescartar() {
         confirmarDescartarRuta(this) {
             GrabacionRuta.terminar()
-            cerrarCon("Ruta descartada")
+            setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_MENSAJE, "Ruta descartada"))
+            finish()
         }
     }
 
@@ -345,7 +393,7 @@ class GuardarRutaActivity : AppCompatActivity() {
             puntos = puntos,
             dispositivoSerie = serieDeLaRuta(GrabacionRuta.origen, GrabacionRuta.serie, ConexionBle.serieConectada),
             motoId = moto,
-            claveSubida = GrabacionRuta.claveDeSubida(SessionManager(this).obtenerEmail())
+            claveSubida = GrabacionRuta.claveDeSubida(email)
         )
         val sesion = SessionManager(applicationContext)
         moto?.let { sesion.guardarUltimaMotoMovil(it) }
@@ -355,10 +403,14 @@ class GuardarRutaActivity : AppCompatActivity() {
             override fun onResponse(call: Call<Long>, response: Response<Long>) {
                 val id = response.body()
                 if (response.isSuccessful && id != null) {
-                    // Ya está en el servidor: se borra del móvil aunque esta pantalla ya no exista
+                    // Ya está en el servidor: se borra del móvil aunque esta pantalla ya no exista. Antes se apunta lo que falta
+                    handler.removeCallbacks(masTarde)
+                    val pantalla = this@GuardarRutaActivity
+                    RutasPendientes.apuntar(pantalla, ruta, email, id, visibilidad)
                     GrabacionRuta.subiendo = false
                     GrabacionRuta.terminar()
-                    if (!isFinishing && !isDestroyed) subirFotos(ruta, id)
+                    if (!isFinishing && !isDestroyed) espera.esperando("Guardando ruta")
+                    RutasPendientes.prepararFotos(pantalla, ruta.claveSubida.orEmpty(), fotos) { subirFotos(ruta, id, ilegibles = it) }
                 } else if (Respuesta.de(response.code()) == Respuesta.Rechazada) {
                     GrabacionRuta.subiendo = false
                     fallo("El servidor no ha aceptado la ruta. No se pierde: sigue en el móvil.")
@@ -372,15 +424,14 @@ class GuardarRutaActivity : AppCompatActivity() {
     /** Sin conexión: la ruta queda en el móvil, se sube sola cuando vuelva, y ya se puede empezar otra. */
     private fun dejarParaLuego(ruta: NuevaRutaRequest) {
         handler.removeCallbacks(masTarde)
-        RutasPendientes.guardar(this, ruta, fotos) { ilegibles ->
+        RutasPendientes.guardar(this, ruta, fotos, visibilidad, email) { ilegibles ->
             GrabacionRuta.subiendo = false
             if (ilegibles == null) {
                 fallo("No se pudo guardar la ruta. Comprueba que queda espacio en el móvil.")
                 return@guardar
             }
             GrabacionRuta.terminar()
-            if (isFinishing || isDestroyed) return@guardar
-            cerrarCon("Ruta guardada en el móvil. Se subirá sola con internet." + avisoIlegibles(ilegibles))
+            cerrarCon(textoGuardadaEnElMovil(visibilidad.publicar) + avisoIlegibles(ilegibles))
         }
     }
 
@@ -397,12 +448,16 @@ class GuardarRutaActivity : AppCompatActivity() {
     }
 
     /** Con mala cobertura puede tardar minutos: a los 10 s se puede dejar para luego y seguir. */
-    private fun ofrecerMasTarde(titulo: String, llamada: Call<*>) {
+    private fun ofrecerMasTarde(
+        titulo: String,
+        llamada: Call<*>,
+        texto: String = "Está tardando más de lo normal. Puedes dejarla en el móvil y se subirá más tarde."
+    ) {
         handler.removeCallbacks(masTarde)
         espera.esperando(titulo)
         masTarde = Runnable {
             espera.esperando(
-                titulo, "Está tardando más de lo normal. Puedes dejarla en el móvil y se subirá más tarde.",
+                titulo, texto,
                 secundario = DialogoEspera.Boton("Subir más tarde") { llamada.cancel() }
             )
         }
@@ -410,47 +465,99 @@ class GuardarRutaActivity : AppCompatActivity() {
     }
 
     /** La ruta ya está guardada. Si falla una foto por la conexión, esa y las que quedan se suben solas después. */
-    private fun subirFotos(ruta: NuevaRutaRequest, id: Long, posicion: Int = 0, subidas: Int = 0) {
+    private fun subirFotos(ruta: NuevaRutaRequest, id: Long, ilegibles: Int) {
         handler.removeCallbacks(masTarde)
-        if (isFinishing || isDestroyed) return
-        if (posicion == fotos.size) {
-            cerrarCon("Ruta guardada." + avisoIlegibles(fotos.size - subidas), ruta.guardadaComo(id))
+        if (isFinishing || isDestroyed) { // Android ha cerrado la pantalla: lo que falte, por detrás
+            dejarElResto(ruta, id)
             return
         }
-        val titulo = if (fotos.size == 1) "Subiendo foto" else "Subiendo foto ${posicion + 1} de ${fotos.size}"
-        espera.esperando(titulo)
-        SubidaFotos.preparar(this, fotos[posicion]) { parte ->
-            if (parte == null) {
-                subirFotos(ruta, id, posicion + 1, subidas)
-                return@preparar
+        val almacen = RutasPendientes.almacen(this)
+        val clave = ruta.claveSubida.orEmpty()
+        val quedan = almacen.fotos(clave)
+        val foto = quedan.firstOrNull()
+        if (foto == null) {
+            if (visibilidad.publicar) publicar(ruta, id, ilegibles)
+            else {
+                RutasPendientes.acabar(this, clave, almacen.pendiente(clave))
+                cerrarCon("Ruta guardada".conAviso(ilegibles), ruta.guardadaComo(id, publicada = false))
             }
-            val subida = RetrofitClient.api.subirFotoRuta(token, id, parte)
-            if (!isFinishing && !isDestroyed) ofrecerMasTarde(titulo, subida)
-            subida.enqueue(object : Callback<FotoRutaResponse> {
-                override fun onResponse(call: Call<FotoRutaResponse>, response: Response<FotoRutaResponse>) {
-                    if (response.isSuccessful) subirFotos(ruta, id, posicion + 1, subidas + 1)
-                    else fotosParaLuego(ruta, id, posicion, subidas)
+            return
+        }
+        val total = fotos.size - ilegibles
+        val titulo = if (total == 1) "Subiendo foto" else "Subiendo foto ${total - quedan.size + 1} de $total"
+        val subida = RetrofitClient.api.subirFotoRuta(token, id, SubidaFotos.parte(foto))
+        ofrecerMasTarde(titulo, subida)
+        subida.enqueue(object : Callback<FotoRutaResponse> {
+            override fun onResponse(call: Call<FotoRutaResponse>, response: Response<FotoRutaResponse>) {
+                if (!response.isSuccessful) {
+                    dejarElResto(ruta, id)
+                    return
                 }
+                try {
+                    almacen.fotoSubida(clave, foto)
+                } catch (_: IOException) {
+                    dejarElResto(ruta, id) // sin espacio para apuntarla: la cola lo comprueba con el servidor
+                    return
+                }
+                subirFotos(ruta, id, ilegibles)
+            }
 
-                override fun onFailure(call: Call<FotoRutaResponse>, t: Throwable) = fotosParaLuego(ruta, id, posicion, subidas)
-            })
-        }
+            override fun onFailure(call: Call<FotoRutaResponse>, t: Throwable) = dejarElResto(ruta, id)
+        })
     }
 
-    private fun fotosParaLuego(ruta: NuevaRutaRequest, id: Long, desde: Int, subidas: Int) {
+    /** Lo último, con las fotos ya subidas: así se ve entera desde el principio. */
+    private fun publicar(ruta: NuevaRutaRequest, id: Long, ilegibles: Int) {
+        val clave = ruta.claveSubida.orEmpty()
+        val hecha = RutasPendientes.almacen(this).pendiente(clave)
+        val llamada = RetrofitClient.comunidad.publicar(id, Publicar(visibilidad.ensenarInclinacion))
+        ofrecerMasTarde("Publicando ruta", llamada, "Está tardando más de lo normal. La ruta ya está guardada y se puede publicar más tarde.")
+        llamada.enqueue(object : Callback<PublicacionVista> {
+            override fun onResponse(call: Call<PublicacionVista>, response: Response<PublicacionVista>) {
+                handler.removeCallbacks(masTarde)
+                if (response.isSuccessful) {
+                    Comunidad.feedViejo = true
+                    RutasPendientes.acabar(this@GuardarRutaActivity, clave, hecha)
+                    cerrarCon("Ruta publicada".conAviso(ilegibles), ruta.guardadaComo(id, publicada = true))
+                } else if (Respuesta.de(response.code()) == Respuesta.Rechazada) {
+                    RutasPendientes.acabar(this@GuardarRutaActivity, clave, hecha)
+                    cerrarCon(
+                        "Ruta guardada, pero no publicada: solo la ves tú.".conAviso(ilegibles), ruta.guardadaComo(id, publicada = false)
+                    )
+                } else dejarElResto(ruta, id)
+            }
+
+            override fun onFailure(call: Call<PublicacionVista>, t: Throwable) = dejarElResto(ruta, id)
+        })
+    }
+
+    /** La ruta ya está en el servidor: las fotos que faltan y publicarla se hacen solas cuando se pueda. */
+    private fun dejarElResto(ruta: NuevaRutaRequest, id: Long) {
         handler.removeCallbacks(masTarde)
-        RutasPendientes.guardar(this, ruta, fotos.drop(desde), id, subidas) { ilegibles ->
-            if (isFinishing || isDestroyed) return@guardar
-            cerrarCon(
-                if (ilegibles == null) "Ruta guardada, pero faltan fotos por subir"
-                else "Ruta guardada. Las fotos que faltan se subirán solas.",
-                ruta.guardadaComo(id)
-            )
+        val almacen = RutasPendientes.almacen(this)
+        val clave = ruta.claveSubida.orEmpty()
+        val faltanFotos = almacen.fotos(clave).isNotEmpty()
+        val apuntada = almacen.pendiente(clave) != null
+        if (!apuntada) almacen.borrar(clave) // sin ficha, nadie subiría ya sus fotos
+        val mensaje = when {
+            apuntada -> textoPorTerminar(faltanFotos, visibilidad.publicar)
+            // Puede que llegara a publicarse y se perdiera la respuesta: no se puede decir que no
+            visibilidad.publicar -> "Ruta guardada, pero no se ha podido terminar de publicar. Míralo en Editar ruta."
+            else -> "Ruta guardada, pero faltan fotos por subir"
         }
+        RutasPendientes.dejarSeguir(this, clave)
+        cerrarCon(mensaje, ruta.guardadaComo(id, publicada = false))
     }
 
+    private fun String.conAviso(ilegibles: Int) = if (ilegibles == 0) this else removeSuffix(".") + "." + avisoIlegibles(ilegibles)
+
+    /** Con la ruta guardada. Sin [ruta], aún no está en el servidor y no se puede abrir. */
     private fun cerrarCon(mensaje: String, ruta: RutaResponse? = null) {
-        setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_MENSAJE, mensaje).putExtra(EXTRA_RUTA, ruta))
+        if (isFinishing || isDestroyed) return
+        setResult(
+            Activity.RESULT_OK,
+            Intent().putExtra(EXTRA_MENSAJE, mensaje).putExtra(EXTRA_RUTA, ruta).putExtra(EXTRA_PUBLICADA, ruta?.publicada == true)
+        )
         finish()
     }
 
@@ -469,7 +576,7 @@ class GuardarRutaActivity : AppCompatActivity() {
     }
 
     private fun activarBotones(activos: Boolean) {
-        listOf(btnGuardar, btnSeguir, btnDescartar, filaFotos).forEach { it.isEnabled = activos }
+        listOf(btnGuardar, btnSeguir, btnDescartar, filaFotos, filaVisibilidad).forEach { it.isEnabled = activos }
     }
 
     private fun avisar(texto: String) =
@@ -477,7 +584,7 @@ class GuardarRutaActivity : AppCompatActivity() {
 }
 
 /** La ruta tal y como queda en el servidor, para abrir su detalle sin volver a pedirla. */
-private fun NuevaRutaRequest.guardadaComo(id: Long) = RutaResponse(
+private fun NuevaRutaRequest.guardadaComo(id: Long, publicada: Boolean) = RutaResponse(
     id = id,
     nombre = nombre,
     descripcion = descripcion,
@@ -492,5 +599,7 @@ private fun NuevaRutaRequest.guardadaComo(id: Long) = RutaResponse(
     inclinacionMaxIzquierda = inclinacionMaxIzquierda,
     inclinacionMaxDerecha = inclinacionMaxDerecha,
     origen = origen,
-    motoId = motoId
+    motoId = motoId,
+    publicada = publicada,
+    claveSubida = claveSubida
 )

@@ -48,9 +48,11 @@ public class Ruta {
     @Column(columnDefinition = "text")
     private String trazada;
 
-    /** La pone la app: si reintenta una subida que sí había llegado, se reconoce y no se duplica. */
+    /**
+     * La pone la app: si reintenta una subida que sí había llegado, se reconoce y no se duplica. Se le devuelve al
+     * dueño para que sepa cuál de su cola es; los demás nunca reciben la ruta, sino la publicación.
+     */
     @Column(name = "clave_subida", length = 36)
-    @JsonIgnore
     private String claveSubida;
 
     @Enumerated(EnumType.STRING)
@@ -78,6 +80,10 @@ public class Ruta {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<FotoRuta> fotos = new ArrayList<>();
+
+    /** Si los demás la ven en la comunidad. No es una columna: solo la rellena RutaController al listar y al editar. */
+    @Transient
+    private Boolean publicada;
 
     @JsonProperty("motoId")
     public Long getMotoId() {

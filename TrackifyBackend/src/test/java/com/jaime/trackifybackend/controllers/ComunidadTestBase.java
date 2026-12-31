@@ -1,5 +1,6 @@
 package com.jaime.trackifybackend.controllers;
 
+import com.jaime.trackifybackend.comunidad.MiembroService;
 import com.jaime.trackifybackend.services.CorreoService;
 import com.jaime.trackifybackend.services.ISubirArchivosService;
 import com.jayway.jsonpath.JsonPath;
@@ -57,7 +58,7 @@ abstract class ComunidadTestBase extends ApiTestBase {
     }
 
     protected ResultActions entrar(Piloto p, String nombre) throws Exception {
-        return pedir(p, "POST", "/entrar", "{\"nombreUsuario\": \"%s\", \"mayorDe16\": true, \"normas\": 1}".formatted(nombre));
+        return pedir(p, "POST", "/entrar", "{\"nombreUsuario\": \"%s\", \"mayorDe16\": true, \"normas\": %d}".formatted(nombre, MiembroService.VERSION_NORMAS));
     }
 
     protected ResultActions pedir(Piloto p, String metodo, String ruta) throws Exception {

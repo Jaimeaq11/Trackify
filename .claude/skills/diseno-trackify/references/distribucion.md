@@ -11,6 +11,7 @@ Se decide por lo que está haciendo el motero, no por el hueco que quede libre.
 | En una parada | Baja de la moto, guarda el móvil | Saber que no se pierde nada | Estado "en pausa" claro; sigue sola, sin pedirle nada |
 | Al terminar | Cansado, quiere irse | Guardar sin pensar | Nombre ya puesto, lo demás opcional |
 | En casa | Sentado, con tiempo | Revivir la ruta | Mapa, datos, curvas y fotos, con detalle |
+| Ver a otros | Sentado, a ratos | Por dónde han ido los demás | Inicio, la primera pestaña: rutas de otros, sin velocidad ni rankings |
 | Mantenimiento | De vez en cuando | Encontrarlo | Todo en Perfil y Ajustes, con nombres claros |
 
 En marcha se diseña para **miradas de menos de 2 segundos** (límite por mirada de las guías de distracción de la
@@ -30,6 +31,7 @@ El sitio de todo lo que ya existe está en [mapa.md](./mapa.md). Para algo nuevo
 6. ¿Cambia cómo se comporta la app, y se toca de vez en cuando? → **Ajustes**.
 7. ¿Es de la cuenta (contraseña, cerrar sesión, eliminar)? → **Ajustes › Cuenta**.
 8. ¿Es información de la app (versión, privacidad, ayuda)? → **Ajustes › Acerca de**.
+9. ¿Es ver o encontrar a otros moteros? → **Inicio**. Quién ve una ruta mía se decide al guardarla o en Editar ruta.
 
 En corto: **Perfil es lo que eres y lo que tienes; Ajustes es cómo quieres que funcione la app.** Si algo se toca a menudo,
 no es un ajuste: va junto a lo que afecta. Y si el sistema ya lo resuelve, no se repite.
@@ -66,7 +68,7 @@ mira de un vistazo. La velocidad media, los récords y el orden usan el tiempo e
 La excepción es la notificación: solo cabe un cronómetro y es siempre el total, para que no salte al empezar o acabar una
 parada. En la parada, el tiempo en marcha va en el texto.
 
-Perfil no lleva estadísticas: ya tienen su pestaña. Si un dato parece encajar en dos sitios, va completo en uno y, como
+Perfil no lleva estadísticas: ya tienen su pestaña. Sus cifras (rutas publicadas, seguidores y seguidos) son de la comunidad, sin kilómetros. Si un dato parece encajar en dos sitios, va completo en uno y, como
 mucho, resumido en el otro.
 
 ## 3. Reglas de colocación
@@ -92,7 +94,8 @@ mucho, resumido en el otro.
 - Una sección vacía dice qué saldrá ahí y cómo llenarla, o no sale.
 
 **Navegación**
-- Cinco pestañas fijas: **Grabar, Rutas, Comunidad, Datos, Perfil**. La app se abre siempre en Grabar. Android recomienda de 3 a 5 y del mismo nivel: Ajustes y
+- Cinco pestañas fijas: **Inicio, Rutas, Grabar, Datos, Perfil**, con Grabar destacada en el centro. La app se abre en Inicio, o en Grabar si
+  hay una ruta en marcha o sin guardar. Al minimizar la ruta se vuelve a la última pestaña. Android recomienda de 3 a 5 y del mismo nivel: Ajustes y
   Mis motos no son pestañas.
 - La barra desaparece en la pantalla de grabar en marcha, en los detalles y en los formularios. Grabando se puede
   minimizar: vuelven las pestañas y encima sale la pestañita de la ruta.
@@ -169,13 +172,19 @@ Lo importante es el nombre: es lo único que hay que decidir, y no hay más camp
 3. Mapa con la trazada y tres datos: distancia, en marcha y total (sin paradas, la inclinación máxima).
 4. Tarjeta con una fila por cosa opcional: moto (solo si hay varias; sale la última usada), "Añadir descripción" y "Añadir
    fotos". El campo solo está mientras se escribe: al cerrar el teclado, la fila enseña el texto y se toca para cambiarlo.
-5. Abajo: "Guardar ruta" y, debajo, "Descartar ruta" en rojo.
+5. Solo en la comunidad, fila "Visibilidad", con lo elegido escrito: "Todos" (o "Seguidores", si la cuenta es privada) o "Solo yo". Abre una
+   hoja con las dos opciones y "Enseñar la inclinación", que con "Solo yo" desaparece. Viene puesto lo de Ajustes › Comunidad: se publica
+   sin preguntar, pero siempre a la vista. Con fotos, avisa de que no se vea la casa ni la matrícula.
+6. Abajo: "Guardar ruta" y, debajo, "Descartar ruta" en rojo.
+
+Al terminar se va a Inicio si la ruta se publica y a Rutas si no. Sin conexión, lo elegido se queda con la ruta y se publica al subirse.
 
 ### Rutas
 1. Buscador y un botón de filtros con el número de filtros puestos (hoja inferior: fechas, moto, grabada con, orden).
 2. Una tarjeta por ruta, la más reciente primero, **todas del mismo alto** tengan fotos o no. A la izquierda, el minimapa: la
    trazada coloreada sobre un cuadrado liso. En medio, nombre (en una línea, cortado si no cabe), fecha y distancia y tiempo.
-   Delante de la fecha, en gris, el icono de con qué se grabó (móvil o chip); detrás, la moto, solo si hay rutas de más de una.
+   Delante de la fecha, en gris, el icono de con qué se grabó (móvil o chip); detrás, la moto, solo si hay rutas de más de una. En la
+   comunidad, un candado marca las que solo ve su dueño: se marca lo privado, no lo publicado.
    A la derecha, si hay fotos, una pequeña con un contador de las demás. La inclinación no sale en la lista.
 3. Tocar en cualquier parte abre el detalle.
 
@@ -211,17 +220,21 @@ Maquetas "Datos B" del lienzo del 22/12/2026.
    nombre de la ruta, la fecha y una flecha.
 
 ### Perfil
-1. Foto, nombre, país y descripción, si la hay. Lápiz para editar y rueda de Ajustes, arriba a la derecha.
-2. Mis motos, una tarjeta por moto con su foto y si lleva dispositivo. "Añadir moto" al final de la lista.
+1. De título, el @usuario, con candado si la cuenta es privada; sin comunidad, "Perfil". Lápiz para editar y rueda de Ajustes, siempre arriba a la derecha.
+2. Foto y, a su lado, rutas publicadas, seguidores y seguidos. Debajo, nombre, país y descripción, si la hay. Sin comunidad, sin cifras.
+3. Mis motos, una tarjeta por moto con su foto y si lleva dispositivo. "Añadir", junto al título.
+4. Publicadas, con las mismas tarjetas de Inicio pero sin autor. Solo en la comunidad.
 
-### Comunidad
-Se abre parado, para ver por dónde han ido otros. Lo importante es la ruta de cada tarjeta: quién, recorrido y foto, nombre, día y moto, y
+### Inicio
+Se mira parado, para ver por dónde han ido otros; por eso es lo primero al abrir la app. Lo importante es la ruta de cada tarjeta: quién, recorrido y foto, nombre, día y moto, y
 abajo km, inclinación (si la enseña) y corazón. El recorrido va liso, en azul: los colores dirían en qué curva se inclinó. **Nunca** salen la velocidad,
 la duración, la hora ni las curvas, ni hay rankings. Los "me gusta" son un número pequeño; quién los da solo lo ve el autor.
 Buscar y solicitudes son iconos arriba, porque se usan de vez en cuando.
 
+Quien no ha entrado ve la invitación y, debajo, sus tres últimas rutas: Inicio nunca sale vacío ni obliga a entrar.
+
 ### Perfil de otro
-Foto, nombre, @usuario y descripción; rutas, km, seguidores y seguidos; y Seguir. Debajo, sus rutas, o por qué no se ven (cuenta privada,
+La misma cabecera que Perfil, con el @usuario de título y las cifras junto a la foto, sin km ni motos; y Seguir. Debajo, sus rutas, o por qué no se ven (cuenta privada,
 solicitud pendiente o ninguna publicada). Lo que ya no se puede ver "no está disponible", sin decir el motivo: así no se sabe si te han bloqueado.
 
 ### Moto
@@ -242,15 +255,15 @@ de, igual:
 1. Apariencia: modo oscuro.
 2. Grabación: mantener la pantalla encendida; permisos y batería, que avisa en rojo si Android restringe la batería. Solo se
    afirma lo que la app puede leer.
-3. Cuenta y aplicación: Comunidad, Cuenta y Acerca de, cada una en su pantalla. Comunidad: cuenta pública, sitios ocultos, personas
-   bloqueadas y, en rojo, salir. Cuenta: correo, cambiar contraseña, cerrar sesión y, al final y en rojo,
+3. Cuenta y aplicación: Comunidad, Cuenta y Acerca de, cada una en su pantalla. Comunidad: cuenta pública, visibilidad de las rutas nuevas,
+   sitios ocultos, personas bloqueadas y, en rojo, salir. Cuenta: correo, cambiar contraseña, cerrar sesión y, al final y en rojo,
    eliminar cuenta. Acerca de: versión, privacidad y normas de uso.
 
 Interruptor en lo de sí o no; flecha en lo que abre otra pantalla. Las opciones se llaman en positivo ("Mantener", no "No
 apagar"), con una ayuda corta y sin punto final.
 
 ### Login, registro y bienvenida
-Una cosa por pantalla en la bienvenida (nombre, moto, foto, país, descripción y, al final, los permisos con su motivo; todo
+Una cosa por pantalla en la bienvenida (nombre, moto, foto, país, descripción, la comunidad y, al final, los permisos con su motivo; todo
 se puede dejar para luego: lo que falte se pide al iniciar la ruta), con progreso
 arriba y "Continuar" fijo abajo. En el login: logo, correo,
 contraseña, botón principal y Google debajo. En horizontal, dos columnas: trazada y nombre a la izquierda, formulario a la

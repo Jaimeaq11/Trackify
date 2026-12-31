@@ -1,6 +1,5 @@
 package com.jaime.trackifybackend.comunidad;
 
-import com.jaime.trackifybackend.comunidad.RecorteRuta.Zona;
 import com.jaime.trackifybackend.comunidad.Respuestas.*;
 import com.jaime.trackifybackend.comunidad.modelos.Publicacion;
 import com.jaime.trackifybackend.comunidad.repositorios.PublicacionRepository;
@@ -16,7 +15,6 @@ import com.jaime.trackifybackend.repositories.RutaRepository;
 import com.jaime.trackifybackend.services.ErrorUsuario;
 import com.jaime.trackifybackend.services.ISubirArchivosService;
 import com.jaime.trackifybackend.services.LimpiaFotos;
-import com.jaime.trackifybackend.services.Trazada.Punto;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Limit;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -64,23 +62,9 @@ public class PublicacionService {
 
     // ---------- Publicar ----------
 
-    /** Cómo la verán los demás, hecha con lo mismo que luego se publica. */
-    public VistaPrevia vistaPrevia(Usuario yo, Long rutaId) {
-        Ruta ruta = mia(yo, rutaId);
-        Optional<Publicacion> publicada = publicaciones.findByRuta(ruta);
-        List<Punto> puntos = recorridos.puntos(rutaId);
-        List<Zona> zonas = recorridos.zonasParaPublicar(yo.getId());
-
-        Publicacion p = new Publicacion();
-        p.setRuta(ruta);
-        p.setAutor(yo);
-        p.setEnsenarInclinacion(true);
-        p.setTrazada(publicada.map(Publicacion::getTrazada).orElseGet(() -> RecorteRuta.de(puntos, zonas)));
-        return new VistaPrevia(vistas(yo, List.of(p)).getFirst(), publicada.isPresent(), !zonas.isEmpty(), RecorteRuta.ocultaAlgo(puntos, zonas));
-    }
-
     public Publicada estaPublicada(Usuario yo, Long rutaId) {
-        return new Publicada(publicaciones.findByRuta(mia(yo, rutaId)).isPresent());
+        return publicaciones.findByRuta(mia(yo, rutaId)).map(p -> new Publicada(true, p.isEnsenarInclinacion()))
+                .orElseGet(() -> new Publicada(false, null));
     }
 
     /** Si ya lo estaba, solo cambia si se enseña la inclinación: ni el mapa ni su sitio en el feed. */
@@ -90,11 +74,12 @@ public class PublicacionService {
         limpiarFotos(ruta); // descarga y sube fotos: fuera de la transacción, que puede tardar
         Publicacion publicada = transaccion.execute(t -> {
             acceso.reservar(yo.getId());
+            acceso.sigueDentro(yo.getId()); // limpiar las fotos puede tardar, y entretanto ha podido salir
             Publicacion p = publicaciones.findByRuta(ruta).orElseGet(() -> {
                 Publicacion nueva = new Publicacion();
                 nueva.setRuta(ruta);
                 nueva.setAutor(yo);
-                nueva.setTrazada(RecorteRuta.de(recorridos.puntos(rutaId), recorridos.zonasParaPublicar(yo.getId())));
+                nueva.setTrazada(recorridos.recortar(yo.getId(), recorridos.puntos(rutaId), recorridos.zonasParaPublicar(yo.getId())));
                 return nueva;
             });
             p.setEnsenarInclinacion(ensenarInclinacion);
@@ -169,7 +154,7 @@ public class PublicacionService {
     /** El único sitio donde una ruta se convierte en lo que ven los demás. Las mismas consultas para una que para veinte. */
     private List<PublicacionVista> vistas(Usuario mira, List<Publicacion> lista) {
         if (lista.isEmpty()) return List.of();
-        List<Long> ids = lista.stream().map(Publicacion::getId).filter(Objects::nonNull).toList();
+        List<Long> ids = lista.stream().map(Publicacion::getId).toList();
         List<Long> idsRutas = lista.stream().map(p -> p.getRuta().getId()).toList();
         List<Motero> autores = seguir.moteros(mira, lista.stream().map(Publicacion::getAutor).toList());
         Map<Long, String> motos = publicaciones.motos(idsRutas).stream()
@@ -187,7 +172,7 @@ public class PublicacionService {
                     Math.round(r.getDistanciaKm()), motos.get(r.getId()),
                     inclinacion(p, r.getInclinacionMaxIzquierda()), inclinacion(p, r.getInclinacionMaxDerecha()),
                     p.getTrazada(), susFotos.getOrDefault(r.getId(), List.of()),
-                    p.getId() == null ? 0 : meGusta.getOrDefault(p.getId(), 0L), p.getId() != null && meGustanAMi.contains(p.getId())));
+                    meGusta.getOrDefault(p.getId(), 0L), meGustanAMi.contains(p.getId())));
         }
         return vistas;
     }

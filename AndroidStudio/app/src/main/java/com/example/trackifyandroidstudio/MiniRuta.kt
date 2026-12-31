@@ -23,3 +23,6 @@ fun estadoMiniRuta(
     enPausa -> EstadoMiniRuta.EN_PAUSA
     else -> EstadoMiniRuta.GRABANDO
 }
+
+/** La app se abre en Inicio, salvo que haya una ruta sin terminar: entonces, en Grabar. */
+fun abrirEnGrabar(grabando: Boolean, pendiente: Boolean, subiendo: Boolean): Boolean = grabando || pendiente || subiendo

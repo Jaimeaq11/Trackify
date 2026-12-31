@@ -124,9 +124,6 @@
             android:exported="false"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
-            android:name=".PublicarRutaActivity"
-            android:exported="false" />
-        <activity
             android:name=".PublicacionActivity"
             android:exported="false" />
         <activity

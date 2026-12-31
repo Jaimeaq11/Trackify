@@ -71,7 +71,7 @@ class PublicacionActivity : AppCompatActivity() {
     private fun fallo(motivo: String) {
         esqueleto.ocultar()
         if (motivo == NO_DISPONIBLE) {
-            Comunidad.feedViejo = true
+            Comunidad.quitar(id)
             estado.pintarEstado(
                 R.drawable.ic_routes, "Esta ruta ya no está disponible", "Puede que la hayan dejado de publicar.", "Volver", ::finish
             )

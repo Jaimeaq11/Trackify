@@ -16,6 +16,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
             android:paddingTop="4dp">
@@ -29,10 +30,15 @@
                 app:icon="@drawable/ic_arrow_back"
                 app:iconTint="?attr/colorOnSurface" />
 
-            <View
+            <com.example.trackifyandroidstudio.TituloQueCabe
+                android:id="@+id/tvMoteroUsuario"
                 android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnMas"

@@ -6,7 +6,7 @@ y las tarjetas; maquetas, en las dos primeras filas de <https://claude.ai/artifa
 
 **La idea:** fondo blanco o negro, tarjetas suaves y dos colores con trabajo propio: el **azul** dice qué se toca o está
 elegido, y los de **inclinación**, cuánto se tumba. Lo que identifica a Trackify es la
-**trazada coloreada**: sale en Rutas, en el detalle y al guardar.
+**trazada coloreada**: sale en Rutas, en el detalle y al guardar. En lo publicado va lisa, en azul: los colores dirían en qué curva se inclinó.
 
 ## Color
 
@@ -93,6 +93,9 @@ En Android 8 los grosores salen de archivos sueltos (`font/`); desde Android 9, 
 - **Interruptor:** encendido, azul; apagado, solo contorno del color del texto, para que no parezca bloqueado.
 - **Barra de pestañas:** flotante, a 20dp de los bordes, 68dp de alto; la activa con fondo azul suave, icono y texto azules.
   Las listas dejan hueco debajo para no quedar tapadas.
+- **Grabar, en la barra:** círculo azul de 54dp en el centro, con el icono de 28dp en azul marino y sin texto (lo dice el lector de pantalla).
+  Es azul siempre, esté o no elegida; al ir a ella, el fondo de lo elegido se desvanece.
+- **Candado:** marca lo que solo ve su dueño (una ruta) o una cuenta privada. Lo publicado no lleva ninguna marca.
 - **Barra de arriba sobre un mapa o foto:** botones redondos flotantes; al bajar, coge fondo y título (`BarraFlotante`).
 - **Chips y buscador:** 44–52dp, relleno suave y sin borde.
 - **Iconos:** de línea, 24dp, trazo de 1,8 y puntas redondas, todos de la misma familia. La moto es para motos y el chip

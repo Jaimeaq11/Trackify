@@ -49,6 +49,7 @@ class EditarPerfilActivity : AppCompatActivity() {
     private var alDia = false
     /** El @usuario que tiene ahora; null si no está en la comunidad, y entonces su campo no sale. */
     private var nombreUsuario: String? = null
+    private var campoUsuario: CampoUsuario? = null
 
     private val selectorFoto = SelectorFotoPerfil(this) { foto ->
         fotoUri = foto
@@ -80,7 +81,6 @@ class EditarPerfilActivity : AppCompatActivity() {
         pintar(antes)
 
         etNombre.doAfterTextChanged { tilNombre.error = null }
-        etUsuario.doAfterTextChanged { tilUsuario.error = null }
         cargarNombreUsuario()
         cargarPerfil(alFallar = {}) {} // si falla, se vuelve a pedir al guardar
 
@@ -124,6 +124,9 @@ class EditarPerfilActivity : AppCompatActivity() {
             if (estado?.activo != true) return@responder
             nombreUsuario = estado.nombreUsuario
             if (etUsuario.text.isNullOrEmpty()) etUsuario.setText(estado.nombreUsuario)
+            campoUsuario = CampoUsuario(
+                this, tilUsuario, etUsuario, findViewById(R.id.btnReintentarUsuario), propio = { nombreUsuario }, alCambiar = ::pintarBoton
+            ).apply { revisar() }
             tilUsuario.isVisible = true
         }
     }
@@ -149,8 +152,9 @@ class EditarPerfilActivity : AppCompatActivity() {
     private fun pais() = actvPais.text?.toString()?.trim().orEmpty()
     private fun bio() = etBio.text?.toString()?.trim().orEmpty()
 
-    private fun usuario() = etUsuario.text?.toString()?.trim()?.lowercase().orEmpty()
+    private fun usuario() = limpiarNombre(etUsuario.text?.toString().orEmpty())
     private fun cambiaUsuario() = nombreUsuario != null && usuario() != nombreUsuario
+    private fun usuarioListo() = !cambiaUsuario() || campoUsuario?.libre == true
 
     private fun hayCambios(): Boolean = cambiaUsuario() || formulario() != antes
 
@@ -170,6 +174,10 @@ class EditarPerfilActivity : AppCompatActivity() {
             finish()
             return
         }
+        if (!usuarioListo()) { // desde «Reintentar», con el botón apagado
+            etUsuario.requestFocus()
+            return
+        }
         if (!alDia) {
             setGuardando(true)
             cargarPerfil(alFallar = {
@@ -184,20 +192,16 @@ class EditarPerfilActivity : AppCompatActivity() {
         if (cambiaUsuario()) guardarUsuario() else guardarPerfil()
     }
 
-    /** Lo primero, porque es lo único que puede no valer: si está cogido, no se guarda nada más hasta cambiarlo. */
+    /** Lo primero, porque es lo único que puede no valer: si lo acaban de coger, no se guarda nada más hasta cambiarlo. */
     private fun guardarUsuario() {
-        errorNombreUsuario(usuario())?.let {
-            tilUsuario.error = it
-            etUsuario.requestFocus()
-            return
-        }
         setGuardando(true)
         val nuevo = usuario()
         RetrofitClient.comunidad.cambiarNombre(NombreUsuario(nuevo)).responder(this, alFallar = { motivo ->
             setGuardando(false)
-            if (esDelNombreUsuario(motivo)) tilUsuario.error = motivo else errorAlGuardar(motivo)
+            if (esDelNombreUsuario(motivo)) campoUsuario?.rechazar(motivo) else errorAlGuardar(motivo)
         }) { estado ->
             nombreUsuario = nuevo
+            campoUsuario?.revisar()
             estado?.let { Comunidad.guardar(this, it) }
             guardarPerfil()
         }
@@ -250,7 +254,12 @@ class EditarPerfilActivity : AppCompatActivity() {
 
     private fun setGuardando(activo: Boolean) {
         guardando = activo
-        btnGuardar.isEnabled = !activo
-        btnGuardar.text = if (activo) "Guardando…" else "Guardar cambios"
+        pintarBoton()
+    }
+
+    /** Un @usuario sin comprobar solo impide guardar si se ha cambiado: sin conexión, lo demás se edita igual. */
+    private fun pintarBoton() {
+        btnGuardar.isEnabled = !guardando && usuarioListo()
+        btnGuardar.text = if (guardando) "Guardando…" else "Guardar cambios"
     }
 }

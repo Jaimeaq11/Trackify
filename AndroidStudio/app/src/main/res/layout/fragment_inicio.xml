@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/rootComunidad"
+    android:id="@+id/rootInicio"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
@@ -26,7 +26,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Comunidad"
+                android:text="Trackify"
                 android:textAppearance="@style/TextAppearance.Trackify.Pantalla" />
 
             <com.google.android.material.button.MaterialButton
@@ -77,13 +77,27 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvFeed"
+                <!-- Las tres cosas que se pueden recargar deslizando; solo se ve una -->
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:clipToPadding="false"
-                    android:paddingBottom="@dimen/hueco_barra"
-                    android:tag="huecoBarra" />
+                    android:layout_height="match_parent">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvFeed"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipToPadding="false"
+                        android:paddingBottom="@dimen/hueco_barra"
+                        android:tag="huecoBarra" />
+
+                    <include
+                        android:id="@+id/vacioFeed"
+                        layout="@layout/inicio_vacio" />
+
+                    <include
+                        android:id="@+id/fueraFeed"
+                        layout="@layout/inicio_fuera" />
+                </FrameLayout>
             </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
             <com.example.trackifyandroidstudio.Esqueleto

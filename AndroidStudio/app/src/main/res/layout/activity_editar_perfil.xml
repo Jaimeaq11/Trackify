@@ -119,6 +119,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
+                    app:helperText="Letras sin tilde, números, puntos y guiones bajos"
                     app:prefixText="\@"
                     app:prefixTextAppearance="@style/TextAppearance.Trackify.BodyLarge"
                     android:hint="Nombre de usuario"
@@ -129,9 +130,17 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text|textNoSuggestions|textVisiblePassword"
-                        android:maxLength="20"
+                        android:maxLength="24"
                         android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReintentarUsuario"
+                    style="@style/Widget.Trackify.Button.Texto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Reintentar"
+                    android:visibility="gone" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilPaisEditar"

@@ -1,5 +1,6 @@
 package com.example.trackifyandroidstudio
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -10,17 +11,22 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.R as M
 
-/** Las rutas que publican los moteros a los que sigues, y las tuyas. A quien no ha entrado se le cuenta qué es. */
-class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
+/**
+ * Las rutas que publican los moteros a los que sigues, y las tuyas. A quien no ha entrado en la comunidad se le invita
+ * y se le enseñan sus últimas rutas.
+ */
+class InicioFragment : Fragment(R.layout.fragment_inicio) {
 
     private lateinit var recargar: SwipeRefreshLayout
     private lateinit var esqueleto: Esqueleto
     private lateinit var rvFeed: RecyclerView
     private lateinit var estado: View
+    private lateinit var vacio: View
+    private lateinit var fuera: View
     private lateinit var lista: ListaPublicaciones
     private lateinit var sesion: SessionManager
 
@@ -28,6 +34,14 @@ class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
     private var porAnimar = true
     /** Si lo que se ve es el feed (true) o la invitación a entrar. */
     private var dentro = false
+    /** Las tuyas que ya se ven estando fuera, para no repintarlas si no han cambiado. */
+    private var ultimas: List<RutaResponse> = emptyList()
+
+    private val abrirRuta = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
+        if (resultado.resultCode == Activity.RESULT_OK) {
+            resultado.data?.getStringExtra(RutaDetalleActivity.EXTRA_MENSAJE)?.let { avisar(it, Snackbar.LENGTH_SHORT) }
+        }
+    }
 
     private val entrar = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (view != null) cargar()
@@ -40,14 +54,24 @@ class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
         esqueleto = view.findViewById(R.id.esqueletoFeed)
         rvFeed = view.findViewById(R.id.rvFeed)
         estado = view.findViewById(R.id.estadoFeed)
+        vacio = view.findViewById(R.id.vacioFeed)
+        fuera = view.findViewById(R.id.fueraFeed)
 
         rvFeed.layoutManager = LinearLayoutManager(requireContext())
         lista = ListaPublicaciones(
             requireActivity(), rvFeed, cabecera = null, pedir = { RetrofitClient.comunidad.feed(it) },
             alAvisar = { it.encimaDeLaBarra(activity) }
-        ) { vacia -> if (dentro && cargada) if (vacia) mostrarVacio() else estado.isVisible = false }
+        ) { vacia -> if (dentro && cargada) ensenar(if (vacia) vacio else null) }
         recargar.ponerColores()
         recargar.setOnRefreshListener { cargar() }
+        recargar.setOnChildScrollUpCallback { _, _ ->
+            (listOf(vacio, fuera).firstOrNull { it.isVisible } ?: rvFeed).canScrollVertically(-1)
+        }
+
+        view.findViewById<View>(R.id.btnVacioBuscar).setOnClickListener { buscar() }
+        view.findViewById<View>(R.id.btnVacioInvitar).setOnClickListener { invitar() }
+        view.findViewById<View>(R.id.btnVerTodas).setOnClickListener { (activity as? MainActivity)?.irARutas() }
+        view.findViewById<RecyclerView>(R.id.rvUltimasRutas).layoutManager = LinearLayoutManager(requireContext())
 
         view.findViewById<View>(R.id.btnBuscarMoteros).setOnClickListener { buscar() }
         view.findViewById<View>(R.id.btnSolicitudes).setOnClickListener {
@@ -79,9 +103,18 @@ class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
     }
 
     /** La primera vez, si algo ha cambiado o si se ha entrado o salido, se pide otra vez. Si no, basta con repasar lo que hay. */
-    private fun alVerse() {
-        if (!cargada || Comunidad.feedViejo || dentro != sesion.enComunidad()) cargar() else if (dentro) lista.repasar()
+    private fun alVerse() = when {
+        !cargada || Comunidad.feedViejo || dentro != sesion.enComunidad() -> cargar()
+        dentro -> lista.repasar()
+        fuera.isVisible -> pedirUltimas()
+        else -> Unit
     }
+
+    /** Encima de la lista solo va una cosa: un aviso, el vacío o la invitación. Con null, ninguna. */
+    private fun ensenar(cual: View?) = listOf(estado, vacio, fuera).forEach { Animaciones.mostrar(it, it === cual) }
+
+    private fun avisar(texto: String, duracion: Int = Snackbar.LENGTH_LONG) =
+        Snackbar.make(rvFeed, texto, duracion).encimaDeLaBarra(activity).show()
 
     private fun pintarBotones(visibles: Boolean) {
         view?.findViewById<View>(R.id.btnBuscarMoteros)?.isVisible = visibles
@@ -90,10 +123,7 @@ class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
 
     private fun cargar() {
         val pantalla = activity ?: return
-        if (lista.vacia) {
-            estado.isVisible = false
-            esqueleto.mostrar()
-        } else recargar.isRefreshing = true
+        if (lista.vacia && !fuera.isVisible) mostrarSilueta() else recargar.isRefreshing = true
         Comunidad.feedViejo = false
 
         // Quien ya estaba dentro no espera a esta respuesta para ver el feed
@@ -109,13 +139,17 @@ class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
     private fun cargarFeed() {
         dentro = true
         pintarBotones(true)
+        if (fuera.isVisible) mostrarSilueta() // acaba de entrar: la invitación ya sobra
         lista.cargar(alFallar = { if (dentro) mostrarError(it) }) {
             terminar()
-            if (lista.vacia) mostrarVacio() else {
-                estado.isVisible = false
-                if (porAnimar && !isHidden) animar()
-            }
+            ensenar(if (lista.vacia) vacio else null)
+            if (!lista.vacia && porAnimar && !isHidden) animar()
         }
+    }
+
+    private fun mostrarSilueta() {
+        ensenar(null)
+        esqueleto.mostrar()
     }
 
     private fun terminar() {
@@ -131,20 +165,12 @@ class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
 
     private fun mostrarError(motivo: String) {
         terminar()
-        if (lista.vacia) {
+        Comunidad.feedViejo = true // al volver a la pestaña se intenta otra vez
+        if (lista.vacia && !fuera.isVisible) {
             cargada = false
-            segundoBoton(null) {}
-            estado.pintarEstado(R.drawable.ic_cloud_off, "No se pudo cargar la comunidad", motivo, "Reintentar", ::cargar)
-        } else com.google.android.material.snackbar.Snackbar
-            .make(rvFeed, motivo, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).encimaDeLaBarra(activity).show()
-    }
-
-    private fun mostrarVacio() {
-        estado.pintarEstado(
-            R.drawable.ic_comunidad, "Aquí verás las rutas de otros",
-            "Sigue a otros moteros para ver aquí sus rutas.", "Buscar moteros", ::buscar
-        )
-        segundoBoton("Invitar a un amigo", ::invitar)
+            ensenar(estado)
+            estado.pintarEstado(R.drawable.ic_cloud_off, "No se pudo cargar", motivo, "Reintentar", ::cargar)
+        } else avisar(motivo)
     }
 
     private fun mostrarFuera(quien: Estado) {
@@ -152,7 +178,8 @@ class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
         lista.vaciar()
         terminar()
         pintarBotones(false)
-        segundoBoton(null) {}
+        val conAviso = quien.suspendido || quien.dentro
+        ensenar(if (conAviso) estado else fuera)
         when {
             quien.suspendido -> estado.pintarEstado(
                 R.drawable.ic_comunidad, "Tu cuenta está suspendida",
@@ -162,21 +189,35 @@ class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
                 R.drawable.ic_comunidad, "Las normas han cambiado",
                 "Léelas y acéptalas para seguir en la comunidad.", "Ver las normas"
             ) { abrirEntrada(quien) }
-            else -> estado.pintarEstado(
-                R.drawable.ic_comunidad, "Comparte tus rutas",
-                "Sigue a otros moteros y enséñales las rutas que tú elijas. Nadie verá tu velocidad, y puedes ocultar la zona de tu casa.",
-                "Entrar en la comunidad"
-            ) { abrirEntrada(quien) }
+            else -> {
+                fuera.findViewById<View>(R.id.btnEntrarComunidad).setOnClickListener { abrirEntrada(quien) }
+                pedirUltimas()
+            }
         }
     }
 
-    private fun abrirEntrada(quien: Estado) = entrar.launch(EntrarComunidadActivity.intent(requireContext(), quien))
-
-    private fun segundoBoton(texto: String?, accion: () -> Unit) = estado.findViewById<MaterialButton>(R.id.btnEstadoVacio2).run {
-        isVisible = texto != null
-        text = texto
-        setOnClickListener { accion() }
+    /** Fuera de la comunidad, tus tres últimas. Si no llegan, se queda lo que hubiera. */
+    private fun pedirUltimas() {
+        val pantalla = activity ?: return
+        RetrofitClient.api.obtenerMisRutas("Bearer ${sesion.obtenerToken().orEmpty()}").responder(pantalla, alFallar = {}) { rutas ->
+            if (rutas != null && view != null) pintarUltimas(rutas)
+        }
     }
+
+    private fun pintarUltimas(rutas: List<RutaResponse>) {
+        fuera.findViewById<View>(R.id.ultimasRutas).isVisible = rutas.isNotEmpty()
+        val nuevas = rutas.take(3) // ya vienen con la más reciente primero
+        if (nuevas == ultimas) return
+        ultimas = nuevas
+        fuera.findViewById<RecyclerView>(R.id.rvUltimasRutas).adapter =
+            RutaAdapter(nuevas, conMoto = FiltroRutas.motos(rutas).size > 1, conCandado = false) { ruta ->
+                abrirRuta.launch(
+                    Intent(requireContext(), RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, ruta)
+                )
+            }
+    }
+
+    private fun abrirEntrada(quien: Estado) = entrar.launch(EntrarComunidadActivity.intent(requireContext(), quien))
 
     private fun buscar() = startActivity(ListaMoterosActivity.intent(requireContext(), ListaMoterosActivity.Que.BUSCAR))
 

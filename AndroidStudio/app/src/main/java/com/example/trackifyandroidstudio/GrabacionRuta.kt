@@ -98,6 +98,14 @@ object GrabacionRuta : ObservadorFuente {
     var serie: String? = null
         private set
 
+    /** Quién la verá, si ya lo ha elegido. Va en disco con ella: "Solo yo" tiene que seguir ahí pase lo que pase. */
+    var visibilidad: Visibilidad? = null
+        private set
+
+    /** De quién es la ruta. Null en las empezadas antes de guardarlo. */
+    var cuenta: String? = null
+        private set
+
     /** La fuente de la ruta en curso. */
     val fuente: FuenteTelemetria? get() = origen?.let { fuentePara(it) }
 
@@ -165,6 +173,8 @@ object GrabacionRuta : ObservadorFuente {
     fun iniciar(origen: Origen) {
         cambiarOrigen(origen)
         serie = serieDeLaRuta(origen, guardada = null, conectada = ConexionBle.serieConectada)
+        visibilidad = null
+        cuenta = SessionManager(appContext).obtenerEmail()
         puntos.clear()
         maximos.reiniciar()
         picoEntrePuntos.tomar()
@@ -215,6 +225,14 @@ object GrabacionRuta : ObservadorFuente {
         notificar()
     }
 
+    /** Desde Guardar ruta. Se escribe al momento, por si se cierra la app o se sigue grabando. */
+    fun elegirVisibilidad(elegida: Visibilidad) {
+        if (!hayRuta) return
+        visibilidad = elegida
+        cuenta = SessionManager(appContext).obtenerEmail()
+        guardarEstado()
+    }
+
     /** Con la ruta ya parada (ver la función del mismo nombre en AlmacenRutas). */
     fun claveDeSubida(email: String): String = claveDeSubida(email, inicioMs, finMs, puntos.size)
 
@@ -235,6 +253,8 @@ object GrabacionRuta : ObservadorFuente {
         fuente?.parar()
         cambiarOrigen(null)
         serie = null
+        visibilidad = null
+        cuenta = null
         GrabacionService.parar(appContext)
         notificar()
     }
@@ -312,6 +332,8 @@ object GrabacionRuta : ObservadorFuente {
             .putLong("paradoMs", paradas.estado().acumuladoMs)
             .putString("origen", origen?.name)
             .putString("serie", serie)
+            .putString("visibilidad", visibilidad?.aTexto())
+            .putString("cuenta", cuenta)
             .putFloat("maxIzquierda", maximos.izquierda.toFloat())
             .putFloat("maxDerecha", maximos.derecha.toFloat())
             .commit()
@@ -331,6 +353,8 @@ object GrabacionRuta : ObservadorFuente {
         // Rutas en curso de antes de existir el modo móvil: se grababan con el dispositivo
         origen = origenDesdeTexto(prefs.getString("origen", null)) ?: Origen.DISPOSITIVO
         serie = prefs.getString("serie", null)
+        visibilidad = visibilidadDesdeTexto(prefs.getString("visibilidad", null))
+        cuenta = prefs.getString("cuenta", null)
         paradas.restaurar(
             DetectorParadas.Estado(prefs.getLong("paradaDesdeMs", 0L), prefs.getLong("paradoMs", 0L)),
             System.currentTimeMillis(),
@@ -364,6 +388,14 @@ object GrabacionRuta : ObservadorFuente {
             }
         }
         recuperadaPendiente = pendiente
+        if (pendiente && yaApuntada()) terminar()
+    }
+
+    /** La app se cerró entre dejarla en la cola y darla por terminada: si se guardara otra vez, se elegiría dos veces quién la ve. */
+    private fun yaApuntada(): Boolean {
+        val almacen = RutasPendientes.almacen(appContext)
+        return listOfNotNull(cuenta, SessionManager(appContext).obtenerEmail())
+            .any { almacen.pendiente(claveDeSubida(it)) != null }
     }
 
     private fun notificar() {

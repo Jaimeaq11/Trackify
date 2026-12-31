@@ -1,7 +1,6 @@
 package com.example.trackifyandroidstudio
 
 import androidx.appcompat.content.res.AppCompatResources
-import android.app.Activity
 import android.graphics.drawable.Drawable
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.color.MaterialColors
@@ -134,10 +133,6 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     private val guardarRutaLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { resultado -> alVolverDeGuardar(resultado.data) }
-
-    private val publicarRutaLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { if (it.resultCode == Activity.RESULT_OK) mostrarMensaje("Ruta publicada") }
 
     /** Datos y estado de los sensores del móvil (solo cuando la ruta se graba con él). */
     private val observadorMovil = object : ObservadorFuente {
@@ -289,7 +284,10 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (isAdded && view != null) {
-            if (hidden) Animaciones.latido(vPuntoGrabando, false) else actualizarPantalla()
+            if (hidden) {
+                posicion.parar()
+                Animaciones.latido(vPuntoGrabando, false)
+            } else actualizarPantalla()
         }
     }
 
@@ -857,17 +855,13 @@ class TelemetriaFragment : Fragment(R.layout.fragment_telemetria), ConexionBle.O
 
     private fun alVolverDeGuardar(datos: Intent?) {
         val mensaje = datos?.getStringExtra(GuardarRutaActivity.EXTRA_MENSAJE) ?: return
+        if (!datos.hasExtra(GuardarRutaActivity.EXTRA_PUBLICADA)) { // descartada: se queda en Grabar
+            mostrarMensaje(mensaje)
+            return
+        }
         @Suppress("DEPRECATION")
         val ruta = datos.getSerializableExtra(GuardarRutaActivity.EXTRA_RUTA) as? RutaResponse
-        when {
-            ruta == null -> mostrarMensaje(mensaje) // aún sin subir: no se puede publicar
-            SessionManager(requireContext()).enComunidad() -> mostrarMensaje(mensaje, accion = "Publicar") {
-                publicarRutaLauncher.launch(PublicarRutaActivity.intent(requireContext(), ruta.id))
-            }
-            else -> mostrarMensaje(mensaje, accion = "Ver ruta") {
-                startActivity(Intent(requireContext(), RutaDetalleActivity::class.java).putExtra(RutaDetalleActivity.EXTRA_RUTA, ruta))
-            }
-        }
+        (activity as? MainActivity)?.alGuardarRuta(mensaje, ruta, datos.getBooleanExtra(GuardarRutaActivity.EXTRA_PUBLICADA, false))
     }
 
     override fun onDestroy() {

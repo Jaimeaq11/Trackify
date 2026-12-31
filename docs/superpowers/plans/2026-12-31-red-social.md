@@ -128,6 +128,8 @@ vale también al recalcular.
 **Cómo:** se oculta desde el principio hasta el primer punto a más de 200 m **en línea recta** de la salida, y lo mismo desde el final. Se mide en línea recta y no por metros recorridos porque, parado en la puerta,
 el GPS baila y suma metros que no existen: los 200 se gastarían sin salir de casa. Si entre dos puntos hay salto (`Trazada.haySalto`), la cuenta empieza otra vez en el segundo.
 
+**Ampliado al programarlo:** en las puntas cuenta como salto más de 200 m entre puntos seguidos, y se oculta en toda la ruta lo que pase a menos de 200 m de la salida o la llegada.
+
 - [ ] **Tests nuevos** (`tramo` pone un punto cada 111 m, así que los dos primeros caen dentro):
 
 ```java

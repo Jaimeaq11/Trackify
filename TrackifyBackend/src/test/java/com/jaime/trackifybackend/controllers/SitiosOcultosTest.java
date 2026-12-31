@@ -40,13 +40,25 @@ class SitiosOcultosTest extends ComunidadTestBase {
     void anadirUnSitioRecalculaLoPublicado() throws Exception {
         Piloto p = miembro();
         long pub = publicar(p, rutaLarga(p, "Norte", 0, 100), false);
-        assertThat(latitudes(trazada(p, pub))).contains(CASA);
+        assertThat(latitudes(trazada(p, pub)).getFirst()).as("sin los primeros 200 m").isBetween(CASA + 0.002, CASA + 0.006);
 
         sitio(p, CASA, 1500);
 
         // El centro se mueve hasta 450 m, así que se tapa entre 1.050 y 1.950 m
         assertThat(latitudes(trazada(p, pub)).getFirst()).isBetween(CASA + 0.009, CASA + 0.019);
-        assertThat(latitudes(trazada(p, pub)).getLast()).as("el bar del final se ve").isEqualTo(CASA + 0.1);
+        assertThat(latitudes(trazada(p, pub)).getLast()).as("lo del bar del final se ve casi todo").isBetween(CASA + 0.094, CASA + 0.098);
+    }
+
+    @Test
+    void recalcularQuitaLasPuntasDeLoPublicadoConElMapaEntero() throws Exception {
+        Piloto p = miembro();
+        long pub = publicar(p, rutaLarga(p, "Norte", 0, 100), false);
+        jdbc.update("update publicacion set trazada = '37.00000,-6.50000,0;37.10000,-6.50000,0' where id = ?", pub);
+
+        sitio(p, CASA + 1, 500); // lejos: solo hace que se recalcule
+
+        assertThat(latitudes(trazada(p, pub)).getFirst()).isBetween(CASA + 0.002, CASA + 0.006);
+        assertThat(latitudes(trazada(p, pub)).getLast()).isBetween(CASA + 0.094, CASA + 0.098);
     }
 
     @Test

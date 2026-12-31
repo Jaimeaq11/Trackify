@@ -168,7 +168,11 @@ descripción y las fotos de Guardar ruta:
 - **A toda ruta publicada se le quitan del mapa los primeros y los últimos 200 m**, sin preguntar nada. Protege también cuando sales de casa de otro. Se miden en
   línea recta desde cada punta, no por metros recorridos: parado en la puerta, el GPS baila y se gastarían sin salir de casa (cambiado al escribir el plan).
 - Encima de eso siguen los sitios ocultos (1,5 km por defecto), que se ofrecen al entrar en la comunidad.
+- **También se oculta si la ruta vuelve a pasar a menos de 200 m de la salida o de la llegada** (volver a por algo, o no parar la grabación al llegar), y un primer o último punto
+  suelto del GPS, a más de 200 m del siguiente, no cuenta como salida ni llegada. Sin esto se vería la puerta (31/12/2026, al programarlo).
 - 200 m esconden el portal, no el barrio: para eso hay que marcar la casa.
+- **Lo tapado no tiene la casa en el centro** (31/12/2026, al revisarlo): con un corte a 200 m justos bastaba una ruta que saliera y volviera a casa para calcular la puerta. Se tapan
+  siempre al menos 200 m alrededor, con el centro desplazado de 75 a 130 m; el desvío es siempre el mismo en cada sitio y distinto para cada persona.
 - Tú sigues viendo tu ruta entera. Solo cambia lo que ven los demás.
 
 **Al terminar de guardar** **[propuesta]** se va a donde está la ruta: a Inicio si se ha publicado y a Rutas si no. Ahora se queda en Grabar.

@@ -105,6 +105,30 @@
                         android:inputType="textMultiLine|textCapSentences"
                         android:minLines="4" />
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <FrameLayout
+                    android:id="@+id/zonaVisibilidad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_relleno_16"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <include
+                        android:id="@+id/filaVisibilidad"
+                        layout="@layout/fila_visibilidad" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvRevisaFotos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Revisa que no se vea tu casa ni la matrícula"
+                    android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 

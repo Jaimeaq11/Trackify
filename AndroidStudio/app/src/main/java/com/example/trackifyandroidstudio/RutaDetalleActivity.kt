@@ -25,6 +25,7 @@ import com.google.android.material.snackbar.Snackbar
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.io.IOException
 import kotlin.math.max
 
 class RutaDetalleActivity : AppCompatActivity() {
@@ -59,9 +60,6 @@ class RutaDetalleActivity : AppCompatActivity() {
     /** Los puntos de la ruta; null mientras se cargan o si no se han podido cargar. */
     private var puntos: List<PuntoResponse>? = null
 
-    /** Si los demás la ven en la comunidad; null si no se sabe todavía. */
-    private var publicada: Boolean? = null
-
     private var fotos: List<FotoRutaResponse> = emptyList()
     private val token by lazy { "Bearer " + (SessionManager(this).obtenerToken() ?: "") }
 
@@ -80,13 +78,7 @@ class RutaDetalleActivity : AppCompatActivity() {
             ruta = editada
             mostrarDatosRuta()
             setResult(Activity.RESULT_OK)
-            Snackbar.make(rootView, "Cambios guardados", Snackbar.LENGTH_SHORT).show()
-        }
-    }
-    private val publicarRuta = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (it.resultCode == Activity.RESULT_OK) {
-            publicada = true
-            Snackbar.make(rootView, "Ruta publicada", Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(rootView, it.data?.getStringExtra(EXTRA_MENSAJE) ?: "Cambios guardados", Snackbar.LENGTH_LONG).show()
         }
     }
     private val añadirMoto = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -155,7 +147,6 @@ class RutaDetalleActivity : AppCompatActivity() {
         cargarTrazada()
         ponerEsqueletoFotos()
         cargarFotos()
-        mirarSiEstaPublicada()
         // Desde un récord: el mapa en ese punto, y al volver atrás está la ruta
         if (savedInstanceState == null) {
             intent.getStringExtra(EXTRA_MAXIMO)?.let {
@@ -308,46 +299,19 @@ class RutaDetalleActivity : AppCompatActivity() {
     private fun abrirMenu() {
         PopupMenu(this, btnMas, Gravity.END).apply {
             inflate(R.menu.menu_ruta_detalle)
-            menu.findItem(R.id.accion_publicar_ruta).isVisible = publicada != true
-            menu.findItem(R.id.accion_dejar_de_publicar).isVisible = publicada == true
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
-                    R.id.accion_publicar_ruta -> publicarRuta.launch(PublicarRutaActivity.intent(this@RutaDetalleActivity, ruta.id))
-                    R.id.accion_dejar_de_publicar -> confirmarDejarDePublicar()
                     R.id.accion_compartir_imagen -> conRecorrido(::abrirCompartirImagen)
                     R.id.accion_exportar_gpx -> conRecorrido(::exportarGpx)
-                    R.id.accion_editar_ruta -> editarRuta.launch(EditarRutaActivity.intent(this@RutaDetalleActivity, ruta))
+                    R.id.accion_editar_ruta -> editarRuta.launch(EditarRutaActivity.intent(
+                        // El listado puede no traer las que se han añadido aquí
+                        this@RutaDetalleActivity, if (fotos.isEmpty()) ruta else ruta.copy(fotos = fotos)
+                    ))
                     R.id.accion_eliminar_ruta -> mostrarDialogoBorrar()
                 }
                 true
             }
             show()
-        }
-    }
-
-    // ---------- Comunidad ----------
-
-    /** Si falla no se avisa: el menú ofrece publicarla, que con una ya publicada no la duplica. */
-    private fun mirarSiEstaPublicada() {
-        if (!SessionManager(this).enComunidad()) return
-        RetrofitClient.comunidad.estaPublicada(ruta.id).responder(this, alFallar = {}) { publicada = it?.publicada }
-    }
-
-    private fun confirmarDejarDePublicar() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("¿Dejar de publicar esta ruta?")
-            .setMessage("Los demás dejarán de verla y perderá sus «me gusta». Tú la sigues teniendo aquí.")
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Dejar de publicar") { _, _ -> dejarDePublicar() }
-            .show()
-            .marcarDestructivo()
-    }
-
-    private fun dejarDePublicar() {
-        RetrofitClient.comunidad.dejarDePublicar(ruta.id).responder(this, alFallar = { errorDeRed(it, ::dejarDePublicar) }) {
-            publicada = false
-            Comunidad.feedViejo = true
-            Snackbar.make(rootView, "Los demás ya no ven esta ruta", Snackbar.LENGTH_SHORT).show()
         }
     }
 
@@ -410,20 +374,38 @@ class RutaDetalleActivity : AppCompatActivity() {
     private fun borrarRutaEnServidor() {
         val token = SessionManager(this).obtenerToken() ?: ""
         setCargando(true)
+        // Si aún está en la cola, que no la vuelva a crear mientras se elimina
+        val almacen = RutasPendientes.almacen(this)
+        val clave = ruta.claveSubida.orEmpty()
+        almacen.apartar(clave)
+        try {
+            // Con el id apuntado, aunque se pierda la respuesta, la cola no la sube como si fuera nueva
+            almacen.cambiarSubida(ruta.id, ruta.claveSubida) { it }
+        } catch (_: IOException) {
+            RutasPendientes.dejarSeguir(this, clave)
+            setCargando(false)
+            Snackbar.make(rootView, "No se ha podido eliminar. Libera espacio en el móvil e inténtalo de nuevo.", Snackbar.LENGTH_LONG).show()
+            return
+        }
 
         RetrofitClient.api.eliminarRuta("Bearer $token", ruta.id).enqueue(object : Callback<Void> {
             override fun onResponse(call: Call<Void>, response: Response<Void>) {
                 setCargando(false)
                 if (response.isSuccessful) {
+                    almacen.borrarSubida(ruta.id, ruta.claveSubida) // ya no hay nada que publicar ni que avisar
+                    RutasPendientes.dejarSeguir(this@RutaDetalleActivity, clave)
+                    Comunidad.feedViejo = true // si estaba publicada, tampoco está ya en Inicio
                     setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_MENSAJE, "Ruta eliminada"))
                     finish()
                 } else {
+                    RutasPendientes.dejarSeguir(this@RutaDetalleActivity, clave)
                     errorDeRed("No se pudo eliminar la ruta") { borrarRutaEnServidor() }
                 }
             }
 
             override fun onFailure(call: Call<Void>, t: Throwable) {
                 setCargando(false)
+                RutasPendientes.dejarSeguir(this@RutaDetalleActivity, clave)
                 errorDeRed("No se pudo eliminar la ruta. Revisa tu conexión.") { borrarRutaEnServidor() }
             }
         })

@@ -63,4 +63,13 @@ class PublicoWebTest {
                 .andExpect(content().string(containsString("Brevo")))
                 .andExpect(content().string(containsString("denuncia")));
     }
+
+    @Test
+    void laPrivacidadDiceQueLasRutasSePublicanAlGuardarlas() throws Exception {
+        mockMvc.perform(get("/privacidad"))
+                .andExpect(content().string(containsString("200 m")))
+                .andExpect(content().string(containsString("se publican al guardarlas")))
+                .andExpect(content().string(containsString("«Solo yo»")))
+                .andExpect(content().string(not(containsString("ninguna ruta se publica sola"))));
+    }
 }
