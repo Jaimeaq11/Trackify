@@ -74,7 +74,7 @@ class PublicarRutaActivity : AppCompatActivity() {
         esqueleto.mostrar()
         RetrofitClient.comunidad.estado().responder(this, ::falloAlCargar) { estado ->
             when {
-                estado == null -> falloAlCargar("Vuelve a probar.")
+                estado == null -> falloAlCargar("Inténtalo de nuevo.")
                 estado.suspendido -> falloAlCargar("Tu cuenta está suspendida en la comunidad.")
                 estado.activo -> {
                     Comunidad.guardar(this, estado)
@@ -90,7 +90,7 @@ class PublicarRutaActivity : AppCompatActivity() {
 
     private fun cargarVistaPrevia() =
         RetrofitClient.comunidad.vistaPrevia(rutaId).responder(this, ::falloAlCargar) { vista ->
-            if (vista == null) falloAlCargar("Vuelve a probar.") else pintar(vista)
+            if (vista == null) falloAlCargar("Inténtalo de nuevo.") else pintar(vista)
         }
 
     private fun falloAlCargar(motivo: String) {
@@ -129,7 +129,7 @@ class PublicarRutaActivity : AppCompatActivity() {
         val derecha = ruta.inclinacionDerecha ?: 0.0
         findViewById<View>(R.id.tarjetaInclinacionPublicar).isVisible = izquierda > 0 || derecha > 0
         findViewById<TextView>(R.id.tvPublicarInclinacion).text =
-            "Izquierda ${Formato.maxima(izquierda)}, derecha ${Formato.maxima(derecha)}. No se dice en qué curva"
+            "Izquierda ${Formato.maxima(izquierda)}, derecha ${Formato.maxima(derecha)}. No se verá en qué curva fue"
     }
 
     private fun pintarFotos(fotos: List<FotoPublica>) {

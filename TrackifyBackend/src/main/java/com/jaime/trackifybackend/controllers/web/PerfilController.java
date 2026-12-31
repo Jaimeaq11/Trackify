@@ -83,7 +83,7 @@ public class PerfilController {
         String error = null;
         if (nombre.trim().isEmpty()) error = "Escribe tu nombre";
         else if (nombre.trim().length() > 60) error = "El nombre no puede pasar de 60 caracteres";
-        else if (biografia.trim().length() > 250) error = "La biografía no puede pasar de 250 caracteres";
+        else if (biografia.trim().length() > 250) error = "La descripción no puede pasar de 250 caracteres";
         else if (!pais.isBlank() && !PAISES.contains(pais)) error = "Elige un país de la lista";
         else if (foto != null && !foto.isEmpty()) error = ISubirArchivosService.errorImagen(foto);
         if (error != null) {

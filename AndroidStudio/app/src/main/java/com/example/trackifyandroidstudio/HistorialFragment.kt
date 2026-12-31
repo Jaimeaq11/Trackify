@@ -98,7 +98,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         view.findViewById<View>(R.id.btnSubirPendientes).setOnClickListener {
             RutasPendientes.subir(requireContext())
             if (!RutasPendientes.hayInternet(requireContext())) {
-                Snackbar.make(rootView, "No hay internet. En cuanto vuelva, se sube sola.", Snackbar.LENGTH_LONG)
+                Snackbar.make(rootView, "No hay internet. Se subirá sola cuando vuelva.", Snackbar.LENGTH_LONG)
                     .encimaDeLaBarra(activity).show()
             }
         }
@@ -195,8 +195,8 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         btnFiltros.iconPadding = if (puestos == 0) 0 else (6 * resources.displayMetrics.density).toInt()
         btnFiltros.contentDescription = when (puestos) {
             0 -> "Filtrar y ordenar"
-            1 -> "Filtrar y ordenar, 1 puesto"
-            else -> "Filtrar y ordenar, $puestos puestos"
+            1 -> "Filtrar y ordenar, 1 filtro activo"
+            else -> "Filtrar y ordenar, $puestos filtros activos"
         }
         tvCuantas.isVisible = filtro.filtra
         tvCuantas.text = "$cuantas de ${todas.size} rutas"
@@ -301,7 +301,7 @@ class HistorialFragment : Fragment(R.layout.fragment_historial) {
         sinRutas()
         mostrarEstado(
             R.drawable.ic_cloud_off, "No se pudieron cargar tus rutas",
-            "Comprueba tu conexión a internet e inténtalo de nuevo.", "Reintentar"
+            "Revisa tu conexión.", "Reintentar"
         ) { cargarRutas() }
     }
 

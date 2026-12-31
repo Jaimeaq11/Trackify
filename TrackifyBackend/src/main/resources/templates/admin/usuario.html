@@ -13,7 +13,7 @@
             <div class="perfil-cabecera">
                 <span th:replace="~{fragments/layout :: avatar(${objetivo}, 'avatar-xl')}"></span>
                 <div>
-                    <h1 th:text="${#strings.isEmpty(objetivo.nombre)} ? 'Piloto sin nombre' : ${objetivo.nombre}">Piloto</h1>
+                    <h1 th:text="${#strings.isEmpty(objetivo.nombre)} ? 'Sin nombre' : ${objetivo.nombre}">Piloto</h1>
                     <p class="email" th:text="${objetivo.email}">correo</p>
                     <span class="insignia insignia-admin" th:if="${objetivo.esAdmin()}">Admin</span>
                     <span class="insignia insignia-bloq" th:if="${objetivo.bloqueado}">Bloqueado</span>
@@ -44,7 +44,7 @@
                             <option value="">Sin indicar</option>
                             <option th:each="p : ${paises}" th:value="${p}" th:text="${p}" th:selected="${p == objetivo.pais}">País</option>
                         </select></div>
-                    <div class="campo"><label for="biografia">Biografía</label>
+                    <div class="campo"><label for="biografia">Descripción</label>
                         <textarea class="entrada" id="biografia" name="biografia" maxlength="250" th:text="${objetivo.biografia}"></textarea></div>
                     <div class="form-acciones"><button class="btn btn-primario" type="submit">Guardar cambios</button></div>
                 </form>

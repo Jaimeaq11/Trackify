@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · Trackify'">Trackify</title>
-    <meta name="description" content="Trackify: telemetría para motoristas. Mide tu ángulo de inclinación, velocidad y trazada GPS en cada ruta.">
+    <meta name="description" content="Trackify graba tus rutas en moto: la inclinación en cada curva, la velocidad y el recorrido en el mapa.">
     <meta name="color-scheme" content="light dark">
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,7 +109,7 @@
             </summary>
             <div class="desplegable">
                 <div class="quien">
-                    <strong th:text="${#strings.isEmpty(usuario.nombre) ? 'Piloto sin nombre' : usuario.nombre}">Piloto</strong>
+                    <strong th:text="${#strings.isEmpty(usuario.nombre) ? 'Sin nombre' : usuario.nombre}">Piloto</strong>
                     <span th:text="${usuario.email}">correo</span>
                 </div>
                 <a th:href="@{/perfil}"><svg class="i"><use href="#i-perfil"/></svg>Mi perfil</a>

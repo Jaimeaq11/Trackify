@@ -12,7 +12,7 @@
 
         <h2>Qué datos guardamos</h2>
         <ul>
-            <li><strong>Cuenta:</strong> correo, nombre, país, biografía y foto de perfil (opcionales salvo el correo). La contraseña se guarda cifrada (BCrypt); si entras con Google, recibimos tu correo, nombre y foto de Google.</li>
+            <li><strong>Cuenta:</strong> correo, nombre, país, descripción y foto de perfil (opcionales salvo el correo). La contraseña se guarda cifrada (BCrypt); si entras con Google, recibimos tu correo, nombre y foto de Google.</li>
             <li><strong>Rutas:</strong> posición GPS, velocidad e inclinación que miden el dispositivo Trackify o tu móvil mientras grabas, con fecha, hora, nombre, descripción y fotos que añadas.</li>
             <li><strong>Motos y dispositivos:</strong> los datos de tus motos y el número de serie del dispositivo Trackify vinculado.</li>
             <li><strong>Comunidad, solo si entras en ella:</strong> tu @usuario, si tu cuenta es pública o privada, a quién sigues y quién te sigue, lo que publicas, tus "me gusta", a quién bloqueas y las denuncias.</li>
@@ -28,6 +28,7 @@
         <h2>Dónde se guardan</h2>
         <p>En servidores en la Unión Europea: base de datos y fotos en Supabase (París) y la aplicación en Render. Las comunicaciones van cifradas (HTTPS).</p>
         <p>El fondo de los mapas lo da OpenFreeMap: al abrir uno, tu móvil o navegador le pide los trozos de mapa de esa zona, así que recibe tu dirección IP. No le mandamos tu cuenta ni tus rutas.</p>
+        <p>Los correos que te mandamos (confirmar tu cuenta o cambiar la contraseña) salen a través de Brevo, que recibe tu dirección de correo y el texto del mensaje.</p>
 
         <h2>Quién puede verlos</h2>
         <p><strong>Si no entras en la comunidad, solo tú.</strong> Tampoco sales en el buscador.</p>
@@ -60,7 +61,7 @@
             <li><strong>En la web:</strong> inicia sesión, abre <em>Ajustes</em> en el menú de tu cuenta, pulsa <em>Eliminar cuenta</em>, escribe <code>ELIMINAR</code> y confirma.</li>
             <li><strong>Si ya no puedes entrar:</strong> escríbenos desde el correo de tu cuenta a <a th:if="${contacto}" th:href="'mailto:' + ${contacto}" th:text="${contacto}">contacto</a><th:block th:unless="${contacto}">nuestro correo de contacto</th:block> y la borraremos por ti.</li>
         </ul>
-        <p><strong>Qué se borra:</strong> al momento y de forma definitiva se eliminan tu perfil (correo, nombre, país, biografía, foto y contraseña), todas tus rutas con sus puntos GPS, velocidad e inclinación, las fotos de tus rutas, tus motos y sus fotos, y todo lo tuyo de la comunidad: publicaciones, sitios ocultos, seguidores, seguidos y "me gusta".</p>
+        <p><strong>Qué se borra:</strong> al momento y de forma definitiva se eliminan tu perfil (correo, nombre, país, descripción, foto y contraseña), todas tus rutas con sus puntos GPS, velocidad e inclinación, las fotos de tus rutas, tus motos y sus fotos, y todo lo tuyo de la comunidad: publicaciones, sitios ocultos, seguidores, seguidos y "me gusta".</p>
         <p><strong>Qué se conserva:</strong> si alguien te denunció, la denuncia, con tu @usuario y una copia del texto denunciado, para poder moderar. Las denuncias que hiciste tú se quedan sin tu nombre. Los dispositivos Trackify que tenías vinculados no se borran: quedan libres y sin relación con tu cuenta para poder vincularlos de nuevo.</p>
 
         <h2 id="eliminar-datos">Borrar solo parte de tus datos</h2>
@@ -70,7 +71,7 @@
             <li>Borrar fotos sueltas de una ruta desde su galería.</li>
             <li>Dejar de publicar una ruta, quitar un sitio oculto o salir de la comunidad: se borra todo lo tuyo de ella y tus rutas se quedan. Si habías bloqueado a alguien, se mantiene.</li>
             <li>Borrar una moto y su foto desde <em>Mis motos</em>.</li>
-            <li>Cambiar tu nombre, país, biografía y foto desde <em>Editar perfil</em>.</li>
+            <li>Cambiar tu nombre, país, descripción y foto desde <em>Editar perfil</em>.</li>
         </ul>
         <p>Lo que borras se elimina al momento de nuestros servidores, salvo los sitios ocultos, como se explica <a href="#sitios-ocultos">arriba</a>.</p>
 

@@ -43,6 +43,11 @@ class SessionManager(context: Context) {
             .apply()
     }
 
+    fun guardarPerfil(datos: DatosPerfil) =
+        actualizarPerfilLocal(datos.nombre, datos.pais, datos.biografia, datos.fotoURL)
+
+    fun obtenerPerfil() = DatosPerfil(obtenerNombre(), obtenerPais(), obtenerBiografia(), obtenerFotoUri())
+
     fun obtenerToken(): String? = prefs.getString("JWT_TOKEN", null)
 
     fun obtenerNombre(): String = prefs.getString("USER_NOMBRE", "") ?: ""

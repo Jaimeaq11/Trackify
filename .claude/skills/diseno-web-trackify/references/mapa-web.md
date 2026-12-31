@@ -21,7 +21,7 @@ y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un
 | | Privacidad; Normas; App Android | Pie |
 | Login | Iniciar sesión | Pie del formulario, botón principal |
 | | Continuar con Google | Debajo del principal |
-| | ¿Olvidaste la contraseña? | Bajo el campo de contraseña |
+| | ¿Has olvidado la contraseña? | Bajo el campo de contraseña |
 | | Crear cuenta | Al final, como texto |
 | | Mostrar la contraseña | Dentro del campo |
 | Registro | Crear cuenta; Google debajo | Pie del formulario |

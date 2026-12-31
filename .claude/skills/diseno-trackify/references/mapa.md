@@ -126,7 +126,7 @@ Zonas: **abajo** (botón principal fijo), **arriba** (barra superior), **⋯** (
 | Pantalla | Acción | Zona |
 |---|---|---|
 | Iniciar sesión | Iniciar sesión; Continuar con Google debajo | Abajo |
-| | ¿Olvidaste la contraseña? | Bajo el campo de contraseña |
+| | ¿Has olvidado la contraseña? | Bajo el campo de contraseña |
 | | Crear cuenta | Al final, como texto |
 | Crear cuenta | Crear cuenta; Continuar con Google debajo | Abajo |
 | Bienvenida | Nombre, moto, foto, país y descripción, todo opcional | Un paso cada uno |

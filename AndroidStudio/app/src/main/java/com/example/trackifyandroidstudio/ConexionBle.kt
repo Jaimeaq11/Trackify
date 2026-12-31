@@ -43,12 +43,12 @@ object ConexionBle : FuenteTelemetria {
         SIN_DISPOSITIVO("Aún no has vinculado ningún dispositivo. Hazlo en Perfil, en tu moto.", true),
         BUSCANDO("Buscando tu dispositivo…"),
         CONECTANDO("Conectando…"),
-        CONECTADO("Conectado · Listo para rodar"),
+        CONECTADO("Conectado"),
         RECONECTANDO("Conexión perdida · Reconectando…", true),
         BLUETOOTH_APAGADO("Bluetooth desactivado", true),
         NO_ENCONTRADO("No se encontró el dispositivo. Comprueba que está encendido y cerca.", true),
-        ERROR_ESCANEO("No se pudo buscar el dispositivo. Espera unos segundos y vuelve a intentarlo.", true),
-        ERROR_CONEXION("No se pudo conectar con el dispositivo. Vuelve a intentarlo.", true),
+        ERROR_ESCANEO("No se pudo buscar el dispositivo. Espera unos segundos e inténtalo de nuevo.", true),
+        ERROR_CONEXION("No se pudo conectar con el dispositivo. Inténtalo de nuevo.", true),
         CONEXION_PERDIDA("Se ha perdido la conexión con el dispositivo", true)
     }
 

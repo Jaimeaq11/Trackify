@@ -121,7 +121,7 @@ public class PublicacionService {
             try {
                 limpiar(foto);
             } catch (IOException | ErrorUsuario e) {
-                throw ErrorUsuario.datos("La foto " + (i + 1) + " no se puede preparar. Quítala y vuelve a probar.");
+                throw ErrorUsuario.datos("La foto " + (i + 1) + " no se puede preparar. Quítala e inténtalo de nuevo.");
             }
         }
     }

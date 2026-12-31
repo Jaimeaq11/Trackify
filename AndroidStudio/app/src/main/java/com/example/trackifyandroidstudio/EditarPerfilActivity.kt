@@ -43,6 +43,10 @@ class EditarPerfilActivity : AppCompatActivity() {
 
     private var fotoUri = ""
     private var guardando = false
+    /** Lo que había antes de editar, para saber qué se ha tocado. */
+    private lateinit var antes: DatosPerfil
+    /** Hasta tener lo del servidor no se guarda: se pisaría lo que se haya cambiado en la web. */
+    private var alDia = false
     /** El @usuario que tiene ahora; null si no está en la comunidad, y entonces su campo no sale. */
     private var nombreUsuario: String? = null
 
@@ -71,21 +75,47 @@ class EditarPerfilActivity : AppCompatActivity() {
         etBio = findViewById(R.id.etBioEditar)
 
         // Datos actuales
-        etNombre.setText(sessionManager.obtenerNombre())
+        antes = sessionManager.obtenerPerfil().recortado()
         actvPais.setAdapter(ArrayAdapter(this, android.R.layout.simple_list_item_1, PAISES))
-        actvPais.setText(sessionManager.obtenerPais(), false)
-        etBio.setText(sessionManager.obtenerBiografia())
-        fotoUri = sessionManager.obtenerFotoUri()
-        mostrarFoto()
+        pintar(antes)
 
         etNombre.doAfterTextChanged { tilNombre.error = null }
         etUsuario.doAfterTextChanged { tilUsuario.error = null }
         cargarNombreUsuario()
+        cargarPerfil(alFallar = {}) {} // si falla, se vuelve a pedir al guardar
 
         val abrirGaleria = View.OnClickListener { selectorFoto.abrir() }
         findViewById<MaterialCardView>(R.id.cardFotoEditar).setOnClickListener(abrirGaleria)
         findViewById<MaterialButton>(R.id.btnCambiarFoto).setOnClickListener(abrirGaleria)
     }
+
+    private fun pintar(datos: DatosPerfil) {
+        // Solo si cambia: poner el texto otra vez mueve el cursor a quien esté escribiendo
+        if (nombre() != datos.nombre) etNombre.setText(datos.nombre)
+        actvPais.setText(datos.pais, false)
+        if (bio() != datos.biografia) etBio.setText(datos.biografia)
+        fotoUri = datos.fotoURL
+        mostrarFoto()
+    }
+
+    /** Trae lo que haya en el servidor sin tocar lo que ya se haya escrito aquí. */
+    private fun cargarPerfil(alFallar: (String) -> Unit, alTerminar: () -> Unit) {
+        val token = sessionManager.obtenerToken() ?: return
+        RetrofitClient.api.obtenerPerfil("Bearer $token").responder(this, alFallar) { recibido ->
+            val servidor = recibido?.recortado() ?: return@responder alFallar("Algo ha fallado. Inténtalo de nuevo.")
+            if (!alDia) {
+                val escrito = formulario()
+                val mezcla = escrito.conLoDelServidor(antes, servidor)
+                antes = servidor
+                alDia = true
+                sessionManager.guardarPerfil(servidor)
+                if (mezcla != escrito) pintar(mezcla)
+            }
+            alTerminar()
+        }
+    }
+
+    private fun formulario() = DatosPerfil(nombre(), pais(), bio(), fotoUri)
 
     /** Solo para quien está en la comunidad. Si no se puede cargar, el resto del perfil se edita igual. */
     private fun cargarNombreUsuario() {
@@ -122,11 +152,7 @@ class EditarPerfilActivity : AppCompatActivity() {
     private fun usuario() = etUsuario.text?.toString()?.trim()?.lowercase().orEmpty()
     private fun cambiaUsuario() = nombreUsuario != null && usuario() != nombreUsuario
 
-    private fun hayCambios(): Boolean = cambiaUsuario() ||
-        nombre() != sessionManager.obtenerNombre() ||
-            pais() != sessionManager.obtenerPais() ||
-            bio() != sessionManager.obtenerBiografia() ||
-            fotoUri != sessionManager.obtenerFotoUri()
+    private fun hayCambios(): Boolean = cambiaUsuario() || formulario() != antes
 
     private fun cerrar() {
         if (guardando) return
@@ -136,12 +162,23 @@ class EditarPerfilActivity : AppCompatActivity() {
     private fun guardar() {
         if (guardando) return
         if (nombre().isEmpty()) {
-            tilNombre.error = "Escribe tu nombre o alias"
+            tilNombre.error = "Escribe tu nombre o apodo"
             etNombre.requestFocus()
             return
         }
         if (!hayCambios()) {
             finish()
+            return
+        }
+        if (!alDia) {
+            setGuardando(true)
+            cargarPerfil(alFallar = {
+                setGuardando(false)
+                errorAlGuardar(it)
+            }) {
+                setGuardando(false)
+                guardar()
+            }
             return
         }
         if (cambiaUsuario()) guardarUsuario() else guardarPerfil()
@@ -159,8 +196,9 @@ class EditarPerfilActivity : AppCompatActivity() {
         RetrofitClient.comunidad.cambiarNombre(NombreUsuario(nuevo)).responder(this, alFallar = { motivo ->
             setGuardando(false)
             if (esDelNombreUsuario(motivo)) tilUsuario.error = motivo else errorAlGuardar(motivo)
-        }) {
+        }) { estado ->
             nombreUsuario = nuevo
+            estado?.let { Comunidad.guardar(this, it) }
             guardarPerfil()
         }
     }
@@ -182,13 +220,13 @@ class EditarPerfilActivity : AppCompatActivity() {
     }
 
     private fun enviarPerfil(token: String, fotoFinal: String) {
-        val req = PerfilUpdateRequest(nombre(), pais(), bio(), fotoFinal)
+        val req = formulario().copy(fotoURL = fotoFinal)
         RetrofitClient.api.actualizarPerfil("Bearer $token", req).enqueue(object : Callback<Void> {
             override fun onResponse(call: Call<Void>, response: Response<Void>) {
                 setGuardando(false)
                 if (response.isSuccessful) {
                     fotoUri = fotoFinal
-                    sessionManager.actualizarPerfilLocal(nombre(), pais(), bio(), fotoFinal)
+                    sessionManager.guardarPerfil(req)
                     setResult(RESULT_OK)
                     finish()
                 } else {

@@ -239,7 +239,7 @@ fun <T> Call<T>.responder(pantalla: Activity, alFallar: (String) -> Unit, alTerm
         override fun onResponse(call: Call<T>, response: Response<T>) {
             if (cerrada()) return
             if (response.isSuccessful) alTerminar(response.body())
-            else alFallar(response.mensajeError() ?: "Algo ha fallado. Vuelve a probar.")
+            else alFallar(response.mensajeError() ?: "Algo ha fallado. Inténtalo de nuevo.")
         }
 
         override fun onFailure(call: Call<T>, t: Throwable) {

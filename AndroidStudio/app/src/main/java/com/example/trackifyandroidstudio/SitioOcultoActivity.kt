@@ -167,7 +167,7 @@ class SitioOcultoActivity : AppCompatActivity() {
     private fun pintarDistancia() {
         findViewById<TextView>(R.id.tvDistanciaSitio).text = "Ocultar ${Formato.alrededor(distancia())} alrededor"
         findViewById<TextView>(R.id.tvAyudaDistancia).text = if (distancia() < (sitio?.distanciaM ?: 0)) {
-            "Ocultar menos solo vale para lo que publiques a partir de ahora."
+            "Las rutas que ya has publicado seguirán igual de ocultas. El cambio vale para las próximas."
         } else {
             "El círculo real queda algo desplazado a propósito, para que nadie calcule el centro."
         }
@@ -178,7 +178,7 @@ class SitioOcultoActivity : AppCompatActivity() {
         btnGuardar.isEnabled = lugar != null && !guardando
         tvAviso.text = when {
             buscandome -> "Buscando tu posición…"
-            lugar == null -> "Mueve y acerca el mapa hasta el sitio"
+            lugar == null -> "Mueve el mapa hasta el sitio y acércalo"
             !tocado && sitio == null -> "Mueve el mapa si no es aquí"
             else -> ""
         }

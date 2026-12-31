@@ -72,7 +72,7 @@ object Comunidad {
         llamada.enqueue(object : Callback<Void> {
             override fun onResponse(call: Call<Void>, response: Response<Void>) {
                 enviando -= id
-                if (!response.isSuccessful) volver(response.mensajeError() ?: "Algo ha fallado. Vuelve a probar.")
+                if (!response.isSuccessful) volver(response.mensajeError() ?: "Algo ha fallado. Inténtalo de nuevo.")
             }
 
             override fun onFailure(call: Call<Void>, t: Throwable) {
@@ -90,6 +90,10 @@ object Comunidad {
 
 fun PublicacionVista.conMeGustaCambiado() =
     copy(meGustaAMi = !meGustaAMi, meGusta = (meGusta + if (meGustaAMi) -1 else 1).coerceAtLeast(0))
+
+/** Si ha cambiado algo más (su dueño la ha editado), hay que volver a pintar la tarjeta entera. */
+fun soloCambiaElMeGusta(antes: PublicacionVista, ahora: PublicacionVista) =
+    antes.copy(meGusta = ahora.meGusta, meGustaAMi = ahora.meGustaAMi) == ahora
 
 /** Al seguir a alguien, sin esperar al servidor: a una cuenta privada solo se le pide. */
 fun Perfil.alSeguir() =

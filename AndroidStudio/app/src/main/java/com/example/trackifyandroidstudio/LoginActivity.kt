@@ -119,7 +119,7 @@ class LoginActivity : AppCompatActivity() {
                         val errorMsg = when {
                             rawError.isNotBlank() && !rawError.startsWith("<") && !rawError.startsWith("{") -> rawError
                             response.code() == 401 || response.code() == 403 -> "Correo o contraseña incorrectos"
-                            else -> "Error al iniciar sesión (${response.code()})"
+                            else -> "No se ha podido iniciar sesión. Inténtalo más tarde."
                         }
                         // Error inline en el campo, sin Toast
                         tilPassword.error = errorMsg

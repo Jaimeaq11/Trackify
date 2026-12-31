@@ -93,7 +93,9 @@ class PublicacionAdapter(
         publicaciones = nuevas
         pie = nuevoPie
         if (!mismas) notifyDataSetChanged()
-        else nuevas.forEachIndexed { i, nueva -> if (nueva != anteriores[i]) notifyItemChanged(antes + i, ME_GUSTA) }
+        else nuevas.forEachIndexed { i, nueva ->
+            if (nueva != anteriores[i]) notifyItemChanged(antes + i, ME_GUSTA.takeIf { soloCambiaElMeGusta(anteriores[i], nueva) })
+        }
     }
 
     override fun getItemCount() = antes + publicaciones.size + if (pie == Pie.NINGUNO) 0 else 1

@@ -60,6 +60,7 @@ class PublicoWebTest {
                 .andExpect(content().string(not(containsString("tus rutas no son públicas"))))
                 .andExpect(content().string(not(containsString("<p>Solo tú."))))
                 .andExpect(content().string(containsString("sitios ocultos")))
+                .andExpect(content().string(containsString("Brevo")))
                 .andExpect(content().string(containsString("denuncia")));
     }
 }

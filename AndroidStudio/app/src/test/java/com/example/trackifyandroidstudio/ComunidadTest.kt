@@ -38,6 +38,15 @@ class ComunidadTest {
         assertEquals("1,5 km", Formato.alrededor(1500))
     }
 
+    @Test
+    fun siSoloCambiaElMeGustaNoSeRepintaLaTarjeta() {
+        val ruta = publicacion(1)
+        assertTrue(soloCambiaElMeGusta(ruta, ruta.conMeGustaCambiado()))
+        assertTrue(soloCambiaElMeGusta(ruta, ruta.copy(meGusta = 9)))
+        assertFalse(soloCambiaElMeGusta(ruta, ruta.copy(nombre = "Otro nombre")))
+        assertFalse(soloCambiaElMeGusta(ruta, ruta.conMeGustaCambiado().copy(trazada = "")))
+    }
+
     private val ana = Motero("ana", "Ana", null, Relacion.SIGUIENDO)
 
     private fun publicacion(id: Long, meGusta: Long = 2, mio: Boolean = false, izquierda: Double? = 35.2, derecha: Double? = 38.1) =

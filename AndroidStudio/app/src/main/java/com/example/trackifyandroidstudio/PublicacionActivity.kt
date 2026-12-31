@@ -61,7 +61,7 @@ class PublicacionActivity : AppCompatActivity() {
         estado.isVisible = false
         esqueleto.mostrar()
         RetrofitClient.comunidad.publicacion(id).responder(this, ::fallo) { p ->
-            if (p == null) return@responder fallo("Vuelve a probar.")
+            if (p == null) return@responder fallo("Inténtalo de nuevo.")
             Comunidad.recibir(listOf(p))
             esqueleto.ocultar()
             pintar(p)

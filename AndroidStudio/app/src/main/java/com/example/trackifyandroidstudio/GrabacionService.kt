@@ -213,7 +213,7 @@ class GrabacionService : Service(), ObservadorFuente {
         val noCerrar = "No cierres la app hasta terminar la ruta. Puedes apagar la pantalla."
         // Plegada solo cabe una línea; desplegada se lee entero
         val texto = when {
-            enParada -> "${Formato.enMarcha(GrabacionRuta.segundos)} en marcha. Seguirá sola al arrancar. ${avisoEnParada(fuente.origen)}."
+            enParada -> "${Formato.enMarcha(GrabacionRuta.segundos)} en marcha. Se reanudará cuando arranques. ${avisoEnParada(fuente.origen)}."
             fuente.lista -> "No cierres la app"
             else -> fuente.textoEstado
         }

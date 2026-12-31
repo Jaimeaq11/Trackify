@@ -90,7 +90,7 @@ object GoogleAuthHelper {
                 if (!response.isSuccessful || datos == null) {
                     val rawError = response.errorBody()?.string()?.trim().orEmpty()
                     val legible = rawError.isNotBlank() && !rawError.startsWith("<") && !rawError.startsWith("{")
-                    onError(if (legible) rawError else "Error al entrar con Google (${response.code()})")
+                    onError(if (legible) rawError else "No se ha podido entrar con Google. Inténtalo más tarde.")
                     return
                 }
 

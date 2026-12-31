@@ -91,7 +91,7 @@ class PerfilMoteroActivity : AppCompatActivity() {
             esqueleto.mostrar()
         }
         RetrofitClient.comunidad.perfil(usuario).responder(this, ::fallo) { nuevo ->
-            if (nuevo == null) return@responder fallo("Vuelve a probar.")
+            if (nuevo == null) return@responder fallo("Inténtalo de nuevo.")
             if (!nuevo.puedeVer) {
                 lista.vaciar()
                 mostrar(nuevo)
@@ -238,7 +238,7 @@ class PerfilMoteroActivity : AppCompatActivity() {
 
     private fun denunciar() = HojaDenuncia(this, "Denunciar a @$usuario", { motivo, comentario ->
         NuevaDenuncia(motivo, comentario, nombreUsuario = usuario)
-    }) { avisar("Denuncia enviada. Si no quieres verle más, puedes bloquearle.") }.abrir()
+    }) { avisar("Denuncia enviada. También puedes bloquear a esta persona.") }.abrir()
 
     private fun avisar(texto: String) = Snackbar.make(rootView, texto, Snackbar.LENGTH_LONG).show()
 }

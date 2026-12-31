@@ -71,6 +71,38 @@ class SitiosOcultosTest extends ComunidadTestBase {
     }
 
     @Test
+    void ampliarUnPocoNoDestapaLoQueTapabaElCirculoDeAntes() throws Exception {
+        // El desvío nuevo es al azar: varias veces, para que no pase por suerte
+        for (int i = 0; i < 5; i++) {
+            Piloto p = miembro();
+            long id = sitio(p, CASA, 1500);
+            jdbc.update("update sitio_oculto set desvio_norte = 0.3, desvio_este = 0, desvio_maxima_norte = 0.3, desvio_maxima_este = 0 where id = ?", id);
+            long pub = publicar(p, rutaLarga(p, "Norte", 0, 100), false);
+            double antes = latitudes(trazada(p, pub)).getFirst();
+
+            cambiar(p, id, CASA, 1501);
+
+            assertThat(latitudes(trazada(p, pub)).getFirst()).isGreaterThanOrEqualTo(antes);
+        }
+    }
+
+    @Test
+    void reducirTampocoDestapaAlRecalcularMasTarde() throws Exception {
+        Piloto p = miembro();
+        long id = sitio(p, CASA, 3000);
+        cambiar(p, id, CASA, 2900);
+        jdbc.update("update sitio_oculto set desvio_norte = 0.3, desvio_este = 0, desvio_maxima_norte = -0.3, desvio_maxima_este = 0 where id = ?", id);
+        long pub = publicar(p, rutaLarga(p, "Norte", 0, 100), false);
+        double antes = latitudes(trazada(p, pub)).getFirst();
+
+        cambiar(p, id, CASA, 500);
+        sitio(p, CASA + 1, 500);
+
+        assertThat(latitudes(trazada(p, pub)).getFirst()).isGreaterThanOrEqualTo(antes);
+        pedir(p, "GET", "/sitios-ocultos").andExpect(jsonPath("$", hasSize(2)));
+    }
+
+    @Test
     void borrarCasaViejaYAnadirOtraNoDestapaLaVieja() throws Exception {
         Piloto p = miembro();
         long vieja = sitio(p, CASA, 1500);

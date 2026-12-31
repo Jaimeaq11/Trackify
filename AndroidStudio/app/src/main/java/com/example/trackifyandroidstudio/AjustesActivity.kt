@@ -44,7 +44,7 @@ class AjustesActivity : AppCompatActivity() {
     private fun pintarBateria() {
         val sinAhorro = !AhorroBateria.activo(this)
         findViewById<TextView>(R.id.tvEstadoBateria).apply {
-            text = if (sinAhorro) "Android no la restringe" else "Con ahorro de batería: la ruta se puede cortar"
+            text = if (sinAhorro) "Sin límites: puede grabar con la pantalla apagada" else "Con ahorro de batería: la ruta se puede cortar"
             setTextColor(MaterialColors.getColor(this, if (sinAhorro) M.attr.colorOnSurfaceVariant else androidx.appcompat.R.attr.colorError))
         }
     }

@@ -117,7 +117,7 @@ class PublicacionTest extends ComunidadTestBase {
         String error = pedir(p, "PUT", "/rutas/" + ruta + "/publicacion", "{\"ensenarInclinacion\": true}")
                 .andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
 
-        assertThat(error).isEqualTo("La foto 2 no se puede preparar. Quítala y vuelve a probar.");
+        assertThat(error).isEqualTo("La foto 2 no se puede preparar. Quítala e inténtalo de nuevo.");
         pedir(p, "GET", "/rutas/" + ruta + "/publicacion").andExpect(jsonPath("$.publicada").value(false));
     }
 

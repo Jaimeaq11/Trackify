@@ -91,7 +91,7 @@
             <div class="vacio" th:if="${rutas.isEmpty()}">
                 <div class="ico"><svg class="i"><use href="#i-ruta"/></svg></div>
                 <h3>Aún sin rutas</h3>
-                <p>Cuando grabes con el dispositivo de esta moto (o se la asignes a una ruta) aparecerán aquí.</p>
+                <p>Aquí saldrán las rutas que hagas con esta moto.</p>
             </div>
         </section>
 
@@ -99,7 +99,7 @@
             <form th:action="@{/motos/{id}/dispositivo/desvincular(id=${moto.id})}" method="post">
                 <div class="dialogo-cuerpo">
                     <h2>¿Desvincular el dispositivo?</h2>
-                    <p class="texto">Quedará libre para que lo vincule cualquiera con su PIN.</p>
+                    <p class="texto">Quien tenga su PIN podrá vincularlo a su cuenta.</p>
                 </div>
                 <div class="dialogo-acciones">
                     <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>
@@ -112,7 +112,7 @@
             <form th:action="@{/motos/{id}/eliminar(id=${moto.id})}" method="post">
                 <div class="dialogo-cuerpo">
                     <h2>¿Eliminar esta moto?</h2>
-                    <p class="texto">Se borrará «<strong th:text="${moto.nombreVisible}"></strong>». Sus rutas no se borran (se quedan sin moto) y su dispositivo sigue siendo tuyo.</p>
+                    <p class="texto">Se borrará «<strong th:text="${moto.nombreVisible}"></strong>». Conservas sus rutas, pero sin moto, y el dispositivo sigue en tu cuenta.</p>
                 </div>
                 <div class="dialogo-acciones">
                     <button class="btn btn-fantasma" type="button" data-cerrar>Cancelar</button>

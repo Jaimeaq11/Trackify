@@ -16,7 +16,7 @@
             <div class="ajuste">
                 <div>
                     <h3>Tema</h3>
-                    <p>Sigue al sistema, o fija el claro o el oscuro. Se guarda en este navegador.</p>
+                    <p>Elige claro, oscuro o el de tu sistema. Solo cambia en este navegador.</p>
                 </div>
                 <div class="pestanas" role="group" aria-label="Tema de la web" id="selector-tema">
                     <button type="button" data-tema="sistema">Sistema</button>
@@ -34,7 +34,7 @@
             <div class="ajuste">
                 <div>
                     <h3>Cambiar contraseña</h3>
-                    <p>Te mandamos un enlace al correo para elegir una nueva. Se cerrarán el resto de sesiones.</p>
+                    <p>Te enviamos un enlace al correo para elegir una nueva. Después tendrás que volver a entrar en la web y en la app.</p>
                 </div>
                 <a class="btn btn-secundario" th:href="@{/recuperar}">Cambiar contraseña</a>
             </div>
@@ -45,7 +45,7 @@
                 </form>
             </div>
             <div class="ajuste peligro">
-                <div><h3>Eliminar cuenta</h3><p>Se borrarán para siempre tu perfil, todas tus rutas y su telemetría.</p></div>
+                <div><h3>Eliminar cuenta</h3><p>Se borrarán para siempre tu perfil y todas tus rutas.</p></div>
                 <button class="btn btn-peligro-borde" type="button" data-abrir="dialogo-eliminar-cuenta">Eliminar cuenta</button>
             </div>
         </div>
@@ -68,7 +68,7 @@
     <form th:action="@{/perfil/eliminar}" method="post">
         <div class="dialogo-cuerpo">
             <h2>¿Eliminar tu cuenta?</h2>
-            <p class="texto">Se borrarán para siempre tu perfil, todas tus rutas y su telemetría, también en la app del móvil. Esta acción no se puede deshacer.</p>
+            <p class="texto">Se borrarán para siempre tu perfil y todas tus rutas, también en la app del móvil. Esta acción no se puede deshacer.</p>
             <div class="campo">
                 <label for="confirmacion">Escribe <strong>ELIMINAR</strong> para confirmar</label>
                 <input class="entrada" id="confirmacion" name="confirmacion" autocomplete="off" data-confirmar="ELIMINAR"

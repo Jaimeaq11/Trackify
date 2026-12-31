@@ -132,10 +132,10 @@ public class SeguirService {
     @Transactional
     public void bloquear(Usuario yo, String nombreUsuario) {
         Usuario quien = acceso.porNombre(nombreUsuario);
-        if (bloqueos.existsByBloqueadorIdAndBloqueadoId(yo.getId(), quien.getId())) return;
-        otro(yo, nombreUsuario, "No puedes bloquearte a ti mismo");
+        // Se mira tras reservar: a quien ya he bloqueado no le veo, y un doble toque acabaría en "no existe"
         acceso.reservar(yo.getId(), quien.getId());
         if (bloqueos.existsByBloqueadorIdAndBloqueadoId(yo.getId(), quien.getId())) return;
+        otro(yo, nombreUsuario, "No puedes bloquearte a ti mismo");
 
         Bloqueo b = new Bloqueo();
         b.setBloqueador(yo);

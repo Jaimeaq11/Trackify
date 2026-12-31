@@ -288,7 +288,7 @@ class MapaRutaActivity : AppCompatActivity() {
         cardLeyenda.visibility = View.GONE
         findViewById<View>(R.id.tvAtribucionCompleto).isVisible = false // no se ve ningún mapa
         if (reintentar) {
-            layoutVacio.pintarEstado(R.drawable.ic_cloud_off, mensaje, "Comprueba tu conexión a internet.", "Reintentar") { cargarTrazada() }
+            layoutVacio.pintarEstado(R.drawable.ic_cloud_off, mensaje, "Revisa tu conexión.", "Reintentar") { cargarTrazada() }
         } else {
             layoutVacio.pintarEstado(R.drawable.ic_routes, mensaje, "No hay recorrido que dibujar.", "Volver") { finish() }
         }

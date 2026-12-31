@@ -68,7 +68,11 @@ public class SitiosOcultosService {
 
         boolean ocultaMas = cambiado.getDistanciaM() > s.getDistanciaM();
         s.setNombre(cambiado.getNombre());
-        if (cambiado.getDistanciaM() != s.getDistanciaM()) ponerDistancia(s, cambiado.getDistanciaM());
+        if (cambiado.getDistanciaM() != s.getDistanciaM()) {
+            // El círculo nuevo no siempre contiene al de antes, que sigue tapando lo ya publicado
+            borrar(copia(s));
+            ponerDistancia(s, cambiado.getDistanciaM());
+        }
         sitios.saveAndFlush(s);
         if (ocultaMas) recorridos.recalcular(u.getId());
         return respuesta(s);
@@ -84,6 +88,21 @@ public class SitiosOcultosService {
         s.setBorrado(true);
         sitios.saveAndFlush(s);
         borrados.olvidarSitiosBorrados(s.getUsuario().getId());
+    }
+
+    private static SitioOculto copia(SitioOculto s) {
+        SitioOculto c = new SitioOculto();
+        c.setUsuario(s.getUsuario());
+        c.setNombre(s.getNombre());
+        c.setLatitud(s.getLatitud());
+        c.setLongitud(s.getLongitud());
+        c.setDistanciaM(s.getDistanciaM());
+        c.setDesvioNorte(s.getDesvioNorte());
+        c.setDesvioEste(s.getDesvioEste());
+        c.setDistanciaMaximaM(s.getDistanciaMaximaM());
+        c.setDesvioMaximaNorte(s.getDesvioMaximaNorte());
+        c.setDesvioMaximaEste(s.getDesvioMaximaEste());
+        return c;
     }
 
     private SitioOculto mio(Usuario u, Long id) {

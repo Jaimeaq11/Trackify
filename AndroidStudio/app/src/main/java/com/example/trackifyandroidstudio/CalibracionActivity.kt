@@ -109,7 +109,7 @@ class CalibracionActivity : AppCompatActivity() {
             else -> {
                 tvPasoBadge.text = "Listo"
                 tvTitulo.text = "Calibración completada"
-                tvInstruccion.text = "El dispositivo ha guardado la calibración. Ya puedes salir a rodar."
+                tvInstruccion.text = "El dispositivo ha guardado la calibración. Ya puedes salir."
                 tvAlerta.visibility = View.GONE
                 btnAccion.text = "Hecho"
                 btnSecundario.visibility = View.GONE
@@ -147,7 +147,7 @@ class CalibracionActivity : AppCompatActivity() {
 
     private fun sinRespuesta() {
         actualizarVistaPaso()
-        tvAlerta.text = "El dispositivo no ha contestado, así que este paso no se ha guardado. Vuelve a intentarlo."
+        tvAlerta.text = "El dispositivo no ha contestado, así que este paso no se ha guardado. Inténtalo de nuevo."
         tvAlerta.visibility = View.VISIBLE
     }
 
@@ -179,7 +179,7 @@ class CalibracionActivity : AppCompatActivity() {
             }
             "CAL_ERR_2" -> {
                 pasoActual = 2
-                tvAlerta.text = "No se ha inclinado lo suficiente. Inclina más la moto a la derecha (mínimo 15°) y vuelve a intentarlo."
+                tvAlerta.text = "No se ha inclinado lo suficiente. Inclina más la moto a la derecha (mínimo 15°) e inténtalo de nuevo."
                 tvAlerta.visibility = View.VISIBLE
                 actualizarVistaPaso()
             }

@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="24dp"
-            android:text="Tus rutas se guardarán con ella. Si prefieres añadirla después, déjalo en blanco: está en Perfil."
+            android:text="Tus rutas se guardarán con ella. También puedes añadirla más tarde en Perfil."
             android:textAppearance="@style/TextAppearance.Trackify.BodyLarge"
             android:textColor="?attr/colorOnSurfaceVariant" />
 

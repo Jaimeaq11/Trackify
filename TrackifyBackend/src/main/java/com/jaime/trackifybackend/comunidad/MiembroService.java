@@ -86,7 +86,7 @@ public class MiembroService {
             u.setFotoURL(almacen.subir(limpia, LimpiaFotos.tipo(limpia), "perfiles"));
             return url;
         } catch (IOException | ErrorUsuario e) {
-            throw ErrorUsuario.datos("No se ha podido preparar tu foto de perfil. Vuelve a probar o cámbiala.");
+            throw ErrorUsuario.datos("No se ha podido preparar tu foto de perfil. Inténtalo de nuevo o cámbiala.");
         }
     }
 
@@ -99,7 +99,7 @@ public class MiembroService {
     private String nombreLibre(Usuario u, String escrito) {
         String nombre = escrito == null ? "" : escrito.trim().toLowerCase(Locale.ROOT);
         if (!NOMBRE.matcher(nombre).matches()) {
-            throw ErrorUsuario.datos("El nombre de usuario lleva de 3 a 20 letras sin tilde, números, puntos o guiones bajos");
+            throw ErrorUsuario.datos("El nombre de usuario debe tener de 3 a 20 caracteres: letras sin tilde, números, puntos o guiones bajos");
         }
         boolean cogido = usuarios.findByNombreUsuario(nombre).filter(otro -> !otro.getId().equals(u.getId())).isPresent();
         if (cogido || RESERVADOS.contains(nombre)) throw nombreCogido();

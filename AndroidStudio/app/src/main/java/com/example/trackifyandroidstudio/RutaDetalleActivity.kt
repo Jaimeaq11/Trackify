@@ -246,7 +246,7 @@ class RutaDetalleActivity : AppCompatActivity() {
         findViewById<View>(R.id.seccionCurvas).isVisible = recorrido.any { it.punto.lado != null }
         val curvas = curvasDe(recorrido)
         findViewById<TextView>(R.id.tvCuantasCurvas).text = when {
-            curvas.isEmpty() -> "En ninguna te has inclinado 15° o más."
+            curvas.isEmpty() -> "No hay curvas de 15° o más."
             curvas.size <= CURVAS_A_LA_VISTA -> "${curvas.size} en total."
             else -> "${curvas.size} en total. Estas son las tres más inclinadas:"
         }

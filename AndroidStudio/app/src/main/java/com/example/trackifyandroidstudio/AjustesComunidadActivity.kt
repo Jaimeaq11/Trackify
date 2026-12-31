@@ -75,7 +75,7 @@ class AjustesComunidadActivity : AppCompatActivity() {
     private fun pintarPublica(publica: Boolean) {
         switchPublica.isChecked = publica
         findViewById<TextView>(R.id.tvPublica).text =
-            if (publica) "Cualquiera de la comunidad ve lo que publicas" else "Solo ve lo que publicas quien tú aceptes"
+            if (publica) "Cualquiera de la comunidad ve lo que publicas" else "Solo quien tú aceptes verá lo que publicas"
     }
 
     private fun confirmarPublica() {
@@ -99,7 +99,7 @@ class AjustesComunidadActivity : AppCompatActivity() {
         }) {
             ocupada = false
             pintarPublica(publica)
-            if (!publica) avisar("Cuenta privada. Quien ya te seguía te sigue viendo.")
+            if (!publica) avisar("Cuenta privada. Tus seguidores actuales seguirán viendo tus rutas.")
         }
     }
 

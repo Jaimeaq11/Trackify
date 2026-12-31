@@ -88,7 +88,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
-                            android:text="Al sol se lee mejor sin él"
+                            android:text="Con mucho sol, el modo claro se lee mejor"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
@@ -148,7 +148,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
-                            android:text="Gasta más batería. Apagada, la ruta se graba igual"
+                            android:text="Gasta más batería. La ruta se graba aunque la apagues"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
@@ -249,7 +249,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Quién ve lo que publicas y qué sitios ocultas"
+                            android:text="Privacidad y sitios ocultos"
                             android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>

@@ -7,6 +7,11 @@ Contexto completo del proyecto (idea, arquitectura, pendientes): @traspaso-track
 - Respuestas al grano, tono cercano e informal, en español.
 - Enfoque MVP: que el flujo principal funcione antes de añadir complejidad. Nada de sobreingeniería.
 - **Antes de editar archivos**: explicar qué archivos se van a tocar y por qué, esperar mi confirmación y avanzar archivo por archivo.
+- **Sé crítico con lo que propongo, no me des la razón por defecto.** Cuando proponga algo sobre cómo funciona o se ve la app o la web (función, pantalla, texto, ajuste, valor por defecto), antes de aceptarlo o ponerte con ello:
+  1. Mira cómo lo hacen las apps de referencia: **Hevy, Strava, Instagram y TikTok**; si es de rutas o motos, también Komoot, REVER o Calimoto. Lo ya averiguado está en `docs/superpowers/specs/2026-12-31-red-social-design.md` ("Cómo lo hacen otras"); si no basta, búscalo o míralo en el Xiaomi (solo mirar).
+  2. Empieza la respuesta con el veredicto: **tiene sentido**, **a medias** o **no lo haría**, qué hace cada una (en una línea) y qué harías tú. Si va en contra de ellas, dilo claro aunque ya lo haya decidido yo.
+  3. No inventes lo que hace una app: di qué has comprobado y qué no. Copiarlas tampoco es obligatorio: si Trackify tiene un motivo para ser distinta (velocidad, tu casa, edad), dilo.
+  4. La última palabra es mía. Los arreglos de fallos y lo que no tenga equivalente en esas apps no necesitan comparación.
 - Leer siempre el archivo real antes de editarlo (el documento de traspaso puede estar desfasado respecto al código).
 - Al terminar una tarea que cambie funcionalidades o el estado del proyecto, actualizar `traspaso-trackify.md` sin preguntar: reflejar el estado actual (hecho, pendiente, siguientes pasos), sin añadir historial ni detalles que ya estén en los commits.
 - Al tocar UI Android (layouts, fragments, activities, temas en `AndroidStudio/`) seguir la skill `diseno-trackify` (`.claude/skills/diseno-trackify/`).

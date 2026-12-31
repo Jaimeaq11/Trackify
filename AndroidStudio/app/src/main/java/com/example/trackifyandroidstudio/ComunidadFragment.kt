@@ -181,7 +181,7 @@ class ComunidadFragment : Fragment(R.layout.fragment_comunidad) {
     private fun buscar() = startActivity(ListaMoterosActivity.intent(requireContext(), ListaMoterosActivity.Que.BUSCAR))
 
     private fun invitar() {
-        val yo = sesion.nombreUsuario()?.let { " Allí soy @$it." }.orEmpty()
+        val yo = sesion.nombreUsuario()?.let { " Mi usuario es @$it." }.orEmpty()
         val texto = "Grabo mis rutas en moto con Trackify.$yo Descárgala aquí: ${RetrofitClient.BASE_URL}descargar"
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto), null))
     }

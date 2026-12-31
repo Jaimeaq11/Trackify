@@ -184,7 +184,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         }
         mostrarEstado(
             R.drawable.ic_cloud_off, "No se pudieron cargar tus datos",
-            "Comprueba tu conexión a internet e inténtalo de nuevo.", "Reintentar"
+            "Revisa tu conexión.", "Reintentar"
         ) { cargar() }
     }
 

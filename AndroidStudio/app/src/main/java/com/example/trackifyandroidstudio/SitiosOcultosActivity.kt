@@ -71,7 +71,7 @@ class SitiosOcultosActivity : AppCompatActivity() {
     private fun confirmarBorrar(sitio: Sitio) {
         MaterialAlertDialogBuilder(this)
             .setTitle("¿Eliminar «${sitio.nombre}»?")
-            .setMessage("Se verá en las rutas que publiques a partir de ahora. En las que ya has publicado seguirá oculto.")
+            .setMessage("Las rutas que publiques desde ahora enseñarán esta zona. En las ya publicadas seguirá oculta.")
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Eliminar sitio") { _, _ -> borrar(sitio) }
             .show()

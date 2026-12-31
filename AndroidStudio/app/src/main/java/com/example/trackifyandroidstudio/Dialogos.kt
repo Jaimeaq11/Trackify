@@ -39,7 +39,7 @@ fun esRutaCorta(segundos: Long) = segundos < SEGUNDOS_RUTA_CORTA
 fun preguntarRutaCorta(context: Context, segundos: Long, alGuardar: () -> Unit, alDescartar: () -> Unit) {
     MaterialAlertDialogBuilder(context)
         .setTitle("¿Descartar la ruta?")
-        .setMessage("Solo dura ${Formato.enMarcha(segundos)}.")
+        .setMessage("La ruta dura solo ${Formato.enMarcha(segundos)}.")
         .setNegativeButton("Guardar") { _, _ -> alGuardar() }
         .setPositiveButton("Descartar") { _, _ -> alDescartar() }
         .show()

@@ -137,7 +137,7 @@ class VincularDispositivoActivity : AppCompatActivity() {
             return
         }
         val scanner = adapter.bluetoothLeScanner ?: run {
-            mostrarSinResultados("No se pudo buscar. Espera unos segundos y vuelve a intentarlo.")
+            mostrarSinResultados("No se pudo buscar. Espera unos segundos e inténtalo de nuevo.")
             return
         }
 
@@ -171,7 +171,7 @@ class VincularDispositivoActivity : AppCompatActivity() {
                     if (callbackEscaneo !== this) return@post
                     callbackEscaneo = null
                     progress.visibility = View.GONE
-                    mostrarSinResultados("No se pudo buscar. Espera unos segundos y vuelve a intentarlo.")
+                    mostrarSinResultados("No se pudo buscar. Espera unos segundos e inténtalo de nuevo.")
                 }
             }
         }
@@ -300,7 +300,7 @@ class VincularDispositivoActivity : AppCompatActivity() {
                         // PIN incorrecto o dispositivo de otra persona: error en el propio campo
                         403, 409 -> tilPin.error = mensaje ?: "No se pudo vincular"
                         404 -> tilPin.error = mensaje ?: "Este dispositivo no está registrado en Trackify"
-                        else -> tilPin.error = mensaje ?: "No se pudo vincular (${response.code()})"
+                        else -> tilPin.error = mensaje ?: "No se pudo vincular. Inténtalo más tarde."
                     }
                 }
 

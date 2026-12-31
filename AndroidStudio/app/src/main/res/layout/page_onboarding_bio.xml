@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:hint="Descripción"
             app:counterEnabled="true"
-            app:counterMaxLength="160">
+            app:counterMaxLength="250">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etOnbBio"
@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:inputType="textMultiLine|textCapSentences"
                 android:gravity="top|start"
-                android:maxLength="160"
+                android:maxLength="250"
                 android:minLines="4" />
         </com.google.android.material.textfield.TextInputLayout>
 

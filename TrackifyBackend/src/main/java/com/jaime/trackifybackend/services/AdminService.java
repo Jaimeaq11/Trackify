@@ -36,7 +36,7 @@ public class AdminService {
             throw ErrorUsuario.datos("Ya hay otra cuenta con ese correo");
         }
         if (nombre != null && nombre.trim().length() > 60) throw ErrorUsuario.datos("El nombre no puede pasar de 60 caracteres");
-        if (biografia != null && biografia.trim().length() > 250) throw ErrorUsuario.datos("La biografía no puede pasar de 250 caracteres");
+        if (biografia != null && biografia.trim().length() > 250) throw ErrorUsuario.datos("La descripción no puede pasar de 250 caracteres");
         objetivo.setNombre(nombre == null ? "" : nombre.trim());
         objetivo.setEmail(correo);
         objetivo.setPais(pais == null ? "" : pais.trim());

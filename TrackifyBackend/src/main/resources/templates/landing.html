@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Telemetría para motoristas')}"></head>
+<head th:replace="~{fragments/layout :: head('Tus rutas en moto, curva a curva')}"></head>
 <body class="noche">
 <svg th:replace="~{fragments/layout :: iconos}"></svg>
 <svg th:replace="~{fragments/datos :: dibujo}"></svg>
@@ -132,13 +132,13 @@
                 <div class="seccion-cabecera revelar" style="margin-bottom:28px">
                     <h2>La carretera, en cuatro colores</h2>
                     <p>Cada tramo de la trazada toma el color de la inclinación máxima alcanzada en él.
-                       De un vistazo sabes dónde fuiste tranquilo y en qué curvas apuraste.</p>
+                       De un vistazo sabes dónde fuiste tranquilo y en qué curvas te inclinaste más.</p>
                 </div>
                 <div class="franjas">
                     <div class="franja revelar" style="--i:0"><span class="barra" style="background:var(--t-baja)"></span><span class="rango">0 – 15°</span><span class="desc">Rectas y curvas suaves</span></div>
                     <div class="franja revelar" style="--i:1"><span class="barra" style="background:var(--t-media)"></span><span class="rango">15 – 30°</span><span class="desc">Ritmo de paseo en curva</span></div>
                     <div class="franja revelar" style="--i:2"><span class="barra" style="background:var(--t-alta)"></span><span class="rango">30 – 40°</span><span class="desc">Conducción deportiva</span></div>
-                    <div class="franja revelar" style="--i:3"><span class="barra" style="background:var(--t-extrema)"></span><span class="rango">Más de 40°</span><span class="desc">Al límite</span></div>
+                    <div class="franja revelar" style="--i:3"><span class="barra" style="background:var(--t-extrema)"></span><span class="rango">Más de 40°</span><span class="desc">Mucha inclinación</span></div>
                 </div>
             </div>
         </div>
@@ -170,7 +170,7 @@
                         <span class="flota f3"><svg class="i"><use href="#i-rayo"/></svg></span>
                     </div>
                     <h3>Con el dispositivo Trackify</h3>
-                    <p>Un pequeño dispositivo en la moto, conectado por Bluetooth, mide la inclinación con precisión desde que arrancas, sin depender del móvil.</p>
+                    <p>Un pequeño dispositivo en la moto, conectado por Bluetooth, mide la inclinación a partir de 10 km/h, sin usar los sensores del móvil.</p>
                 </div>
             </div>
         </div>
@@ -181,7 +181,7 @@
         <div class="contenedor">
             <div class="seccion-cabecera revelar">
                 <h2>Hardware pensado para la moto</h2>
-                <p>Componentes sencillos y robustos que hacen el trabajo pesado para que tú solo tengas que conducir.</p>
+                <p>Cuatro piezas que miden la ruta mientras tú conduces.</p>
             </div>
             <div class="hw-bloque">
                 <div class="hw-esquema revelar" aria-hidden="true">
@@ -257,7 +257,7 @@
                         </div>
                         <div class="componente revelar" data-c="3" style="--i:2">
                             <div class="ico" data-n="3"><svg class="i"><use href="#i-gps"/></svg></div>
-                            <div><h3>Módulo GPS</h3><p>Posición y velocidad para dibujar la trazada exacta de cada ruta.</p></div>
+                            <div><h3>Módulo GPS</h3><p>Posición y velocidad para dibujar el recorrido de cada ruta.</p></div>
                         </div>
                         <div class="componente revelar" data-c="4" style="--i:3">
                             <div class="ico" data-n="4"><svg class="i"><use href="#i-rayo"/></svg></div>

@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="La revisará una persona. A quien denuncias no se le dice que has sido tú."
+            android:text="La revisará una persona y no diremos que has sido tú."
             android:textAppearance="@style/TextAppearance.Trackify.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
