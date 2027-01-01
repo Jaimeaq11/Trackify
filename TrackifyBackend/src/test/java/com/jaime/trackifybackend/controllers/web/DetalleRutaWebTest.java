@@ -2,10 +2,12 @@ package com.jaime.trackifybackend.controllers.web;
 
 import com.jaime.trackifybackend.models.FotoRuta;
 import com.jaime.trackifybackend.models.Lado;
+import com.jaime.trackifybackend.models.Moto;
 import com.jaime.trackifybackend.models.Origen;
 import com.jaime.trackifybackend.models.Ruta;
 import com.jaime.trackifybackend.models.Usuario;
 import com.jaime.trackifybackend.repositories.FotoRutaRepository;
+import com.jaime.trackifybackend.repositories.MotoRepository;
 import com.jaime.trackifybackend.repositories.RutaRepository;
 import com.jaime.trackifybackend.repositories.UsuarioRepository;
 import com.jaime.trackifybackend.services.DetallesUsuarioService;
@@ -33,6 +35,7 @@ class DetalleRutaWebTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private DetallesUsuarioService usuarioService;
     @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private MotoRepository motoRepository;
     @Autowired private RutaRepository rutaRepository;
     @Autowired private FotoRutaRepository fotoRutaRepository;
     @Autowired private JdbcTemplate jdbc;
@@ -66,6 +69,31 @@ class DetalleRutaWebTest {
                     .contains("grande1.jpg", "+4", "data-origen=\"MOVIL\"")
                     .doesNotContain("mini2.jpg", "mini3.jpg");
         }
+    }
+
+    @Test
+    void laMotoSaleEnElListadoSoloSiHayRutasDeVarias() throws Exception {
+        Usuario admin = admin();
+        Ruta una = rutaRepository.findById(ruta(admin, null)).orElseThrow();
+        una.setMoto(moto(admin, "La Negra"));
+        rutaRepository.save(una);
+        assertThat(textos(admin, "/panel")).doesNotContain("La Negra");
+
+        Ruta otra = rutaRepository.findById(ruta(admin, null)).orElseThrow();
+        otra.setMoto(moto(admin, "La Roja"));
+        rutaRepository.save(otra);
+        assertThat(textos(admin, "/panel")).contains("La Negra", "La Roja");
+        assertThat(pagina(admin, "/rutas")).contains("Grabada con el móvil");
+        assertThat(textos(admin, "/motos")).contains("La Negra Honda CB500F").doesNotContain("Sin dispositivo");
+    }
+
+    private Moto moto(Usuario usuario, String apodo) {
+        Moto m = new Moto();
+        m.setMarca("Honda");
+        m.setModelo("CB500F");
+        m.setApodo(apodo);
+        m.setUsuario(usuario);
+        return motoRepository.save(m);
     }
 
     @Test

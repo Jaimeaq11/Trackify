@@ -23,10 +23,9 @@
                 </div>
                 <div class="moto-info">
                     <h3 th:text="${m.nombreVisible}">Moto</h3>
-                    <span class="meta" th:text="${m.marca + ' ' + m.modelo + (m.anio != null ? ' · ' + m.anio : '')}">Marca modelo</span>
-                    <span>
-                        <span class="insignia insignia-ok" th:if="${m.dispositivoSerie != null}" th:text="'Trackify-' + ${m.dispositivoSerie}">Trackify</span>
-                        <span class="insignia" th:if="${m.dispositivoSerie == null}">Sin dispositivo</span>
+                    <span class="meta" th:unless="${@formato.resumenMoto(m).isEmpty()}" th:text="${@formato.resumenMoto(m)}">Marca modelo</span>
+                    <span th:if="${m.dispositivoSerie != null}">
+                        <span class="insignia insignia-ok" th:text="'Trackify-' + ${m.dispositivoSerie}">Trackify</span>
                     </span>
                 </div>
             </a>

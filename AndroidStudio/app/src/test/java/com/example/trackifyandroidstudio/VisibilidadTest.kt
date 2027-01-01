@@ -96,4 +96,19 @@ class VisibilidadTest {
         assertTrue(Visibilidad(true, true).distintaDe(Visibilidad(true, false)))
         assertTrue(todos.distintaDe(soloYo))
     }
+
+    // ---------- La de las rutas nuevas, entre el móvil y la cuenta ----------
+
+    @Test
+    fun enUnMovilNuevoValeLaDeLaCuenta() {
+        assertFalse(mandaLaDelMovil(servidor = soloYo, movil = null, sinSubir = false))
+        assertFalse(mandaLaDelMovil(servidor = soloYo, movil = todos, sinSubir = false)) // se cambió en otro móvil
+        assertFalse(mandaLaDelMovil(servidor = null, movil = null, sinSubir = false))
+    }
+
+    @Test
+    fun loElegidoSinConexionNoLoPisaElServidor() {
+        assertTrue(mandaLaDelMovil(servidor = todos, movil = soloYo, sinSubir = true))
+        assertTrue(mandaLaDelMovil(servidor = null, movil = soloYo, sinSubir = false)) // elegida antes de que se guardara allí
+    }
 }

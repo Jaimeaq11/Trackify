@@ -61,7 +61,7 @@ y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un
 | Moto | Añadir o cambiar la foto (se sube al elegirla); quitarla | Bajo la foto, botón "Añadir/Cambiar foto" |
 | | Vincular, calibrar o desvincular el dispositivo | En su sección Dispositivo |
 | | Editar; eliminar | ⋯ |
-| Formulario de moto | Marca y modelo con sugerencias; cambiar foto | En su campo; en la foto |
+| Formulario de moto | Marca y modelo, a mano (las sugerencias, solo en la app); cambiar foto | En su campo; en la foto |
 | | Guardar; Cancelar | Pie |
 | Perfil | Editar perfil | Arriba a la derecha, icono de lápiz |
 | | Ajustes | Menú de la cuenta |
@@ -70,7 +70,7 @@ y filtros), **en su sección** (pegado a lo que afecta), **pie** (al final de un
 | Ajustes | Tema (sistema, claro, oscuro) | Apariencia |
 | | Correo; cambiar contraseña; cerrar sesión | Cuenta |
 | | Eliminar cuenta (escribir `ELIMINAR`) | Final de Cuenta, en rojo |
-| | Versión; privacidad; descargar la app | Acerca de |
+| | Privacidad; descargar la app | Acerca de |
 
 ## Administración
 

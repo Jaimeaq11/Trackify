@@ -1,22 +1,27 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-<!-- Fila de una ruta en un listado (panel e historial) -->
+<!-- Fila de una ruta en un listado (panel e historial). Con conMoto en el modelo, sale también la moto: solo hace
+     falta si hay rutas de más de una, como en la app -->
 <li th:fragment="item(r)" class="item-ruta"
     th:attr="data-nombre=${#strings.toLowerCase(r.nombre)}, data-fecha=${r.fecha}, data-distancia=${r.distanciaKm},
              data-inclinacion=${@formato.abs(r.inclinacionMaxima)}, data-duracion=${r.duracionSegundos},
              data-origen=${r.origen}, data-moto=${r.motoId}">
     <a th:href="@{/rutas/{id}(id=${r.id})}">
-        <!-- Minimapa: la trazada coloreada por inclinación (la dibuja trackify.js); sin GPS, el icono de cómo se grabó -->
-        <span class="minimapa" th:attr="data-trazada=${r.trazada}" th:with="movil=${r.origen.name() == 'MOVIL'}"
-              th:title="${movil} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'">
-            <svg class="i"><use th:href="${movil} ? '#i-movil' : '#i-chip'" href="#i-chip"/></svg>
+        <!-- Minimapa: la trazada coloreada por inclinación (la dibuja trackify.js); sin GPS, un icono -->
+        <span class="minimapa" th:attr="data-trazada=${r.trazada}">
+            <svg class="i"><use href="#i-ruta"/></svg>
         </span>
         <span class="ruta-texto">
             <span class="nombre" th:text="${r.nombre}">Ruta</span>
-            <span class="meta" style="display:block">
+            <span class="meta con-origen" th:with="movil=${r.origen.name() == 'MOVIL'}">
+                <span class="origen" role="img" th:title="${movil} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'"
+                      th:attr="aria-label=${movil} ? 'Grabada con el móvil' : 'Grabada con el dispositivo'"><svg class="i"><use th:href="${movil} ? '#i-movil' : '#i-chip'" href="#i-chip"/></svg></span>
+                <span class="texto">
                 <span th:text="${@formato.fecha(r.fecha)}">fecha</span>
                 <th:block th:if="${r.horaInicio != null}"> · <span th:text="${@formato.hora(r.horaInicio)}"></span></th:block>
+                <th:block th:if="${conMoto == true and r.motoNombre != null}"> · <span th:text="${r.motoNombre}"></span></th:block>
+                </span>
             </span>
             <span class="meta num" style="display:block">
                 <span th:text="${@formato.distancia(r.distanciaKm)}">0 km</span> · <span th:text="${@formato.duracionCorta(r.duracionSegundos)}">0 min</span>

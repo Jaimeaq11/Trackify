@@ -187,4 +187,33 @@ class ComunidadMiembroTest extends ComunidadTestBase {
         entrar(p, p.nombre()).andExpect(status().is4xxClientError());
         pedir(p, "GET", "").andExpect(jsonPath("$.dentro").value(false));
     }
+
+    // ---------- Visibilidad de las rutas nuevas ----------
+
+    @Test
+    void laVisibilidadDeLasRutasNuevasVaConLaCuenta() throws Exception {
+        Piloto p = miembro(), otro = miembro();
+        pedir(p, "GET", "").andExpect(jsonPath("$.visibilidadNuevas").isEmpty()); // aún no ha elegido
+
+        pedir(p, "PUT", "/visibilidad", "{\"publicar\": false, \"ensenarInclinacion\": true}").andExpect(status().isOk());
+
+        pedir(p, "GET", "").andExpect(jsonPath("$.visibilidadNuevas.publicar").value(false))
+                .andExpect(jsonPath("$.visibilidadNuevas.ensenarInclinacion").value(true));
+        pedir(otro, "GET", "").andExpect(jsonPath("$.visibilidadNuevas").isEmpty());
+    }
+
+    @Test
+    void alSalirYVolverSigueEnSoloYo() throws Exception {
+        Piloto p = miembro();
+        pedir(p, "PUT", "/visibilidad", "{\"publicar\": false, \"ensenarInclinacion\": false}").andExpect(status().isOk());
+        pedir(p, "DELETE", "/salir").andExpect(status().isNoContent());
+        entrar(p, p.nombre()).andExpect(jsonPath("$.visibilidadNuevas.publicar").value(false));
+    }
+
+    @Test
+    void laVisibilidadAMediasNoSeGuarda() throws Exception {
+        Piloto p = miembro();
+        pedir(p, "PUT", "/visibilidad", "{\"publicar\": true}").andExpect(status().isBadRequest());
+        pedir(p, "GET", "").andExpect(jsonPath("$.visibilidadNuevas").isEmpty());
+    }
 }

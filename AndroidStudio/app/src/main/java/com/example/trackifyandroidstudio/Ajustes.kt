@@ -69,14 +69,28 @@ object Ajustes {
     }
 
     /** Quién ve las rutas que se guarden a partir de ahora, si no se elige otra cosa. Cada cuenta, lo suyo. */
-    fun visibilidadNuevas(context: Context): Visibilidad =
-        visibilidadDesdeTexto(prefs(context).getString(claveVisibilidad(context), null)) ?: Visibilidad(true, true)
+    fun visibilidadNuevas(context: Context): Visibilidad = visibilidadElegida(context) ?: Visibilidad(true, true)
 
-    fun guardarVisibilidadNuevas(context: Context, visibilidad: Visibilidad) {
-        prefs(context).edit().putString(claveVisibilidad(context), visibilidad.aTexto()).apply()
+    /** null si en este móvil no se ha elegido ni ha llegado del servidor. */
+    fun visibilidadElegida(context: Context, email: String = SessionManager(context).obtenerEmail()): Visibilidad? =
+        visibilidadDesdeTexto(prefs(context).getString(claveVisibilidad(email), null))
+
+    /** [sinSubir]: el servidor aún no la tiene, y hasta entonces manda la de este móvil. */
+    fun guardarVisibilidadNuevas(
+        context: Context, visibilidad: Visibilidad, sinSubir: Boolean, email: String = SessionManager(context).obtenerEmail()
+    ) {
+        prefs(context).edit()
+            .putString(claveVisibilidad(email), visibilidad.aTexto())
+            .putBoolean(claveSinSubir(email), sinSubir)
+            .apply()
     }
 
-    private fun claveVisibilidad(context: Context) = "${VISIBILIDAD_NUEVAS}_${SessionManager(context).obtenerEmail().lowercase()}"
+    fun visibilidadSinSubir(context: Context): Boolean =
+        prefs(context).getBoolean(claveSinSubir(SessionManager(context).obtenerEmail()), false)
+
+    private fun claveVisibilidad(email: String) = "${VISIBILIDAD_NUEVAS}_${email.lowercase()}"
+
+    private fun claveSinSubir(email: String) = "${claveVisibilidad(email)}_sin_subir"
 
     fun aplicarTema(context: Context) {
         val oscuro = modoOscuro(context)

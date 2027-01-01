@@ -337,6 +337,10 @@ select.entrada { appearance: none; padding-right: 44px; cursor: pointer;
 .item-ruta .minimapa svg.i { width: 26px; height: 26px; }
 .item-ruta .nombre { display: block; font-weight: 700; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item-ruta .meta { font-size: 14px; color: var(--texto-2); margin-top: 2px; }
+.item-ruta .con-origen { display: flex; align-items: center; gap: 6px; }
+.item-ruta .con-origen .origen { display: grid; flex-shrink: 0; }
+.item-ruta .con-origen .origen svg { width: 15px; height: 15px; }
+.item-ruta .con-origen .texto { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item-ruta .metricas { display: flex; gap: 24px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .item-ruta .metricas span { min-width: 64px; text-align: right; }
 .item-ruta .chevron { width: 18px; height: 18px; color: var(--texto-2); }

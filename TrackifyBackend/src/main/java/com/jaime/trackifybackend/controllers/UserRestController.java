@@ -57,18 +57,17 @@ public class UserRestController {
         usuario.setNombre(datos.getOrDefault("nombre", ""));
         usuario.setPais(datos.getOrDefault("pais", ""));
         usuario.setBiografia(datos.getOrDefault("biografia", ""));
-        // fotoURL: "" = quitar; una URL https de fuera (la de Google) = poner. Las de nuestro almacén solo las pone
+        // fotoURL: "" = quitar; la de Google = poner. Las de nuestro almacén solo las pone
         // POST /api/usuario/foto: si se aceptaran aquí, se podría poner la de otro y borrársela al quitarla.
-        // Cualquier otra cosa (ej. una ruta local del móvil) no se guarda, porque nadie más podría verla
+        // Cualquier otra cosa no se guarda: una ruta del móvil no la vería nadie más, y un enlace a otra web le diría
+        // a su dueño quién la mira
         String foto = datos.getOrDefault("fotoURL", "");
         if (foto == null || foto.isBlank()) {
             almacen.borrar(usuario.getFotoURL());
             usuario.setFotoURL("");
-        } else if (foto.startsWith("https://") && !foto.equals(usuario.getFotoURL())) {
-            if (!almacen.esNuestra(foto)) {
-                almacen.borrar(usuario.getFotoURL());
-                usuario.setFotoURL(foto);
-            }
+        } else if (ISubirArchivosService.esDeGoogle(foto) && !foto.equals(usuario.getFotoURL())) {
+            almacen.borrar(usuario.getFotoURL());
+            usuario.setFotoURL(foto);
         }
         usuario.setOnboardingCompletado(true);
 

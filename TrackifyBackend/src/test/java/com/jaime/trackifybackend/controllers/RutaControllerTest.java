@@ -351,4 +351,27 @@ class RutaControllerTest extends ApiTestBase {
                 .andExpect(status().isBadRequest());
         assertThat(rutaRepository.count()).isEqualTo(antes);
     }
+
+    // ---------- Descripción más larga de lo que cabe ----------
+
+    @Test
+    void unaDescripcionLarguisimaSeRecortaYLaRutaNoSePierde() throws Exception {
+        String token = registrarNuevo();
+        mockMvc.perform(post("/api/rutas").header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+                        .content(rutaJson("Larga").replace("Prueba", "a".repeat(300))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/rutas").header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$[0].descripcion").value("a".repeat(255)));
+    }
+
+    @Test
+    void alEditarTambienSeRecortaSinPartirUnEmoji() throws Exception {
+        String token = registrarNuevo();
+        long id = guardarRuta(token, "Larga");
+        mockMvc.perform(put("/api/rutas/" + id).header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\": \"Larga\", \"descripcion\": \"" + "a".repeat(254) + "🏍🏍\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.descripcion").value("a".repeat(254)));
+    }
 }

@@ -174,12 +174,22 @@ class EditarRutaActivity : AppCompatActivity() {
                 val motos = response.body()
                 if (isFinishing || isDestroyed || !response.isSuccessful || motos == null) return
                 SessionManager(this@EditarRutaActivity).guardarMotos(motos)
+                ponerLaDelDispositivo(motos)
                 if (reciente) motos.maxByOrNull { it.id }?.let { motoElegida = it.id }
                 pintarMotos(motos)
             }
 
             override fun onFailure(call: Call<List<MotoResponse>>, t: Throwable) {}
         })
+    }
+
+    /** Va también al intent: al girar, no puede volver a tapar lo que se haya elegido. */
+    private fun ponerLaDelDispositivo(motos: List<MotoResponse>) {
+        val completa = ruta.conSuMoto(motos)
+        if (completa === ruta) return
+        ruta = completa
+        intent.putExtra(EXTRA_RUTA, ruta)
+        if (motoElegida == 0L) motoElegida = ruta.motoId ?: 0L
     }
 
     private fun pintarMotos(motos: List<MotoResponse>) {

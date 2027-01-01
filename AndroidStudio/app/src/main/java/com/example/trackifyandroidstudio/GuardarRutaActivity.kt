@@ -600,6 +600,7 @@ private fun NuevaRutaRequest.guardadaComo(id: Long, publicada: Boolean) = RutaRe
     inclinacionMaxDerecha = inclinacionMaxDerecha,
     origen = origen,
     motoId = motoId,
+    dispositivoSerie = dispositivoSerie,
     publicada = publicada,
     claveSubida = claveSubida
 )

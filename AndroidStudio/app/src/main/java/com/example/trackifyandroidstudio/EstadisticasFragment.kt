@@ -248,7 +248,7 @@ class EstadisticasFragment : Fragment(R.layout.fragment_estadisticas) {
         records.removeAllViews()
         record("Velocidad máxima", e.velocidad, Maximo.VELOCIDAD) { Formato.velocidad(it.velocidadMaxima) }
         record("Ruta más larga", e.masLarga) { Formato.distancia(it.distanciaKm) }
-        record("Más tiempo en marcha", e.masTiempo) { Formato.tiempoTotal(it.duracionSegundos) }
+        record("Más tiempo en marcha", e.masTiempo) { Formato.duracionCorta(it.duracionSegundos) }
     }
 
     /** Debajo de cada lado, la ruta donde se hizo; se toca entero para abrirla. */

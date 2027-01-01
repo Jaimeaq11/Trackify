@@ -1,5 +1,6 @@
 package com.jaime.trackifybackend.web;
 
+import com.jaime.trackifybackend.models.Moto;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -8,7 +9,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Formato de los datos para las vistas, igual que Formato.kt de la app Android
@@ -31,6 +35,19 @@ public class Formato {
     /** Solo el número: 32.456 → "32,5" */
     public String numero(double valor, int decimales) {
         return String.format(ES, "%,." + decimales + "f", valor);
+    }
+
+    /** Con un decimal solo si hace falta: 73 → "73", 73.4 → "73,4" */
+    public String numero(double valor) {
+        return numero(valor, Math.round(valor * 10) % 10 == 0 ? 0 : 1);
+    }
+
+    /** Bajo el nombre de la moto: marca y modelo si tiene apodo y, si no, "2019, 471 cc". Como MotoFormato de la app. */
+    public String resumenMoto(Moto moto) {
+        if (moto.getApodo() != null && !moto.getApodo().isBlank()) return (moto.getMarca() + " " + moto.getModelo()).trim();
+        return Stream.of(moto.getAnio() == null || moto.getAnio() == 0 ? null : moto.getAnio().toString(),
+                        moto.getCilindrada() > 0 ? moto.getCilindrada() + " cc" : null)
+                .filter(Objects::nonNull).collect(Collectors.joining(", "));
     }
 
     /** 112.3 → "112 km/h" */

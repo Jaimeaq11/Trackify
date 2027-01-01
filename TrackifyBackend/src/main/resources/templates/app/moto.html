@@ -13,7 +13,7 @@
         <div class="cabecera-pagina">
             <div>
                 <h1 th:text="${moto.nombreVisible}">Moto</h1>
-                <p class="sub" th:text="${moto.marca + ' ' + moto.modelo}">Marca modelo</p>
+                <p class="sub" th:unless="${#strings.isEmpty(moto.apodo)}" th:text="${moto.marca + ' ' + moto.modelo}">Marca modelo</p>
             </div>
             <details class="menu-mas">
                 <summary class="btn btn-secundario btn-icono" aria-label="Más acciones"><svg class="i"><use href="#i-mas-horiz"/></svg></summary>
@@ -59,7 +59,7 @@
                     <dl class="lista-datos" style="margin-top:16px">
                         <div th:if="${moto.anio != null and moto.anio > 0}"><dt>Año</dt><dd th:text="${moto.anio}"></dd></div>
                         <div th:if="${moto.cilindrada > 0}"><dt>Cilindrada</dt><dd th:text="${moto.cilindrada} + ' cc'"></dd></div>
-                        <div th:if="${moto.potencia > 0}"><dt>Potencia</dt><dd th:text="${@formato.numero(moto.potencia, 1)} + ' CV'"></dd></div>
+                        <div th:if="${moto.potencia > 0}"><dt>Potencia</dt><dd th:text="${@formato.numero(moto.potencia)} + ' CV'"></dd></div>
                         <div th:if="${moto.color != null}"><dt>Color</dt><dd th:text="${moto.color}"></dd></div>
                     </dl>
                 </div>

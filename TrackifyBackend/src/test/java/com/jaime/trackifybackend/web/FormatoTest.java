@@ -1,5 +1,6 @@
 package com.jaime.trackifybackend.web;
 
+import com.jaime.trackifybackend.models.Moto;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -109,5 +110,23 @@ class FormatoTest {
         assertThat(formato.fotoVisible("file:///data/user/0/avatar.jpg")).isFalse();
         assertThat(formato.fotoVisible("")).isFalse();
         assertThat(formato.fotoVisible(null)).isFalse();
+    }
+
+    @Test
+    void laMotoNoRepiteSuNombre() {
+        Moto moto = new Moto();
+        moto.setMarca("Honda");
+        moto.setModelo("CB500F");
+        moto.setAnio(2019);
+        moto.setCilindrada(471);
+        assertThat(formato.resumenMoto(moto)).isEqualTo("2019, 471 cc");
+        moto.setApodo("La Negra");
+        assertThat(formato.resumenMoto(moto)).isEqualTo("Honda CB500F");
+    }
+
+    @Test
+    void elDecimalSoloSaleSiHaceFalta() {
+        assertThat(formato.numero(73)).isEqualTo("73");
+        assertThat(formato.numero(73.4)).isEqualTo("73,4");
     }
 }

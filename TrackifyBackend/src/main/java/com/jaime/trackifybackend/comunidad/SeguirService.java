@@ -17,7 +17,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.net.URI;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -189,21 +188,12 @@ public class SeguirService {
     }
 
     /**
-     * Solo fotos de nuestro almacén o de Google. La app deja guardar cualquier enlace https, y uno a un servidor
+     * Solo fotos de nuestro almacén o de Google. Antes se guardaba cualquier enlace https, y uno a un servidor
      * ajeno le diría a su dueño la IP de quien mire el perfil.
      */
     private String foto(Usuario u) {
         String url = u.getFotoURL();
         if (url == null || url.isBlank()) return null;
-        return almacen.esNuestra(url) || esDeGoogle(url) ? url : null;
-    }
-
-    private static boolean esDeGoogle(String url) {
-        try {
-            URI uri = URI.create(url);
-            return "https".equals(uri.getScheme()) && uri.getHost() != null && uri.getHost().endsWith(".googleusercontent.com");
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
+        return almacen.esNuestra(url) || ISubirArchivosService.esDeGoogle(url) ? url : null;
     }
 }

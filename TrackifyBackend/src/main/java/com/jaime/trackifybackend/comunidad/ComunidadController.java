@@ -24,6 +24,9 @@ public class ComunidadController {
     public record Privacidad(Boolean publica) {
     }
 
+    public record NuevaVisibilidad(Boolean publicar, Boolean ensenarInclinacion) {
+    }
+
     public record Normas(Integer normas) {
     }
 
@@ -87,6 +90,13 @@ public class ComunidadController {
     public Estado cambiarPrivacidad(@RequestBody Privacidad p, Authentication auth) {
         if (p.publica() == null) throw ErrorUsuario.datos("Falta decir si la cuenta es pública");
         return miembros.cambiarPrivacidad(acceso.miembro(auth), p.publica());
+    }
+
+    /** Sin pedir ser miembro, como dejarDePublicar: pasar a "Solo yo" se puede siempre. */
+    @PutMapping("/visibilidad")
+    public Estado cambiarVisibilidad(@RequestBody NuevaVisibilidad v, Authentication auth) {
+        if (v.publicar() == null || v.ensenarInclinacion() == null) throw ErrorUsuario.datos("Falta decir quién ve las rutas nuevas");
+        return miembros.cambiarVisibilidad(acceso.usuario(auth), v.publicar(), v.ensenarInclinacion());
     }
 
     @PutMapping("/normas")

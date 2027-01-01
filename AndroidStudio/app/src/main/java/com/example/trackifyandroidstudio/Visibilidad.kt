@@ -37,6 +37,13 @@ fun visibilidadAlEditar(servidor: Publicada, pendiente: RutaPendiente?, porDefec
     }
 }
 
+/**
+ * Si hay que mandar al servidor la de este móvil en vez de usar la suya: se cambió sin conexión, o se eligió antes de que
+ * el servidor la guardara.
+ */
+fun mandaLaDelMovil(servidor: Visibilidad?, movil: Visibilidad?, sinSubir: Boolean) =
+    movil != null && (sinSubir || servidor == null)
+
 // ---------- Para guardarla en el móvil ----------
 
 fun Visibilidad.aTexto() = "$publicar,$ensenarInclinacion"

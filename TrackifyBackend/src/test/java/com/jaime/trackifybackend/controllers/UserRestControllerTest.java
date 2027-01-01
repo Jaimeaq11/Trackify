@@ -107,6 +107,20 @@ class UserRestControllerTest extends ApiTestBase {
         verify(almacen).borrar(mia);
     }
 
+    @Test
+    void deFueraSoloSeGuardanLasFotosDeGoogle() throws Exception {
+        String email = emailAleatorio();
+        String token = registrar(email, "secreta123");
+        String deGoogle = "https://lh3.googleusercontent.com/a/x";
+
+        ponerFoto(token, deGoogle);
+        assertThat(usuarioRepository.findByEmail(email).orElseThrow().getFotoURL()).isEqualTo(deGoogle);
+        for (String url : new String[]{"https://espia.com/a.jpg", "https://espia.com/.googleusercontent.com", "https://googleusercontent.com.espia.com/a"}) {
+            ponerFoto(token, url);
+            assertThat(usuarioRepository.findByEmail(email).orElseThrow().getFotoURL()).isEqualTo(deGoogle);
+        }
+    }
+
     private void ponerFoto(String token, String url) throws Exception {
         mockMvc.perform(put("/api/usuario/perfil").header("Authorization", bearer(token))
                         .contentType(MediaType.APPLICATION_JSON)

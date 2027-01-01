@@ -33,6 +33,7 @@ public class Ruta {
     private LocalDate fecha;
     private LocalTime horaInicio;
     private LocalTime horaFin;
+    /** Como mucho {@link #DESCRIPCION_MAX} caracteres (ver setDescripcion). */
     private String descripcion;
     private double distanciaKm;
     /** Tiempo en marcha, sin las paradas. */
@@ -84,6 +85,22 @@ public class Ruta {
     /** Si los demás la ven en la comunidad. No es una columna: solo la rellena RutaController al listar y al editar. */
     @Transient
     private Boolean publicada;
+
+    /** Lo que cabe en la columna. */
+    public static final int DESCRIPCION_MAX = 255;
+
+    /**
+     * Lo que no cabe se recorta en vez de fallar: las apps hasta la 1.8 no ponen límite, y con un error
+     * volverían a intentarlo siempre y la ruta no llegaría nunca.
+     */
+    public void setDescripcion(String descripcion) {
+        if (descripcion != null && descripcion.length() > DESCRIPCION_MAX) {
+            // Un emoji ocupa dos: si el corte cae en medio, se queda fuera entero
+            boolean partido = Character.isHighSurrogate(descripcion.charAt(DESCRIPCION_MAX - 1));
+            descripcion = descripcion.substring(0, partido ? DESCRIPCION_MAX - 1 : DESCRIPCION_MAX);
+        }
+        this.descripcion = descripcion;
+    }
 
     @JsonProperty("motoId")
     public Long getMotoId() {

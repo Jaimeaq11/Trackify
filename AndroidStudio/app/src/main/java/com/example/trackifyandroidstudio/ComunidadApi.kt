@@ -24,7 +24,9 @@ data class Estado(
     val publica: Boolean,
     val suspendido: Boolean,
     val normasPendientes: Boolean,
-    val solicitudes: Int
+    val solicitudes: Int,
+    /** Con qué salen elegidas las rutas nuevas; null si nunca lo ha elegido. */
+    val visibilidadNuevas: Visibilidad? = null
 )
 
 data class Sitio(
@@ -129,6 +131,10 @@ interface ComunidadApi {
 
     @PUT("api/comunidad/privacidad")
     fun cambiarPrivacidad(@Body privacidad: Privacidad): Call<Estado>
+
+    /** Con qué salen elegidas las rutas nuevas, en cualquier móvil. */
+    @PUT("api/comunidad/visibilidad")
+    fun cambiarVisibilidad(@Body visibilidad: Visibilidad): Call<Estado>
 
     @PUT("api/comunidad/normas")
     fun aceptarNormas(@Body normas: Normas): Call<Estado>

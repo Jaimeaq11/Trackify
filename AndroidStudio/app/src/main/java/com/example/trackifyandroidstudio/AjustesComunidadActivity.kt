@@ -124,7 +124,7 @@ class AjustesComunidadActivity : AppCompatActivity() {
     /** Solo cambia con qué sale elegida la próxima: las guardadas se quedan como están. */
     private fun elegirVisibilidad() =
         HojaVisibilidad(this, Ajustes.visibilidadNuevas(this), SessionManager(this).cuentaPublica(), conEnlaceAAjustes = false) {
-            Ajustes.guardarVisibilidadNuevas(this, it)
+            Comunidad.elegirVisibilidadNuevas(applicationContext, it)
             pintarVisibilidad()
         }.abrir()
 

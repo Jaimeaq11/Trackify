@@ -234,7 +234,7 @@ Como en Instagram: una rueda dentro del campo mientras comprueba y el botón apa
 - La cuenta sigue naciendo privada; lo nuevo es que se pregunta al entrar.
 - Velocidad, duración, horas y curvas nunca se enseñan. Sin rankings.
 - La `v1.7`: sigue funcionando contra el servidor nuevo.
-- La base de datos: ninguna tabla ni columna nueva.
+- La base de datos: ninguna tabla ni columna nueva. (Desde el 1/1/2027, dos en `usuarios`, `publicar_nuevas` y `ensenar_inclinacion_nuevas`: la visibilidad de las rutas nuevas va con la cuenta y no con el móvil.)
 - La web. Al terminar, repasar que `/normas` y `/privacidad` sigan siendo ciertas.
 
 ## Qué se toca

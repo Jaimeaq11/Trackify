@@ -91,6 +91,10 @@ public class Usuario {
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean cuentaPublica = false;
 
+    /** Con qué visibilidad salen elegidas sus rutas nuevas; las dos vacías si aún no lo ha elegido. */
+    private Boolean publicarNuevas;
+    private Boolean ensenarInclinacionNuevas;
+
     @PrePersist
     void alCrear() {
         if (fechaRegistro == null) fechaRegistro = LocalDate.now();

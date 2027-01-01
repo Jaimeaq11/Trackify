@@ -1,6 +1,7 @@
 package com.example.trackifyandroidstudio
 
 import android.app.Activity
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import retrofit2.Call
 import retrofit2.Callback
@@ -25,6 +26,35 @@ object Comunidad {
         SessionManager(pantalla).guardarEnComunidad(estado.activo, estado.nombreUsuario, estado.publica)
         if (!estado.dentro) RutasPendientes.noPublicarNinguna(pantalla) // pudo salir desde otro móvil
         solicitudes.value = if (estado.activo) estado.solicitudes else 0
+        igualarVisibilidad(pantalla.applicationContext, estado.visibilidadNuevas)
+    }
+
+    // ---------- Con qué visibilidad salen las rutas nuevas: va con la cuenta, no con el móvil ----------
+
+    private fun igualarVisibilidad(app: Context, servidor: Visibilidad?) {
+        if (mandaLaDelMovil(servidor, Ajustes.visibilidadElegida(app), Ajustes.visibilidadSinSubir(app))) subirVisibilidad(app)
+        else if (servidor != null) Ajustes.guardarVisibilidadNuevas(app, servidor, sinSubir = false)
+    }
+
+    fun elegirVisibilidadNuevas(app: Context, visibilidad: Visibilidad) {
+        Ajustes.guardarVisibilidadNuevas(app, visibilidad, sinSubir = true)
+        subirVisibilidad(app)
+    }
+
+    /** Sin avisar si falla: en este móvil ya vale, y se vuelve a intentar al abrir la app. */
+    private fun subirVisibilidad(app: Context) {
+        val email = SessionManager(app).obtenerEmail()
+        val enviada = Ajustes.visibilidadElegida(app, email) ?: return
+        RetrofitClient.comunidad.cambiarVisibilidad(enviada).enqueue(object : Callback<Estado> {
+            override fun onResponse(call: Call<Estado>, response: Response<Estado>) {
+                // Si mientras tanto se ha elegido otra, esa sigue sin subir
+                if (response.isSuccessful && Ajustes.visibilidadElegida(app, email) == enviada) {
+                    Ajustes.guardarVisibilidadNuevas(app, enviada, sinSubir = false, email = email)
+                }
+            }
+
+            override fun onFailure(call: Call<Estado>, t: Throwable) = Unit
+        })
     }
 
     /** Cuántos esperan a que les aceptes: el punto de la pestaña. */

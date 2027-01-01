@@ -15,7 +15,12 @@ public final class Respuestas {
     public enum Relacion { YO, NINGUNA, SOLICITADO, SIGUIENDO }
 
     /** Cómo está uno mismo en la comunidad. */
-    public record Estado(boolean dentro, String nombreUsuario, boolean publica, boolean suspendido, boolean normasPendientes, int solicitudes) {
+    public record Estado(boolean dentro, String nombreUsuario, boolean publica, boolean suspendido, boolean normasPendientes, int solicitudes,
+                         Visibilidad visibilidadNuevas) {
+    }
+
+    /** Con qué visibilidad salen elegidas las rutas nuevas. */
+    public record Visibilidad(boolean publicar, boolean ensenarInclinacion) {
     }
 
     public record NombreLibre(boolean libre) {

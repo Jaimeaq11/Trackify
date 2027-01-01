@@ -62,6 +62,7 @@ public class RutasController {
         }
         List<Ruta> rutas = rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario);
         model.addAttribute("stats", Estadisticas.de(rutas));
+        model.addAttribute("conMoto", deVariasMotos(rutas));
         model.addAttribute("recientes", rutas.stream().limit(5).toList());
         model.addAttribute("kmPorMes", KmMes.desdeLaPrimera(rutas, LocalDate.now()));
         return "app/panel";
@@ -74,9 +75,15 @@ public class RutasController {
         Usuario usuario = usuarioObligatorio(auth);
         List<Ruta> rutas = rutaRepository.findByUsuarioOrderByFechaDescHoraInicioDesc(usuario);
         model.addAttribute("rutas", rutas);
+        model.addAttribute("conMoto", deVariasMotos(rutas));
         model.addAttribute("stats", Estadisticas.de(rutas));
         model.addAttribute("motos", motoService.deUsuario(usuario));
         return "app/rutas";
+    }
+
+    /** Solo entonces hace falta decir con qué moto se hizo cada una. */
+    private static boolean deVariasMotos(List<Ruta> rutas) {
+        return rutas.stream().map(Ruta::getMotoId).filter(Objects::nonNull).distinct().count() > 1;
     }
 
     // ---------- Detalle ----------

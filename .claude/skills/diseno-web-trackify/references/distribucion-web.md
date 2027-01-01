@@ -83,8 +83,8 @@ final. Sin panel lateral animado. Errores bajo el campo. El resto de pantallas d
 usan la misma caja.
 
 ### Bienvenida
-Un paso por pantalla, como en la app (nombre, moto, foto, país, descripción; todo opcional), con progreso arriba, "Volver" y
-"Saltar", y "Continuar" como principal. Marca y modelo con sugerencias.
+Un paso por pantalla (nombre, foto, país, descripción; todo opcional), con progreso arriba, "Volver" y "Saltar", y
+"Continuar" como principal. La moto no se pide aquí, como sí hace la app: se añade en Motos.
 
 ### Panel (`/panel`)
 1. Saludo y una línea de resumen. A la derecha, "Mis rutas" como botón principal y "Ver mapa" como secundario.
@@ -96,7 +96,7 @@ Un paso por pantalla, como en la app (nombre, moto, foto, país, descripción; t
 ### Rutas (`/rutas`)
 1. Título, buscador y filtros en una fila (fechas, moto, grabada con, orden), con el número de filtros puestos. Sin recarga.
 2. Una tarjeta por ruta, la más reciente primero, **todas del mismo alto**: minimapa con la trazada a la izquierda; nombre,
-   fecha y distancia y tiempo en medio; si hay fotos, una pequeña con "+N" en un hueco a la derecha. La inclinación no sale en
+   icono de cómo se grabó, fecha y moto (solo si hay rutas de más de una), y distancia y tiempo en medio; si hay fotos, una pequeña con "+N" en un hueco a la derecha. La inclinación no sale en
    la lista. Toda la tarjeta abre el detalle.
 3. Una columna de tarjetas.
 
@@ -122,7 +122,7 @@ campos y foto; la foto se recorta eligiendo el encuadre, no solo por el centro.
 
 ### Ajustes
 Una tarjeta por grupo, con el título del grupo encima en pequeño y gris: **Apariencia** (tema: sistema, claro u oscuro), **Cuenta** (correo, cambiar contraseña, cerrar sesión,
-eliminar cuenta al final y en rojo) y **Acerca de** (versión, privacidad, descargar la app). Interruptor en lo de sí o no.
+eliminar cuenta al final y en rojo) y **Acerca de** (privacidad, descargar la app). Interruptor en lo de sí o no.
 
 ## 6. Administración (`/admin`)
 

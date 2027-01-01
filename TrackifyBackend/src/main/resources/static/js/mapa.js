@@ -15,6 +15,9 @@
 
     const fmt = (v, d) => v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
 
+    /** Un 0 exacto es que no se midió, como Formato.maxima. */
+    const maxima = (grados) => grados > 0 ? fmt(grados, 1) + "°" : "—";
+
     function fechaCorta(iso) {
         if (!iso) return "Sin fecha";
         const [a, m, d] = iso.split("-").map(Number);
@@ -41,8 +44,14 @@
     let rutas = [];
 
     const iso = (f) => f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0") + "-" + String(f.getDate()).padStart(2, "0");
-    function haceDias(n) { const f = new Date(); f.setDate(f.getDate() - n); return iso(f); }
-    function haceMeses(n) { const f = new Date(); f.setMonth(f.getMonth() - n); return iso(f); }
+    // Las mismas fechas que los filtros de Rutas (trackify.js) y de la app
+    function haceDias(n) { const f = new Date(); f.setDate(f.getDate() - (n - 1)); return iso(f); } // hoy cuenta como uno
+    function haceMeses(n) {
+        const f = new Date(), dia = f.getDate();
+        f.setMonth(f.getMonth() - n);
+        if (f.getDate() !== dia) f.setDate(0); // ese mes no tiene ese día: el último que tenga
+        return iso(f);
+    }
 
     /** [desde, hasta] del periodo elegido, en "aaaa-mm-dd"; null en un extremo = sin límite. */
     function periodo() {
@@ -135,7 +144,7 @@
         nombre.textContent = ruta.nombre;
         const meta = document.createElement("div");
         meta.className = "meta";
-        meta.textContent = fechaCorta(ruta.fecha) + " · " + fmt(ruta.distanciaKm, 1) + " km · " + fmt(ruta.inclinacionMaxima, 1) + "°";
+        meta.textContent = fechaCorta(ruta.fecha) + " · " + fmt(ruta.distanciaKm, 1) + " km · " + maxima(ruta.inclinacionMaxima);
         texto.append(nombre, meta);
         if (ruta.tramos.length === 0) {
             const aviso = document.createElement("div");
@@ -157,7 +166,7 @@
         titulo.textContent = ruta.nombre;
         const meta = document.createElement("div");
         meta.className = "suave";
-        meta.textContent = fechaCorta(ruta.fecha) + " · " + fmt(ruta.distanciaKm, 1) + " km · " + fmt(ruta.inclinacionMaxima, 1) + "° máx.";
+        meta.textContent = fechaCorta(ruta.fecha) + " · " + fmt(ruta.distanciaKm, 1) + " km · " + maxima(ruta.inclinacionMaxima) + " máx.";
         const enlace = document.createElement("a");
         enlace.className = "enlace";
         enlace.href = elMapa.dataset.detalle + ruta.id;

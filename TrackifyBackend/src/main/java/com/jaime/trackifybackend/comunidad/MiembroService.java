@@ -2,6 +2,7 @@ package com.jaime.trackifybackend.comunidad;
 
 import com.jaime.trackifybackend.comunidad.Respuestas.Estado;
 import com.jaime.trackifybackend.comunidad.Respuestas.NombreLibre;
+import com.jaime.trackifybackend.comunidad.Respuestas.Visibilidad;
 import com.jaime.trackifybackend.comunidad.modelos.Seguimiento;
 import com.jaime.trackifybackend.comunidad.repositorios.SeguimientoRepository;
 import com.jaime.trackifybackend.models.Usuario;
@@ -56,7 +57,21 @@ public class MiembroService {
         boolean dentro = u.getComunidadDesde() != null;
         long solicitudes = dentro ? seguimientos.contarSeguidores(u.getId(), Seguimiento.Estado.PENDIENTE) : 0;
         return new Estado(dentro, u.getNombreUsuario(), u.isCuentaPublica(), u.isComunidadSuspendida(),
-                dentro && normasPendientes(u), (int) solicitudes);
+                dentro && normasPendientes(u), (int) solicitudes, visibilidadNuevas(u));
+    }
+
+    /** Vacío si aún no lo ha elegido. */
+    private static Visibilidad visibilidadNuevas(Usuario u) {
+        if (u.getPublicarNuevas() == null || u.getEnsenarInclinacionNuevas() == null) return null;
+        return new Visibilidad(u.getPublicarNuevas(), u.getEnsenarInclinacionNuevas());
+    }
+
+    /** Solo cambia con qué salen elegidas las próximas. Se conserva aunque salga de la comunidad. */
+    public Estado cambiarVisibilidad(Usuario u, boolean publicar, boolean ensenarInclinacion) {
+        u.setPublicarNuevas(publicar);
+        u.setEnsenarInclinacionNuevas(ensenarInclinacion);
+        usuarios.save(u);
+        return estado(u);
     }
 
     public Estado entrar(Usuario u, String nombreUsuario, boolean mayorDe16, Integer normas, boolean publica) {

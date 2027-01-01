@@ -34,4 +34,14 @@ public interface ISubirArchivosService {
 
     /** true si la URL apunta a una foto de nuestro almacén. */
     boolean esNuestra(String url);
+
+    /** La foto de quien entra con Google: la única de fuera que se admite. */
+    static boolean esDeGoogle(String url) {
+        try {
+            java.net.URI uri = java.net.URI.create(url);
+            return "https".equals(uri.getScheme()) && uri.getHost() != null && uri.getHost().endsWith(".googleusercontent.com");
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
 }
